@@ -153,7 +153,18 @@ export function tradeDeriv(w: World, accountId: string, key: string, qty: number
   if (qty > 0 && next.cashSEK < 0 && acc.type === 'ISK') return fail(`Otillräcklig täckning: ordern kostar ${Math.round(qty * px).toLocaleString('sv-SE')} kr.`);
   const riskUp = Math.abs(newQty) > Math.abs(held) || Math.sign(newQty) !== Math.sign(held);
   if (riskUp && (next.cashSEK < 0 || accountMargin({ ...w, accounts: w.accounts.map((a) => (a.id === acc.id ? next : a)) }, next).call)) return fail('Säkerheten räcker inte.');
-  return { world: { ...w, accounts: w.accounts.map((a) => (a.id === acc.id ? next : a)) } };
+  let world: World = { ...w, accounts: w.accounts.map((a) => (a.id === acc.id ? next : a)) };
+  // Stora optionsaffärer blir nyheter.
+  const o = parseOptionKey(key);
+  if (o) {
+    const u = underlyingData(w, o.underlying);
+    const notional = Math.abs(qty) * OPTION_CONTRACT * (u ? u.S * u.fx : 0);
+    if (notional > 2e8) {
+      const name = o.underlying === 'IDX' ? 'NORDENINDEX' : w.companies.find((c) => c.id === o.underlying)?.name ?? o.underlying;
+      world = { ...world, news: [...world.news, { day: w.day, title: `Rekordstor optionsaffär i ${name}`, body: `${Math.abs(qty).toLocaleString('sv-SE')} ${o.call ? 'köp' : 'sälj'}optioner med lösen ${o.strike.toLocaleString('sv-SE')} har ${qty > 0 ? 'köpts' : 'sålts'}.`, ...(o.underlying !== 'IDX' ? { companyId: o.underlying } : {}), tone: 'neutral' as const }].slice(-500) };
+    }
+  }
+  return { world };
 }
 
 /** Justera aktieposition direkt (lösen av optioner), utan courtage och likviditetstak. */

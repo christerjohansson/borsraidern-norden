@@ -15,7 +15,7 @@ import { controllersOf, ultimateOwner } from './group';
 import { toSEK, fromSEK } from './money';
 import { ALL_COMPANIES } from '../data/companies';
 import { initBonds, initFunds, initBank } from './instruments/init';
-import { settleBonds } from './instruments/bonds';
+import { settleBonds, creditSpread } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
 import { applyBankQuarter, paysDividend, defaultLender } from './instruments/banks';
@@ -302,6 +302,7 @@ export function stepDay(w0: World): World {
   const bankrupt: string[] = [];
   const companies = w.companies.map((c0) => {
     if (c0.status === 'bankrupt') return c0;
+    const spread0 = quarter ? creditSpread(c0) : 0;
     let c = stepFundamentals(c0, w.macro, rng);
     if (c.status === 'delisted') {
       // Avnoterade (helägda) bolag värderas löpande mot verkligt värde, utan marknadsbrus.
@@ -319,6 +320,8 @@ export function stepDay(w0: World): World {
       if (c.bank) c = applyBankQuarter(c, w.macro, catastrophe);
       const q = applyQuarter(c, w.macro, w.day);
       c = q.company;
+      if (c.status !== 'bankrupt' && spread0 <= 0.04 && creditSpread(c) > 0.04 && (c.list === 'Large' || c.list === 'Mid'))
+        reports.push({ day: w.day, title: `Kreditbetyget sänks för ${c.name}`, body: 'Skuldsättningen har ökat och bolagets obligationer räknas nu som högavkastande.', companyId: c.id, tone: 'negativ' });
       if (c.status === 'bankrupt') bankrupt.push(c.id);
       else if (Math.abs(q.report.surprise) > 0.25 && c.list !== 'FirstNorth' && c.list !== 'Growth')
         reports.push({ day: w.day, title: `${c.name}: rapport ${q.report.surprise > 0 ? 'över' : 'under'} förväntan`, body: `Rörelseresultatet blev ${(q.report.ebit / 1e6).toFixed(0)} M${c.currency}, ${Math.abs(q.report.surprise * 100).toFixed(0)} % ${q.report.surprise > 0 ? 'bättre' : 'sämre'} än förra kvartalet.`, companyId: c.id, tone: q.report.surprise > 0 ? 'positiv' : 'negativ' });
@@ -329,6 +332,10 @@ export function stepDay(w0: World): World {
   for (const id of bankrupt) w = settleBankruptcy(w, id);
 
   w = settleBonds(w).world;
+  {
+    const y0 = w0.macro.perCountry.SE.policyRate + 0.01, y1 = w.macro.perCountry.SE.policyRate + 0.01;
+    if (Math.floor(y0 * 400) !== Math.floor(y1 * 400)) w = news(w, { title: `Räntan på tioåringen ${y1 > y0 ? 'stiger' : 'faller'} till ${(y1 * 100).toFixed(2).replace('.', ',')} %`, body: 'Den svenska tioåriga statsobligationen följer förväntningarna på Riksbankens styrränta.', tone: y1 > y0 ? 'negativ' : 'positiv' });
+  }
   w = markToMarket(w);
 
   // Optioner som förfaller avräknas; fysisk leverans kan ändra ägarandelar.
