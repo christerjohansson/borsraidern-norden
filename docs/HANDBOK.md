@@ -15,8 +15,10 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
 7. [Ditt första uppköp – steg för steg](#7-ditt-första-uppköp--steg-för-steg)
 8. [Motspelarna](#8-motspelarna)
 9. [Händelser och nyheter](#9-händelser-och-nyheter)
-10. [Strategier att prova](#10-strategier-att-prova)
-11. [Vanliga frågor](#11-vanliga-frågor)
+10. [Styr ditt bolag](#10-styr-ditt-bolag)
+11. [Holdingbolag och koncerner](#11-holdingbolag-och-koncerner)
+12. [Strategier att prova](#12-strategier-att-prova)
+13. [Vanliga frågor](#13-vanliga-frågor)
 
 ---
 
@@ -154,22 +156,61 @@ Ungefär femton gånger per år (normal frekvens) händer något:
 
 Kvartalsrapporter som avviker mycket från förra kvartalet syns också i nyhetsflödet. Ändra frekvensen på startskärmen: *Lugnt*, *Normalt* eller *Dramatiskt*.
 
-## 10. Strategier att prova
+## 10. Styr ditt bolag
+
+När du (direkt eller via dina bolag) har **mer än 50 % av rösterna** i ett bolag dyker fliken *Styrelserum* upp. Där är du styrelsen.
+
+<img src="images/styrelserum.png" alt="Styrelserummet" width="100%">
+
+| Beslut | Vad som händer | Lärdom |
+|---|---|---|
+| Utdelningsandel | Hur stor del av vinsten som delas ut varje vår. | Utdelning ger pengar nu, kvarhållen vinst kan användas till återköp eller förvärv. |
+| FoU-budget | Kostar direkt, ger tillväxt med flera års eftersläpning. | Att skära i FoU snyggar till resultatet i år – men bolaget växer långsammare sedan. |
+| Marknadsföring | Kostar direkt, ger snabbare men kortare effekt på försäljningen. | Bra för att vinna marknadsandelar. |
+| Extrautdelning | Engångsbelopp per aktie till alla aktieägare. | Kassan och kursen sjunker lika mycket – värdet flyttas bara till ägarna. |
+| Återköp | Bolaget köper och makulerar egna aktier. | Din ägarandel stiger utan att du köper en enda aktie. |
+| Kostnadsprogram | Kostar 2 % (litet) eller 5 % (stort) av omsättningen nu, höjer marginalen med 1,5 eller 4 procentenheter efter ett halvår. | Varsel kostar innan de sparar (LAS). Ett stort program kan ge strejk. |
+| Byt VD | Internrekrytering är billig, en stjärn-VD dyr men oftare skicklig. | Ledningen spelar roll – men ingen rekrytering är säker. |
+| Avyttra | Sälj 10–50 % av verksamheten. | Ger kassa, men omsättning och vinst krymper. |
+| Låna/amortera | Bolaget lånar mot sitt rörelseresultat. | Kovenanten stoppar lån över 4 × rörelseresultatet. |
+| Investeringskonto | Flytta bolagets kassa dit och låt bolaget handla aktier eller lägga bud. | Grunden för en koncern. |
+| Autopilot | Bolaget sköts av regler. | Bra när du äger många bolag. |
+
+Helägda, avnoterade bolag värderas löpande efter sitt verkliga värde, så en bättre marginal syns direkt i din förmögenhet.
+
+## 11. Holdingbolag och koncerner
+
+**Holdingbolag.** Under *Portfölj* kan du grunda ett eget aktiebolag för 25 000 kronor i aktiekapital. Flytta pengar dit som *aktieägartillskott* (skattefritt) och handla aktier från holdingbolagets konto.
+
+<img src="images/holding.png" alt="Holdingbolaget i portföljen" width="100%">
+
+- Innehav där du har **minst 10 % av rösterna** är *näringsbetingade*: utdelningar och vinster är skattefria i holdingbolaget.
+- Mindre innehav är *kapitalplaceringsandelar*: vinster och utdelningar beskattas med 20,6 % bolagsskatt vid årsskiftet.
+- När du tar ut pengar till dig själv beskattas utdelningen enligt **3:12-reglerna** (förenklat, 2026): 20 % upp till 322 400 kronor per år, sedan 50 % upp till 90 inkomstbasbelopp (7 254 000 kronor) och 30 % över det. Panelen visar skatten innan du trycker.
+
+**Koncerner.** Ett bolag du kontrollerar kan få ett investeringskonto i styrelserummet. Då kan bolaget köpa aktier och lägga bud – välj bolaget som konto i orderformuläret eller som *budgivare* på bolagssidan. Alla innehav i koncernen räknas ihop: äger du 20 % själv och ditt bolag 15 % har du 35 % – och därmed budplikt i ett svenskt bolag.
+
+## 12. Strategier att prova
 
 - **Indexbyggaren.** Köp de 20 största bolagen jämnt fördelat på ISK och låt tiden gå. Bra referens för att se om dina andra idéer slår marknaden.
 - **Värdejägaren.** Sortera på *Uppsida*, köp bolag med hög uppsida och låg skuld, sälj när kursen nått verkligt värde.
 - **Räntespelaren.** Köp fastighetsbolag när centralbankerna börjar sänka räntan, sälj när de börjar höja.
 - **Cykelsurfaren.** Köp cykliska bolag i botten av lågkonjunkturen (följ BNP-nyheterna), byt till defensiva när det ser för bra ut.
 - **Raidern.** Hitta undervärderade småbolag, köp en post, lägg bud med 35–45 % premie och tvångsinlös. Upprepa med vinsterna.
+- **Turnaround-raidern.** Ta över ett bolag med svag marginal, byt VD, kör ett kostnadsprogram och låt marginalen stiga. Sälj eller behåll när värdet har ökat.
+- **Koncernbyggaren.** Äg ett kassastarkt bolag, flytta kassan till investeringskontot och låt bolaget köpa upp konkurrenter i samma bransch.
 - **Blankaren.** Blanka bolag med negativ uppsida i en sektor som drabbats av dåliga nyheter. Håll koll på säkerheten.
 
-## 11. Vanliga frågor
+## 13. Vanliga frågor
 
 **Varför kan jag inte köpa fler aktier i ett bolag idag?**
 Dagsvolymen är slut. I illikvida bolag kan du bara köpa en liten del av aktierna per dag. Vänta en börsdag eller lägg ett bud.
 
-**Varför står min förmögenhet still fast jag har pengar?**
-Kontanter ger ingen ränta i spelet. Pengarna behöver arbeta.
+**Får jag ränta på mina pengar?**
+Ja, men lite: styrräntan minus en procentenhet. Pengarna gör mer nytta i arbete.
+
+**Varför syns inte Styrelserum?**
+Fliken visas först när du har mer än 50 % av rösterna i minst ett bolag, direkt eller via koncernen.
 
 **Vad betyder *fiktiv* i datakolumnen?**
 Bolaget är riktigt, men siffrorna i startläget är realistiska påhittade värden eftersom fakta saknades.

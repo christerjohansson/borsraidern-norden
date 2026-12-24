@@ -111,7 +111,12 @@ export function resolveOffer(w: World, o: Offer, accept?: (premium: number, comp
   const cap = capitalShare(holdings, o.bidder, c);
   ww = {
     ...ww,
-    companies: ww.companies.map((x) => (x.id === c.id ? { ...x, price: o.pricePerShare, controllerId: votes > 0.5 ? o.bidder : x.controllerId } : x)),
+    companies: ww.companies.map((x) => {
+      if (x.id !== c.id) return x;
+      // Kontrollägare: budgivaren om över 50 %, annars behåll tidigare ägare bara om den fortfarande har över 50 %.
+      const prev = x.controllerId && x.controllerId !== o.bidder ? voteShare(holdings, x.controllerId, c, {}) : 0;
+      return { ...x, price: o.pricePerShare, controllerId: votes > 0.5 ? o.bidder : prev > 0.5 ? x.controllerId : null };
+    }),
     pendingMandatory: ww.pendingMandatory.filter((p) => !(p.companyId === c.id && p.owner === o.bidder)),
     news: [...ww.news, { day: w.day, title: `Budet på ${c.name} fullföljs`, body: `Budgivaren äger nu ${(cap * 100).toFixed(1)} % av kapitalet och ${(votes * 100).toFixed(1)} % av rösterna.`, companyId: c.id, tone: 'regel' }],
   };

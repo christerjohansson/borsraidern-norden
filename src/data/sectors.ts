@@ -10,9 +10,20 @@ export interface Sector {
   /** Långsiktig årlig tillväxt i efterfrågan. */
   trendTillvaxt: number;
   farg: string;
+  /** Normal FoU-budget som andel av omsättningen. */
+  baseRd: number;
+  /** Normal marknadsföringsbudget som andel av omsättningen. */
+  baseMarketing: number;
 }
 
-export const SECTORS: Sector[] = [
+const BASE: Record<string, [number, number]> = {
+  bank: [0.01, 0.02], forsakring: [0.01, 0.03], investmentbolag: [0, 0], fastighet: [0, 0.005], verkstad: [0.03, 0.02], fordon: [0.05, 0.03],
+  telekom: [0.02, 0.03], it: [0.1, 0.04], spel: [0.12, 0.1], halsovard: [0.01, 0.02], lakemedel: [0.15, 0.05], medtech: [0.08, 0.05],
+  ravaror: [0.01, 0.005], energi: [0.01, 0.01], olja: [0.005, 0.005], sjofart: [0, 0.005], detaljhandel: [0.005, 0.04], konsument: [0.02, 0.08],
+  livsmedel: [0.01, 0.05], bygg: [0.005, 0.01], skog: [0.01, 0.01], forsvar: [0.06, 0.01], transport: [0.005, 0.01], media: [0.02, 0.06],
+};
+
+const RAW: Omit<Sector, 'baseRd' | 'baseMarketing'>[] = [
   { id: 'bank', namn: 'Bank', cykliskhet: 0.5, typiskEvEbit: 10, typiskMarginal: 0.45, trendTillvaxt: 0.03, farg: '#2b6cb0' },
   { id: 'forsakring', namn: 'Försäkring', cykliskhet: 0.3, typiskEvEbit: 12, typiskMarginal: 0.18, trendTillvaxt: 0.03, farg: '#3182ce' },
   { id: 'investmentbolag', namn: 'Investmentbolag', cykliskhet: 0.6, typiskEvEbit: 14, typiskMarginal: 0.6, trendTillvaxt: 0.05, farg: '#1a365d' },
@@ -38,5 +49,7 @@ export const SECTORS: Sector[] = [
   { id: 'transport', namn: 'Transport & logistik', cykliskhet: 0.75, typiskEvEbit: 11, typiskMarginal: 0.08, trendTillvaxt: 0.03, farg: '#319795' },
   { id: 'media', namn: 'Media & underhållning', cykliskhet: 0.5, typiskEvEbit: 12, typiskMarginal: 0.12, trendTillvaxt: 0.02, farg: '#b83280' },
 ];
+
+export const SECTORS: Sector[] = RAW.map((s) => ({ ...s, baseRd: BASE[s.id][0], baseMarketing: BASE[s.id][1] }));
 
 export const SECTOR_BY_ID: Record<SectorId, Sector> = Object.fromEntries(SECTORS.map((s) => [s.id, s])) as Record<SectorId, Sector>;

@@ -17,7 +17,9 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 - **Skatten är en motståndare.** Välj mellan ISK med schablonskatt och AF-konto med 30 % kapitalvinstskatt, med 2026 års regler.
 - **Motspelare som inte är snälla.** Upp till fyra AI-raiders med olika stil. Raidern kontrar dina bud och blankar dina innehav när du sitter i ett marginalkrav.
 - **Händelser som skakar marknaden.** Räntebesked från fem centralbanker, oljechocker, hamnstrejker, AI-vågor, pandemier och svarta svanar – 65 olika händelser.
-- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 64 begrepp.
+- **Styr bolagen du tar över.** I styrelserummet bestämmer du utdelning, återköp, FoU- och marknadsbudget, varsel, VD-byte, avyttringar och lån – eller slår på autopilot. Skär i FoU så stiger vinsten nu, men tillväxten sjunker om några år.
+- **Bygg koncerner.** Låt dina bolag köpa aktier och lägga bud på andra bolag, eller äg allt via ett eget holdingbolag med skattefria näringsbetingade andelar och 3:12-beskattning när du tar ut pengar.
+- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 87 begrepp.
 - **Spel eller sandlåda.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – eller låt marknaden rulla i evighet.
 
 ## Så spelar du
@@ -29,6 +31,10 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 5. **Ta över.** Bygg en post, lägg ett bud med premie och ett acceptansvillkor. Klarar du 90 % tvångsinlöses resten, bolaget avnoteras – och tornet får din färg och din flagga.
 
 <p align="center"><img src="docs/images/bolag.png" alt="Bolagssidan med kursgraf, nyckeltal, ägarlista och orderformulär" width="49%"> <img src="docs/images/overtagande-3d.png" alt="Ett övertaget bolag i 3D-staden med spelarens flagga på taket" width="49%"></p>
+
+6. **Styr ditt bolag.** Med över 50 % av rösterna öppnas fliken *Styrelserum*. Ändra budgetar, byt VD, gör återköp eller flytta bolagets kassa till ett investeringskonto och låt bolaget köpa aktier åt dig.
+
+<p align="center"><img src="docs/images/styrelserum.png" alt="Styrelserummet med reglage för utdelning, FoU och marknadsföring samt åtgärder" width="49%"> <img src="docs/images/holding.png" alt="Holdingbolaget i portföljen med förhandsvisning av 3:12-skatt" width="49%"></p>
 
 Den fullständiga guiden för nya spelare finns i **[Handboken](docs/HANDBOK.md)**.
 
@@ -49,6 +55,8 @@ Den fullständiga guiden för nya spelare finns i **[Handboken](docs/HANDBOK.md)
 | Bolagsskatt | 20,6 % | 20 % | 22 % | 22 % | 20 % |
 
 Flaggning sker vid 5, 10, 15, 20, 25, 30 (en tredjedel), 50, två tredjedelar och 90 %. Blankning över 0,5 % rapporteras. Missar du fristen för budplikt (fyra veckor) lägger tillsynen ett bud åt dig – eller tvångssäljer aktierna och dömer ut vite om pengarna inte räcker.
+
+**Bolag och holding:** bolagsskatt 20,6 % på vinster och utdelningar från kapitalplaceringsandelar; innehav med minst 10 % av rösterna är näringsbetingade och skattefria. Utdelning från ditt holdingbolag beskattas enligt förenklade 3:12-regler 2026: 20 % upp till grundbeloppet 322 400 kr, därefter 50 % upp till 90 inkomstbasbelopp och 30 % över det. Bolagslån begränsas av en kovenant: skulden får vara högst 4 × rörelseresultatet.
 
 Privatbeskattning följer svenska regler för 2026: ISK har schablonskatt (statslåneräntan plus en procentenhet, gånger 30 %) på kapital över 300 000 kronor. AF-konto beskattas med 30 % på realiserade vinster och utdelningar. Alla värden finns samlade i [`src/data/rules.ts`](src/data/rules.ts) med källa och datum.
 
@@ -89,10 +97,10 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact, med typsnitten Newsreader och IBM Plex Sans inbäddade.
 - **3D:** Three.js – en stadsdel per land, ett torn per bolag, höjden efter börsvärde.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 109 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 152 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
-src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, händelser, AI, värld)
+src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
 src/data/     bolag, branscher, regler, händelser och ordlista
 src/worker/   Web Worker och protokoll mot gränssnittet
 src/ui/       handelsterminalen
@@ -109,8 +117,9 @@ Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-gre
 ### Färdplan
 
 - **Etapp 1 (v0.1):** marknad, aktiehandel, ISK/AF, belåning, blankning, flaggning, budplikt, uppköp, tvångsinlösen, AI, händelser, spellägen, 3D-stad. ✅
-- **Etapp 2:** holdingbolag och koncerner, obligationer, optioner och terminer, fonder, banker.
-- **Etapp 3:** börsintroduktioner och startups, LBO, avknoppningar, konkurrensprövning, VD- och fondförvaltarroller, etiska dilemman, krypto och råvaror.
+- **Etapp 2 (v0.2):** styrelserum för kontrollerade bolag, autopilot, koncerner där bolag köper aktier och lägger bud, eget holdingbolag med 3:12-beskattning. ✅
+- **Etapp 3:** obligationer och konvertibler, optioner och optionsterminal, terminer, fonder/ETF, banker och försäkringsbolag.
+- **Etapp 4:** börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, konkurrensprövning, spelaren som VD, dolda reserver och etiska dilemman, krypto och råvaror.
 
 ## Ansvarsfriskrivning
 
