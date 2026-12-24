@@ -16,6 +16,7 @@ import { toSEK, fromSEK } from './money';
 import { ALL_COMPANIES } from '../data/companies';
 import { initBonds, initFunds, initBank } from './instruments/init';
 import { settleBonds } from './instruments/bonds';
+import { markToMarket } from './instruments/futures';
 import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK } from './instruments/trading';
 import { RULES } from '../data/rules';
 
@@ -315,6 +316,7 @@ export function stepDay(w0: World): World {
   for (const id of bankrupt) w = settleBankruptcy(w, id);
 
   w = settleBonds(w).world;
+  w = markToMarket(w);
 
   // Optioner som förfaller avräknas; fysisk leverans kan ändra ägarandelar.
   if (w.accounts.some((a) => a.derivs?.length)) {

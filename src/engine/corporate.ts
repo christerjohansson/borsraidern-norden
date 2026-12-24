@@ -24,7 +24,8 @@ export type CorpOp =
   | { kind: 'autopilot'; on: boolean }
   | { kind: 'fundInvest'; amountLocal: number }
   | { kind: 'withdrawInvest'; amountLocal: number }
-  | { kind: 'issueBond'; amountLocal: number; years: 3 | 5 | 7; convertible: boolean };
+  | { kind: 'issueBond'; amountLocal: number; years: 3 | 5 | 7; convertible: boolean }
+  | { kind: 'hedge'; share: number };
 
 export const MAX_BUDGET = 0.3;
 /** Kovenant: räntebärande skuld högst 4 × rörelseresultatet. */
@@ -153,6 +154,10 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       if (c.debt + op.amountLocal > COVENANT_DEBT_EBIT * Math.max(0, c.ttmEbit))
         return fail(`Banken säger nej: kovenanten tillåter högst ${COVENANT_DEBT_EBIT} × rörelseresultatet i skuld (${fmt(Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt) / 1e6)} M${c.currency} kvar).`);
       return set({ debt: c.debt + op.amountLocal, cash: c.cash + op.amountLocal });
+    }
+    case 'hedge': {
+      if (!(op.share >= 0 && op.share <= 1)) return fail('Säkringsandelen ska vara mellan 0 och 100 %.');
+      return set({ policy: { ...c.policy, hedge: op.share } });
     }
     case 'issueBond': {
       if (!(op.amountLocal > 0)) return fail('Ange ett positivt belopp.');

@@ -8,6 +8,7 @@ import { marginStatus, forceLiquidate } from '../accounts';
 import { toSEK } from '../money';
 import { expiries, optionQuote, optionUnderlyings, parseOptionKey, strikes, underlyingData } from './options';
 import { bondPriceSEK } from './bonds';
+import { futureExpiries, futurePriceSEK, parseFutureKey, underlyingInfo } from './futures';
 
 export const OPTION_CONTRACT = 100;
 /** Säkerhet för utfärdad option: andel av underliggande värde utöver optionens marknadsvärde. */
@@ -46,8 +47,16 @@ function bondPricer(w: World, key: string): Quote | null {
   return { kind: 'bond', mid: bondPriceSEK(w, b), spread: gov ? 0.002 : 0.01, minSpread: 0, shortMargin: 0, longMargin: 0, expired: w.day >= b.maturityDay };
 }
 
+function futurePricer(w: World, key: string): Quote | null {
+  const f = parseFutureKey(key);
+  if (!f) return null;
+  const u = underlyingInfo(f.underlying)!;
+  const mid = futurePriceSEK(w, key) * u.multiplier;
+  return { kind: 'future', mid, spread: 0.0005, minSpread: 0, shortMargin: mid * u.marginal, longMargin: mid * u.marginal, expired: w.day >= f.expiryDay };
+}
+
 /** Prissättare per nyckelprefix; nya instrument registreras här. */
-export const PRICERS: Record<string, Pricer> = { OPT: optionPricer, BND: bondPricer };
+export const PRICERS: Record<string, Pricer> = { OPT: optionPricer, BND: bondPricer, FUT: futurePricer };
 export const quoteFor = (w: World, key: string): Quote | null => PRICERS[key.split(':')[0]]?.(w, key) ?? null;
 const kindOf = (key: string): InstrumentKind | null => ({ OPT: 'option', FUT: 'future', BND: 'bond', FND: 'fund' } as const)[key.split(':')[0] as 'OPT'] ?? null;
 
@@ -97,10 +106,13 @@ function applyFill(acc: Account, key: string, kind: InstrumentKind, qty: number,
   }
   const rest = derivs.filter((p) => p.key !== key);
   if (newQty !== 0) rest.push({ key, kind, qty: newQty, avgCost });
-  return { ...acc, derivs: rest, cashSEK: acc.cashSEK - qty * pricePerContract, realizedGainsYTD: acc.realizedGainsYTD + realized };
+  const cashDelta = kind === 'future' ? realized : -qty * pricePerContract;
+  return { ...acc, derivs: rest, cashSEK: acc.cashSEK + cashDelta, realizedGainsYTD: acc.realizedGainsYTD + realized };
 }
 
 function seriesExists(w: World, key: string): boolean {
+  const f = parseFutureKey(key);
+  if (f) return futureExpiries(w.day).includes(f.expiryDay);
   const o = parseOptionKey(key);
   if (!o) return true;
   if (!optionUnderlyings(w).includes(o.underlying)) return false;
@@ -122,6 +134,7 @@ export function tradeDeriv(w: World, accountId: string, key: string, qty: number
   const held = acc.derivs?.find((p) => p.key === key)?.qty ?? 0;
   const opensOrGrows = held === 0 || Math.sign(held) === Math.sign(qty) || Math.abs(qty) > Math.abs(held);
   if (opensOrGrows && !seriesExists(w, key)) return fail('Serien finns inte.');
+  if (kind === 'future' && acc.type !== 'AF') return fail('Terminer kan bara handlas på AF-konto.');
   const newQty = held + qty;
   if (newQty < 0 && (kind === 'bond' || kind === 'fund')) return fail('Obligationer och fonder kan inte blankas.');
   if (newQty < 0 && newQty < held && acc.type !== 'AF') return fail(kind === 'option' ? 'Optioner kan bara utfärdas på AF-konto.' : 'Korta positioner kräver AF-konto.');

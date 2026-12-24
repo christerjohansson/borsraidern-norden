@@ -14,6 +14,7 @@ function toV3(w: World): World {
   const companies = w.companies.map((c) => (c.bank || !initBank(c) ? c : { ...c, bank: initBank(c) }));
   return {
     ...w, version: 3, companies,
+    macro: { ...w.macro, usdSEK: w.macro.usdSEK ?? 10.5, commodities: { ...w.macro.commodities, salmon: w.macro.commodities.salmon ?? 85 } },
     accounts: w.accounts.map((a) => ({ ...a, derivs: a.derivs ?? [] })),
     bonds: w.bonds ?? initBonds(w.macro, w.day),
     funds: w.funds ?? initFunds(companies, w.macro),

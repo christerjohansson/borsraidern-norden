@@ -48,12 +48,28 @@ function initialPayout(seed: CompanySeed): number {
 }
 
 /** Målmarginal: bolagets ursprungliga marginal, pressad i lågkonjunktur för cykliska bolag, plus VD och omstrukturering. */
+const EXPOSURE: Partial<Record<CompanyState['sector'], (m: MacroState) => number>> = {
+  olja: (m) => 0.3 * (m.commodities.oil / 75 - 1),
+  ravaror: (m) => 0.2 * (m.commodities.copper / 9500 - 1),
+  energi: (m) => 0.15 * (m.commodities.electricity / 0.6 - 1),
+  livsmedel: (m) => 0.05 * ((m.commodities.salmon ?? 85) / 85 - 1),
+  sjofart: (m) => -0.08 * (m.commodities.oil / 75 - 1),
+  transport: (m) => -0.06 * (m.commodities.oil / 75 - 1),
+};
+/** Råvarupriset påverkar marginalen; säkringsandelen (terminer) tar bort motsvarande del. */
+export function commodityMarginEffect(c: CompanyState, m: MacroState): number {
+  const f = EXPOSURE[c.sector];
+  if (!f) return 0;
+  const h = Math.min(1, Math.max(0, c.policy.hedge ?? 0));
+  return h >= 1 ? 0 : f(m) * (1 - h);
+}
+
 function targetMargin(c: CompanyState, m: MacroState): number {
   const s = SECTOR_BY_ID[c.sector];
   const base = c.revenue > 0 ? c.ebit / c.revenue : s.typiskMarginal;
   const gdp = m.perCountry[c.country].gdpGrowth;
   const restructuring = c.restructuring && m.day >= c.restructuring.startsDay ? c.restructuring.marginGain : 0;
-  return clamp(base + s.cykliskhet * (gdp - 0.018) * 1.5 + 0.01 * c.ceo.skill + restructuring, -0.5, 0.8);
+  return clamp(base + s.cykliskhet * (gdp - 0.018) * 1.5 + 0.01 * c.ceo.skill + restructuring + commodityMarginEffect(c, m), -0.5, 0.8);
 }
 
 /** Merkostnad för FoU och marknadsföring över branschnormal, som andel av omsättningen. */

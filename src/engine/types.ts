@@ -46,7 +46,9 @@ export interface MacroState {
   perCountry: Record<Country, CountryMacro>;
   /** SEK per enhet av valutan. */
   fx: Record<Currency, number>;
-  commodities: { oil: number; gold: number; copper: number; electricity: number };
+  commodities: { oil: number; gold: number; copper: number; electricity: number; salmon: number };
+  /** SEK per USD (olja, metaller, USD-terminer). */
+  usdSEK: number;
   /** Marknadssentiment -1..1. */
   sentiment: number;
   /** Efterfrågechock per bransch (multiplikativ, ~1). */
@@ -64,6 +66,8 @@ export interface CompanyPolicy {
   /** Marknadsföringsbudget som andel av omsättningen. */
   marketingPct: number;
   autopilot: boolean;
+  /** Andel av råvaru- och valutaexponeringen som säkras med terminer (0–1). */
+  hedge?: number;
 }
 export interface Ceo { name: string; skill: number }
 
