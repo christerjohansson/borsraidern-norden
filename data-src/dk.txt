@@ -1,0 +1,59 @@
+NOVO|Novo Nordisk|L|lakemedel|1400|320|300|130|60|11.4|u|A10/B1@0.24u
+DSV|DSV|L|transport|350|1500|170|14|80|7|u|
+MAERSK|A.P. Møller - Mærsk|L|sjofart|180|11500|370|45|-50|1000|u|A1/B0@0.5
+CARL|Carlsberg|L|livsmedel|110|800|75|12|80|27|u|A20/B2@0.2
+NSIS|Novonesis|L|lakemedel|200|430|30|8|20|6|u|A10/B1@0.1u
+ORSTED|Ørsted|L|energi|100|120|75|8|80|0|u|
+VWS|Vestas Wind Systems|L|energi|120|120|130|5|5|0.5|u|
+COLO|Coloplast|L|medtech|160|720|28|8|20|22|u|A10/B1@0.08u
+GMAB|Genmab|L|lakemedel|100|1500|22|8|-20|0|u|
+DANSKE|Danske Bank|L|bank|200|240|55|30|0|14.9|u|
+PNDORA|Pandora|L|konsument|85|1100|32|8|10|20|u|
+TRYG|Tryg|L|forsakring|100|160|40|7|10|7.5|u|
+GN|GN Store Nord|L|medtech|18|120|18|1.3|9|0|u|
+DEMANT|Demant|L|medtech|60|260|23|4|12|0|u|
+AMBU|Ambu|L|medtech|28|105|6|0.8|0|0.3|u|A4/B1@0.1u
+ISS|ISS|L|transport|32|180|80|4.5|10|3|u|
+FLS|FLSmidth|L|verkstad|22|380|20|2|1|4|u|
+ROCK|Rockwool|L|bygg|55|2500|27|4.5|-3|40|u|A10/B1@0.15
+ZEAL|Zealand Pharma|L|lakemedel|40|600|1|-1|-10|0|u|
+BAVA|Bavarian Nordic|L|lakemedel|15|200|6|1.5|0|0|u|
+ALK|ALK-Abelló|L|lakemedel|40|170|5.5|1|0.5|0|u|A10/B1@0.08u
+RBREW|Royal Unibrew|L|livsmedel|27|540|16|2.2|6|15|u|
+NETC|Netcompany Group|L|it|13|280|6.5|0.8|3|0|u|
+JYSK|Jyske Bank|L|bank|35|520|14|6|0|0|u|
+SYDB|Sydbank|L|bank|25|450|8|4|0|35|u|
+NKT|NKT|L|verkstad|30|550|25|2.5|-3|0|u|
+MATAS|Matas|M|detaljhandel|5|120|7|0.6|2|4|u|
+STG|Scandinavian Tobacco Group|M|konsument|9|95|9.5|1.8|4|8.5|u|
+SCHO|Schouw & Co|M|investmentbolag|13|520|33|1.5|4|16|u|
+DFDS|DFDS|M|sjofart|7|120|30|1.5|20|0|u|
+DNORD|Dampskibsselskabet Norden|M|sjofart|7|230|25|0.8|1|5|u|
+TRMD|Torm|M|sjofart|13|140|12|5|8|20|u|A1/B1@0.99
+CHEMM|ChemoMetec|M|medtech|9|520|0.5|0.2|-0.3|0|u|
+RILBA|Ringkjøbing Landbobank|L|bank|35|1300|4|3|0|0|u|
+ALMB|Alm. Brand|M|forsakring|22|15|12|1.6|1|0.6|u|
+NLFSK|Nilfisk Holding|M|verkstad|3.5|130|10|0.6|2.5|0|u|
+HH|H+H International|S|bygg|2|75|3|0.1|1|0|u|
+PAAL|Per Aarsleff Holding|M|bygg|10|520|22|1.2|1|12|u|
+SOLAR|Solar|S|detaljhandel|2.2|300|12|0.3|1.5|15|u|
+GUBRA|Gubra|M|lakemedel|6|400|||||f|
+BO|Bang & Olufsen|S|konsument|2|13|2.7|0.05|-0.3|0|u|
+COLUM|Columbus|S|it|1.2|9|1.6|0.1|0.2|0|u|
+HART|Brødrene Hartmann|S|skog|2.5|360|3.3|0.3|1|9|u|
+GABR|Gabriel Holding|S|konsument|0.4|200|||||f|
+TIV|Tivoli|S|konsument|4.5|780|||||f|
+PARKEN|Parken Sport & Entertainment|S|media|1.5|160|||||f|
+NORTHM|North Media|S|media|1|50|||||f|
+NTG|NTG Nordic Transport Group|M|transport|5|230|9|0.5|1.5|0|u|
+CBRAIN|cBrain|S|it|4|200|||||f|
+TRIFOR|Trifork Group|M|it|1.8|90|||||f|
+LASP|Lån & Spar Bank|S|bank|3|1000|||||f|
+VJBA|Vestjysk Bank|S|bank|6|5|||||f|
+SPKSJF|Sparekassen Sjælland-Fyn|S|bank|3.5|200|||||f|
+JDAN|Jeudan|M|fastighet|13|230|||||f|
+SHAPE|Shape Robotics|FN|it|0.2|10|||||f|
+AGILC|Agillic|FN|it|0.1|8|||||f|
+FOM|FOM Technologies|FN|it|0.2|20|||||f|
+SCAPE|Scape Technologies|FN|it|0.15|5|||||f|
+KONSOL|Konsolidator|FN|it|0.05|1.5|||||f|

@@ -1,0 +1,223 @@
+ATCO|Atlas Copco|L|verkstad|800|165|175|38|10|3|u|A1/B0.1@0.67
+INVE|Investor|L|investmentbolag|950|300|60|45|80|5|u|A1/B0.1@0.4
+ERIC|Ericsson|L|telekom|270|82|240|25|-30|2.85|u|A1/B0.1@0.08
+VOLV|AB Volvo|L|fordon|600|285|520|60|20|18|u|A1/B0.1@0.22
+EQT|EQT|L|investmentbolag|350|300|26|13|10|4.3|u|
+HEXA|Hexagon|L|it|280|105|60|17|40|1.5|u|A10/B1@0.05
+SEB|SEB|L|bank|380|180|85|50|0|11.5|u|A1/B0.1@0.97
+SHB|Handelsbanken|L|bank|240|120|65|37|0|10|u|A1/B0.1@0.98
+SWED|Swedbank|L|bank|300|260|80|45|0|18|u|
+HM|H&M|L|detaljhandel|230|145|235|17|25|6.5|u|A10/B1@0.12
+SAND|Sandvik|L|verkstad|300|235|120|22|30|6|u|
+ASSA|Assa Abloy|L|verkstad|360|325|150|24|50|5.4|u|A10/B1@0.05
+EPI|Epiroc|L|verkstad|260|215|63|13|10|3.8|u|A1/B0.1@0.6
+ESSITY|Essity|L|konsument|200|285|145|20|40|8|u|A10/B1@0.05
+EVO|Evolution|L|spel|170|800|25|16|-8|30|u|
+ALFA|Alfa Laval|L|verkstad|190|460|65|10|15|8|u|
+SAAB|Saab|L|forsvar|220|400|64|5.5|0|2.6|u|A10/B1@0.03
+TELIA|Telia Company|L|telekom|130|33|82|13|90|2|u|
+TEL2|Tele2|L|telekom|95|140|29|7|30|6.8|u|A10/B1@0.03
+SKA|Skanska|L|bygg|95|230|175|7|-10|7.5|u|A10/B1@0.05
+SKF|SKF|L|verkstad|100|220|98|9|15|7.75|u|A10/B1@0.06
+BOL|Boliden|L|ravaror|100|340|85|12|20|7.5|u|
+SCA|SCA|L|skog|85|120|19|5|20|2.75|u|A10/B1@0.06
+HOLM|Holmen|L|skog|60|390|22|5|5|8.5|u|A10/B1@0.28
+SSAB|SSAB|L|ravaror|60|60|105|9|-15|2.6|u|A1/B0.1@0.27
+INDU|Industrivärden|L|investmentbolag|160|370|10|9|8|8|u|A1/B0.1@0.6
+KINV|Kinnevik|L|investmentbolag|20|70|2|1|-5|0|u|A10/B1@0.12
+LATO|Investment AB Latour|L|investmentbolag|160|250|25|4|15|4.6|u|A10/B1@0.07
+LUND|L E Lundbergföretagen|L|investmentbolag|130|520|3|2.5|5|6|u|A10/B1@0.17
+NIBE|NIBE Industrier|L|verkstad|85|42|40|2|18|0.3|u|A10/B1@0.06
+SECU|Securitas|L|transport|75|130|160|11|35|4.5|u|A10/B1@0.03
+ELUX|Electrolux|L|konsument|18|65|135|1|25|0|u|A10/B1@0.03
+HUSQ|Husqvarna|L|konsument|28|50|50|3|18|1|u|A10/B1@0.17
+GETI|Getinge|L|medtech|55|200|34|4|15|4.6|u|A10/B1@0.07
+EKTA|Elekta|L|medtech|22|57|18|1.8|6|2.4|u|A10/B1@0.04
+SOBI|Swedish Orphan Biovitrum|L|lakemedel|100|290|26|7|18|0|u|
+LIFCO|Lifco|L|verkstad|140|310|26|5.5|10|2.6|u|A10/B1@0.04
+INDT|Indutrade|L|verkstad|95|260|32|4|9|3|u|
+ADDT|Addtech|L|verkstad|85|310|21|3|4|2.6|u|A10/B1@0.07
+BEIJ|Beijer Ref|L|verkstad|75|150|37|3.4|10|1.2|u|A10/B1@0.07
+TREL|Trelleborg|L|verkstad|95|400|35|6|10|7|u|A10/B1@0.12
+HPOL|Hexpol|M|verkstad|33|95|20|3.4|4|4|u|A10/B1@0.04
+CAST|Castellum|L|fastighet|60|120|10|6.5|85|1.2|u|
+FABG|Fabege|L|fastighet|28|85|3.5|2.4|40|1.4|u|
+BALD|Fastighets AB Balder|L|fastighet|85|73|13|7.5|130|0|u|A10/B1@0.1
+SAGA|Sagax|L|fastighet|100|230|5|4|50|3.6|u|A10/B1@0.05
+WALL|Wallenstam|L|fastighet|34|50|3|1.8|30|0.5|u|A10/B1@0.15
+WIHL|Wihlborgs|L|fastighet|32|105|4.2|3|30|3.4|u|
+ATRLJ|Atrium Ljungberg|L|fastighet|27|210|3|1.9|30|4.3|u|A10/B1@0.03
+HUFV|Hufvudstaden|L|fastighet|25|125|3|1.8|10|2.9|u|A10/B1@0.01
+PNDX|Pandox|L|fastighet|35|190|7|3|25|4.7|u|A10/B1@0.4u
+NYF|Nyfosa|M|fastighet|20|100|3.8|2.4|25|1.2|u|
+CATE|Catena|L|fastighet|28|480|2.2|1.6|15|9|u|
+PLAZ|Platzer|M|fastighet|9|75|1.6|1.1|12|1.9|u|A10/B1@0.17u
+DIOS|Diös Fastigheter|M|fastighet|10|70|2.4|1.6|16|1.8|u|
+COREM|Corem Property|M|fastighet|6|5|3|2|30|0.1|u|A10/B1@0.05
+SBB|Samhällsbyggnadsbolaget i Norden|M|fastighet|9|5|4|2.5|40|0|u|A1/B0.1@0.15
+JM|JM|M|bygg|10|150|14|0.7|2|6|u|
+PEAB|Peab|L|bygg|22|75|60|2.5|6|3|u|A10/B1@0.12
+NCC|NCC|M|bygg|18|190|57|1.7|2|7|u|A10/B1@0.17
+BONAV|Bonava|S|bygg|3|10|10|0.2|5|0|u|A10/B1@0.1
+AFRY|AFRY|L|bygg|20|175|28|2|6|5.5|u|A10/B1@0.03
+SWEC|Sweco|L|bygg|55|150|30|2.8|3|3.6|u|A10/B1@0.03
+LOOMIS|Loomis|L|transport|25|360|30|3|8|13|u|
+AZA|Avanza Bank|L|bank|50|320|5|3.4|0|12|u|
+SAVE|Nordnet|L|bank|60|240|6|4.3|0|9|u|
+INTRUM|Intrum|M|bank|5|40|18|5|50|0|u|
+HOFI|Hoist Finance|M|bank|9|95|3.8|1.4|20|0|u|
+NORION|Norion Bank|M|bank|9|45|3.5|1.2|0|0|u|
+AXFO|Axfood|L|livsmedel|55|260|87|3.7|15|9.5|u|
+CLAS|Clas Ohlson|M|detaljhandel|15|240|11|1.1|1|6.25|u|A10/B1@0.09
+DOM|Dometic|L|konsument|15|45|26|2.2|12|0.9|u|
+THULE|Thule Group|L|konsument|30|280|9.5|1.6|2|8|u|
+BILI|Bilia|M|detaljhandel|11|120|40|1.3|3|6|u|
+MEKO|MEKO|M|detaljhandel|6|110|18|0.9|3|5.5|u|
+EMBRAC|Embracer Group|L|spel|20|90|15|1|10|0|u|A10/B1@0.05
+PDX|Paradox Interactive|L|spel|22|210|2.5|0.8|-1.5|2|u|
+SF|Stillfront Group|M|spel|3|6|6.5|1|5|0|u|
+MTG|Modern Times Group|M|spel|13|105|6|1|0|0|u|A10/B1@0.03
+SINCH|Sinch|L|it|20|24|28|1.2|3|0|u|
+TRUE|Truecaller|L|it|15|45|2|0.6|-1.5|0|u|A10/B1@0.08
+LAGR|Lagercrantz Group|L|verkstad|45|210|9|1.4|3|1.5|u|A10/B1@0.06
+VITR|Vitrolife|L|medtech|18|135|3.6|1|1.5|1.1|u|
+BIOA|BioArctic|L|lakemedel|20|220|0.8|-0.1|-1|0|u|A10/B1@0.15
+CAMX|Camurus|L|lakemedel|35|610|2.2|0.9|-2|0|u|
+HNSA|Hansa Biopharma|S|lakemedel|3|40|0.2|-0.8|1|0|u|
+ORX|Orexo|S|lakemedel|0.6|17|0.6|-0.05|0.3|0|u|
+ALIF|AddLife|L|halsovard|22|180|10.5|0.9|4|1.5|u|A10/B1@0.04
+ARJO|Arjo|M|medtech|9|35|11|1|4|1|u|A10/B1@0.07
+BIOT|Biotage|M|medtech|10|135|2|0.25|0|1|u|
+SECT|Sectra|L|it|55|280|3.2|0.6|-1.5|0.6|u|A10/B1@0.08
+MYCR|Mycronic|L|it|40|400|7|2|-3|3|u|
+NOLA|Nolato|M|verkstad|15|55|9.5|0.9|0.5|1.6|u|A10/B1@0.09
+MTRS|Munters Group|L|verkstad|25|135|15|1.7|6|0.9|u|
+SDIP|Sdiptech|M|verkstad|7|190|5.5|1|3|0|u|A10/B1@0.05
+INSTAL|Instalco|M|bygg|7|28|14|0.8|3|0.3|u|
+BRAV|Bravida|M|bygg|18|90|30|1.7|2.5|3|u|
+VOLCAR|Volvo Car|L|fordon|70|24|380|10|-30|0|u|
+ALLEI|Alleima|M|verkstad|20|80|20|1.7|0|2.2|u|
+BERG|Bergman & Beving|M|verkstad|7|260|5.3|0.6|2|1.8|u|A10/B1@0.08
+GRNG|Gränges|M|ravaror|14|130|23|1.7|4|4.2|u|
+BILL|Billerud|L|skog|22|90|40|1.5|8|2|u|
+HEM|Hemnet Group|L|it|25|250|1.6|0.6|0.3|0.75|u|
+EPRO|Electrolux Professional|M|verkstad|18|63|12.5|1.3|3|1|u|A10/B1@0.05
+FOI|Fenix Outdoor International|M|konsument|7|550|6.5|0.5|0|15|u|A10/B1@0.4u
+INWI|Inwido|M|bygg|11|190|9|0.9|2|3.5|u|
+TROAX|Troax Group|M|verkstad|10|170|3|0.5|0.5|3.7|u|
+SYSR|Systemair|M|verkstad|17|80|12|1.1|1.5|1.7|u|
+COIC|Concentric|M|fordon|7|200|4|0.5|0.8|2.5|u|
+BUFAB|Bufab|M|verkstad|15|80|8.5|1|3|1.5|u|
+HMS|HMS Networks|L|it|18|380|3|0.6|1.5|2.4|u|
+LIAB|Lindab International|M|bygg|15|200|13|1.2|3|5.6|u|
+MCOV|Medicover|L|halsovard|35|240|22|0.8|7|1.5|u|A10/B1@0.12
+AMBEA|Ambea|M|halsovard|9|105|14|1.2|5|2.4|u|
+ATT|Attendo|M|halsovard|9|62|22|1.5|15|1.6|u|
+ELAN|Elanders|S|transport|3|80|14|0.6|7|3.5|u|A10/B1@0.05
+NCAB|NCAB Group|M|it|10|55|3.8|0.4|0.8|0.5|u|
+NOTE|NOTE|M|it|4|150|4|0.4|0.6|1.5|u|
+ENGCON|engcon|M|verkstad|13|85|2|0.35|0|1.6|u|A10/B1@0.2
+RATO|Ratos|M|investmentbolag|12|37|30|1.6|8|1.3|u|A1/B0.1@0.25
+BURE|Bure Equity|M|investmentbolag|25|330|1|0.5|-2|3|u|
+CRED|Creades|M|investmentbolag|9|70|0.5|0.4|0|2|u|A10/B1@0.05
+SVOL|Svolder|S|investmentbolag|6|60|0.4|0.3|0|1.5|u|A10/B1@0.08
+LINC|Linc|S|investmentbolag|4|70|0.5|0.3|0|2|u|
+VOLO|Volati|M|investmentbolag|9|110|8|0.7|2.5|1|u|
+MMGR|Momentum Group|M|verkstad|9|170|3|0.3|0.8|1.6|u|
+STOR|Storskogen Group|M|investmentbolag|15|10|37|2.4|12|0.2|u|A10/B1@0.1
+COOR|Coor Service Management|M|transport|4|42|13|0.6|2|1.5|u|
+DUST|Dustin Group|S|it|2|2|20|0.2|2|0|u|
+BMAX|Byggmax Group|S|detaljhandel|3|50|6|0.3|2|0.5|u|
+RUSTA|Rusta|M|detaljhandel|11|75|11|0.8|3|1.5|u|
+BOOZT|Boozt|M|detaljhandel|7|100|8.5|0.4|-0.5|0|u|
+LIME|Lime Technologies|S|it|4|320|0.8|0.15|0.2|2.3|u|
+VIT|Vitec Software Group|L|it|18|480|3.6|0.8|1.5|3|u|A10/B1@0.03
+ANOD|Addnode Group|M|it|13|95|7.5|0.6|0.8|1.1|u|A10/B1@0.03
+KNOW|Knowit|S|it|3.5|130|6.5|0.25|0.8|2|u|
+TOBII|Tobii|S|it|1|5|0.9|-0.2|0.2|0|u|
+SEYE|Smart Eye|S|it|2|50|0.4|-0.2|0|0|u|
+HANZA|Hanza|S|verkstad|3.5|80|6.5|0.4|1|1|u|
+BEIA|Beijer Alma|M|verkstad|12|200|7.5|1.1|2|4|u|A10/B1@0.1
+CLA|Cloetta|M|livsmedel|8|30|8.5|0.9|2.5|1.1|u|A10/B1@0.03
+AAK|AAK|L|livsmedel|70|270|45|5|6|3.2|u|
+SCST|Scandi Standard|M|livsmedel|6|90|13|0.6|2.5|2.2|u|
+DUNI|Duni Group|S|konsument|4.5|95|7.5|0.5|1.5|3|u|
+KAMBI|Kambi Group|M|spel|3|120|2|0.25|-0.5|0|u|
+BETS|Betsson|L|spel|22|150|12|3|-2|7.6|u|A10/B1@0.04
+BETCO|Better Collective|M|spel|6|100|3.8|0.6|2|0|u|
+CAT|Catella|S|fastighet|2.5|28|1.2|0.1|0.5|0.5|u|A10/B1@0.03
+SVED|Svedbergs Group|S|bygg|2|40|2.3|0.25|0.5|1.5|u|
+HTRO|Hexatronic Group|M|telekom|6|30|7.5|0.5|2|0|u|
+XVIVO|XVIVO Perfusion|M|medtech|10|330|0.8|0.15|-0.5|0|u|
+CEVI|CellaVision|M|medtech|4.5|190|0.8|0.2|-0.3|2|u|
+BACTI|Bactiguard Holding|S|medtech|1.5|45|0.25|0.01|0.3|0|f|
+MIPS|MIPS|M|konsument|10|380|0.6|0.15|-0.4|2|u|
+SYNSAM|Synsam|M|detaljhandel|8|50|6.5|0.8|3|1.5|u|
+OEM|OEM International|M|verkstad|13|95|5.3|0.7|-0.3|2.3|u|A10/B1@0.1
+NMAN|Nederman Holding|M|verkstad|6|170|6.2|0.6|1.5|2.6|u|
+EPEN|Ependion|S|it|3|100|2.5|0.25|0.5|0.9|u|
+ORRON|Orrön Energy|S|energi|2|7|0.1|-0.1|0|0|u|
+CIBUS|Cibus Nordic Real Estate|M|fastighet|11|180|1.9|1.4|12|7|u|
+STEF|Stendörren Fastigheter|S|fastighet|6|190|0.9|0.6|7|0|u|A10/B1@0.05
+NP3|NP3 Fastigheter|M|fastighet|15|260|2|1.4|12|7|u|
+LOGI|Logistea|S|fastighet|6|15|0.9|0.6|8|0|u|A10/B1@0.05
+FPAR|FastPartner|M|fastighet|12|60|2.3|1.4|17|1|u|
+SCAND|Scandic Hotels Group|M|konsument|13|65|22|2.5|25|1.5|u|
+BONE|Bonesupport Holding|L|medtech|20|300|0.9|0.2|-0.2|0|u|
+SECARE|Swedencare|M|halsovard|7|45|2.6|0.3|1.5|0.2|u|
+MILDEF|MilDef Group|M|forsvar|6|140|1.6|0.15|0.5|0.5|u|
+IVSO|Invisio|L|forsvar|15|330|1.7|0.4|-0.3|0.8|u|
+VICO|Vicore Pharma|S|lakemedel|1.5|8|||||f|
+ONCO|Oncopeptides|S|lakemedel|0.6|3|||||f|
+XBRANE|Xbrane Biopharma|S|lakemedel|0.5|2|||||f|
+CTT|CTT Systems|S|verkstad|3|240|0.35|0.12|0|9|u|
+FPIP|Formpipe Software|S|it|1.5|28|0.6|0.07|0|0.6|u|
+ORTI|Ortivus|S|medtech|0.3|6|||||f|
+EG7|Enad Global 7|S|spel|1.5|17|1.8|0.05|0.3|0|u|
+CINT|Cint Group|M|it|2.5|12|2|0.05|0.3|0|u|
+GARO|Garo|S|energi|1.5|30|1.3|0.02|0.3|0|u|
+PIERCE|Pierce Group|S|detaljhandel|1|13|1.8|0.05|0.2|0|u|
+VIVA|Viva Wine Group|S|livsmedel|3.5|38|3.3|0.25|1|1|u|
+SINT|SinterCast|S|verkstad|0.8|110|0.15|0.05|0|5|u|
+EWRK|Ework Group|S|it|2|120|5.5|0.15|0.2|6|u|
+ENEA|Enea|S|it|1.5|70|0.9|0.15|0.6|0|u|
+MSAB|Micro Systemation|S|it|1|55|0.5|0.08|0|1.5|u|
+FING|Fingerprint Cards|S|it|0.3|0.05|||||f|
+PREC|Precise Biometrics|S|it|0.2|2|||||f|
+MSON|Midsona|S|livsmedel|1|7|3.5|0.05|1|0|u|A10/B1@0.03
+BIOG|BioGaia|M|halsovard|11|110|1.4|0.4|-1|2.5|u|A10/B1@0.03
+MVIR|Medivir|S|lakemedel|0.2|1.5|||||f|A1/B0.1@0.02
+ACTI|Active Biotech|S|lakemedel|0.2|0.08|||||f|
+CANTA|Cantargia|S|lakemedel|0.5|2.5|||||f|
+IMMNOV|Immunovia|S|halsovard|0.1|0.3|||||f|
+ATORX|Alligator Bioscience|S|lakemedel|0.2|0.3|||||f|
+ISOFOL|Isofol Medical|S|lakemedel|0.5|3|||||f|
+BICO|BICO Group|S|medtech|1.5|25|2|-0.2|1.5|0|u|
+CORE|Corline Biomedical|FN|medtech|0.5|10|||||f|
+FREEM|Freemelt Holding|FN|verkstad|0.3|2|||||f|
+KEBNI|Kebni|FN|forsvar|0.2|1|||||f|
+STAR|Starbreeze|FN|spel|0.5|0.3|||||f|A10/B1@0.03
+MAGI|MAG Interactive|FN|spel|0.3|11|||||f|
+RAKE|Raketech Group|FN|spel|0.3|7|||||f|
+ACAST|Acast|FN|media|3.5|20|1.8|-0.05|-0.5|0|u|
+YUBICO|Yubico|FN|it|10|115|2.4|0.3|-0.5|0|u|
+LYKO|Lyko Group|FN|detaljhandel|2|130|4.5|0.15|0.5|0|u|A10/B1@0.1
+FREETR|Freetrailer Group|FN|transport|0.6|40|||||f|
+BUSER|Bambuser|FN|it|0.3|1.5|||||f|
+CLIME|Climeon|FN|energi|0.1|0.2|||||f|A10/B1@0.02
+ZICC|Ziccum|FN|lakemedel|0.1|0.5|||||f|
+MNTC|Mentice|FN|medtech|0.6|25|||||f|
+SPAGO|Spago Nanomedical|FN|lakemedel|0.1|0.3|||||f|
+NICA|Nanologica|FN|lakemedel|0.1|1|||||f|
+LIPUM|Lipum|FN|lakemedel|0.3|3|||||f|
+KAN|Kancera|FN|lakemedel|0.2|2|||||f|
+PLEJD|Plejd|FN|it|3|300|||||f|
+ZAPLOX|Zaplox|FN|it|0.1|3|||||f|
+POLYG|Polygiene Group|FN|konsument|0.4|10|||||f|
+FERRO|Ferroamp|FN|energi|0.2|5|||||f|
+ABSO|Absolent Air Care Group|FN|verkstad|2|180|||||f|
+NORB|Nordisk Bergteknik|FN|bygg|0.5|8|||||f|A10/B1@0.05
+AVEN|Avensia|FN|it|0.5|14|||||f|
+PRO|Promimic|FN|medtech|0.3|15|||||f|
+SIVE|Sivers Semiconductors|FN|it|1.5|6|||||f|
+DMYD|Diamyd Medical|FN|lakemedel|2|15|||||f|A10/B1@0.03

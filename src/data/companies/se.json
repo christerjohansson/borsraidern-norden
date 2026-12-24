@@ -1,0 +1,5641 @@
+[
+ {
+  "id": "se-atco",
+  "name": "Atlas Copco",
+  "ticker": "ATCO",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 3248484848,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 1600000000,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 800000000000,
+  "revenue": 175000000000,
+  "ebit": 38000000000,
+  "netDebt": 10000000000,
+  "dividendPerShare": 3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-inve",
+  "name": "Investor",
+  "ticker": "INVE",
+  "country": "SE",
+  "list": "Large",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 1266666667,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 1900000000,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 950000000000,
+  "revenue": 60000000000,
+  "ebit": 45000000000,
+  "netDebt": 80000000000,
+  "dividendPerShare": 5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-eric",
+  "name": "Ericsson",
+  "ticker": "ERIC",
+  "country": "SE",
+  "list": "Large",
+  "sector": "telekom",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 263414634,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 3029268293,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 270000000000,
+  "revenue": 240000000000,
+  "ebit": 25000000000,
+  "netDebt": -30000000000,
+  "dividendPerShare": 2.85,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-volv",
+  "name": "AB Volvo",
+  "ticker": "VOLV",
+  "country": "SE",
+  "list": "Large",
+  "sector": "fordon",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 463157895,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 1642105263,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 600000000000,
+  "revenue": 520000000000,
+  "ebit": 60000000000,
+  "netDebt": 20000000000,
+  "dividendPerShare": 18,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-eqt",
+  "name": "EQT",
+  "ticker": "EQT",
+  "country": "SE",
+  "list": "Large",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1166666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 350000000000,
+  "revenue": 26000000000,
+  "ebit": 13000000000,
+  "netDebt": 10000000000,
+  "dividendPerShare": 4.3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-hexa",
+  "name": "Hexagon",
+  "ticker": "HEXA",
+  "country": "SE",
+  "list": "Large",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 133333333,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 2533333334,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 280000000000,
+  "revenue": 60000000000,
+  "ebit": 17000000000,
+  "netDebt": 40000000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-seb",
+  "name": "SEB",
+  "ticker": "SEB",
+  "country": "SE",
+  "list": "Large",
+  "sector": "bank",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 2047777778,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 63333333,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 380000000000,
+  "revenue": 85000000000,
+  "ebit": 50000000000,
+  "netDebt": 0,
+  "dividendPerShare": 11.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-shb",
+  "name": "Handelsbanken",
+  "ticker": "SHB",
+  "country": "SE",
+  "list": "Large",
+  "sector": "bank",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 1960000000,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 40000000,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 240000000000,
+  "revenue": 65000000000,
+  "ebit": 37000000000,
+  "netDebt": 0,
+  "dividendPerShare": 10,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-swed",
+  "name": "Swedbank",
+  "ticker": "SWED",
+  "country": "SE",
+  "list": "Large",
+  "sector": "bank",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1153846154,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 300000000000,
+  "revenue": 80000000000,
+  "ebit": 45000000000,
+  "netDebt": 0,
+  "dividendPerShare": 18,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-hm",
+  "name": "H&M",
+  "ticker": "HM",
+  "country": "SE",
+  "list": "Large",
+  "sector": "detaljhandel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 190344828,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 1395862069,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 230000000000,
+  "revenue": 235000000000,
+  "ebit": 17000000000,
+  "netDebt": 25000000000,
+  "dividendPerShare": 6.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-sand",
+  "name": "Sandvik",
+  "ticker": "SAND",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1276595745,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 300000000000,
+  "revenue": 120000000000,
+  "ebit": 22000000000,
+  "netDebt": 30000000000,
+  "dividendPerShare": 6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-assa",
+  "name": "Assa Abloy",
+  "ticker": "ASSA",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 55384615,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 1052307693,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 360000000000,
+  "revenue": 150000000000,
+  "ebit": 24000000000,
+  "netDebt": 50000000000,
+  "dividendPerShare": 5.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-epi",
+  "name": "Epiroc",
+  "ticker": "EPI",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 725581396,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 483720930,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 260000000000,
+  "revenue": 63000000000,
+  "ebit": 13000000000,
+  "netDebt": 10000000000,
+  "dividendPerShare": 3.8,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-essity",
+  "name": "Essity",
+  "ticker": "ESSITY",
+  "country": "SE",
+  "list": "Large",
+  "sector": "konsument",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 35087719,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 666666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000000,
+  "revenue": 145000000000,
+  "ebit": 20000000000,
+  "netDebt": 40000000000,
+  "dividendPerShare": 8,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-evo",
+  "name": "Evolution",
+  "ticker": "EVO",
+  "country": "SE",
+  "list": "Large",
+  "sector": "spel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 212500000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 170000000000,
+  "revenue": 25000000000,
+  "ebit": 16000000000,
+  "netDebt": -8000000000,
+  "dividendPerShare": 30,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-alfa",
+  "name": "Alfa Laval",
+  "ticker": "ALFA",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 413043478,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 190000000000,
+  "revenue": 65000000000,
+  "ebit": 10000000000,
+  "netDebt": 15000000000,
+  "dividendPerShare": 8,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-saab",
+  "name": "Saab",
+  "ticker": "SAAB",
+  "country": "SE",
+  "list": "Large",
+  "sector": "forsvar",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 16500000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 533500000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 220000000000,
+  "revenue": 64000000000,
+  "ebit": 5500000000,
+  "netDebt": 0,
+  "dividendPerShare": 2.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-telia",
+  "name": "Telia Company",
+  "ticker": "TELIA",
+  "country": "SE",
+  "list": "Large",
+  "sector": "telekom",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 3939393939,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 130000000000,
+  "revenue": 82000000000,
+  "ebit": 13000000000,
+  "netDebt": 90000000000,
+  "dividendPerShare": 2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-tel2",
+  "name": "Tele2",
+  "ticker": "TEL2",
+  "country": "SE",
+  "list": "Large",
+  "sector": "telekom",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 20357143,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 658214286,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 95000000000,
+  "revenue": 29000000000,
+  "ebit": 7000000000,
+  "netDebt": 30000000000,
+  "dividendPerShare": 6.8,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-ska",
+  "name": "Skanska",
+  "ticker": "SKA",
+  "country": "SE",
+  "list": "Large",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 20652174,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 392391304,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 95000000000,
+  "revenue": 175000000000,
+  "ebit": 7000000000,
+  "netDebt": -10000000000,
+  "dividendPerShare": 7.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-skf",
+  "name": "SKF",
+  "ticker": "SKF",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 27272727,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 427272728,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000000,
+  "revenue": 98000000000,
+  "ebit": 9000000000,
+  "netDebt": 15000000000,
+  "dividendPerShare": 7.75,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-bol",
+  "name": "Boliden",
+  "ticker": "BOL",
+  "country": "SE",
+  "list": "Large",
+  "sector": "ravaror",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 294117647,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000000,
+  "revenue": 85000000000,
+  "ebit": 12000000000,
+  "netDebt": 20000000000,
+  "dividendPerShare": 7.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-sca",
+  "name": "SCA",
+  "ticker": "SCA",
+  "country": "SE",
+  "list": "Large",
+  "sector": "skog",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 42500000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 665833333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 85000000000,
+  "revenue": 19000000000,
+  "ebit": 5000000000,
+  "netDebt": 20000000000,
+  "dividendPerShare": 2.75,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-holm",
+  "name": "Holmen",
+  "ticker": "HOLM",
+  "country": "SE",
+  "list": "Large",
+  "sector": "skog",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 43076923,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 110769231,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 60000000000,
+  "revenue": 22000000000,
+  "ebit": 5000000000,
+  "netDebt": 5000000000,
+  "dividendPerShare": 8.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-ssab",
+  "name": "SSAB",
+  "ticker": "SSAB",
+  "country": "SE",
+  "list": "Large",
+  "sector": "ravaror",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 270000000,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 730000000,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 60000000000,
+  "revenue": 105000000000,
+  "ebit": 9000000000,
+  "netDebt": -15000000000,
+  "dividendPerShare": 2.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-indu",
+  "name": "Industrivärden",
+  "ticker": "INDU",
+  "country": "SE",
+  "list": "Large",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 259459459,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 172972973,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 160000000000,
+  "revenue": 10000000000,
+  "ebit": 9000000000,
+  "netDebt": 8000000000,
+  "dividendPerShare": 8,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-kinv",
+  "name": "Kinnevik",
+  "ticker": "KINV",
+  "country": "SE",
+  "list": "Large",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 34285714,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 251428572,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 20000000000,
+  "revenue": 2000000000,
+  "ebit": 1000000000,
+  "netDebt": -5000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-lato",
+  "name": "Investment AB Latour",
+  "ticker": "LATO",
+  "country": "SE",
+  "list": "Large",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 44800000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 595200000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 160000000000,
+  "revenue": 25000000000,
+  "ebit": 4000000000,
+  "netDebt": 15000000000,
+  "dividendPerShare": 4.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-lund",
+  "name": "L E Lundbergföretagen",
+  "ticker": "LUND",
+  "country": "SE",
+  "list": "Large",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 42500000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 207500000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 130000000000,
+  "revenue": 3000000000,
+  "ebit": 2500000000,
+  "netDebt": 5000000000,
+  "dividendPerShare": 6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-nibe",
+  "name": "NIBE Industrier",
+  "ticker": "NIBE",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 121428571,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 1902380953,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 85000000000,
+  "revenue": 40000000000,
+  "ebit": 2000000000,
+  "netDebt": 18000000000,
+  "dividendPerShare": 0.3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-secu",
+  "name": "Securitas",
+  "ticker": "SECU",
+  "country": "SE",
+  "list": "Large",
+  "sector": "transport",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 17307692,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 559615385,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 75000000000,
+  "revenue": 160000000000,
+  "ebit": 11000000000,
+  "netDebt": 35000000000,
+  "dividendPerShare": 4.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-elux",
+  "name": "Electrolux",
+  "ticker": "ELUX",
+  "country": "SE",
+  "list": "Large",
+  "sector": "konsument",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 8307692,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 268615385,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 18000000000,
+  "revenue": 135000000000,
+  "ebit": 1000000000,
+  "netDebt": 25000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-husq",
+  "name": "Husqvarna",
+  "ticker": "HUSQ",
+  "country": "SE",
+  "list": "Large",
+  "sector": "konsument",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 95200000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 464800000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 28000000000,
+  "revenue": 50000000000,
+  "ebit": 3000000000,
+  "netDebt": 18000000000,
+  "dividendPerShare": 1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-geti",
+  "name": "Getinge",
+  "ticker": "GETI",
+  "country": "SE",
+  "list": "Large",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 19250000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 255750000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 55000000000,
+  "revenue": 34000000000,
+  "ebit": 4000000000,
+  "netDebt": 15000000000,
+  "dividendPerShare": 4.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-ekta",
+  "name": "Elekta",
+  "ticker": "EKTA",
+  "country": "SE",
+  "list": "Large",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 15438596,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 370526316,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 22000000000,
+  "revenue": 18000000000,
+  "ebit": 1800000000,
+  "netDebt": 6000000000,
+  "dividendPerShare": 2.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-sobi",
+  "name": "Swedish Orphan Biovitrum",
+  "ticker": "SOBI",
+  "country": "SE",
+  "list": "Large",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 344827586,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000000,
+  "revenue": 26000000000,
+  "ebit": 7000000000,
+  "netDebt": 18000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-lifco",
+  "name": "Lifco",
+  "ticker": "LIFCO",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 18064516,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 433548387,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 140000000000,
+  "revenue": 26000000000,
+  "ebit": 5500000000,
+  "netDebt": 10000000000,
+  "dividendPerShare": 2.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-indt",
+  "name": "Indutrade",
+  "ticker": "INDT",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 365384615,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 95000000000,
+  "revenue": 32000000000,
+  "ebit": 4000000000,
+  "netDebt": 9000000000,
+  "dividendPerShare": 3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-addt",
+  "name": "Addtech",
+  "ticker": "ADDT",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 19193548,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 255000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 85000000000,
+  "revenue": 21000000000,
+  "ebit": 3000000000,
+  "netDebt": 4000000000,
+  "dividendPerShare": 2.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-beij",
+  "name": "Beijer Ref",
+  "ticker": "BEIJ",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 35000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 465000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 75000000000,
+  "revenue": 37000000000,
+  "ebit": 3400000000,
+  "netDebt": 10000000000,
+  "dividendPerShare": 1.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-trel",
+  "name": "Trelleborg",
+  "ticker": "TREL",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 28500000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 209000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 95000000000,
+  "revenue": 35000000000,
+  "ebit": 6000000000,
+  "netDebt": 10000000000,
+  "dividendPerShare": 7,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-hpol",
+  "name": "Hexpol",
+  "ticker": "HPOL",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 13894737,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 333473684,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 33000000000,
+  "revenue": 20000000000,
+  "ebit": 3400000000,
+  "netDebt": 4000000000,
+  "dividendPerShare": 4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-cast",
+  "name": "Castellum",
+  "ticker": "CAST",
+  "country": "SE",
+  "list": "Large",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 500000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 60000000000,
+  "revenue": 10000000000,
+  "ebit": 6500000000,
+  "netDebt": 85000000000,
+  "dividendPerShare": 1.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-fabg",
+  "name": "Fabege",
+  "ticker": "FABG",
+  "country": "SE",
+  "list": "Large",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 329411765,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 28000000000,
+  "revenue": 3500000000,
+  "ebit": 2400000000,
+  "netDebt": 40000000000,
+  "dividendPerShare": 1.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-bald",
+  "name": "Fastighets AB Balder",
+  "ticker": "BALD",
+  "country": "SE",
+  "list": "Large",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 116438356,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 1047945206,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 85000000000,
+  "revenue": 13000000000,
+  "ebit": 7500000000,
+  "netDebt": 130000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-saga",
+  "name": "Sagax",
+  "ticker": "SAGA",
+  "country": "SE",
+  "list": "Large",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 21739130,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 413043479,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000000,
+  "revenue": 5000000000,
+  "ebit": 4000000000,
+  "netDebt": 50000000000,
+  "dividendPerShare": 3.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-wall",
+  "name": "Wallenstam",
+  "ticker": "WALL",
+  "country": "SE",
+  "list": "Large",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 102000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 578000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 34000000000,
+  "revenue": 3000000000,
+  "ebit": 1800000000,
+  "netDebt": 30000000000,
+  "dividendPerShare": 0.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-wihl",
+  "name": "Wihlborgs",
+  "ticker": "WIHL",
+  "country": "SE",
+  "list": "Large",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 304761905,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 32000000000,
+  "revenue": 4200000000,
+  "ebit": 3000000000,
+  "netDebt": 30000000000,
+  "dividendPerShare": 3.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-atrlj",
+  "name": "Atrium Ljungberg",
+  "ticker": "ATRLJ",
+  "country": "SE",
+  "list": "Large",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 3857143,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 124714286,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 27000000000,
+  "revenue": 3000000000,
+  "ebit": 1900000000,
+  "netDebt": 30000000000,
+  "dividendPerShare": 4.3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-hufv",
+  "name": "Hufvudstaden",
+  "ticker": "HUFV",
+  "country": "SE",
+  "list": "Large",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 2000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 198000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 25000000000,
+  "revenue": 3000000000,
+  "ebit": 1800000000,
+  "netDebt": 10000000000,
+  "dividendPerShare": 2.9,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-pndx",
+  "name": "Pandox",
+  "ticker": "PNDX",
+  "country": "SE",
+  "list": "Large",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 73684210,
+    "votesPerShare": 10,
+    "listed": false
+   },
+   {
+    "cls": "B",
+    "shares": 110526316,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 35000000000,
+  "revenue": 7000000000,
+  "ebit": 3000000000,
+  "netDebt": 25000000000,
+  "dividendPerShare": 4.7,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-nyf",
+  "name": "Nyfosa",
+  "ticker": "NYF",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 20000000000,
+  "revenue": 3800000000,
+  "ebit": 2400000000,
+  "netDebt": 25000000000,
+  "dividendPerShare": 1.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-cate",
+  "name": "Catena",
+  "ticker": "CATE",
+  "country": "SE",
+  "list": "Large",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 58333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 28000000000,
+  "revenue": 2200000000,
+  "ebit": 1600000000,
+  "netDebt": 15000000000,
+  "dividendPerShare": 9,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-plaz",
+  "name": "Platzer",
+  "ticker": "PLAZ",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 20400000,
+    "votesPerShare": 10,
+    "listed": false
+   },
+   {
+    "cls": "B",
+    "shares": 99600000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 1600000000,
+  "ebit": 1100000000,
+  "netDebt": 12000000000,
+  "dividendPerShare": 1.9,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-dios",
+  "name": "Diös Fastigheter",
+  "ticker": "DIOS",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 142857143,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 10000000000,
+  "revenue": 2400000000,
+  "ebit": 1600000000,
+  "netDebt": 16000000000,
+  "dividendPerShare": 1.8,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-corem",
+  "name": "Corem Property",
+  "ticker": "COREM",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 60000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 1140000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 6000000000,
+  "revenue": 3000000000,
+  "ebit": 2000000000,
+  "netDebt": 30000000000,
+  "dividendPerShare": 0.1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-sbb",
+  "name": "Samhällsbyggnadsbolaget i Norden",
+  "ticker": "SBB",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 270000000,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 1530000000,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 4000000000,
+  "ebit": 2500000000,
+  "netDebt": 40000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-jm",
+  "name": "JM",
+  "ticker": "JM",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 66666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 10000000000,
+  "revenue": 14000000000,
+  "ebit": 700000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-peab",
+  "name": "Peab",
+  "ticker": "PEAB",
+  "country": "SE",
+  "list": "Large",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 35200000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 258133333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 22000000000,
+  "revenue": 60000000000,
+  "ebit": 2500000000,
+  "netDebt": 6000000000,
+  "dividendPerShare": 3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-ncc",
+  "name": "NCC",
+  "ticker": "NCC",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 16105263,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 78631579,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 18000000000,
+  "revenue": 57000000000,
+  "ebit": 1700000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 7,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-bonav",
+  "name": "Bonava",
+  "ticker": "BONAV",
+  "country": "SE",
+  "list": "Small",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 30000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 270000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3000000000,
+  "revenue": 10000000000,
+  "ebit": 200000000,
+  "netDebt": 5000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-afry",
+  "name": "AFRY",
+  "ticker": "AFRY",
+  "country": "SE",
+  "list": "Large",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 3428571,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 110857143,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 20000000000,
+  "revenue": 28000000000,
+  "ebit": 2000000000,
+  "netDebt": 6000000000,
+  "dividendPerShare": 5.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-swec",
+  "name": "Sweco",
+  "ticker": "SWEC",
+  "country": "SE",
+  "list": "Large",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 11000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 355666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 55000000000,
+  "revenue": 30000000000,
+  "ebit": 2800000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 3.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-loomis",
+  "name": "Loomis",
+  "ticker": "LOOMIS",
+  "country": "SE",
+  "list": "Large",
+  "sector": "transport",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 69444444,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 25000000000,
+  "revenue": 30000000000,
+  "ebit": 3000000000,
+  "netDebt": 8000000000,
+  "dividendPerShare": 13,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-aza",
+  "name": "Avanza Bank",
+  "ticker": "AZA",
+  "country": "SE",
+  "list": "Large",
+  "sector": "bank",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 156250000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 50000000000,
+  "revenue": 5000000000,
+  "ebit": 3400000000,
+  "netDebt": 0,
+  "dividendPerShare": 12,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-save",
+  "name": "Nordnet",
+  "ticker": "SAVE",
+  "country": "SE",
+  "list": "Large",
+  "sector": "bank",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 250000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 60000000000,
+  "revenue": 6000000000,
+  "ebit": 4300000000,
+  "netDebt": 0,
+  "dividendPerShare": 9,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-intrum",
+  "name": "Intrum",
+  "ticker": "INTRUM",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "bank",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 125000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 5000000000,
+  "revenue": 18000000000,
+  "ebit": 5000000000,
+  "netDebt": 50000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-hofi",
+  "name": "Hoist Finance",
+  "ticker": "HOFI",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "bank",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 94736842,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 3800000000,
+  "ebit": 1400000000,
+  "netDebt": 20000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-norion",
+  "name": "Norion Bank",
+  "ticker": "NORION",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "bank",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 3500000000,
+  "ebit": 1200000000,
+  "netDebt": 0,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-axfo",
+  "name": "Axfood",
+  "ticker": "AXFO",
+  "country": "SE",
+  "list": "Large",
+  "sector": "livsmedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 211538462,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 55000000000,
+  "revenue": 87000000000,
+  "ebit": 3700000000,
+  "netDebt": 15000000000,
+  "dividendPerShare": 9.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-clas",
+  "name": "Clas Ohlson",
+  "ticker": "CLAS",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "detaljhandel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 5625000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 56875000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 15000000000,
+  "revenue": 11000000000,
+  "ebit": 1100000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 6.25,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-dom",
+  "name": "Dometic",
+  "ticker": "DOM",
+  "country": "SE",
+  "list": "Large",
+  "sector": "konsument",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 333333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 15000000000,
+  "revenue": 26000000000,
+  "ebit": 2200000000,
+  "netDebt": 12000000000,
+  "dividendPerShare": 0.9,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-thule",
+  "name": "Thule Group",
+  "ticker": "THULE",
+  "country": "SE",
+  "list": "Large",
+  "sector": "konsument",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 107142857,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 30000000000,
+  "revenue": 9500000000,
+  "ebit": 1600000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 8,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-bili",
+  "name": "Bilia",
+  "ticker": "BILI",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "detaljhandel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 91666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 11000000000,
+  "revenue": 40000000000,
+  "ebit": 1300000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-meko",
+  "name": "MEKO",
+  "ticker": "MEKO",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "detaljhandel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 54545455,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 6000000000,
+  "revenue": 18000000000,
+  "ebit": 900000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 5.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-embrac",
+  "name": "Embracer Group",
+  "ticker": "EMBRAC",
+  "country": "SE",
+  "list": "Large",
+  "sector": "spel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 11111111,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 211111111,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 20000000000,
+  "revenue": 15000000000,
+  "ebit": 1000000000,
+  "netDebt": 10000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-pdx",
+  "name": "Paradox Interactive",
+  "ticker": "PDX",
+  "country": "SE",
+  "list": "Large",
+  "sector": "spel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 104761905,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 22000000000,
+  "revenue": 2500000000,
+  "ebit": 800000000,
+  "netDebt": -1500000000,
+  "dividendPerShare": 2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-sf",
+  "name": "Stillfront Group",
+  "ticker": "SF",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "spel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 500000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3000000000,
+  "revenue": 6500000000,
+  "ebit": 1000000000,
+  "netDebt": 5000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-mtg",
+  "name": "Modern Times Group",
+  "ticker": "MTG",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "spel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 3714286,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 120095238,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 13000000000,
+  "revenue": 6000000000,
+  "ebit": 1000000000,
+  "netDebt": 0,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-sinch",
+  "name": "Sinch",
+  "ticker": "SINCH",
+  "country": "SE",
+  "list": "Large",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 833333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 20000000000,
+  "revenue": 28000000000,
+  "ebit": 1200000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-true",
+  "name": "Truecaller",
+  "ticker": "TRUE",
+  "country": "SE",
+  "list": "Large",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 26666667,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 306666666,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 15000000000,
+  "revenue": 2000000000,
+  "ebit": 600000000,
+  "netDebt": -1500000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-lagr",
+  "name": "Lagercrantz Group",
+  "ticker": "LAGR",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 12857143,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 201428571,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 45000000000,
+  "revenue": 9000000000,
+  "ebit": 1400000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-vitr",
+  "name": "Vitrolife",
+  "ticker": "VITR",
+  "country": "SE",
+  "list": "Large",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 133333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 18000000000,
+  "revenue": 3600000000,
+  "ebit": 1000000000,
+  "netDebt": 1500000000,
+  "dividendPerShare": 1.1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-bioa",
+  "name": "BioArctic",
+  "ticker": "BIOA",
+  "country": "SE",
+  "list": "Large",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 13636364,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 77272727,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 20000000000,
+  "revenue": 800000000,
+  "ebit": -100000000,
+  "netDebt": -1000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-camx",
+  "name": "Camurus",
+  "ticker": "CAMX",
+  "country": "SE",
+  "list": "Large",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 57377049,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 35000000000,
+  "revenue": 2200000000,
+  "ebit": 900000000,
+  "netDebt": -2000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-hnsa",
+  "name": "Hansa Biopharma",
+  "ticker": "HNSA",
+  "country": "SE",
+  "list": "Small",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 75000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3000000000,
+  "revenue": 200000000,
+  "ebit": -800000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-orx",
+  "name": "Orexo",
+  "ticker": "ORX",
+  "country": "SE",
+  "list": "Small",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 35294118,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 600000000,
+  "revenue": 600000000,
+  "ebit": -50000000,
+  "netDebt": 300000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-alif",
+  "name": "AddLife",
+  "ticker": "ALIF",
+  "country": "SE",
+  "list": "Large",
+  "sector": "halsovard",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 4888889,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 117333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 22000000000,
+  "revenue": 10500000000,
+  "ebit": 900000000,
+  "netDebt": 4000000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-arjo",
+  "name": "Arjo",
+  "ticker": "ARJO",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 18000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 239142857,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 11000000000,
+  "ebit": 1000000000,
+  "netDebt": 4000000000,
+  "dividendPerShare": 1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-biot",
+  "name": "Biotage",
+  "ticker": "BIOT",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 74074074,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 10000000000,
+  "revenue": 2000000000,
+  "ebit": 250000000,
+  "netDebt": 0,
+  "dividendPerShare": 1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-sect",
+  "name": "Sectra",
+  "ticker": "SECT",
+  "country": "SE",
+  "list": "Large",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 15714286,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 180714285,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 55000000000,
+  "revenue": 3200000000,
+  "ebit": 600000000,
+  "netDebt": -1500000000,
+  "dividendPerShare": 0.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-mycr",
+  "name": "Mycronic",
+  "ticker": "MYCR",
+  "country": "SE",
+  "list": "Large",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 100000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 40000000000,
+  "revenue": 7000000000,
+  "ebit": 2000000000,
+  "netDebt": -3000000000,
+  "dividendPerShare": 3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-nola",
+  "name": "Nolato",
+  "ticker": "NOLA",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 24545455,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 248181818,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 15000000000,
+  "revenue": 9500000000,
+  "ebit": 900000000,
+  "netDebt": 500000000,
+  "dividendPerShare": 1.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-mtrs",
+  "name": "Munters Group",
+  "ticker": "MTRS",
+  "country": "SE",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 185185185,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 25000000000,
+  "revenue": 15000000000,
+  "ebit": 1700000000,
+  "netDebt": 6000000000,
+  "dividendPerShare": 0.9,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-sdip",
+  "name": "Sdiptech",
+  "ticker": "SDIP",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 1842105,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 35000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 7000000000,
+  "revenue": 5500000000,
+  "ebit": 1000000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-instal",
+  "name": "Instalco",
+  "ticker": "INSTAL",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 250000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 7000000000,
+  "revenue": 14000000000,
+  "ebit": 800000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 0.3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-brav",
+  "name": "Bravida",
+  "ticker": "BRAV",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 18000000000,
+  "revenue": 30000000000,
+  "ebit": 1700000000,
+  "netDebt": 2500000000,
+  "dividendPerShare": 3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-volcar",
+  "name": "Volvo Car",
+  "ticker": "VOLCAR",
+  "country": "SE",
+  "list": "Large",
+  "sector": "fordon",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 2916666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 70000000000,
+  "revenue": 380000000000,
+  "ebit": 10000000000,
+  "netDebt": -30000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-allei",
+  "name": "Alleima",
+  "ticker": "ALLEI",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 250000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 20000000000,
+  "revenue": 20000000000,
+  "ebit": 1700000000,
+  "netDebt": 0,
+  "dividendPerShare": 2.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-berg",
+  "name": "Bergman & Beving",
+  "ticker": "BERG",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 2153846,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 24769231,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 7000000000,
+  "revenue": 5300000000,
+  "ebit": 600000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 1.8,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-grng",
+  "name": "Gränges",
+  "ticker": "GRNG",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "ravaror",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 107692308,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 14000000000,
+  "revenue": 23000000000,
+  "ebit": 1700000000,
+  "netDebt": 4000000000,
+  "dividendPerShare": 4.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-bill",
+  "name": "Billerud",
+  "ticker": "BILL",
+  "country": "SE",
+  "list": "Large",
+  "sector": "skog",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 244444444,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 22000000000,
+  "revenue": 40000000000,
+  "ebit": 1500000000,
+  "netDebt": 8000000000,
+  "dividendPerShare": 2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-hem",
+  "name": "Hemnet Group",
+  "ticker": "HEM",
+  "country": "SE",
+  "list": "Large",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 100000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 25000000000,
+  "revenue": 1600000000,
+  "ebit": 600000000,
+  "netDebt": 300000000,
+  "dividendPerShare": 0.75,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-epro",
+  "name": "Electrolux Professional",
+  "ticker": "EPRO",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 14285714,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 271428572,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 18000000000,
+  "revenue": 12500000000,
+  "ebit": 1300000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-foi",
+  "name": "Fenix Outdoor International",
+  "ticker": "FOI",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "konsument",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 5090909,
+    "votesPerShare": 10,
+    "listed": false
+   },
+   {
+    "cls": "B",
+    "shares": 7636364,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 7000000000,
+  "revenue": 6500000000,
+  "ebit": 500000000,
+  "netDebt": 0,
+  "dividendPerShare": 15,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-inwi",
+  "name": "Inwido",
+  "ticker": "INWI",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 57894737,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 11000000000,
+  "revenue": 9000000000,
+  "ebit": 900000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 3.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-troax",
+  "name": "Troax Group",
+  "ticker": "TROAX",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 58823529,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 10000000000,
+  "revenue": 3000000000,
+  "ebit": 500000000,
+  "netDebt": 500000000,
+  "dividendPerShare": 3.7,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-sysr",
+  "name": "Systemair",
+  "ticker": "SYSR",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 212500000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 17000000000,
+  "revenue": 12000000000,
+  "ebit": 1100000000,
+  "netDebt": 1500000000,
+  "dividendPerShare": 1.7,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-coic",
+  "name": "Concentric",
+  "ticker": "COIC",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "fordon",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 35000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 7000000000,
+  "revenue": 4000000000,
+  "ebit": 500000000,
+  "netDebt": 800000000,
+  "dividendPerShare": 2.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-bufab",
+  "name": "Bufab",
+  "ticker": "BUFAB",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 187500000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 15000000000,
+  "revenue": 8500000000,
+  "ebit": 1000000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-hms",
+  "name": "HMS Networks",
+  "ticker": "HMS",
+  "country": "SE",
+  "list": "Large",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 47368421,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 18000000000,
+  "revenue": 3000000000,
+  "ebit": 600000000,
+  "netDebt": 1500000000,
+  "dividendPerShare": 2.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-liab",
+  "name": "Lindab International",
+  "ticker": "LIAB",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 75000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 15000000000,
+  "revenue": 13000000000,
+  "ebit": 1200000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 5.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-mcov",
+  "name": "Medicover",
+  "ticker": "MCOV",
+  "country": "SE",
+  "list": "Large",
+  "sector": "halsovard",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 17500000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 128333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 35000000000,
+  "revenue": 22000000000,
+  "ebit": 800000000,
+  "netDebt": 7000000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-ambea",
+  "name": "Ambea",
+  "ticker": "AMBEA",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "halsovard",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 85714286,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 14000000000,
+  "ebit": 1200000000,
+  "netDebt": 5000000000,
+  "dividendPerShare": 2.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-att",
+  "name": "Attendo",
+  "ticker": "ATT",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "halsovard",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 145161290,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 22000000000,
+  "ebit": 1500000000,
+  "netDebt": 15000000000,
+  "dividendPerShare": 1.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-elan",
+  "name": "Elanders",
+  "ticker": "ELAN",
+  "country": "SE",
+  "list": "Small",
+  "sector": "transport",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 1875000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 35625000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3000000000,
+  "revenue": 14000000000,
+  "ebit": 600000000,
+  "netDebt": 7000000000,
+  "dividendPerShare": 3.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-ncab",
+  "name": "NCAB Group",
+  "ticker": "NCAB",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 181818182,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 10000000000,
+  "revenue": 3800000000,
+  "ebit": 400000000,
+  "netDebt": 800000000,
+  "dividendPerShare": 0.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-note",
+  "name": "NOTE",
+  "ticker": "NOTE",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 26666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 4000000000,
+  "revenue": 4000000000,
+  "ebit": 400000000,
+  "netDebt": 600000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-engcon",
+  "name": "engcon",
+  "ticker": "ENGCON",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 30588235,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 122352941,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 13000000000,
+  "revenue": 2000000000,
+  "ebit": 350000000,
+  "netDebt": 0,
+  "dividendPerShare": 1.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-rato",
+  "name": "Ratos",
+  "ticker": "RATO",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 81081081,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 243243243,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 12000000000,
+  "revenue": 30000000000,
+  "ebit": 1600000000,
+  "netDebt": 8000000000,
+  "dividendPerShare": 1.3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-bure",
+  "name": "Bure Equity",
+  "ticker": "BURE",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 75757576,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 25000000000,
+  "revenue": 1000000000,
+  "ebit": 500000000,
+  "netDebt": -2000000000,
+  "dividendPerShare": 3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-cred",
+  "name": "Creades",
+  "ticker": "CRED",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 6428571,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 122142858,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 500000000,
+  "ebit": 400000000,
+  "netDebt": 0,
+  "dividendPerShare": 2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-svol",
+  "name": "Svolder",
+  "ticker": "SVOL",
+  "country": "SE",
+  "list": "Small",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 8000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 92000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 6000000000,
+  "revenue": 400000000,
+  "ebit": 300000000,
+  "netDebt": 0,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-linc",
+  "name": "Linc",
+  "ticker": "LINC",
+  "country": "SE",
+  "list": "Small",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 57142857,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 4000000000,
+  "revenue": 500000000,
+  "ebit": 300000000,
+  "netDebt": 0,
+  "dividendPerShare": 2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-volo",
+  "name": "Volati",
+  "ticker": "VOLO",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 81818182,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 8000000000,
+  "ebit": 700000000,
+  "netDebt": 2500000000,
+  "dividendPerShare": 1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-mmgr",
+  "name": "Momentum Group",
+  "ticker": "MMGR",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 52941176,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 3000000000,
+  "ebit": 300000000,
+  "netDebt": 800000000,
+  "dividendPerShare": 1.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-stor",
+  "name": "Storskogen Group",
+  "ticker": "STOR",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "investmentbolag",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 150000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 1350000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 15000000000,
+  "revenue": 37000000000,
+  "ebit": 2400000000,
+  "netDebt": 12000000000,
+  "dividendPerShare": 0.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-coor",
+  "name": "Coor Service Management",
+  "ticker": "COOR",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "transport",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 95238095,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 4000000000,
+  "revenue": 13000000000,
+  "ebit": 600000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-dust",
+  "name": "Dustin Group",
+  "ticker": "DUST",
+  "country": "SE",
+  "list": "Small",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1000000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2000000000,
+  "revenue": 20000000000,
+  "ebit": 200000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-bmax",
+  "name": "Byggmax Group",
+  "ticker": "BMAX",
+  "country": "SE",
+  "list": "Small",
+  "sector": "detaljhandel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 60000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3000000000,
+  "revenue": 6000000000,
+  "ebit": 300000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 0.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-rusta",
+  "name": "Rusta",
+  "ticker": "RUSTA",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "detaljhandel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 146666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 11000000000,
+  "revenue": 11000000000,
+  "ebit": 800000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-boozt",
+  "name": "Boozt",
+  "ticker": "BOOZT",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "detaljhandel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 70000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 7000000000,
+  "revenue": 8500000000,
+  "ebit": 400000000,
+  "netDebt": -500000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-lime",
+  "name": "Lime Technologies",
+  "ticker": "LIME",
+  "country": "SE",
+  "list": "Small",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 12500000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 4000000000,
+  "revenue": 800000000,
+  "ebit": 150000000,
+  "netDebt": 200000000,
+  "dividendPerShare": 2.3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-vit",
+  "name": "Vitec Software Group",
+  "ticker": "VIT",
+  "country": "SE",
+  "list": "Large",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 1125000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 36375000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 18000000000,
+  "revenue": 3600000000,
+  "ebit": 800000000,
+  "netDebt": 1500000000,
+  "dividendPerShare": 3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-anod",
+  "name": "Addnode Group",
+  "ticker": "ANOD",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 4105263,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 132736842,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 13000000000,
+  "revenue": 7500000000,
+  "ebit": 600000000,
+  "netDebt": 800000000,
+  "dividendPerShare": 1.1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-know",
+  "name": "Knowit",
+  "ticker": "KNOW",
+  "country": "SE",
+  "list": "Small",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 26923077,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3500000000,
+  "revenue": 6500000000,
+  "ebit": 250000000,
+  "netDebt": 800000000,
+  "dividendPerShare": 2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-tobii",
+  "name": "Tobii",
+  "ticker": "TOBII",
+  "country": "SE",
+  "list": "Small",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1000000000,
+  "revenue": 900000000,
+  "ebit": -200000000,
+  "netDebt": 200000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-seye",
+  "name": "Smart Eye",
+  "ticker": "SEYE",
+  "country": "SE",
+  "list": "Small",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 40000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2000000000,
+  "revenue": 400000000,
+  "ebit": -200000000,
+  "netDebt": 0,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-hanza",
+  "name": "Hanza",
+  "ticker": "HANZA",
+  "country": "SE",
+  "list": "Small",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 43750000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3500000000,
+  "revenue": 6500000000,
+  "ebit": 400000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-beia",
+  "name": "Beijer Alma",
+  "ticker": "BEIA",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 6000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 54000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 12000000000,
+  "revenue": 7500000000,
+  "ebit": 1100000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-cla",
+  "name": "Cloetta",
+  "ticker": "CLA",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "livsmedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 8000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 258666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 8000000000,
+  "revenue": 8500000000,
+  "ebit": 900000000,
+  "netDebt": 2500000000,
+  "dividendPerShare": 1.1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-aak",
+  "name": "AAK",
+  "ticker": "AAK",
+  "country": "SE",
+  "list": "Large",
+  "sector": "livsmedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 259259259,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 70000000000,
+  "revenue": 45000000000,
+  "ebit": 5000000000,
+  "netDebt": 6000000000,
+  "dividendPerShare": 3.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-scst",
+  "name": "Scandi Standard",
+  "ticker": "SCST",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "livsmedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 66666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 6000000000,
+  "revenue": 13000000000,
+  "ebit": 600000000,
+  "netDebt": 2500000000,
+  "dividendPerShare": 2.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-duni",
+  "name": "Duni Group",
+  "ticker": "DUNI",
+  "country": "SE",
+  "list": "Small",
+  "sector": "konsument",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 47368421,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 4500000000,
+  "revenue": 7500000000,
+  "ebit": 500000000,
+  "netDebt": 1500000000,
+  "dividendPerShare": 3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-kambi",
+  "name": "Kambi Group",
+  "ticker": "KAMBI",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "spel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 25000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3000000000,
+  "revenue": 2000000000,
+  "ebit": 250000000,
+  "netDebt": -500000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-bets",
+  "name": "Betsson",
+  "ticker": "BETS",
+  "country": "SE",
+  "list": "Large",
+  "sector": "spel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 5866667,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 140800000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 22000000000,
+  "revenue": 12000000000,
+  "ebit": 3000000000,
+  "netDebt": -2000000000,
+  "dividendPerShare": 7.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-betco",
+  "name": "Better Collective",
+  "ticker": "BETCO",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "spel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 60000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 6000000000,
+  "revenue": 3800000000,
+  "ebit": 600000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-cat",
+  "name": "Catella",
+  "ticker": "CAT",
+  "country": "SE",
+  "list": "Small",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 2678571,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 86607143,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2500000000,
+  "revenue": 1200000000,
+  "ebit": 100000000,
+  "netDebt": 500000000,
+  "dividendPerShare": 0.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-sved",
+  "name": "Svedbergs Group",
+  "ticker": "SVED",
+  "country": "SE",
+  "list": "Small",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 50000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2000000000,
+  "revenue": 2300000000,
+  "ebit": 250000000,
+  "netDebt": 500000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-htro",
+  "name": "Hexatronic Group",
+  "ticker": "HTRO",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "telekom",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 6000000000,
+  "revenue": 7500000000,
+  "ebit": 500000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-xvivo",
+  "name": "XVIVO Perfusion",
+  "ticker": "XVIVO",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 30303030,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 10000000000,
+  "revenue": 800000000,
+  "ebit": 150000000,
+  "netDebt": -500000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-cevi",
+  "name": "CellaVision",
+  "ticker": "CEVI",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 23684211,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 4500000000,
+  "revenue": 800000000,
+  "ebit": 200000000,
+  "netDebt": -300000000,
+  "dividendPerShare": 2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-bacti",
+  "name": "Bactiguard Holding",
+  "ticker": "BACTI",
+  "country": "SE",
+  "list": "Small",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 33333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1500000000,
+  "revenue": 250000000,
+  "ebit": 10000000,
+  "netDebt": 300000000,
+  "dividendPerShare": 0,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-mips",
+  "name": "MIPS",
+  "ticker": "MIPS",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "konsument",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 26315789,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 10000000000,
+  "revenue": 600000000,
+  "ebit": 150000000,
+  "netDebt": -400000000,
+  "dividendPerShare": 2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-synsam",
+  "name": "Synsam",
+  "ticker": "SYNSAM",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "detaljhandel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 160000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 8000000000,
+  "revenue": 6500000000,
+  "ebit": 800000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-oem",
+  "name": "OEM International",
+  "ticker": "OEM",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 13684211,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 123157894,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 13000000000,
+  "revenue": 5300000000,
+  "ebit": 700000000,
+  "netDebt": -300000000,
+  "dividendPerShare": 2.3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-nman",
+  "name": "Nederman Holding",
+  "ticker": "NMAN",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 35294118,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 6000000000,
+  "revenue": 6200000000,
+  "ebit": 600000000,
+  "netDebt": 1500000000,
+  "dividendPerShare": 2.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-epen",
+  "name": "Ependion",
+  "ticker": "EPEN",
+  "country": "SE",
+  "list": "Small",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 30000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3000000000,
+  "revenue": 2500000000,
+  "ebit": 250000000,
+  "netDebt": 500000000,
+  "dividendPerShare": 0.9,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-orron",
+  "name": "Orrön Energy",
+  "ticker": "ORRON",
+  "country": "SE",
+  "list": "Small",
+  "sector": "energi",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 285714286,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2000000000,
+  "revenue": 100000000,
+  "ebit": -100000000,
+  "netDebt": 0,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-cibus",
+  "name": "Cibus Nordic Real Estate",
+  "ticker": "CIBUS",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 61111111,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 11000000000,
+  "revenue": 1900000000,
+  "ebit": 1400000000,
+  "netDebt": 12000000000,
+  "dividendPerShare": 7,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-stef",
+  "name": "Stendörren Fastigheter",
+  "ticker": "STEF",
+  "country": "SE",
+  "list": "Small",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 1578947,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 30000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 6000000000,
+  "revenue": 900000000,
+  "ebit": 600000000,
+  "netDebt": 7000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-np3",
+  "name": "NP3 Fastigheter",
+  "ticker": "NP3",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 57692308,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 15000000000,
+  "revenue": 2000000000,
+  "ebit": 1400000000,
+  "netDebt": 12000000000,
+  "dividendPerShare": 7,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-logi",
+  "name": "Logistea",
+  "ticker": "LOGI",
+  "country": "SE",
+  "list": "Small",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 20000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 380000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 6000000000,
+  "revenue": 900000000,
+  "ebit": 600000000,
+  "netDebt": 8000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-fpar",
+  "name": "FastPartner",
+  "ticker": "FPAR",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "fastighet",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 12000000000,
+  "revenue": 2300000000,
+  "ebit": 1400000000,
+  "netDebt": 17000000000,
+  "dividendPerShare": 1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-scand",
+  "name": "Scandic Hotels Group",
+  "ticker": "SCAND",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "konsument",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 13000000000,
+  "revenue": 22000000000,
+  "ebit": 2500000000,
+  "netDebt": 25000000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-bone",
+  "name": "Bonesupport Holding",
+  "ticker": "BONE",
+  "country": "SE",
+  "list": "Large",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 66666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 20000000000,
+  "revenue": 900000000,
+  "ebit": 200000000,
+  "netDebt": -200000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-secare",
+  "name": "Swedencare",
+  "ticker": "SECARE",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "halsovard",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 155555556,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 7000000000,
+  "revenue": 2600000000,
+  "ebit": 300000000,
+  "netDebt": 1500000000,
+  "dividendPerShare": 0.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-mildef",
+  "name": "MilDef Group",
+  "ticker": "MILDEF",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "forsvar",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 42857143,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 6000000000,
+  "revenue": 1600000000,
+  "ebit": 150000000,
+  "netDebt": 500000000,
+  "dividendPerShare": 0.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-ivso",
+  "name": "Invisio",
+  "ticker": "IVSO",
+  "country": "SE",
+  "list": "Large",
+  "sector": "forsvar",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 45454545,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 15000000000,
+  "revenue": 1700000000,
+  "ebit": 400000000,
+  "netDebt": -300000000,
+  "dividendPerShare": 0.8,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-vico",
+  "name": "Vicore Pharma",
+  "ticker": "VICO",
+  "country": "SE",
+  "list": "Small",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 187500000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1500000000,
+  "revenue": 250000000,
+  "ebit": 75000000,
+  "netDebt": 224999999.99999997,
+  "dividendPerShare": 0.12,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-onco",
+  "name": "Oncopeptides",
+  "ticker": "ONCO",
+  "country": "SE",
+  "list": "Small",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 600000000,
+  "revenue": 100000000,
+  "ebit": 30000000,
+  "netDebt": 90000000,
+  "dividendPerShare": 0.05,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-xbrane",
+  "name": "Xbrane Biopharma",
+  "ticker": "XBRANE",
+  "country": "SE",
+  "list": "Small",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 250000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 500000000,
+  "revenue": 83333333.33333334,
+  "ebit": 25000000,
+  "netDebt": 75000000,
+  "dividendPerShare": 0.03,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-ctt",
+  "name": "CTT Systems",
+  "ticker": "CTT",
+  "country": "SE",
+  "list": "Small",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 12500000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3000000000,
+  "revenue": 350000000,
+  "ebit": 120000000,
+  "netDebt": 0,
+  "dividendPerShare": 9,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-fpip",
+  "name": "Formpipe Software",
+  "ticker": "FPIP",
+  "country": "SE",
+  "list": "Small",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 53571429,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1500000000,
+  "revenue": 600000000,
+  "ebit": 70000000,
+  "netDebt": 0,
+  "dividendPerShare": 0.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-orti",
+  "name": "Ortivus",
+  "ticker": "ORTI",
+  "country": "SE",
+  "list": "Small",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 50000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 300000000,
+  "revenue": 68181818.18181817,
+  "ebit": 13636363.636363635,
+  "netDebt": 45000000,
+  "dividendPerShare": 0.09,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-eg7",
+  "name": "Enad Global 7",
+  "ticker": "EG7",
+  "country": "SE",
+  "list": "Small",
+  "sector": "spel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 88235294,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1500000000,
+  "revenue": 1800000000,
+  "ebit": 50000000,
+  "netDebt": 300000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-cint",
+  "name": "Cint Group",
+  "ticker": "CINT",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 208333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2500000000,
+  "revenue": 2000000000,
+  "ebit": 50000000,
+  "netDebt": 300000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-garo",
+  "name": "Garo",
+  "ticker": "GARO",
+  "country": "SE",
+  "list": "Small",
+  "sector": "energi",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 50000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1500000000,
+  "revenue": 1300000000,
+  "ebit": 20000000,
+  "netDebt": 300000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-pierce",
+  "name": "Pierce Group",
+  "ticker": "PIERCE",
+  "country": "SE",
+  "list": "Small",
+  "sector": "detaljhandel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 76923077,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1000000000,
+  "revenue": 1800000000,
+  "ebit": 50000000,
+  "netDebt": 200000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-viva",
+  "name": "Viva Wine Group",
+  "ticker": "VIVA",
+  "country": "SE",
+  "list": "Small",
+  "sector": "livsmedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 92105263,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3500000000,
+  "revenue": 3300000000,
+  "ebit": 250000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-sint",
+  "name": "SinterCast",
+  "ticker": "SINT",
+  "country": "SE",
+  "list": "Small",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 7272727,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 800000000,
+  "revenue": 150000000,
+  "ebit": 50000000,
+  "netDebt": 0,
+  "dividendPerShare": 5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-ewrk",
+  "name": "Ework Group",
+  "ticker": "EWRK",
+  "country": "SE",
+  "list": "Small",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 16666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2000000000,
+  "revenue": 5500000000,
+  "ebit": 150000000,
+  "netDebt": 200000000,
+  "dividendPerShare": 6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-enea",
+  "name": "Enea",
+  "ticker": "ENEA",
+  "country": "SE",
+  "list": "Small",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 21428571,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1500000000,
+  "revenue": 900000000,
+  "ebit": 150000000,
+  "netDebt": 600000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-msab",
+  "name": "Micro Systemation",
+  "ticker": "MSAB",
+  "country": "SE",
+  "list": "Small",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 18181818,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1000000000,
+  "revenue": 500000000,
+  "ebit": 80000000,
+  "netDebt": 0,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-fing",
+  "name": "Fingerprint Cards",
+  "ticker": "FING",
+  "country": "SE",
+  "list": "Small",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 6000000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 300000000,
+  "revenue": 90909090.9090909,
+  "ebit": 13636363.636363635,
+  "netDebt": 45000000,
+  "dividendPerShare": 0,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-prec",
+  "name": "Precise Biometrics",
+  "ticker": "PREC",
+  "country": "SE",
+  "list": "Small",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 100000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000,
+  "revenue": 60606060.60606062,
+  "ebit": 9090909.090909092,
+  "netDebt": 30000000,
+  "dividendPerShare": 0.03,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-mson",
+  "name": "Midsona",
+  "ticker": "MSON",
+  "country": "SE",
+  "list": "Small",
+  "sector": "livsmedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 4285714,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 138571429,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1000000000,
+  "revenue": 3500000000,
+  "ebit": 50000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-biog",
+  "name": "BioGaia",
+  "ticker": "BIOG",
+  "country": "SE",
+  "list": "Mid",
+  "sector": "halsovard",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 3000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 97000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 11000000000,
+  "revenue": 1400000000,
+  "ebit": 400000000,
+  "netDebt": -1000000000,
+  "dividendPerShare": 2.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-mvir",
+  "name": "Medivir",
+  "ticker": "MVIR",
+  "country": "SE",
+  "list": "Small",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 2666667,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 130666666,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000,
+  "revenue": 33333333.333333332,
+  "ebit": 10000000,
+  "netDebt": 30000000,
+  "dividendPerShare": 0.02,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-acti",
+  "name": "Active Biotech",
+  "ticker": "ACTI",
+  "country": "SE",
+  "list": "Small",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 2500000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000,
+  "revenue": 33333333.333333332,
+  "ebit": 10000000,
+  "netDebt": 30000000,
+  "dividendPerShare": 0,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-canta",
+  "name": "Cantargia",
+  "ticker": "CANTA",
+  "country": "SE",
+  "list": "Small",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 500000000,
+  "revenue": 83333333.33333334,
+  "ebit": 25000000,
+  "netDebt": 75000000,
+  "dividendPerShare": 0.04,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-immnov",
+  "name": "Immunovia",
+  "ticker": "IMMNOV",
+  "country": "SE",
+  "list": "Small",
+  "sector": "halsovard",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 333333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000,
+  "revenue": 55555555.55555555,
+  "ebit": 5555555.555555556,
+  "netDebt": 15000000,
+  "dividendPerShare": 0.01,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-atorx",
+  "name": "Alligator Bioscience",
+  "ticker": "ATORX",
+  "country": "SE",
+  "list": "Small",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 666666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000,
+  "revenue": 33333333.333333332,
+  "ebit": 10000000,
+  "netDebt": 30000000,
+  "dividendPerShare": 0,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-isofol",
+  "name": "Isofol Medical",
+  "ticker": "ISOFOL",
+  "country": "SE",
+  "list": "Small",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 166666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 500000000,
+  "revenue": 83333333.33333334,
+  "ebit": 25000000,
+  "netDebt": 75000000,
+  "dividendPerShare": 0.05,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-bico",
+  "name": "BICO Group",
+  "ticker": "BICO",
+  "country": "SE",
+  "list": "Small",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 60000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1500000000,
+  "revenue": 2000000000,
+  "ebit": -200000000,
+  "netDebt": 1500000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-core",
+  "name": "Corline Biomedical",
+  "ticker": "CORE",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 50000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 500000000,
+  "revenue": 113636363.63636363,
+  "ebit": 22727272.727272727,
+  "netDebt": 75000000,
+  "dividendPerShare": 0.14,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-freem",
+  "name": "Freemelt Holding",
+  "ticker": "FREEM",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 150000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 300000000,
+  "revenue": 142857142.85714284,
+  "ebit": 20000000,
+  "netDebt": 45000000,
+  "dividendPerShare": 0.04,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-kebni",
+  "name": "Kebni",
+  "ticker": "KEBNI",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "forsvar",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000,
+  "revenue": 83333333.33333334,
+  "ebit": 10000000,
+  "netDebt": 30000000,
+  "dividendPerShare": 0.02,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-star",
+  "name": "Starbreeze",
+  "ticker": "STAR",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "spel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 50000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 1616666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 500000000,
+  "revenue": 125000000,
+  "ebit": 31250000,
+  "netDebt": 75000000,
+  "dividendPerShare": 0.01,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-magi",
+  "name": "MAG Interactive",
+  "ticker": "MAGI",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "spel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 27272727,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 300000000,
+  "revenue": 75000000,
+  "ebit": 18750000,
+  "netDebt": 45000000,
+  "dividendPerShare": 0.21,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-rake",
+  "name": "Raketech Group",
+  "ticker": "RAKE",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "spel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 42857143,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 300000000,
+  "revenue": 75000000,
+  "ebit": 18750000,
+  "netDebt": 45000000,
+  "dividendPerShare": 0.14,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-acast",
+  "name": "Acast",
+  "ticker": "ACAST",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "media",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 175000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3500000000,
+  "revenue": 1800000000,
+  "ebit": -50000000,
+  "netDebt": -500000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-yubico",
+  "name": "Yubico",
+  "ticker": "YUBICO",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 86956522,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 10000000000,
+  "revenue": 2400000000,
+  "ebit": 300000000,
+  "netDebt": -500000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-lyko",
+  "name": "Lyko Group",
+  "ticker": "LYKO",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "detaljhandel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 1538462,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 13846153,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2000000000,
+  "revenue": 4500000000,
+  "ebit": 150000000,
+  "netDebt": 500000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "se-freetr",
+  "name": "Freetrailer Group",
+  "ticker": "FREETR",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "transport",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 15000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 600000000,
+  "revenue": 681818181.8181818,
+  "ebit": 54545454.54545454,
+  "netDebt": 90000000,
+  "dividendPerShare": 1.13,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-buser",
+  "name": "Bambuser",
+  "ticker": "BUSER",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 300000000,
+  "revenue": 90909090.9090909,
+  "ebit": 13636363.636363635,
+  "netDebt": 45000000,
+  "dividendPerShare": 0.02,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-clime",
+  "name": "Climeon",
+  "ticker": "CLIME",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "energi",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 10000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 490000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000,
+  "revenue": 33333333.333333332,
+  "ebit": 8333333.333333333,
+  "netDebt": 15000000,
+  "dividendPerShare": 0.01,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-zicc",
+  "name": "Ziccum",
+  "ticker": "ZICC",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000,
+  "revenue": 16666666.666666666,
+  "ebit": 5000000,
+  "netDebt": 15000000,
+  "dividendPerShare": 0.01,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-mntc",
+  "name": "Mentice",
+  "ticker": "MNTC",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 24000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 600000000,
+  "revenue": 136363636.36363634,
+  "ebit": 27272727.27272727,
+  "netDebt": 90000000,
+  "dividendPerShare": 0.35,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-spago",
+  "name": "Spago Nanomedical",
+  "ticker": "SPAGO",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 333333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000,
+  "revenue": 16666666.666666666,
+  "ebit": 5000000,
+  "netDebt": 15000000,
+  "dividendPerShare": 0,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-nica",
+  "name": "Nanologica",
+  "ticker": "NICA",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 100000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000,
+  "revenue": 16666666.666666666,
+  "ebit": 5000000,
+  "netDebt": 15000000,
+  "dividendPerShare": 0.02,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-lipum",
+  "name": "Lipum",
+  "ticker": "LIPUM",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 100000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 300000000,
+  "revenue": 50000000,
+  "ebit": 15000000,
+  "netDebt": 45000000,
+  "dividendPerShare": 0.05,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-kan",
+  "name": "Kancera",
+  "ticker": "KAN",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 100000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000,
+  "revenue": 33333333.333333332,
+  "ebit": 10000000,
+  "netDebt": 30000000,
+  "dividendPerShare": 0.03,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-plejd",
+  "name": "Plejd",
+  "ticker": "PLEJD",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 10000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3000000000,
+  "revenue": 909090909.090909,
+  "ebit": 136363636.36363634,
+  "netDebt": 449999999.99999994,
+  "dividendPerShare": 4.25,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-zaplox",
+  "name": "Zaplox",
+  "ticker": "ZAPLOX",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 33333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000,
+  "revenue": 30303030.30303031,
+  "ebit": 4545454.545454546,
+  "netDebt": 15000000,
+  "dividendPerShare": 0.04,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-polyg",
+  "name": "Polygiene Group",
+  "ticker": "POLYG",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "konsument",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 40000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 400000000,
+  "revenue": 208333333.33333334,
+  "ebit": 25000000,
+  "netDebt": 60000000,
+  "dividendPerShare": 0.2,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-ferro",
+  "name": "Ferroamp",
+  "ticker": "FERRO",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "energi",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 40000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000,
+  "revenue": 66666666.666666664,
+  "ebit": 16666666.666666666,
+  "netDebt": 30000000,
+  "dividendPerShare": 0.13,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-abso",
+  "name": "Absolent Air Care Group",
+  "ticker": "ABSO",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "verkstad",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 11111111,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2000000000,
+  "revenue": 952380952.3809524,
+  "ebit": 133333333.33333333,
+  "netDebt": 300000000,
+  "dividendPerShare": 3.74,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-norb",
+  "name": "Nordisk Bergteknik",
+  "ticker": "NORB",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "bygg",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 3125000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 59375000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 500000000,
+  "revenue": 649350649.3506494,
+  "ebit": 45454545.45454545,
+  "netDebt": 75000000,
+  "dividendPerShare": 0.23,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-aven",
+  "name": "Avensia",
+  "ticker": "AVEN",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 35714286,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 500000000,
+  "revenue": 151515151.51515153,
+  "ebit": 22727272.727272727,
+  "netDebt": 75000000,
+  "dividendPerShare": 0.2,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-pro",
+  "name": "Promimic",
+  "ticker": "PRO",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "medtech",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 20000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 300000000,
+  "revenue": 68181818.18181817,
+  "ebit": 13636363.636363635,
+  "netDebt": 45000000,
+  "dividendPerShare": 0.21,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-sive",
+  "name": "Sivers Semiconductors",
+  "ticker": "SIVE",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "it",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 250000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1500000000,
+  "revenue": 454545454.5454545,
+  "ebit": 68181818.18181817,
+  "netDebt": 224999999.99999997,
+  "dividendPerShare": 0.09,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "se-dmyd",
+  "name": "Diamyd Medical",
+  "ticker": "DMYD",
+  "country": "SE",
+  "list": "FirstNorth",
+  "sector": "lakemedel",
+  "currency": "SEK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 4000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 129333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2000000000,
+  "revenue": 333333333.3333334,
+  "ebit": 100000000,
+  "netDebt": 300000000,
+  "dividendPerShare": 0.23,
+  "dataQuality": "fiktiv"
+ }
+]

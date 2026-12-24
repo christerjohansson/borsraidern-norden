@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "data": "node scripts/build-companies.mjs"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

@@ -1,0 +1,1413 @@
+[
+ {
+  "id": "dk-novo",
+  "name": "Novo Nordisk",
+  "ticker": "NOVO",
+  "country": "DK",
+  "list": "Large",
+  "sector": "lakemedel",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 1050000000,
+    "votesPerShare": 10,
+    "listed": false
+   },
+   {
+    "cls": "B",
+    "shares": 3325000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1400000000000,
+  "revenue": 300000000000,
+  "ebit": 130000000000,
+  "netDebt": 60000000000,
+  "dividendPerShare": 11.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-dsv",
+  "name": "DSV",
+  "ticker": "DSV",
+  "country": "DK",
+  "list": "Large",
+  "sector": "transport",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 233333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 350000000000,
+  "revenue": 170000000000,
+  "ebit": 14000000000,
+  "netDebt": 80000000000,
+  "dividendPerShare": 7,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-maersk",
+  "name": "A.P. Møller - Mærsk",
+  "ticker": "MAERSK",
+  "country": "DK",
+  "list": "Large",
+  "sector": "sjofart",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 7826087,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 7826087,
+    "votesPerShare": 0,
+    "listed": true
+   }
+  ],
+  "marketCap": 180000000000,
+  "revenue": 370000000000,
+  "ebit": 45000000000,
+  "netDebt": -50000000000,
+  "dividendPerShare": 1000,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-carl",
+  "name": "Carlsberg",
+  "ticker": "CARL",
+  "country": "DK",
+  "list": "Large",
+  "sector": "livsmedel",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 27500000,
+    "votesPerShare": 20,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 110000000,
+    "votesPerShare": 2,
+    "listed": true
+   }
+  ],
+  "marketCap": 110000000000,
+  "revenue": 75000000000,
+  "ebit": 12000000000,
+  "netDebt": 80000000000,
+  "dividendPerShare": 27,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-nsis",
+  "name": "Novonesis",
+  "ticker": "NSIS",
+  "country": "DK",
+  "list": "Large",
+  "sector": "lakemedel",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 46511628,
+    "votesPerShare": 10,
+    "listed": false
+   },
+   {
+    "cls": "B",
+    "shares": 418604651,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000000,
+  "revenue": 30000000000,
+  "ebit": 8000000000,
+  "netDebt": 20000000000,
+  "dividendPerShare": 6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-orsted",
+  "name": "Ørsted",
+  "ticker": "ORSTED",
+  "country": "DK",
+  "list": "Large",
+  "sector": "energi",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 833333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000000,
+  "revenue": 75000000000,
+  "ebit": 8000000000,
+  "netDebt": 80000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-vws",
+  "name": "Vestas Wind Systems",
+  "ticker": "VWS",
+  "country": "DK",
+  "list": "Large",
+  "sector": "energi",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1000000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 120000000000,
+  "revenue": 130000000000,
+  "ebit": 5000000000,
+  "netDebt": 5000000000,
+  "dividendPerShare": 0.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-colo",
+  "name": "Coloplast",
+  "ticker": "COLO",
+  "country": "DK",
+  "list": "Large",
+  "sector": "medtech",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 17777778,
+    "votesPerShare": 10,
+    "listed": false
+   },
+   {
+    "cls": "B",
+    "shares": 204444444,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 160000000000,
+  "revenue": 28000000000,
+  "ebit": 8000000000,
+  "netDebt": 20000000000,
+  "dividendPerShare": 22,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-gmab",
+  "name": "Genmab",
+  "ticker": "GMAB",
+  "country": "DK",
+  "list": "Large",
+  "sector": "lakemedel",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 66666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000000,
+  "revenue": 22000000000,
+  "ebit": 8000000000,
+  "netDebt": -20000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-danske",
+  "name": "Danske Bank",
+  "ticker": "DANSKE",
+  "country": "DK",
+  "list": "Large",
+  "sector": "bank",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 833333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000000,
+  "revenue": 55000000000,
+  "ebit": 30000000000,
+  "netDebt": 0,
+  "dividendPerShare": 14.9,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-pndora",
+  "name": "Pandora",
+  "ticker": "PNDORA",
+  "country": "DK",
+  "list": "Large",
+  "sector": "konsument",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 77272727,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 85000000000,
+  "revenue": 32000000000,
+  "ebit": 8000000000,
+  "netDebt": 10000000000,
+  "dividendPerShare": 20,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-tryg",
+  "name": "Tryg",
+  "ticker": "TRYG",
+  "country": "DK",
+  "list": "Large",
+  "sector": "forsakring",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 625000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000000,
+  "revenue": 40000000000,
+  "ebit": 7000000000,
+  "netDebt": 10000000000,
+  "dividendPerShare": 7.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-gn",
+  "name": "GN Store Nord",
+  "ticker": "GN",
+  "country": "DK",
+  "list": "Large",
+  "sector": "medtech",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 150000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 18000000000,
+  "revenue": 18000000000,
+  "ebit": 1300000000,
+  "netDebt": 9000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-demant",
+  "name": "Demant",
+  "ticker": "DEMANT",
+  "country": "DK",
+  "list": "Large",
+  "sector": "medtech",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 230769231,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 60000000000,
+  "revenue": 23000000000,
+  "ebit": 4000000000,
+  "netDebt": 12000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-ambu",
+  "name": "Ambu",
+  "ticker": "AMBU",
+  "country": "DK",
+  "list": "Large",
+  "sector": "medtech",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 26666667,
+    "votesPerShare": 4,
+    "listed": false
+   },
+   {
+    "cls": "B",
+    "shares": 240000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 28000000000,
+  "revenue": 6000000000,
+  "ebit": 800000000,
+  "netDebt": 0,
+  "dividendPerShare": 0.3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-iss",
+  "name": "ISS",
+  "ticker": "ISS",
+  "country": "DK",
+  "list": "Large",
+  "sector": "transport",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 177777778,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 32000000000,
+  "revenue": 80000000000,
+  "ebit": 4500000000,
+  "netDebt": 10000000000,
+  "dividendPerShare": 3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-fls",
+  "name": "FLSmidth",
+  "ticker": "FLS",
+  "country": "DK",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 57894737,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 22000000000,
+  "revenue": 20000000000,
+  "ebit": 2000000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-rock",
+  "name": "Rockwool",
+  "ticker": "ROCK",
+  "country": "DK",
+  "list": "Large",
+  "sector": "bygg",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 3300000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 18700000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 55000000000,
+  "revenue": 27000000000,
+  "ebit": 4500000000,
+  "netDebt": -3000000000,
+  "dividendPerShare": 40,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-zeal",
+  "name": "Zealand Pharma",
+  "ticker": "ZEAL",
+  "country": "DK",
+  "list": "Large",
+  "sector": "lakemedel",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 66666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 40000000000,
+  "revenue": 1000000000,
+  "ebit": -1000000000,
+  "netDebt": -10000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-bava",
+  "name": "Bavarian Nordic",
+  "ticker": "BAVA",
+  "country": "DK",
+  "list": "Large",
+  "sector": "lakemedel",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 75000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 15000000000,
+  "revenue": 6000000000,
+  "ebit": 1500000000,
+  "netDebt": 0,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-alk",
+  "name": "ALK-Abelló",
+  "ticker": "ALK",
+  "country": "DK",
+  "list": "Large",
+  "sector": "lakemedel",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 18823529,
+    "votesPerShare": 10,
+    "listed": false
+   },
+   {
+    "cls": "B",
+    "shares": 216470589,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 40000000000,
+  "revenue": 5500000000,
+  "ebit": 1000000000,
+  "netDebt": 500000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-rbrew",
+  "name": "Royal Unibrew",
+  "ticker": "RBREW",
+  "country": "DK",
+  "list": "Large",
+  "sector": "livsmedel",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 50000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 27000000000,
+  "revenue": 16000000000,
+  "ebit": 2200000000,
+  "netDebt": 6000000000,
+  "dividendPerShare": 15,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-netc",
+  "name": "Netcompany Group",
+  "ticker": "NETC",
+  "country": "DK",
+  "list": "Large",
+  "sector": "it",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 46428571,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 13000000000,
+  "revenue": 6500000000,
+  "ebit": 800000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-jysk",
+  "name": "Jyske Bank",
+  "ticker": "JYSK",
+  "country": "DK",
+  "list": "Large",
+  "sector": "bank",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 67307692,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 35000000000,
+  "revenue": 14000000000,
+  "ebit": 6000000000,
+  "netDebt": 0,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-sydb",
+  "name": "Sydbank",
+  "ticker": "SYDB",
+  "country": "DK",
+  "list": "Large",
+  "sector": "bank",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 55555556,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 25000000000,
+  "revenue": 8000000000,
+  "ebit": 4000000000,
+  "netDebt": 0,
+  "dividendPerShare": 35,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-nkt",
+  "name": "NKT",
+  "ticker": "NKT",
+  "country": "DK",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 54545455,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 30000000000,
+  "revenue": 25000000000,
+  "ebit": 2500000000,
+  "netDebt": -3000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-matas",
+  "name": "Matas",
+  "ticker": "MATAS",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "detaljhandel",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 41666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 5000000000,
+  "revenue": 7000000000,
+  "ebit": 600000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-stg",
+  "name": "Scandinavian Tobacco Group",
+  "ticker": "STG",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "konsument",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 94736842,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 9500000000,
+  "ebit": 1800000000,
+  "netDebt": 4000000000,
+  "dividendPerShare": 8.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-scho",
+  "name": "Schouw & Co",
+  "ticker": "SCHO",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "investmentbolag",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 25000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 13000000000,
+  "revenue": 33000000000,
+  "ebit": 1500000000,
+  "netDebt": 4000000000,
+  "dividendPerShare": 16,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-dfds",
+  "name": "DFDS",
+  "ticker": "DFDS",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "sjofart",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 58333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 7000000000,
+  "revenue": 30000000000,
+  "ebit": 1500000000,
+  "netDebt": 20000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-dnord",
+  "name": "Dampskibsselskabet Norden",
+  "ticker": "DNORD",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "sjofart",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 30434783,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 7000000000,
+  "revenue": 25000000000,
+  "ebit": 800000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-trmd",
+  "name": "Torm",
+  "ticker": "TRMD",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "sjofart",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 91928572,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 928571,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 13000000000,
+  "revenue": 12000000000,
+  "ebit": 5000000000,
+  "netDebt": 8000000000,
+  "dividendPerShare": 20,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-chemm",
+  "name": "ChemoMetec",
+  "ticker": "CHEMM",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "medtech",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 17307692,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 500000000,
+  "ebit": 200000000,
+  "netDebt": -300000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-rilba",
+  "name": "Ringkjøbing Landbobank",
+  "ticker": "RILBA",
+  "country": "DK",
+  "list": "Large",
+  "sector": "bank",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 26923077,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 35000000000,
+  "revenue": 4000000000,
+  "ebit": 3000000000,
+  "netDebt": 0,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-almb",
+  "name": "Alm. Brand",
+  "ticker": "ALMB",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "forsakring",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1466666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 22000000000,
+  "revenue": 12000000000,
+  "ebit": 1600000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 0.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-nlfsk",
+  "name": "Nilfisk Holding",
+  "ticker": "NLFSK",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 26923077,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3500000000,
+  "revenue": 10000000000,
+  "ebit": 600000000,
+  "netDebt": 2500000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-hh",
+  "name": "H+H International",
+  "ticker": "HH",
+  "country": "DK",
+  "list": "Small",
+  "sector": "bygg",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 26666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2000000000,
+  "revenue": 3000000000,
+  "ebit": 100000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-paal",
+  "name": "Per Aarsleff Holding",
+  "ticker": "PAAL",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "bygg",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 19230769,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 10000000000,
+  "revenue": 22000000000,
+  "ebit": 1200000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 12,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-solar",
+  "name": "Solar",
+  "ticker": "SOLAR",
+  "country": "DK",
+  "list": "Small",
+  "sector": "detaljhandel",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 7333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2200000000,
+  "revenue": 12000000000,
+  "ebit": 300000000,
+  "netDebt": 1500000000,
+  "dividendPerShare": 15,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-gubra",
+  "name": "Gubra",
+  "ticker": "GUBRA",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "lakemedel",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 15000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 6000000000,
+  "revenue": 1000000000,
+  "ebit": 300000000,
+  "netDebt": 899999999.9999999,
+  "dividendPerShare": 6.24,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-bo",
+  "name": "Bang & Olufsen",
+  "ticker": "BO",
+  "country": "DK",
+  "list": "Small",
+  "sector": "konsument",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 153846154,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2000000000,
+  "revenue": 2700000000,
+  "ebit": 50000000,
+  "netDebt": -300000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-colum",
+  "name": "Columbus",
+  "ticker": "COLUM",
+  "country": "DK",
+  "list": "Small",
+  "sector": "it",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 133333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1200000000,
+  "revenue": 1600000000,
+  "ebit": 100000000,
+  "netDebt": 200000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-hart",
+  "name": "Brødrene Hartmann",
+  "ticker": "HART",
+  "country": "DK",
+  "list": "Small",
+  "sector": "skog",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 6944444,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2500000000,
+  "revenue": 3300000000,
+  "ebit": 300000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 9,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-gabr",
+  "name": "Gabriel Holding",
+  "ticker": "GABR",
+  "country": "DK",
+  "list": "Small",
+  "sector": "konsument",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 2000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 400000000,
+  "revenue": 208333333.33333334,
+  "ebit": 25000000,
+  "netDebt": 60000000,
+  "dividendPerShare": 3.9,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-tiv",
+  "name": "Tivoli",
+  "ticker": "TIV",
+  "country": "DK",
+  "list": "Small",
+  "sector": "konsument",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 5769231,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 4500000000,
+  "revenue": 2343750000,
+  "ebit": 281250000,
+  "netDebt": 674999999.9999999,
+  "dividendPerShare": 15.21,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-parken",
+  "name": "Parken Sport & Entertainment",
+  "ticker": "PARKEN",
+  "country": "DK",
+  "list": "Small",
+  "sector": "media",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 9375000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1500000000,
+  "revenue": 1041666666.6666667,
+  "ebit": 125000000,
+  "netDebt": 224999999.99999997,
+  "dividendPerShare": 4.16,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-northm",
+  "name": "North Media",
+  "ticker": "NORTHM",
+  "country": "DK",
+  "list": "Small",
+  "sector": "media",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 20000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1000000000,
+  "revenue": 694444444.4444444,
+  "ebit": 83333333.33333333,
+  "netDebt": 150000000,
+  "dividendPerShare": 1.3,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-ntg",
+  "name": "NTG Nordic Transport Group",
+  "ticker": "NTG",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "transport",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 21739130,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 5000000000,
+  "revenue": 9000000000,
+  "ebit": 500000000,
+  "netDebt": 1500000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "dk-cbrain",
+  "name": "cBrain",
+  "ticker": "CBRAIN",
+  "country": "DK",
+  "list": "Small",
+  "sector": "it",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 20000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 4000000000,
+  "revenue": 1212121212.1212122,
+  "ebit": 181818181.8181818,
+  "netDebt": 600000000,
+  "dividendPerShare": 2.84,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-trifor",
+  "name": "Trifork Group",
+  "ticker": "TRIFOR",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "it",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 20000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1800000000,
+  "revenue": 545454545.4545455,
+  "ebit": 81818181.81818181,
+  "netDebt": 270000000,
+  "dividendPerShare": 1.28,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-lasp",
+  "name": "Lån & Spar Bank",
+  "ticker": "LASP",
+  "country": "DK",
+  "list": "Small",
+  "sector": "bank",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 3000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3000000000,
+  "revenue": 666666666.6666666,
+  "ebit": 300000000,
+  "netDebt": 0,
+  "dividendPerShare": 31.2,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-vjba",
+  "name": "Vestjysk Bank",
+  "ticker": "VJBA",
+  "country": "DK",
+  "list": "Small",
+  "sector": "bank",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1200000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 6000000000,
+  "revenue": 1333333333.3333333,
+  "ebit": 600000000,
+  "netDebt": 0,
+  "dividendPerShare": 0.16,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-spksjf",
+  "name": "Sparekassen Sjælland-Fyn",
+  "ticker": "SPKSJF",
+  "country": "DK",
+  "list": "Small",
+  "sector": "bank",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 17500000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3500000000,
+  "revenue": 777777777.7777777,
+  "ebit": 350000000,
+  "netDebt": 0,
+  "dividendPerShare": 6.24,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-jdan",
+  "name": "Jeudan",
+  "ticker": "JDAN",
+  "country": "DK",
+  "list": "Mid",
+  "sector": "fastighet",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 56521739,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 13000000000,
+  "revenue": 1181818181.8181818,
+  "ebit": 650000000,
+  "netDebt": 10400000000,
+  "dividendPerShare": 3.59,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-shape",
+  "name": "Shape Robotics",
+  "ticker": "SHAPE",
+  "country": "DK",
+  "list": "FirstNorth",
+  "sector": "it",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 20000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000,
+  "revenue": 60606060.60606062,
+  "ebit": 9090909.090909092,
+  "netDebt": 30000000,
+  "dividendPerShare": 0.14,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-agilc",
+  "name": "Agillic",
+  "ticker": "AGILC",
+  "country": "DK",
+  "list": "FirstNorth",
+  "sector": "it",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 12500000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000,
+  "revenue": 30303030.30303031,
+  "ebit": 4545454.545454546,
+  "netDebt": 15000000,
+  "dividendPerShare": 0.11,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-fom",
+  "name": "FOM Technologies",
+  "ticker": "FOM",
+  "country": "DK",
+  "list": "FirstNorth",
+  "sector": "it",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 10000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000,
+  "revenue": 60606060.60606062,
+  "ebit": 9090909.090909092,
+  "netDebt": 30000000,
+  "dividendPerShare": 0.28,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-scape",
+  "name": "Scape Technologies",
+  "ticker": "SCAPE",
+  "country": "DK",
+  "list": "FirstNorth",
+  "sector": "it",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 30000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 150000000,
+  "revenue": 45454545.45454545,
+  "ebit": 6818181.818181817,
+  "netDebt": 22500000,
+  "dividendPerShare": 0.07,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "dk-konsol",
+  "name": "Konsolidator",
+  "ticker": "KONSOL",
+  "country": "DK",
+  "list": "FirstNorth",
+  "sector": "it",
+  "currency": "DKK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 33333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 50000000,
+  "revenue": 15151515.151515154,
+  "ebit": 2272727.272727273,
+  "netDebt": 7500000,
+  "dividendPerShare": 0.02,
+  "dataQuality": "fiktiv"
+ }
+]
