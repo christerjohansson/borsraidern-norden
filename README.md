@@ -1,0 +1,117 @@
+<p align="center"><img src="docs/images/banner.png" alt="Börsraidern Norden – en 3D-stad där varje torn är ett nordiskt börsbolag" width="100%"></p>
+
+# Börsraidern Norden
+
+**Bli Nordens mest fruktade raider – eller dess klokaste investerare.**
+
+Börsraidern Norden är en realistisk börs- och uppköpssimulator som körs direkt i webbläsaren. Du får ett startkapital och 435 riktiga börsbolag från Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik. Köp aktier, blanka övervärderade bolag, belåna portföljen och lägg uppköpsbud. Bygg ett imperium torn för torn i en levande 3D-stad – och lär dig samtidigt hur marknaden, skatterna och de nordiska uppköpsreglerna fungerar på riktigt.
+
+Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, men byggt från grunden för den nordiska marknaden.
+
+<p align="center"><img src="docs/images/oversikt.png" alt="Spelvyn: 3D-staden till vänster och handelsterminalen till höger" width="100%"></p>
+
+## Varför spela?
+
+- **Riktiga bolag, riktig mekanik.** Volvo, Novo Nordisk, Equinor, Nordea och 431 till – med A- och B-aktier, branscher, skuldsättning och utdelningar. Kurserna drivs av vinster, räntor, konjunktur och nyheter, inte av slumpen.
+- **Nordiska regler som biter.** Passera 30 % av rösterna i ett svenskt bolag och du får budplikt. I Norge gäller en tredjedel, och sedan igen vid 40 och 50 %. Över 90 % kan du tvångsinlösa resten. Allt flaggas offentligt.
+- **Skatten är en motståndare.** Välj mellan ISK med schablonskatt och AF-konto med 30 % kapitalvinstskatt, med 2026 års regler.
+- **Motspelare som inte är snälla.** Upp till fyra AI-raiders med olika stil. Raidern kontrar dina bud och blankar dina innehav när du sitter i ett marginalkrav.
+- **Händelser som skakar marknaden.** Räntebesked från fem centralbanker, oljechocker, hamnstrejker, AI-vågor, pandemier och svarta svanar – 65 olika händelser.
+- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 64 begrepp.
+- **Spel eller sandlåda.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – eller låt marknaden rulla i evighet.
+
+## Så spelar du
+
+1. **Starta ett nytt spel.** Välj spelläge eller sandlåda, startkapital (10 miljoner, 100 miljoner eller 1 miljard kronor), antal motspelare och hur dramatiskt det ska vara.
+2. **Läs marknaden.** I *Marknad* filtrerar du på land, lista och bransch. Kolumnen *Uppsida* visar skillnaden mellan kursen och bolagets beräknade verkliga värde.
+3. **Handla.** Öppna ett bolag (i listan eller genom att klicka på ett torn), välj konto och aktieslag och köp. I småbolag rör sig kursen när du köper – och du kan bara köpa en del av dagsvolymen.
+4. **Låt tiden gå.** Pausa, kör 1×, 5× eller 20× börsdagar per sekund, eller hoppa ett kvartal i taget. Rapporter kommer varje kvartal och utdelningar varje vår.
+5. **Ta över.** Bygg en post, lägg ett bud med premie och ett acceptansvillkor. Klarar du 90 % tvångsinlöses resten, bolaget avnoteras – och tornet får din färg och din flagga.
+
+<p align="center"><img src="docs/images/bolag.png" alt="Bolagssidan med kursgraf, nyckeltal, ägarlista och orderformulär" width="49%"> <img src="docs/images/overtagande-3d.png" alt="Ett övertaget bolag i 3D-staden med spelarens flagga på taket" width="49%"></p>
+
+Den fullständiga guiden för nya spelare finns i **[Handboken](docs/HANDBOK.md)**.
+
+## Spellägen
+
+| Läge | Mål | Slut |
+|---|---|---|
+| Spelläge – *Bli rikast efter tio år* | Ha högst nettoförmögenhet av alla spelare efter 2 520 börsdagar | Avgörs dag 2 520, du kan spela vidare |
+| Spelläge – *Kontrollera halva Norden* | Kontrollera bolag som utgör över 50 % av det nordiska börsvärdet | När målet nås, du kan spela vidare |
+| Sandlåda | Inget – bygg, experimentera, lär dig | Aldrig |
+
+## Regler i simuleringen
+
+| | Sverige | Finland | Danmark | Norge | Island |
+|---|---|---|---|---|---|
+| Budplikt | 30 % av rösterna | 30 % och 50 % | en tredjedel | en tredjedel, 40 %, 50 % | 30 % |
+| Tvångsinlösen | över 90 % | över 90 % | över 90 % | över 90 % | över 90 % |
+| Bolagsskatt | 20,6 % | 20 % | 22 % | 22 % | 20 % |
+
+Flaggning sker vid 5, 10, 15, 20, 25, 30 (en tredjedel), 50, två tredjedelar och 90 %. Blankning över 0,5 % rapporteras. Missar du fristen för budplikt (fyra veckor) lägger tillsynen ett bud åt dig – eller tvångssäljer aktierna och dömer ut vite om pengarna inte räcker.
+
+Privatbeskattning följer svenska regler för 2026: ISK har schablonskatt (statslåneräntan plus en procentenhet, gånger 30 %) på kapital över 300 000 kronor. AF-konto beskattas med 30 % på realiserade vinster och utdelningar. Alla värden finns samlade i [`src/data/rules.ts`](src/data/rules.ts) med källa och datum.
+
+<p align="center"><img src="docs/images/uppkop.png" alt="Uppköpsfliken med regler och en öppen begreppsförklaring" width="49%"> <img src="docs/images/portfolj.png" alt="Portföljen med AF-konto, ISK, belåning och ställning mot motspelarna" width="49%"></p>
+
+## Kom igång
+
+Du behöver [Node.js](https://nodejs.org/) 20 eller senare.
+
+```bash
+npm install
+npm run dev        # starta spelet på http://localhost:5173
+```
+
+Övriga kommandon:
+
+```bash
+npm test           # kör alla tester (motor, regler, data, gränssnitt)
+npm run build      # bygg en statisk version till dist/
+npm run preview    # förhandsgranska byggd version
+npm run data       # bygg om bolagsdatan från data-src/
+```
+
+Den byggda versionen i `dist/` är helt statisk och fungerar offline. Lägg den på valfri webbserver. Spel sparas lokalt i webbläsaren och kan exporteras som fil.
+
+## Om bolagsdatan
+
+Bolagen är riktiga noterade bolag, men siffrorna är ungefärliga ögonblicksvärden från 2025 och används bara som startläge. Varje bolag är märkt med datakvalitet:
+
+- **uppskattad** – ungefärliga verkliga siffror
+- **fiktiv** – realistiska men påhittade siffror för bolag där fakta saknades
+
+Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp – är simulerat. Händelser som nämner riktiga bolag är neutrala; skandaler drabbar bara bolag som du själv kontrollerar. Datan uppdateras i `data-src/*.txt` (se [`data-src/README.md`](data-src/README.md)).
+
+## Teknik
+
+- **Motor:** deterministisk simulering i ren TypeScript som körs i en Web Worker. Samma startfrö ger samma marknad.
+- **Gränssnitt:** Preact, med typsnitten Newsreader och IBM Plex Sans inbäddade.
+- **3D:** Three.js – en stadsdel per land, ett torn per bolag, höjden efter börsvärde.
+- **Sparning:** IndexedDB, plus export och import av sparfiler.
+- **Tester:** Vitest – 99 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
+
+```
+src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, händelser, AI, värld)
+src/data/     bolag, branscher, regler, händelser och ordlista
+src/worker/   Web Worker och protokoll mot gränssnittet
+src/ui/       handelsterminalen
+src/scene/    3D-staden
+src/save/     sparning
+data-src/     källdata för bolagen
+docs/         handbok, design, plan och bilder
+```
+
+## Utveckling
+
+Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-grenar, och varje release slås ihop till `main` och taggas (`v0.1.0`, …). Commit-meddelanden följer [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `build:` …).
+
+### Färdplan
+
+- **Etapp 1 (v0.1):** marknad, aktiehandel, ISK/AF, belåning, blankning, flaggning, budplikt, uppköp, tvångsinlösen, AI, händelser, spellägen, 3D-stad. ✅
+- **Etapp 2:** holdingbolag och koncerner, obligationer, optioner och terminer, fonder, banker.
+- **Etapp 3:** börsintroduktioner och startups, LBO, avknoppningar, konkurrensprövning, VD- och fondförvaltarroller, etiska dilemman, krypto och råvaror.
+
+## Ansvarsfriskrivning
+
+Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd. Spelet är fristående och har ingen koppling till *Wall Street Raider* eller till de bolag som förekommer.
