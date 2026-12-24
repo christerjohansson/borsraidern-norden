@@ -47,13 +47,20 @@ function initialPayout(seed: CompanySeed): number {
   return eps > 0 ? clamp(seed.dividendPerShare / eps, 0, 1) : 0.3;
 }
 
-/** Målmarginal: bolagets ursprungliga marginal, pressad i lågkonjunktur för cykliska bolag. */
+/** Målmarginal: bolagets ursprungliga marginal, pressad i lågkonjunktur för cykliska bolag, plus VD och omstrukturering. */
 function targetMargin(c: CompanyState, m: MacroState): number {
   const s = SECTOR_BY_ID[c.sector];
   const base = c.revenue > 0 ? c.ebit / c.revenue : s.typiskMarginal;
   const gdp = m.perCountry[c.country].gdpGrowth;
-  return clamp(base + s.cykliskhet * (gdp - 0.018) * 1.5, -0.5, 0.8);
+  const restructuring = c.restructuring && m.day >= c.restructuring.startsDay ? c.restructuring.marginGain : 0;
+  return clamp(base + s.cykliskhet * (gdp - 0.018) * 1.5 + 0.01 * c.ceo.skill + restructuring, -0.5, 0.8);
 }
+
+/** Merkostnad för FoU och marknadsföring över branschnormal, som andel av omsättningen. */
+export const excessBudgetPct = (c: CompanyState) => {
+  const s = SECTOR_BY_ID[c.sector];
+  return c.policy.rdPct - s.baseRd + c.policy.marketingPct - s.baseMarketing;
+};
 
 /** Ett börsdagssteg för bolagets fundamenta (rullande 12-månaderssiffror). */
 export function stepFundamentals(c: CompanyState, m: MacroState, rng: Rng): CompanyState {
@@ -61,17 +68,24 @@ export function stepFundamentals(c: CompanyState, m: MacroState, rng: Rng): Comp
   const s = SECTOR_BY_ID[c.sector];
   const gdp = m.perCountry[c.country].gdpGrowth;
   const demand = m.sectorDemand[c.sector] ?? 1;
-  const annualGrowth = s.trendTillvaxt + s.cykliskhet * (gdp - 0.018) * 4 + (demand - 1) * 0.5 + (m.perCountry[c.country].inflation - 0.02) * 0.5;
+  // FoU- och varumärkeskapital byggs upp av budgeten och skrivs av över tid.
+  const rdStock = Math.max(0, c.rdStock + (c.policy.rdPct * c.ttmRevenue - RD_DECAY * c.rdStock) / 252);
+  const brandStock = Math.max(0, c.brandStock + (c.policy.marketingPct * c.ttmRevenue - BRAND_DECAY * c.brandStock) / 252);
+  const rdIntensity = c.ttmRevenue > 0 ? (rdStock * RD_DECAY) / c.ttmRevenue : 0;
+  const brandIntensity = c.ttmRevenue > 0 ? (brandStock * BRAND_DECAY) / c.ttmRevenue : 0;
+  const innovation = 0.6 * (rdIntensity - s.baseRd) + 0.4 * (brandIntensity - s.baseMarketing);
+  const annualGrowth = s.trendTillvaxt + s.cykliskhet * (gdp - 0.018) * 4 + (demand - 1) * 0.5 + (m.perCountry[c.country].inflation - 0.02) * 0.5 + innovation + 0.01 * c.ceo.skill;
   const ttmRevenue = Math.max(c.revenue * 0.05, c.ttmRevenue * Math.exp(annualGrowth / 252 + 0.004 * rng.normal()));
-  const curMargin = c.ttmRevenue > 0 ? c.ttmEbit / c.ttmRevenue : 0;
+  const excess = excessBudgetPct(c);
+  const curMargin = c.ttmRevenue > 0 ? c.ttmEbit / c.ttmRevenue + excess : 0; // rörelsemarginal före extra budgetar
   const margin = curMargin + (targetMargin(c, m) - curMargin) * 0.01 + 0.0008 * rng.normal();
-  const ttmEbit = ttmRevenue * margin;
+  const ttmEbit = ttmRevenue * (margin - excess);
   const interest = c.debt * (m.perCountry[c.country].policyRate + 0.02);
   const pretax = ttmEbit - interest;
   const ttmNetIncome = pretax > 0 ? pretax * (1 - RULES[c.country].corporateTax) : pretax;
   const daily = ttmNetIncome / 252;
   const newsDrift = c.newsDrift * 0.97;
-  return { ...c, ttmRevenue, ttmEbit, ttmNetIncome, cash: c.cash + daily, equity: c.equity + daily, newsDrift };
+  return { ...c, ttmRevenue, ttmEbit, ttmNetIncome, cash: c.cash + daily, equity: c.equity + daily, newsDrift, rdStock, brandStock };
 }
 
 /** Kvartalsrapport baserad på rullande siffror (ren funktion). */
@@ -83,7 +97,7 @@ export function quarterlyReport(c: CompanyState, m: MacroState, day = 0): Quarte
   const eps = netIncome / totalShares(c);
   const expected = c.lastReport ? c.lastReport.netIncome : netIncome;
   const surprise = expected !== 0 ? clamp((netIncome - expected) / Math.abs(expected), -1, 1) : 0;
-  const payout = netIncome > 0 ? 0.45 : 0;
+  const payout = netIncome > 0 ? c.policy.payoutRatio : 0;
   return { day, revenue: c.ttmRevenue / 4, ebit, netIncome, eps, dividendPerShare: Math.max(0, eps * payout * 4), surprise };
 }
 
