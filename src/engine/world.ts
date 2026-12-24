@@ -45,7 +45,7 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
   const companies = seeds.map(initCompany);
   const macro = initialMacro();
   const w: World = {
-    version: 1, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
+    version: 2, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
     offers: [], news: [{ day: 0, title: 'Välkommen till Börsraidern Norden', body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
     status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
   };
