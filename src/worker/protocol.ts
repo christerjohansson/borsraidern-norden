@@ -7,6 +7,9 @@ import { marginStatus } from '../engine/accounts';
 import { holdingsFromAccounts, voteShare, capitalShare } from '../engine/ownership';
 import { ALL_COMPANIES } from '../data/companies';
 import { validateWorld } from '../save/validate';
+import { controllersOf } from '../engine/group';
+import { COVENANT_DEBT_EBIT } from '../engine/corporate';
+import { SECTOR_BY_ID } from '../data/sectors';
 
 export type Speed = 0 | 1 | 5 | 20;
 export type ToWorker =
@@ -33,11 +36,19 @@ export interface WorldView {
   macro: { rates: Record<Country, number>; gdp: Record<Country, number>; inflation: Record<Country, number>; sentiment: number; fx: Record<Currency, number>; oil: number; gold: number };
   companies: CompanyRow[];
   players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string }[];
-  myAccounts: (Account & { valueSEK: number; ltv: number; maxLtv: number; marginCall: boolean; borrowRoom: number })[];
+  myAccounts: (Account & { label: string; valueSEK: number; ltv: number; maxLtv: number; marginCall: boolean; borrowRoom: number })[];
+  boardroom: BoardroomRow[];
   offers: (Offer & { companyName: string; bidderName: string })[];
   news: NewsItem[];
   index: number[];
   pendingMandatory: { companyId: string; companyName: string; deadline: number }[];
+}
+export interface BoardroomRow {
+  companyId: string; name: string; currency: Currency; status: CompanyState['status'];
+  policy: CompanyState['policy']; ceo: CompanyState['ceo'];
+  revenue: number; ebit: number; margin: number; netDebt: number; cash: number; debt: number;
+  baseRd: number; baseMarketing: number; covenantRoom: number; investValueLocal: number; investAccountId: string | null;
+  restructuring: CompanyState['restructuring']; votes: number; price: number; shares: number;
 }
 export interface CompanyDetail {
   company: CompanyState; history: number[]; fairValue: number; report?: QuarterlyReport;
@@ -62,6 +73,7 @@ const downsample = (xs: number[], n: number) => (xs.length <= n ? xs : Array.fro
 
 export function buildView(w: World, speed: Speed): WorldView {
   const h = holdingsFromAccounts(w.accounts);
+  const ctrlMap = controllersOf(w);
   const mine = new Map<string, number>();
   for (const a of w.accounts) if (a.ownerId === HUMAN_ID) for (const p of a.positions) mine.set(p.companyId, (mine.get(p.companyId) ?? 0) + p.qty);
   const companies: CompanyRow[] = w.companies.map((c) => {
@@ -90,10 +102,21 @@ export function buildView(w: World, speed: Speed): WorldView {
     macro: { rates: pick('policyRate'), gdp: pick('gdpGrowth'), inflation: pick('inflation'), sentiment: m.sentiment, fx: m.fx, oil: m.commodities.oil, gold: m.commodities.gold },
     companies,
     players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style })),
-    myAccounts: w.accounts.filter((a) => a.ownerId === HUMAN_ID).map((a) => {
+    myAccounts: w.accounts.filter((a) => a.ownerId === HUMAN_ID || (a.ownerId.startsWith('company:') && ctrlMap[a.ownerId.slice(8)] === HUMAN_ID)).map((a) => {
       const ms = marginStatus(a, w.companies, w.macro);
       const value = a.cashSEK - a.loanSEK + a.positions.reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(p.qty * c.price, c.currency, w.macro) : s; }, 0);
-      return { ...a, valueSEK: value, ltv: ms.ltv, maxLtv: ms.maxLtv, marginCall: ms.call, borrowRoom: Math.max(0, ms.allowed - ms.netDebt) };
+      const owner = a.type === 'BOLAG' ? w.companies.find((c) => `company:${c.id}` === a.ownerId) : undefined;
+      const label = a.type === 'AF' ? 'AF-konto' : a.type === 'ISK' ? 'ISK' : a.type === 'HOLDING' ? (a.name ?? 'Holdingbolag') : `${owner?.name ?? 'Bolag'} (investeringskonto)`;
+      return { ...a, label, valueSEK: value, ltv: ms.ltv, maxLtv: ms.maxLtv, marginCall: ms.call, borrowRoom: Math.max(0, ms.allowed - ms.netDebt) };
+    }),
+    boardroom: w.companies.filter((c) => c.status !== 'bankrupt' && ctrlMap[c.id] === HUMAN_ID).map((c) => {
+      const s = SECTOR_BY_ID[c.sector];
+      return {
+        companyId: c.id, name: c.name, currency: c.currency, status: c.status, policy: c.policy, ceo: c.ceo,
+        revenue: c.ttmRevenue, ebit: c.ttmEbit, margin: c.ttmRevenue > 0 ? c.ttmEbit / c.ttmRevenue : 0, netDebt: c.debt - c.cash, cash: c.cash, debt: c.debt,
+        baseRd: s.baseRd, baseMarketing: s.baseMarketing, covenantRoom: Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt), investValueLocal: c.investValueLocal,
+        investAccountId: c.investAccountId, restructuring: c.restructuring, votes: voteShare(h, HUMAN_ID, c, ctrlMap), price: c.price, shares: totalShares(c),
+      };
     }),
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
     news: w.news.slice(-50).reverse(),
@@ -130,6 +153,10 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
     case 'action': {
       if (!state.world) return { state, out: [{ t: 'error', message: 'Inget spel är igång.' }] };
+      const acctId = msg.a.type === 'order' ? msg.a.accountId : msg.a.type === 'offer' ? msg.a.offer.accountId : null;
+      const acct = acctId ? state.world.accounts.find((x) => x.id === acctId) : undefined;
+      if (acct && acct.ownerId !== HUMAN_ID && controllersOf(state.world)[acct.ownerId.replace('company:', '')] !== HUMAN_ID)
+        return { state, out: [{ t: 'error', message: 'Du kontrollerar inte längre bolaget som äger kontot.' }] };
       const r = applyAction(state.world, msg.a);
       if (r.error) return { state, out: [{ t: 'error', message: r.error }] };
       const s = { ...state, world: r.world };

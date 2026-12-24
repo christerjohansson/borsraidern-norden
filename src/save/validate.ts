@@ -1,11 +1,12 @@
 import type { World } from '../engine/types';
+import { migrateWorld } from './migrate';
 
 /** Kontrollerar att ett inläst objekt är en komplett värld. Kastar fel på svenska. */
 export function validateWorld(x: unknown): World {
   const w = x as World;
   const bad = (why: string) => new Error(`Sparfilen kunde inte läsas: ${why}`);
   if (!w || typeof w !== 'object') throw bad('filen innehåller inget spel.');
-  if (w.version !== 1) throw bad(`versionen (${String(w.version)}) stöds inte av den här versionen av spelet.`);
+  if (w.version !== 1 && w.version !== 2) throw bad(`versionen (${String(w.version)}) stöds inte av den här versionen av spelet.`);
   const arrays = ['companies', 'accounts', 'players', 'offers', 'news', 'holdings', 'pendingMandatory', 'indexHistory'] as const;
   for (const f of arrays) if (!Array.isArray(w[f])) throw bad(`fältet "${f}" saknas eller är fel.`);
   for (const f of ['day', 'rngState', 'nextId'] as const) if (typeof w[f] !== 'number' || !Number.isFinite(w[f])) throw bad(`fältet "${f}" saknas eller är fel.`);
@@ -18,5 +19,5 @@ export function validateWorld(x: unknown): World {
   }
   for (const a of w.accounts) if (!a || typeof a.id !== 'string' || !Array.isArray(a.positions) || typeof a.cashSEK !== 'number') throw bad('ett konto är ofullständigt.');
   if (!w.macro.perCountry || !w.macro.fx || !w.macro.sectorDemand) throw bad('makroekonomin saknas.');
-  return w;
+  return migrateWorld(w);
 }

@@ -55,6 +55,18 @@ export interface MacroState {
 
 export type CompanyStatus = 'listed' | 'delisted' | 'bankrupt';
 
+/** Styrelsens beslut för ett bolag. */
+export interface CompanyPolicy {
+  /** Andel av vinsten som delas ut (0–1). */
+  payoutRatio: number;
+  /** FoU-budget som andel av omsättningen. */
+  rdPct: number;
+  /** Marknadsföringsbudget som andel av omsättningen. */
+  marketingPct: number;
+  autopilot: boolean;
+}
+export interface Ceo { name: string; skill: number }
+
 export interface CompanyState extends CompanySeed {
   /** Kurs per aktie i lokal valuta. */
   price: number;
@@ -78,6 +90,21 @@ export interface CompanyState extends CompanySeed {
   newsDrift: number;
   /** Högsta betalda pris per ägare senaste 6 mån (för budpliktspris). */
   highestPaid: Record<string, { price: number; day: number }>;
+  policy: CompanyPolicy;
+  ceo: Ceo;
+  /** Ackumulerat FoU-kapital (lokal valuta). */
+  rdStock: number;
+  /** Ackumulerat varumärkeskapital från marknadsföring (lokal valuta). */
+  brandStock: number;
+  restructuring: { marginGain: number; startsDay: number } | null;
+  /** Bolagets investeringskonto (koncern), om det finns. */
+  investAccountId: string | null;
+  /** Värdet av investeringskontot i bolagets valuta. */
+  investValueLocal: number;
+  /** Senaste dag ett kostnadsprogram startades (autopilot max ett per år). */
+  lastCostProgramDay: number;
+  /** Senaste avyttring (karenstid ett år). */
+  lastDivestDay?: number;
 }
 
 export interface QuarterlyReport {
@@ -90,7 +117,8 @@ export interface QuarterlyReport {
   surprise: number;
 }
 
-export type AccountType = 'ISK' | 'AF';
+/** ISK och AF är privata konton, HOLDING spelarens holdingbolag, BOLAG ett börsbolags investeringskonto. */
+export type AccountType = 'ISK' | 'AF' | 'HOLDING' | 'BOLAG';
 
 export interface Position {
   companyId: string;
@@ -98,10 +126,14 @@ export interface Position {
   /** Negativt = blankning. */
   qty: number;
   avgCost: number;
+  /** Näringsbetingad andel (bolagskonton): skattefri vinst och utdelning. */
+  naring?: boolean;
 }
 
 export interface Account {
   id: string;
+  /** Visningsnamn, t.ex. holdingbolagets firma. */
+  name?: string;
   ownerId: string;
   type: AccountType;
   cashSEK: number;
@@ -110,6 +142,10 @@ export interface Account {
   realizedGainsYTD: number;
   dividendsYTD: number;
   iskCapitalSamples: number[];
+  /** Skattepliktiga vinster och utdelningar i år (bolagskonton). */
+  taxableYTD: number;
+  /** Utdelning från holdingbolaget till ägaren i år (för 3:12). */
+  ownerDividendYTD?: number;
 }
 
 export interface OrderResult {
@@ -167,7 +203,11 @@ export type Action =
   | { type: 'repayLoan'; accountId: string; amountSEK: number }
   | { type: 'borrow'; accountId: string; amountSEK: number }
   | { type: 'transfer'; fromAccountId: string; toAccountId: string; amountSEK: number }
-  | { type: 'squeezeOut'; owner: string; companyId: string };
+  | { type: 'squeezeOut'; owner: string; companyId: string }
+  | { type: 'corp'; actor: string; companyId: string; op: import('./corporate').CorpOp }
+  | { type: 'foundHolding'; name: string }
+  | { type: 'holdingContribution'; amountSEK: number }
+  | { type: 'holdingDividend'; amountSEK: number };
 
 export interface NewsItem {
   day: number;
@@ -201,7 +241,7 @@ export interface PlayerInfo {
 export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat';
 
 export interface World {
-  version: 1;
+  version: 1 | 2;
   day: number;
   config: GameConfig;
   rngState: number;

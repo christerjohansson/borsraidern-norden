@@ -3,6 +3,7 @@ import type { Action } from '../engine/types';
 import type { WorldView } from '../worker/protocol';
 import { kr, pct, share, trend, big, smallShare } from './format';
 import { Explain } from './Explain';
+import { HoldingPanel } from './HoldingPanel';
 
 export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView; onAction: (a: Action) => void; onSelect: (id: string) => void; error?: string }) {
   const [amount, setAmount] = useState(1_000_000);
@@ -13,9 +14,9 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
     <section class="portfolio">
       <h2>Min portfölj</h2>
       <div class="accounts">
-        {view.myAccounts.map((a) => (
+        {view.myAccounts.filter((a) => a.type !== 'HOLDING').map((a) => (
           <div class={`account ${a.marginCall ? 'warn' : ''}`}>
-            <h3>{a.type === 'ISK' ? <Explain term="isk">ISK</Explain> : <Explain term="af-konto">AF-konto</Explain>}</h3>
+            <h3>{a.type === 'ISK' ? <Explain term="isk">ISK</Explain> : a.type === 'AF' ? <Explain term="af-konto">AF-konto</Explain> : a.label}</h3>
             <p class="account-value">{kr(a.valueSEK)}</p>
             <dl>
               <div><dt>Likvida medel</dt><dd>{kr(a.cashSEK)}</dd></div>
@@ -37,6 +38,8 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
       </div>
       {error && <p class="error" role="alert">{error}</p>}
 
+      <HoldingPanel view={view} onAction={onAction} />
+
       <h3>Innehav</h3>
       {view.myAccounts.every((a) => a.positions.length === 0) ? (
         <p class="empty">Du äger inga aktier än. Öppna Marknad, välj ett bolag och lägg en köporder.</p>
@@ -53,7 +56,7 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
                 return (
                   <tr onClick={() => onSelect(c.id)}>
                     <td class="txt"><button type="button" class="link">{c.name}</button> <small>{p.cls}{p.qty < 0 ? ' · blankad' : ''}</small></td>
-                    <td class="txt">{a.type === 'ISK' ? 'ISK' : 'AF'}</td>
+                    <td class="txt">{a.label}</td>
                     <td class="num">{p.qty.toLocaleString('sv-SE')}</td>
                     <td class="num">{kr(value)}</td>
                     <td class={`num ${trend(value - cost)}`}>{pct(cost !== 0 ? (value - cost) / Math.abs(cost) : 0)}</td>

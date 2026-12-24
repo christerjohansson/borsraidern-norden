@@ -12,13 +12,16 @@ import { TimeControls } from './TimeControls';
 import { Glossary } from './Glossary';
 import { Saves } from './Saves';
 import { CityView } from './CityView';
+import { Boardroom } from './Boardroom';
 import { kr, smallShare } from './format';
 
-type Tab = 'marknad' | 'bolag' | 'portfolj' | 'uppkop' | 'nyheter' | 'ordlista';
+type Tab = 'marknad' | 'bolag' | 'portfolj' | 'styrelse' | 'uppkop' | 'nyheter' | 'ordlista';
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'marknad', label: 'Marknad' }, { id: 'bolag', label: 'Bolag' }, { id: 'portfolj', label: 'Portfölj' },
+  { id: 'marknad', label: 'Marknad' }, { id: 'bolag', label: 'Bolag' }, { id: 'portfolj', label: 'Portfölj' }, { id: 'styrelse', label: 'Styrelserum' },
   { id: 'uppkop', label: 'Uppköp' }, { id: 'nyheter', label: 'Nyheter' }, { id: 'ordlista', label: 'Ordlista' },
 ];
+/** Flikar som visas: Styrelserum bara när spelaren kontrollerar minst ett bolag. */
+export const TABS_FOR = (v: WorldView) => TABS.filter((t) => t.id !== 'styrelse' || v.boardroom.length > 0);
 
 export function App() {
   const client = useMemo(() => new EngineClient(), []);
@@ -86,12 +89,13 @@ export function App() {
         <CityView view={view} selectedId={selected} onSelect={select} />
         <section class="panel">
           <nav class="tabs" role="tablist">
-            {TABS.map((t) => <button type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setError(undefined); }}>{t.label}{t.id === 'uppkop' && view.pendingMandatory.length ? ' !' : ''}</button>)}
+            {TABS_FOR(view).map((t) => <button type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setError(undefined); }}>{t.label}{t.id === 'uppkop' && view.pendingMandatory.length ? ' !' : ''}</button>)}
           </nav>
           <div class="panel-body">
             {tab === 'marknad' && <Market companies={view.companies} onSelect={select} selectedId={selected} />}
             {tab === 'bolag' && (row ? <CompanyView key={row.id} row={row} detail={detail && detail.company.id === row.id ? detail : null} view={view} onAction={act} error={error} /> : <p class="empty">Välj ett bolag i Marknad eller klicka på ett torn i staden.</p>)}
             {tab === 'portfolj' && <Portfolio view={view} onAction={act} onSelect={select} error={error} />}
+            {tab === 'styrelse' && <Boardroom view={view} onAction={act} error={error} />}
             {tab === 'uppkop' && <Takeover view={view} onAction={act} onSelect={select} />}
             {tab === 'nyheter' && <News news={view.news} onSelect={select} />}
             {tab === 'ordlista' && <Glossary />}
@@ -102,7 +106,7 @@ export function App() {
       <Ticker companies={view.companies} news={view.news} />
       <footer class="foot">{DISCLAIMER}</footer>
       {toast && <div class="toast" role="status">{toast}</div>}
-      {error && tab !== 'bolag' && tab !== 'portfolj' && <div class="toast toast-error" role="alert">{error}</div>}
+      {error && tab !== 'bolag' && tab !== 'portfolj' && tab !== 'styrelse' && <div class="toast toast-error" role="alert">{error}</div>}
       {showSaves && <Saves getWorld={() => client.getWorld()} onLoad={load} onClose={() => setShowSaves(false)} />}
     </div>
   );

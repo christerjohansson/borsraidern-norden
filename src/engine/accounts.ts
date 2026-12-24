@@ -13,7 +13,7 @@ export const maxLtvFor = (list: ListName) => MAX_LTV[list];
 export const isShortable = (c: CompanyState) => c.list !== 'FirstNorth' && c.list !== 'Growth';
 
 export function newAccount(id: string, ownerId: string, type: AccountType, cashSEK: number): Account {
-  return { id, ownerId, type, cashSEK, loanSEK: 0, positions: [], realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [] };
+  return { id, ownerId, type, cashSEK, loanSEK: 0, positions: [], realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0 };
 }
 
 const fee = (valueSEK: number) => Math.max(COURTAGE_MIN, valueSEK * COURTAGE_RATE);
@@ -125,7 +125,8 @@ export function forceLiquidate(acc: Account, companies: CompanyState[], m: Macro
 }
 
 /** Årsskatt i SEK. AF: 30 % på vinster och utdelningar. ISK: schablonskatt på genomsnittligt kapital. */
-export function yearEndTax(acc: Account, statslaneranta: number): number {
+export function yearEndTax(acc: Account, statslaneranta: number, corporateRate = 0.206): number {
+  if (acc.type === 'HOLDING' || acc.type === 'BOLAG') return Math.max(0, acc.taxableYTD) * corporateRate;
   if (acc.type === 'ISK') {
     const s = acc.iskCapitalSamples;
     const avg = s.length ? s.reduce((x, y) => x + y, 0) / s.length : 0;
