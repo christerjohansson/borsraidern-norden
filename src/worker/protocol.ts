@@ -6,6 +6,7 @@ import { toSEK } from '../engine/money';
 import { marginStatus } from '../engine/accounts';
 import { holdingsFromAccounts, voteShare, capitalShare } from '../engine/ownership';
 import { ALL_COMPANIES } from '../data/companies';
+import { validateWorld } from '../save/validate';
 
 export type Speed = 0 | 1 | 5 | 20;
 export type ToWorker =
@@ -24,6 +25,8 @@ export interface CompanyRow {
   price: number; change1d: number; change1y: number; marketCapSEK: number; pe: number | null; evEbit: number | null; yieldPct: number;
   dataQuality: DataQuality; status: CompanyState['status']; controllerId: string | null; listedClasses: { cls: string; votes: number }[];
   myQty: number; myVotes: number; upside: number;
+  /** SEK per enhet av bolagets valuta. */
+  fxToSEK: number;
 }
 export interface WorldView {
   day: number; dateLabel: string; status: WorldStatus; continuedAfterGoal: boolean; config: GameConfig; speed: Speed;
@@ -76,6 +79,7 @@ export function buildView(w: World, speed: Speed): WorldView {
       listedClasses: c.shareClasses.filter((s) => s.listed).map((s) => ({ cls: s.cls, votes: s.votesPerShare })),
       myQty: mine.get(c.id) ?? 0, myVotes: mine.has(c.id) ? voteShare(h, HUMAN_ID, c, {}) : 0,
       upside: c.status === 'listed' ? fairValuePerShare(c, w.macro) / c.price - 1 : 0,
+      fxToSEK: toSEK(1, c.currency, w.macro),
     };
   });
   const m = w.macro;
@@ -109,10 +113,18 @@ export function companyDetail(w: World, id: string): CompanyDetail | null {
 }
 
 export function handleMessage(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
+  try {
+    return handleUnsafe(state, msg);
+  } catch (e) {
+    return { state: msg.t === 'tick' || msg.t === 'skipQuarter' ? { ...state, speed: 0 } : state, out: [{ t: 'error', message: e instanceof Error && e.message.startsWith('Sparfilen') ? e.message : `Ett fel uppstod i simuleringen: ${e instanceof Error ? e.message : String(e)}` }] };
+  }
+}
+
+function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
   const snap = (s: EngineState): FromWorker[] => (s.world ? [{ t: 'snapshot', view: buildView(s.world, s.speed) }] : []);
   switch (msg.t) {
     case 'new': { const s = { ...state, world: createWorld(msg.cfg, state.seeds), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
-    case 'load': { const s = { ...state, world: msg.world, speed: 0 as Speed }; return { state: s, out: snap(s) }; }
+    case 'load': { const s = { ...state, world: validateWorld(msg.world), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
     case 'speed': { const s = { ...state, speed: msg.daysPerSecond }; return { state: s, out: snap(s) }; }
     case 'continue': { if (!state.world) return { state, out: [] }; const s = { ...state, world: continueGame(state.world) }; return { state: s, out: snap(s) }; }
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
