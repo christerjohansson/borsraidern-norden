@@ -197,7 +197,8 @@ export type Action =
   | { type: 'repayLoan'; accountId: string; amountSEK: number }
   | { type: 'borrow'; accountId: string; amountSEK: number }
   | { type: 'transfer'; fromAccountId: string; toAccountId: string; amountSEK: number }
-  | { type: 'squeezeOut'; owner: string; companyId: string };
+  | { type: 'squeezeOut'; owner: string; companyId: string }
+  | { type: 'corp'; actor: string; companyId: string; op: import('./corporate').CorpOp };
 
 export interface NewsItem {
   day: number;

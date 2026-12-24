@@ -1,0 +1,172 @@
+import type { Account, CompanyState, MacroState, World } from './types';
+import { restoreRng } from './rng';
+import { totalShares } from './company';
+import { toSEK, fromSEK } from './money';
+import { newAccount } from './accounts';
+import { holdingsFromAccounts, voteShare } from './ownership';
+import { controllersOf } from './group';
+import { SECTOR_BY_ID } from '../data/sectors';
+import { RULES } from '../data/rules';
+
+export type CorpOp =
+  | { kind: 'dividendPolicy'; payoutRatio: number }
+  | { kind: 'extraDividend'; perShare: number }
+  | { kind: 'buyback'; amountLocal: number }
+  | { kind: 'rdBudget'; pct: number }
+  | { kind: 'marketingBudget'; pct: number }
+  | { kind: 'costProgram'; size: 'liten' | 'stor' }
+  | { kind: 'replaceCeo'; style: 'intern' | 'stjärna' }
+  | { kind: 'divest'; share: number }
+  | { kind: 'borrow'; amountLocal: number }
+  | { kind: 'repay'; amountLocal: number }
+  | { kind: 'autopilot'; on: boolean }
+  | { kind: 'fundInvest'; amountLocal: number }
+  | { kind: 'withdrawInvest'; amountLocal: number };
+
+export const MAX_BUDGET = 0.3;
+/** Kovenant: räntebärande skuld högst 4 × rörelseresultatet. */
+export const COVENANT_DEBT_EBIT = 4;
+const COST_PROGRAM = { liten: { cost: 0.02, gain: 0.015, strike: 0 }, stor: { cost: 0.05, gain: 0.04, strike: 0.15 } };
+const CEO = { intern: { pct: 0.002, min: 5e6, mu: 0 }, stjärna: { pct: 0.006, min: 15e6, mu: 0.3 } };
+const FIRST = ['Anna', 'Erik', 'Maria', 'Lars', 'Karin', 'Johan', 'Eva', 'Mikael', 'Sara', 'Anders', 'Linnea', 'Fredrik', 'Ingrid', 'Henrik', 'Sofia', 'Magnus'];
+const LAST = ['Lindqvist', 'Holmberg', 'Sandström', 'Ekdahl', 'Bergkvist', 'Nyström', 'Åkerlund', 'Hägg', 'Falk', 'Strand', 'Wikström', 'Lund'];
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const fmt = (v: number) => Math.round(v).toLocaleString('sv-SE');
+
+/** Får aktören styra bolaget? Kräver över 50 % av rösterna, direkt eller via koncern. */
+export function controls(w: World, actor: string, c: CompanyState): boolean {
+  const ctrl = controllersOf(w);
+  return voteShare(holdingsFromAccounts(w.accounts), actor, c, ctrl) > 0.5;
+}
+
+/** Gemensam rutin: betala ett belopp per aktie till alla innehavare (långa får, blankare betalar). */
+export function payPerShare(w: World, c: CompanyState, perShare: number): Account[] {
+  return w.accounts.map((a) => {
+    const q = a.positions.filter((p) => p.companyId === c.id).reduce((s, p) => s + p.qty, 0);
+    if (q === 0) return a;
+    const amt = toSEK(q * perShare, c.currency, w.macro);
+    return { ...a, cashSEK: a.cashSEK + amt, dividendsYTD: a.dividendsYTD + Math.max(0, amt) };
+  });
+}
+
+export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp): { world: World; error?: string } {
+  const c = w.companies.find((x) => x.id === companyId);
+  if (!c) return { world: w, error: 'Okänt bolag.' };
+  if (c.status === 'bankrupt') return { world: w, error: `${c.name} är i konkurs.` };
+  if (!controls(w, actor, c)) return { world: w, error: `Du kontrollerar inte ${c.name}. Styrelseåtgärder kräver mer än 50 % av rösterna.` };
+  const fail = (error: string) => ({ world: w, error });
+  const set = (patch: Partial<CompanyState>, extra: Partial<World> = {}, news?: { title: string; body: string }) => ({
+    world: {
+      ...w, ...extra,
+      companies: (extra.companies ?? w.companies).map((x) => (x.id === c.id ? { ...x, ...patch } : x)),
+      news: news ? [...w.news, { day: w.day, title: news.title, body: news.body, companyId: c.id, tone: 'neutral' as const }].slice(-500) : w.news,
+    },
+  });
+  const shares = totalShares(c);
+
+  switch (op.kind) {
+    case 'dividendPolicy':
+      if (!(op.payoutRatio >= 0 && op.payoutRatio <= 1)) return fail('Utdelningsandelen måste vara mellan 0 och 100 %.');
+      return set({ policy: { ...c.policy, payoutRatio: op.payoutRatio } });
+    case 'rdBudget':
+    case 'marketingBudget': {
+      if (!(op.pct >= 0 && op.pct <= MAX_BUDGET)) return fail(`Budgeten måste vara mellan 0 och ${MAX_BUDGET * 100} % av omsättningen.`);
+      return set({ policy: { ...c.policy, [op.kind === 'rdBudget' ? 'rdPct' : 'marketingPct']: op.pct } });
+    }
+    case 'autopilot':
+      return set({ policy: { ...c.policy, autopilot: op.on } });
+    case 'extraDividend': {
+      if (!(op.perShare > 0)) return fail('Ange ett positivt belopp per aktie.');
+      const total = op.perShare * shares;
+      if (total > c.cash) return fail(`Bolagets kassa räcker inte: extrautdelningen kostar ${fmt(total)} ${c.currency} men kassan är ${fmt(c.cash)} ${c.currency}.`);
+      const accounts = payPerShare(w, c, op.perShare);
+      return set({ cash: c.cash - total, equity: c.equity - total, price: Math.max(0.01, c.price - op.perShare) }, { accounts },
+        { title: `${c.name} beslutar om extrautdelning`, body: `${op.perShare.toFixed(2)} ${c.currency} per aktie betalas ut till alla aktieägare.` });
+    }
+    case 'buyback': {
+      if (c.status !== 'listed') return fail('Återköp kräver att bolaget är noterat.');
+      const sc = [...c.shareClasses].filter((s) => s.listed).sort((a, b) => b.shares - a.shares)[0];
+      const held = w.accounts.reduce((s, a) => s + a.positions.filter((p) => p.companyId === c.id && p.cls === sc.cls && p.qty > 0).reduce((x, p) => x + p.qty, 0), 0);
+      const free = sc.shares - held;
+      const cap = Math.max(0, Math.floor(c.dailyLiquidity * shares - (w.filledToday[c.id] ?? 0) * shares));
+      const qty = Math.min(Math.floor(op.amountLocal / c.price), cap, Math.max(0, free - 1));
+      if (qty <= 0) return fail('Inga aktier kan återköpas idag (likviditet eller fria aktier saknas).');
+      const avg = c.price * (1 + (qty / shares / c.dailyLiquidity) * 0.005);
+      const cost = qty * avg;
+      if (cost > c.cash) return fail(`Bolagets kassa räcker inte för återköpet (${fmt(cost)} ${c.currency}).`);
+      const flow = qty / shares;
+      return set({ cash: c.cash - cost, equity: c.equity - cost, shareClasses: c.shareClasses.map((s) => (s.cls === sc.cls ? { ...s, shares: s.shares - qty } : s)) },
+        { filledToday: { ...w.filledToday, [c.id]: (w.filledToday[c.id] ?? 0) + flow }, flowToday: { ...w.flowToday, [c.id]: (w.flowToday[c.id] ?? 0) + flow } },
+        { title: `${c.name} återköper aktier`, body: `${qty.toLocaleString('sv-SE')} aktier köps tillbaka och makuleras.` });
+    }
+    case 'costProgram': {
+      const p = COST_PROGRAM[op.size];
+      const cost = p.cost * c.ttmRevenue;
+      const rng = restoreRng(w.rngState);
+      const strike = rng.next() < p.strike;
+      const gain = Math.min(0.08, (c.restructuring?.marginGain ?? 0) + p.gain);
+      const res = set({
+        cash: c.cash - cost, equity: c.equity - cost, lastCostProgramDay: w.day,
+        restructuring: { marginGain: gain, startsDay: w.day + 126 },
+        ttmRevenue: strike ? c.ttmRevenue * 0.98 : c.ttmRevenue,
+        newsDrift: c.newsDrift + (strike ? -0.04 : 0.02),
+      }, { rngState: rng.state() }, {
+        title: `${c.name} inleder ${op.size === 'stor' ? 'stort' : 'litet'} kostnadsprogram`,
+        body: `Engångskostnad ${fmt(cost / 1e6)} M${c.currency} för varsel och avveckling enligt LAS. Marginalen väntas förbättras om ett halvår.${strike ? ' Facket svarar med strejk – försäljningen påverkas.' : ''}`,
+      });
+      return res;
+    }
+    case 'replaceCeo': {
+      const p = CEO[op.style];
+      const cost = Math.max(p.min, p.pct * c.ttmRevenue);
+      if (cost > c.cash) return fail('Bolagets kassa räcker inte till avgångsvederlaget.');
+      const rng = restoreRng(w.rngState);
+      let name = c.ceo.name;
+      while (name === c.ceo.name) name = `${FIRST[rng.int(0, FIRST.length - 1)]} ${LAST[rng.int(0, LAST.length - 1)]}`;
+      const skill = clamp(p.mu + 0.3 * rng.normal(), -1, 1);
+      return set({ cash: c.cash - cost, equity: c.equity - cost, ceo: { name, skill } }, { rngState: rng.state() },
+        { title: `Ny VD i ${c.name}`, body: `${c.ceo.name} lämnar. ${name} tillträder ${op.style === 'stjärna' ? 'efter en extern rekrytering' : 'efter internrekrytering'}. Avgångsvederlag ${fmt(cost / 1e6)} M${c.currency}.` });
+    }
+    case 'divest': {
+      if (!(op.share >= 0.1 && op.share <= 0.5)) return fail('Avyttra mellan 10 och 50 % av verksamheten.');
+      const k = 1 - op.share;
+      const s = SECTOR_BY_ID[c.sector];
+      const proceeds = c.ttmEbit > 0 ? op.share * c.ttmEbit * s.typiskEvEbit * 0.9 : op.share * c.ttmRevenue * 0.3;
+      return set({
+        cash: c.cash + proceeds, ttmRevenue: c.ttmRevenue * k, ttmEbit: c.ttmEbit * k, ttmNetIncome: c.ttmNetIncome * k,
+        revenue: c.revenue * k, ebit: c.ebit * k, marketCap: c.marketCap * k, netDebt: c.netDebt * k, rdStock: c.rdStock * k, brandStock: c.brandStock * k,
+      }, {}, { title: `${c.name} säljer affärsområde`, body: `${Math.round(op.share * 100)} % av verksamheten avyttras för ${fmt(proceeds / 1e6)} M${c.currency}.` });
+    }
+    case 'borrow': {
+      if (!(op.amountLocal > 0)) return fail('Ange ett positivt belopp.');
+      if (c.debt + op.amountLocal > COVENANT_DEBT_EBIT * Math.max(0, c.ttmEbit))
+        return fail(`Banken säger nej: kovenanten tillåter högst ${COVENANT_DEBT_EBIT} × rörelseresultatet i skuld (${fmt(Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt) / 1e6)} M${c.currency} kvar).`);
+      return set({ debt: c.debt + op.amountLocal, cash: c.cash + op.amountLocal });
+    }
+    case 'repay': {
+      const amt = Math.min(op.amountLocal, c.debt, c.cash);
+      if (!(amt > 0)) return fail('Ingen skuld att amortera eller ingen kassa.');
+      return set({ debt: c.debt - amt, cash: c.cash - amt });
+    }
+    case 'fundInvest': {
+      if (!(op.amountLocal > 0) || op.amountLocal > c.cash) return fail('Beloppet måste vara positivt och rymmas i bolagets kassa.');
+      const id = c.investAccountId ?? `${c.id}-invest`;
+      const exists = w.accounts.some((a) => a.id === id);
+      const sek = toSEK(op.amountLocal, c.currency, w.macro);
+      const accounts = exists
+        ? w.accounts.map((a) => (a.id === id ? { ...a, cashSEK: a.cashSEK + sek } : a))
+        : [...w.accounts, newAccount(id, `company:${c.id}`, 'BOLAG', sek)];
+      return set({ cash: c.cash - op.amountLocal, investAccountId: id, investValueLocal: c.investValueLocal + op.amountLocal }, { accounts });
+    }
+    case 'withdrawInvest': {
+      const acc = w.accounts.find((a) => a.id === c.investAccountId);
+      const sek = toSEK(op.amountLocal, c.currency, w.macro);
+      if (!acc || !(op.amountLocal > 0) || sek > acc.cashSEK + 1e-6) return fail('Investeringskontot har inte så mycket likvida medel.');
+      return set({ cash: c.cash + op.amountLocal, investValueLocal: Math.max(0, c.investValueLocal - op.amountLocal) },
+        { accounts: w.accounts.map((a) => (a.id === acc.id ? { ...a, cashSEK: a.cashSEK - sek } : a)) });
+    }
+  }
+}
+
+export { fromSEK, RULES };
+export type { MacroState };

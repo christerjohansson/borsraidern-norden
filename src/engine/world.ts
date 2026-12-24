@@ -9,6 +9,7 @@ import { holdingsFromAccounts, voteShare, capitalShare, checkThresholds } from '
 import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptcy } from './takeover';
 import { rollEvents } from './events';
 import { decide } from './ai';
+import { applyCorp } from './corporate';
 import { toSEK } from './money';
 import { ALL_COMPANIES } from '../data/companies';
 import { RULES } from '../data/rules';
@@ -170,6 +171,8 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       if (!(a.amountSEK > 0) || a.amountSEK > from.cashSEK) return { world: w, error: 'Otillräcklig kassa för överföringen.' };
       return { world: { ...w, accounts: w.accounts.map((x) => (x.id === from.id ? { ...x, cashSEK: x.cashSEK - a.amountSEK } : x.id === to.id ? { ...x, cashSEK: x.cashSEK + a.amountSEK } : x)) } };
     }
+    case 'corp':
+      return applyCorp(w, a.actor, a.companyId, a.op);
     case 'squeezeOut': {
       const c = w.companies.find((x) => x.id === a.companyId);
       if (!c || c.status !== 'listed') return { world: w, error: 'Bolaget är inte noterat.' };
