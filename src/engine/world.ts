@@ -105,6 +105,10 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       const before = voteShare(holdingsFromAccounts(w.accounts), acc.ownerId, c, {});
       const { acc: acc2, result, flow } = placeOrder(acc, c, a.cls, a.qty, w.macro, w.filledToday[c.id] ?? 0);
       if (!result.ok) return { world: w, error: result.error };
+      const prevQty = acc.positions.find((p) => p.companyId === c.id && p.cls === a.cls)?.qty ?? 0;
+      const newQty = acc2.positions.find((p) => p.companyId === c.id && p.cls === a.cls)?.qty ?? 0;
+      if (newQty < 0 && newQty < prevQty && marginStatus(acc2, w.companies, w.macro).call)
+        return { world: w, error: 'Otillräcklig säkerhet för blankningen. Minska antalet eller sätt in mer pengar.' };
       let ww: World = {
         ...w,
         accounts: w.accounts.map((x) => (x.id === acc.id ? acc2 : x)),
@@ -286,6 +290,9 @@ export function stepDay(w0: World): World {
     if (w !== before) w = afterTrade(w, o.bidder, o.companyId, votesBefore, true);
   }
   w = settleMandatory(w);
+  // Begränsa historiken över avslutade bud (öppna bud behålls alltid).
+  const closed = w.offers.filter((o) => o.status !== 'öppen');
+  if (closed.length > 200) { const keep = new Set(closed.slice(-200)); w = { ...w, offers: w.offers.filter((o) => o.status === 'öppen' || keep.has(o)) }; }
 
   // Räntor, blankningsavgifter, marginalkrav.
   const loanRate = w.macro.perCountry.SE.policyRate + 0.03;
@@ -294,7 +301,8 @@ export function stepDay(w0: World): World {
     accounts: w.accounts.map((a) => {
       const shortValue = a.positions.filter((p) => p.qty < 0).reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(-p.qty * c.price, c.currency, w.macro) : s; }, 0);
       const cost = (a.loanSEK * loanRate + shortValue * 0.02) / TRADING_DAYS_PER_YEAR;
-      return cost > 0 ? { ...a, cashSEK: a.cashSEK - cost } : a;
+      const interest = (Math.max(0, a.cashSEK) * Math.max(0, w.macro.perCountry.SE.policyRate - 0.01)) / TRADING_DAYS_PER_YEAR;
+      return cost > 0 || interest > 0 ? { ...a, cashSEK: a.cashSEK - cost + interest } : a;
     }),
   };
   // Negativ kassa (avgifter, skatt, uppköp) blir ett räntebärande lån.

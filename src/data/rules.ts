@@ -54,6 +54,7 @@ export const SE_PERSONAL_TAX = {
   capitalGains: 0.3,
   iskFreeLevel: 300_000,
   iskRateMarkup: 0.01,
+  iskMinRate: 0.0125,
   statslaneranta2025nov: 0.0255,
   source: 'Skatteverket, belopp och procent inkomstår 2026',
 };
@@ -61,5 +62,6 @@ export const SE_PERSONAL_TAX = {
 /** Årlig ISK-skatt i SEK givet genomsnittligt kapitalunderlag och statslåneräntan 30 nov året innan. */
 export function iskTax(avgCapital: number, statslaneranta: number): number {
   const base = Math.max(0, avgCapital - SE_PERSONAL_TAX.iskFreeLevel);
-  return base * (statslaneranta + SE_PERSONAL_TAX.iskRateMarkup) * SE_PERSONAL_TAX.capitalGains;
+  const rate = Math.max(statslaneranta + SE_PERSONAL_TAX.iskRateMarkup, SE_PERSONAL_TAX.iskMinRate);
+  return base * rate * SE_PERSONAL_TAX.capitalGains;
 }
