@@ -13,7 +13,7 @@ afterEach(cleanup);
 const row = (over: Partial<CompanyRow> = {}): CompanyRow => ({
   id: 'se-a', name: 'Alfa AB', ticker: 'ALFA', country: 'SE', list: 'Large', sector: 'verkstad', currency: 'SEK', price: 100, change1d: 0.01, change1y: 0.1,
   marketCapSEK: 1e10, pe: 15, evEbit: 12, yieldPct: 3, dataQuality: 'uppskattad', status: 'listed', controllerId: null,
-  listedClasses: [{ cls: 'A', votes: 10 }, { cls: 'B', votes: 1 }], myQty: 0, myVotes: 0, upside: 0.1, ...over,
+  listedClasses: [{ cls: 'A', votes: 10 }, { cls: 'B', votes: 1 }], myQty: 0, myVotes: 0, upside: 0.1, fxToSEK: 1, ...over,
 });
 const acc = (id: string, type: 'ISK' | 'AF') => ({ id, ownerId: 'p', type, cashSEK: 1e6, loanSEK: 0, positions: [], realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], valueSEK: 1e6, ltv: 0, maxLtv: 0, marginCall: false, borrowRoom: 0 });
 

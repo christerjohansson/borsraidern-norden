@@ -29,3 +29,12 @@ describe('sparning', () => {
     expect((await listSaves()).length).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('djupare validering (#7)', () => {
+  it('ofullständig men giltig JSON ger svenskt fel', async () => {
+    const { pendingMandatory, ...noPending } = w;
+    await expect(importWorld(new Blob([JSON.stringify(noPending)]))).rejects.toThrow(/Sparfilen kunde inte läsas/);
+    const badCompany = { ...w, companies: [{ id: 'x' }] };
+    await expect(importWorld(new Blob([JSON.stringify(badCompany)]))).rejects.toThrow(/Sparfilen kunde inte läsas/);
+  });
+});

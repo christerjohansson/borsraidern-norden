@@ -89,7 +89,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact, med typsnitten Newsreader och IBM Plex Sans inbäddade.
 - **3D:** Three.js – en stadsdel per land, ett torn per bolag, höjden efter börsvärde.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 99 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 109 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, händelser, AI, värld)

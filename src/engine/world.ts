@@ -72,7 +72,7 @@ export function controlledMarketCapShare(w: World, owner: string): number {
 const news = (w: World, item: Omit<NewsItem, 'day'>): World => ({ ...w, news: pushCap(w.news, [{ day: w.day, ...item }], MAX_NEWS) });
 
 /** Uppdatera kontrollägare och regelhändelser efter att `owner` ändrat innehav i bolaget. */
-function afterTrade(w: World, owner: string, companyId: string, votesBefore: number): World {
+function afterTrade(w: World, owner: string, companyId: string, votesBefore: number, viaOffer = false): World {
   const c = w.companies.find((x) => x.id === companyId)!;
   const h = holdingsFromAccounts(w.accounts);
   const after = voteShare(h, owner, c, {});
@@ -81,7 +81,8 @@ function afterTrade(w: World, owner: string, companyId: string, votesBefore: num
   let ww = w;
   for (const ev of checkThresholds(votesBefore, after, cap, c.country, owner, companyId)) {
     if (ev.kind === 'flagga') ww = news(ww, { title: `Flaggning: ${name} i ${c.name}`, body: `${name} har ${after > votesBefore ? 'passerat' : 'gått under'} ${(ev.threshold * 100).toFixed(ev.threshold % 0.05 === 0 ? 0 : 1)} % och äger nu ${(after * 100).toFixed(1)} % av rösterna.`, companyId, tone: 'regel' });
-    if (ev.kind === 'budplikt' && !ww.offers.some((o) => o.bidder === owner && o.companyId === companyId && o.status === 'öppen')) {
+    // Passeras gränsen genom ett offentligt bud på alla aktier uppstår ingen ny budplikt.
+    if (ev.kind === 'budplikt' && !viaOffer && !ww.offers.some((o) => o.bidder === owner && o.companyId === companyId && o.status === 'öppen')) {
       ww = { ...ww, pendingMandatory: [...ww.pendingMandatory.filter((p) => !(p.owner === owner && p.companyId === companyId)), { owner, companyId, deadline: ww.day + MANDATORY_DEADLINE }] };
       ww = news(ww, { title: `Budplikt uppstår för ${name} i ${c.name}`, body: `Röstandelen ${(after * 100).toFixed(1)} % passerar ${(ev.threshold * 100).toFixed(1)} %. Enligt reglerna i ${RULES[c.country].tillsyn.split(' ')[0] === 'Finansinspektionen' ? 'Sverige' : c.country} måste ett bud på resterande aktier läggas inom fyra veckor, eller innehavet säljas ned under gränsen.`, companyId, tone: 'regel' });
     }
@@ -276,11 +277,13 @@ export function stepDay(w0: World): World {
   // Erbjudanden som löper ut.
   for (const o of w.offers.filter((x) => x.status === 'öppen' && x.closeDay <= w.day)) {
     const before = w;
+    const target = w.companies.find((x) => x.id === o.companyId);
+    const votesBefore = target ? voteShare(holdingsFromAccounts(w.accounts), o.bidder, target, {}) : 0;
     w = resolveOffer(w, o, (prem, comp) => {
       const base = 1 / (1 + Math.exp(-(prem - 0.2) * 12)) + (prem > 0.3 ? 0.15 : 0) - (comp ? 0.25 : 0);
       return Math.min(0.98, Math.max(0, base + 0.1 * rng.normal()));
     });
-    if (w !== before) w = afterTrade(w, o.bidder, o.companyId, 0.0);
+    if (w !== before) w = afterTrade(w, o.bidder, o.companyId, votesBefore, true);
   }
   w = settleMandatory(w);
 
@@ -294,10 +297,14 @@ export function stepDay(w0: World): World {
       return cost > 0 ? { ...a, cashSEK: a.cashSEK - cost } : a;
     }),
   };
+  // Negativ kassa (avgifter, skatt, uppköp) blir ett räntebärande lån.
+  w = { ...w, accounts: w.accounts.map((a) => (a.cashSEK < 0 ? { ...a, loanSEK: a.loanSEK - a.cashSEK, cashSEK: 0 } : a)) };
   for (const a of w.accounts) {
     if (marginStatus(a, w.companies, w.macro).call) {
-      const fixed = forceLiquidate(a, w.companies, w.macro);
+      const sharesBefore = new Map(a.positions.map((p) => [p.companyId, voteShare(holdingsFromAccounts(w.accounts), a.ownerId, w.companies.find((c) => c.id === p.companyId)!, {})]));
+      const fixed = forceLiquidate(a, w.companies, w.macro, w.filledToday);
       w = { ...w, accounts: w.accounts.map((x) => (x.id === a.id ? fixed : x)) };
+      for (const [cid, before] of sharesBefore) if (w.companies.find((c) => c.id === cid)?.status === 'listed') w = afterTrade(w, a.ownerId, cid, before);
       if (a.ownerId === HUMAN_ID) w = news(w, { title: 'Marginalkrav: tvångsförsäljning', body: 'Belåningen översteg tillåten nivå. Banken har sålt innehav och amorterat lånet.', tone: 'negativ' });
     }
   }

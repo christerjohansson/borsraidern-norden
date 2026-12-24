@@ -15,8 +15,17 @@ export function OrderForm({ company, accounts, onOrder, error }: { company: Comp
   useEffect(() => { if (isk && side === 'blanka') setSide('sälj'); }, [isk]);
   useEffect(() => { setCls(company.listedClasses[company.listedClasses.length - 1]?.cls); }, [company.id]);
   const held = acc?.positions.filter((p) => p.companyId === company.id && p.cls === cls).reduce((s, p) => s + p.qty, 0) ?? 0;
+  const [localError, setLocalError] = useState<string | undefined>();
+  useEffect(() => setLocalError(undefined), [company.id, accountId, cls, side]);
   const send = (s: Side) => {
     const n = Math.max(1, Math.floor(qty));
+    setLocalError(undefined);
+    if (s === 'sälj') {
+      // Sälj stänger bara innehav. Att sälja mer än man äger kräver valet Blanka.
+      if (held <= 0) { setLocalError('Du äger inga aktier av det här slaget på kontot. Välj Blanka för att sälja lånade aktier.'); return; }
+      onOrder({ type: 'order', accountId: accountId!, companyId: company.id, cls: cls!, qty: -Math.min(n, held) });
+      return;
+    }
     onOrder({ type: 'order', accountId: accountId!, companyId: company.id, cls: cls!, qty: s === 'köp' ? n : -n });
   };
   const listed = company.status === 'listed';
@@ -37,13 +46,13 @@ export function OrderForm({ company, accounts, onOrder, error }: { company: Comp
       <label class="field"><span>Antal aktier</span>
         <input aria-label="Antal aktier" type="number" min={1} step={1} value={qty} onInput={(e) => setQty(Number((e.target as HTMLInputElement).value))} />
       </label>
-      <p class="order-est">Ungefär {kr(qty * company.price * (company.currency === 'SEK' ? 1 : 1))} i {company.currency} à {fmtPrice(company.price)}. Du äger {held.toLocaleString('sv-SE')} st.</p>
+      <p class="order-est">Ungefär {kr(qty * company.price * company.fxToSEK)} ({fmtPrice(company.price)} {company.currency} per aktie). Du äger {held.toLocaleString('sv-SE')} st.</p>
       <div class="sides" role="group" aria-label="Ordertyp">
         <label class="radio"><input type="radio" name="side" checked={side === 'köp'} onChange={() => setSide('köp')} aria-label="Köpa" /> Köpa</label>
         <label class="radio"><input type="radio" name="side" checked={side === 'sälj'} onChange={() => setSide('sälj')} aria-label="Sälja" /> Sälja</label>
         <label class="radio"><input type="radio" name="side" disabled={isk} checked={side === 'blanka'} onChange={() => setSide('blanka')} aria-label="Blanka" /> <Explain term="blankning">Blanka</Explain></label>
       </div>
-      {error && <p class="error" role="alert">{error}</p>}
+      {(localError ?? error) && <p class="error" role="alert">{localError ?? error}</p>}
       <div class="actions">
         <button type="button" class="buy" disabled={!listed} onClick={() => send('köp')}>Köp</button>
         <button type="button" class="sell" disabled={!listed} onClick={() => send(side === 'blanka' ? 'blanka' : 'sälj')}>{side === 'blanka' ? 'Blanka' : 'Sälj'}</button>

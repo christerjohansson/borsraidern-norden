@@ -92,27 +92,33 @@ export function marginStatus(acc: Account, companies: CompanyState[], m: MacroSt
   return { ltv, maxLtv, call: netDebt > allowed + 1e-6, netDebt, allowed };
 }
 
-/** Tvångsförsäljning: säljer innehav (mest likvida först) och betalar lån tills marginalkravet är uppfyllt. */
-export function forceLiquidate(acc: Account, companies: CompanyState[], m: MacroState): Account {
+/**
+ * Tvångsförsäljning: säljer (och köper tillbaka blankningar) bara så mycket som behövs,
+ * inom dagens likviditet och med kurspåverkan, och amorterar lånet. Avnoterade bolag hoppas över.
+ * Räcker inte dagens likviditet kvarstår marginalkravet till nästa börsdag.
+ */
+export function forceLiquidate(acc: Account, companies: CompanyState[], m: MacroState, filledToday: Record<string, number> = {}): Account {
   const map = byId(companies);
-  let a: Account = { ...acc, positions: acc.positions.map((p) => ({ ...p })) };
+  const filled = { ...filledToday };
+  let a: Account = acc;
   const repay = () => { const r = Math.min(a.loanSEK, Math.max(0, a.cashSEK)); a = { ...a, loanSEK: a.loanSEK - r, cashSEK: a.cashSEK - r }; };
   repay();
-  // Stäng blankningar först (köp tillbaka), sedan sälj långa innehav i storleksordning.
-  const order = [...a.positions].sort((x, y) => (x.qty < 0 ? -1 : 1) - (y.qty < 0 ? -1 : 1) || Math.abs(y.qty) - Math.abs(x.qty));
+  const order = [...a.positions].filter((p) => map.get(p.companyId)?.status === 'listed')
+    .sort((x, y) => (x.qty < 0 ? -1 : 1) - (y.qty < 0 ? -1 : 1) || Math.abs(y.qty) - Math.abs(x.qty));
   for (const p of order) {
-    if (!marginStatus(a, companies, m).call) break;
-    const c = map.get(p.companyId);
-    if (!c) continue;
+    const st = marginStatus(a, companies, m);
+    if (!st.call) break;
+    const c = map.get(p.companyId)!;
     const pxSEK = toSEK(c.price, c.currency, m);
-    const valueSEK = Math.abs(p.qty) * pxSEK;
-    const realized = (pxSEK - p.avgCost) * p.qty;
-    a = {
-      ...a,
-      cashSEK: a.cashSEK + (p.qty > 0 ? valueSEK : -valueSEK) - fee(valueSEK),
-      positions: a.positions.filter((x) => !(x.companyId === p.companyId && x.cls === p.cls)),
-      realizedGainsYTD: a.realizedGainsYTD + realized,
-    };
+    const deficit = st.netDebt - st.allowed;
+    // Att sälja en lång aktie minskar nettoskulden med värdet men också belåningsvärdet med värde × maxbelåning.
+    const perShare = p.qty > 0 ? pxSEK * (1 - MAX_LTV[c.list]) : pxSEK * 0.5;
+    const need = Math.ceil((deficit / Math.max(perShare, 1e-9)) * 1.05);
+    const qty = Math.min(Math.abs(p.qty), Math.max(1, need));
+    const r = placeOrder(a, c, p.cls, p.qty > 0 ? -qty : qty, m, filled[c.id] ?? 0);
+    if (!r.result.ok) continue;
+    a = r.acc;
+    filled[c.id] = (filled[c.id] ?? 0) + Math.abs(r.flow);
     repay();
   }
   return a;

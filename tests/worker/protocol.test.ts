@@ -34,3 +34,12 @@ describe('worker-protokoll', () => {
     if (d && d.t === 'companyDetail') expect(d.detail.history.length).toBe(6);
   });
 });
+
+describe('felhantering i workern (#7)', () => {
+  it('trasig värld vid load ger fel och lämnar tillståndet orört', () => {
+    const s = handleMessage(initialState(seeds), { t: 'new', cfg }).state;
+    const r = handleMessage(s, { t: 'load', world: { version: 1 } as never });
+    expect(r.out.some((o) => o.t === 'error')).toBe(true);
+    expect(r.state.world).toBe(s.world);
+  });
+});

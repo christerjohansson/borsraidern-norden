@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { Action } from '../engine/types';
 import type { CompanyDetail, CompanyRow, WorldView } from '../worker/protocol';
 import { SECTOR_BY_ID } from '../data/sectors';
@@ -16,10 +16,10 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
   const [bidPrice, setBidPrice] = useState(() => Math.round(row.price * 1.35 * 100) / 100);
   const [minAcc, setMinAcc] = useState(0.9);
   const [days, setDays] = useState(20);
+  useEffect(() => { setBidPrice(Math.round(row.price * 1.35 * 100) / 100); }, [row.id]);
   const shares = c ? c.shareClasses.reduce((s, x) => s + x.shares, 0) : 0;
   const me = detail?.owners.find((o) => o.id === 'p');
-  const fx = row.marketCapSEK / Math.max(1, row.price * shares);
-  const bidCostSEK = (shares * (1 - (me?.capital ?? 0))) * bidPrice * (Number.isFinite(fx) ? fx : 1);
+  const bidCostSEK = (shares * (1 - (me?.capital ?? 0))) * bidPrice * row.fxToSEK;
 
   return (
     <article class="company">
