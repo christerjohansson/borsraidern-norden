@@ -263,6 +263,11 @@ export function stepDay(w0: World): World {
   const companies = w.companies.map((c0) => {
     if (c0.status === 'bankrupt') return c0;
     let c = stepFundamentals(c0, w.macro, rng);
+    if (c.status === 'delisted') {
+      // Avnoterade (helägda) bolag värderas löpande mot verkligt värde, utan marknadsbrus.
+      const fair = fairValuePerShare(c, w.macro);
+      c = { ...c, price: Math.max(0.01, c.price + (fair - c.price) * 0.05) };
+    }
     if (c.status === 'listed') {
       const fair = fairValuePerShare(c, w.macro);
       const price = stepPrice(c, fair, w.macro, rng, w.flowToday[c.id] ?? 0);

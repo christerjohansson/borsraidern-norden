@@ -50,3 +50,16 @@ describe('koncerner', () => {
     void totalShares;
   });
 });
+
+describe('avnoterade dotterbolag', () => {
+  it('värderas efter verkligt värde så att förbättringar syns i ägarens förmögenhet', () => {
+    const c = { ...initCompany(seed({ id: 'se-dot' })), status: 'delisted' as const, controllerId: 'p' };
+    const me = { ...newAccount('p-af', 'p', 'AF', 0), positions: c.shareClasses.map((s) => ({ companyId: c.id, cls: s.cls, qty: s.shares, avgCost: c.price })) };
+    let w = makeWorld([c], [me], 10);
+    w.players = [{ id: 'p', name: 'Du', isHuman: true, color: '#f00' }];
+    w = { ...w, companies: w.companies.map((x) => ({ ...x, ttmEbit: x.ttmEbit * 2 })) };
+    const before = w.companies[0].price;
+    for (let i = 0; i < 60; i++) w = stepDay(w);
+    expect(w.companies[0].price).toBeGreaterThan(before * 1.3);
+  });
+});
