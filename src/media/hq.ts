@@ -87,8 +87,10 @@ export function placeAll(companies: Pick<CompanySeed, 'id' | 'country' | 'sector
     const rows = Math.ceil(sorted.length / cols);
     sorted.forEach((c, i) => {
       const col = i % cols, row = Math.floor(i / cols);
-      const x = bx + ((col + 0.5) / cols) * bw;
-      const y = by + ((row + 0.5) / Math.max(rows, 1)) * bh;
+      // Lätt slumpad förskjutning inom rutan så att kvarteren ser organiska ut (deterministiskt).
+      const jx = ((hash(c.id + 'x') % 1000) / 1000 - 0.5) * 0.6, jy = ((hash(c.id + 'y') % 1000) / 1000 - 0.5) * 0.6;
+      const x = bx + ((col + 0.5 + jx) / cols) * bw;
+      const y = by + ((row + 0.5 + jy) / Math.max(rows, 1)) * bh;
       const real = REAL_HQ[c.id];
       const address = real ? real.address : `${d.streets[hash(c.id + 's') % d.streets.length]} ${1 + (hash(c.id + 'n') % 120)}`;
       out.set(c.id, { city: map.city, district: d, address, real: !!real, x, y });

@@ -23,6 +23,7 @@ export const ILLUSTRATIONS: Illustration[] = [
 const byId = new Map(ILLUSTRATIONS.map((i) => [i.id, i]));
 
 const RULES: [RegExp, string][] = [
+  [/rapport (över|under) förväntan|analytiker|index/i, 'borsgolv'],
   [/bud|uppköp|tvångsinlösen|flaggning|budplikt|vd|ledning|styrelse|kostnadsprogram|förvärv|återköp|utdelning/i, 'teamet'],
   [/ränt|bank|riksbank|ecb|norges bank|nationalbank|seðlabanki|skatt|vite|försäkring|blankning|marginalkrav|konkurs/i, 'valvet'],
   [/konjunktur|recession|tillväxt|inflation|årsskifte|kvartal|export|ekonomi|pandemi|kris/i, 'taget'],

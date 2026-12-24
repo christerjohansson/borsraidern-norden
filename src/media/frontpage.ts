@@ -65,7 +65,8 @@ function toArticle(n: NewsItem, view: WorldView): Article {
 /** Bygger Börspostens förstasida av de senaste nyheterna och marknadsläget. */
 export function buildFrontPage(view: WorldView): FrontPage {
   const recent = view.news.slice(0, 30);
-  const sorted = [...recent].sort((a, b) => PRIORITY[b.tone] - PRIORITY[a.tone] || b.day - a.day);
+  const score = (x: NewsItem) => PRIORITY[x.tone] - (/rapport (över|under) förväntan/i.test(x.title) ? 1.5 : 0);
+  const sorted = [...recent].sort((a, b) => score(b) - score(a) || b.day - a.day);
   const leadNews = sorted[0];
   const lead: Article = leadNews ? toArticle(leadNews, view) : {
     headline: 'LUGNT PÅ NORDENS BÖRSER', body: ['Handeln präglas av avvaktan inför kommande rapporter och räntebesked.', 'Investerare letar efter nästa stora affär.'], image: illustrationById('borsgolv'), tone: 'neutral',
@@ -91,4 +92,18 @@ export function buildFrontPage(view: WorldView): FrontPage {
     masthead: 'Börsposten', city: CAP[cityCountry], date: gameDate(view.day).toUpperCase(), price: 'PRIS 5 KR', weather: weatherFor(view.macro.sentiment),
     lead, columns, quote: pick(QUOTES, `${view.day}`), market,
   };
+}
+
+const GALLERY_FILL: Article[] = [
+  { headline: 'STYRELSERNA RUSTAR FÖR NYA AFFÄRER', body: [], image: illustrationById('teamet'), tone: 'neutral' },
+  { headline: 'BANKERNA VÄKTAR KAPITALET', body: [], image: illustrationById('valvet'), tone: 'neutral' },
+  { headline: 'EKONOMIN RULLAR VIDARE – STATION FÖR STATION', body: [], image: illustrationById('taget'), tone: 'neutral' },
+];
+/** Bilder till bildläget: förstasidans artiklar med unika bilder, kompletterat med fotografierna. */
+export function galleryItems(view: WorldView): Article[] {
+  const fp = buildFrontPage(view);
+  const out: Article[] = [];
+  for (const a of [fp.lead, ...fp.columns]) if (!out.some((x) => x.image.id === a.image.id)) out.push(a);
+  for (const a of GALLERY_FILL) if (out.length < 5 && !out.some((x) => x.image.id === a.image.id)) out.push(a);
+  return out;
 }
