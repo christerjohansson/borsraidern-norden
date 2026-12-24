@@ -283,6 +283,8 @@ export interface World {
   /** Obligationslån (stat, bostad och bolag). */
   bonds: import('./instruments/types').BondIssue[];
   funds: import('./instruments/types').Fund[];
+  /** Tioårsräntan vid senaste räntenyheten (hysteres så att nyheten inte upprepas). */
+  lastRateNews?: number;
 }
 
 export const TRADING_DAYS_PER_YEAR = 252;

@@ -14,11 +14,15 @@ import { Saves } from './Saves';
 import { LeftPane } from './LeftPane';
 import { LowerThird } from './LowerThird';
 import { Boardroom } from './Boardroom';
+import { Derivat } from './Derivat';
+import { Rantor } from './Rantor';
+import { Fonder } from './Fonder';
 import { kr, smallShare } from './format';
 
-type Tab = 'marknad' | 'bolag' | 'portfolj' | 'styrelse' | 'uppkop' | 'nyheter' | 'ordlista';
+type Tab = 'marknad' | 'bolag' | 'portfolj' | 'derivat' | 'rantor' | 'fonder' | 'styrelse' | 'uppkop' | 'nyheter' | 'ordlista';
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'marknad', label: 'Marknad' }, { id: 'bolag', label: 'Bolag' }, { id: 'portfolj', label: 'Portfölj' }, { id: 'styrelse', label: 'Styrelserum' },
+  { id: 'marknad', label: 'Marknad' }, { id: 'bolag', label: 'Bolag' }, { id: 'portfolj', label: 'Portfölj' },
+  { id: 'derivat', label: 'Derivat' }, { id: 'rantor', label: 'Räntor' }, { id: 'fonder', label: 'Fonder' }, { id: 'styrelse', label: 'Styrelserum' },
   { id: 'uppkop', label: 'Uppköp' }, { id: 'nyheter', label: 'Nyheter' }, { id: 'ordlista', label: 'Ordlista' },
 ];
 /** Flikar som visas: Styrelserum bara när spelaren kontrollerar minst ett bolag. */
@@ -42,7 +46,7 @@ export function App() {
     client.onError((m) => setError(m));
   }, []);
 
-  const act = (a: Action) => { setError(undefined); client.send({ t: 'action', a }); if (a.type === 'order') setToast(a.qty > 0 ? 'Köporder skickad' : 'Säljorder skickad'); if (a.type === 'offer') setToast('Bud skickat'); };
+  const act = (a: Action) => { setError(undefined); client.send({ t: 'action', a }); if (a.type === 'order') setToast(a.qty > 0 ? 'Köporder skickad' : 'Säljorder skickad'); if (a.type === 'offer') setToast('Bud skickat'); if (a.type === 'deriv') setToast(a.qty > 0 ? 'Köp skickat' : 'Sälj skickat'); };
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(undefined), 2200); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { if (!error) return; const t = setTimeout(() => setError(undefined), 8000); return () => clearTimeout(t); }, [error]);
   const select = (id: string) => { setSelected(id); setTab('bolag'); setError(undefined); client.send({ t: 'company', id }); };
@@ -96,6 +100,9 @@ export function App() {
             {tab === 'marknad' && <Market companies={view.companies} onSelect={select} selectedId={selected} />}
             {tab === 'bolag' && (row ? <CompanyView key={row.id} row={row} detail={detail && detail.company.id === row.id ? detail : null} view={view} onAction={act} error={error} /> : <p class="empty">Välj ett bolag i Marknad eller klicka på ett huvudkontor på kartan.</p>)}
             {tab === 'portfolj' && <Portfolio view={view} onAction={act} onSelect={select} error={error} />}
+            {tab === 'derivat' && <Derivat view={view} onAction={act} onChain={(u) => client.send({ t: 'chain', underlying: u })} error={error} />}
+            {tab === 'rantor' && <Rantor view={view} onAction={act} error={error} />}
+            {tab === 'fonder' && <Fonder view={view} onAction={act} error={error} />}
             {tab === 'styrelse' && <Boardroom view={view} onAction={act} error={error} />}
             {tab === 'uppkop' && <Takeover view={view} onAction={act} onSelect={select} />}
             {tab === 'nyheter' && <News news={view.news} onSelect={select} />}
@@ -107,7 +114,7 @@ export function App() {
       <LowerThird view={view} />
       <footer class="foot">{DISCLAIMER}</footer>
       {toast && <div class="toast" role="status">{toast}</div>}
-      {error && tab !== 'bolag' && tab !== 'portfolj' && tab !== 'styrelse' && <div class="toast toast-error" role="alert">{error}</div>}
+      {error && !['bolag', 'portfolj', 'styrelse', 'derivat', 'rantor', 'fonder'].includes(tab) && <div class="toast toast-error" role="alert">{error}</div>}
       {showSaves && <Saves getWorld={() => client.getWorld()} onLoad={load} onClose={() => setShowSaves(false)} />}
     </div>
   );

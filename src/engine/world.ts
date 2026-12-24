@@ -333,8 +333,9 @@ export function stepDay(w0: World): World {
 
   w = settleBonds(w).world;
   {
-    const y0 = w0.macro.perCountry.SE.policyRate + 0.01, y1 = w.macro.perCountry.SE.policyRate + 0.01;
-    if (Math.floor(y0 * 400) !== Math.floor(y1 * 400)) w = news(w, { title: `Räntan på tioåringen ${y1 > y0 ? 'stiger' : 'faller'} till ${(y1 * 100).toFixed(2).replace('.', ',')} %`, body: 'Den svenska tioåriga statsobligationen följer förväntningarna på Riksbankens styrränta.', tone: y1 > y0 ? 'negativ' : 'positiv' });
+    const y0 = w.lastRateNews ?? w0.macro.perCountry.SE.policyRate + 0.01, y1 = w.macro.perCountry.SE.policyRate + 0.01;
+    if (w.lastRateNews === undefined) w = { ...w, lastRateNews: y0 };
+    else if (Math.abs(y1 - y0) >= 0.0025) w = { ...news(w, { title: `Räntan på tioåringen ${y1 > y0 ? 'stiger' : 'faller'} till ${(y1 * 100).toFixed(2).replace('.', ',')} %`, body: 'Den svenska tioåriga statsobligationen följer förväntningarna på Riksbankens styrränta.', tone: y1 > y0 ? 'negativ' : 'positiv' }), lastRateNews: y1 };
   }
   w = markToMarket(w);
 

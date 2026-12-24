@@ -21,3 +21,16 @@ describe('AI och nyheter för instrument', () => {
     expect(r.world.news.at(-1)!.title).toMatch(/optionsaffär/i);
   });
 });
+
+describe('räntenyheter', () => {
+  it('tioårsräntan ger nyhet först efter en kvarts procentenhets rörelse, utan att svänga', () => {
+    let w = createWorld({ mode: 'sandlåda', seed: 3, startCapitalSEK: 1e8, aiCount: 0, aiDifficulty: 'normal', eventFrequency: 0, antitrust: true, playerName: 'T' }, ALL_COMPANIES.slice(0, 30));
+    const setRate = (r: number) => { w = { ...w, macro: { ...w.macro, perCountry: { ...w.macro.perCountry, SE: { ...w.macro.perCountry.SE, policyRate: r } } } }; };
+    w = stepDay(w);
+    const base = w.lastRateNews!;
+    const count = () => w.news.filter((n) => n.title.startsWith('Räntan på tioåringen')).length;
+    const n0 = count();
+    for (const d of [0.001, -0.001, 0.0015, -0.0012]) { setRate(base - 0.01 + d); w = stepDay(w); }
+    expect(count()).toBe(n0);
+  });
+});
