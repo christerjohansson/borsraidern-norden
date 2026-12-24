@@ -2,6 +2,7 @@ import type { CompanySeed, CompanyState, ListName, MacroState, QuarterlyReport }
 import type { Rng } from './rng';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { RULES } from '../data/rules';
+import { RD_DECAY, BRAND_DECAY } from './group';
 
 const LIQUIDITY: Record<ListName, number> = { Large: 0.004, Mid: 0.002, Small: 0.001, FirstNorth: 0.0005, Growth: 0.0005 };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -29,7 +30,21 @@ export function initCompany(seed: CompanySeed): CompanyState {
     distressQuarters: 0,
     newsDrift: 0,
     highestPaid: {},
+    policy: { payoutRatio: initialPayout(seed), rdPct: SECTOR_BY_ID[seed.sector].baseRd, marketingPct: SECTOR_BY_ID[seed.sector].baseMarketing, autopilot: false },
+    ceo: { name: 'Nuvarande VD', skill: 0 },
+    rdStock: (SECTOR_BY_ID[seed.sector].baseRd * seed.revenue) / RD_DECAY,
+    brandStock: (SECTOR_BY_ID[seed.sector].baseMarketing * seed.revenue) / BRAND_DECAY,
+    restructuring: null,
+    investAccountId: null,
+    investValueLocal: 0,
+    lastCostProgramDay: -1e9,
   };
+}
+
+function initialPayout(seed: CompanySeed): number {
+  const ni = (seed.ebit - Math.max(0, seed.netDebt) * 0.04) * (1 - RULES[seed.country].corporateTax);
+  const eps = ni / totalShares(seed);
+  return eps > 0 ? clamp(seed.dividendPerShare / eps, 0, 1) : 0.3;
 }
 
 /** Målmarginal: bolagets ursprungliga marginal, pressad i lågkonjunktur för cykliska bolag. */
