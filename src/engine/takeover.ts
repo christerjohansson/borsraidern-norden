@@ -146,6 +146,8 @@ export function squeezeOut(w: World, bidder: string, companyId: string, price?: 
       if (need > 0) bidAcc = addPosition(bidAcc, c.id, sc.cls, need, pxSEK);
     }
     bidAcc = { ...bidAcc, cashSEK: bidAcc.cashSEK - rest * pxSEK };
+    // Räcker inte kassan finansieras inlösen med förvärvslån.
+    if (bidAcc.cashSEK < 0) bidAcc = { ...bidAcc, loanSEK: bidAcc.loanSEK - bidAcc.cashSEK, cashSEK: 0 };
   }
   accounts = accounts.map((a) => (a.id === bidAccId ? bidAcc : a));
   return {
