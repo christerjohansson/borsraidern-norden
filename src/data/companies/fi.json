@@ -1,0 +1,1396 @@
+[
+ {
+  "id": "fi-nokia",
+  "name": "Nokia",
+  "ticker": "NOKIA",
+  "country": "FI",
+  "list": "Large",
+  "sector": "telekom",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 5555555556,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 25000000000,
+  "revenue": 19000000000,
+  "ebit": 2300000000,
+  "netDebt": -4000000000,
+  "dividendPerShare": 0.14,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-nda",
+  "name": "Nordea Bank",
+  "ticker": "NDA",
+  "country": "FI",
+  "list": "Large",
+  "sector": "bank",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 3461538462,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 45000000000,
+  "revenue": 12000000000,
+  "ebit": 6500000000,
+  "netDebt": 0,
+  "dividendPerShare": 0.94,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-sampo",
+  "name": "Sampo",
+  "ticker": "SAMPO",
+  "country": "FI",
+  "list": "Large",
+  "sector": "forsakring",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 2750000000,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 27777778,
+    "votesPerShare": 5,
+    "listed": true
+   }
+  ],
+  "marketCap": 25000000000,
+  "revenue": 9000000000,
+  "ebit": 2200000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 0.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-knebv",
+  "name": "Kone",
+  "ticker": "KNEBV",
+  "country": "FI",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 77884615,
+    "votesPerShare": 10,
+    "listed": false
+   },
+   {
+    "cls": "B",
+    "shares": 441346154,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 27000000000,
+  "revenue": 11000000000,
+  "ebit": 1300000000,
+  "netDebt": -1000000000,
+  "dividendPerShare": 1.8,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-neste",
+  "name": "Neste",
+  "ticker": "NESTE",
+  "country": "FI",
+  "list": "Large",
+  "sector": "olja",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 800000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 12000000000,
+  "revenue": 20000000000,
+  "ebit": 500000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 0.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-upm",
+  "name": "UPM-Kymmene",
+  "ticker": "UPM",
+  "country": "FI",
+  "list": "Large",
+  "sector": "skog",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 538461538,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 14000000000,
+  "revenue": 10000000000,
+  "ebit": 900000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-ste",
+  "name": "Stora Enso",
+  "ticker": "STE",
+  "country": "FI",
+  "list": "Large",
+  "sector": "skog",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 176000000,
+    "votesPerShare": 1,
+    "listed": true
+   },
+   {
+    "cls": "R",
+    "shares": 624000000,
+    "votesPerShare": 0.1,
+    "listed": true
+   }
+  ],
+  "marketCap": 8000000000,
+  "revenue": 9000000000,
+  "ebit": 400000000,
+  "netDebt": 4000000000,
+  "dividendPerShare": 0.25,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-fortum",
+  "name": "Fortum",
+  "ticker": "FORTUM",
+  "country": "FI",
+  "list": "Large",
+  "sector": "energi",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 928571429,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 13000000000,
+  "revenue": 6000000000,
+  "ebit": 1200000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 1.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-wrt1v",
+  "name": "Wärtsilä",
+  "ticker": "WRT1V",
+  "country": "FI",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 594594595,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 11000000000,
+  "revenue": 6500000000,
+  "ebit": 700000000,
+  "netDebt": -500000000,
+  "dividendPerShare": 0.42,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-elisa",
+  "name": "Elisa",
+  "ticker": "ELISA",
+  "country": "FI",
+  "list": "Large",
+  "sector": "telekom",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 166666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 7500000000,
+  "revenue": 2200000000,
+  "ebit": 500000000,
+  "netDebt": 1300000000,
+  "dividendPerShare": 2.3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-keskob",
+  "name": "Kesko",
+  "ticker": "KESKOB",
+  "country": "FI",
+  "list": "Large",
+  "sector": "detaljhandel",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 120000000,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 280000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 8000000000,
+  "revenue": 12000000000,
+  "ebit": 600000000,
+  "netDebt": 3000000000,
+  "dividendPerShare": 0.9,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-metso",
+  "name": "Metso",
+  "ticker": "METSO",
+  "country": "FI",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 818181818,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 9000000000,
+  "revenue": 5000000000,
+  "ebit": 900000000,
+  "netDebt": 1200000000,
+  "dividendPerShare": 0.38,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-valmt",
+  "name": "Valmet",
+  "ticker": "VALMT",
+  "country": "FI",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 183333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 5500000000,
+  "revenue": 5400000000,
+  "ebit": 500000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 1.35,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-ornbv",
+  "name": "Orion",
+  "ticker": "ORNBV",
+  "country": "FI",
+  "list": "Large",
+  "sector": "lakemedel",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 31818182,
+    "votesPerShare": 20,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 95454545,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 7000000000,
+  "revenue": 1500000000,
+  "ebit": 500000000,
+  "netDebt": 0,
+  "dividendPerShare": 1.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-fskrs",
+  "name": "Fiskars",
+  "ticker": "FSKRS",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "konsument",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 80000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1200000000,
+  "revenue": 1200000000,
+  "ebit": 70000000,
+  "netDebt": 300000000,
+  "dividendPerShare": 0.8,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-huh1v",
+  "name": "Huhtamäki",
+  "ticker": "HUH1V",
+  "country": "FI",
+  "list": "Large",
+  "sector": "konsument",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 106060606,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 3500000000,
+  "revenue": 4099999999.9999995,
+  "ebit": 400000000,
+  "netDebt": 1500000000,
+  "dividendPerShare": 1.1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-kemira",
+  "name": "Kemira",
+  "ticker": "KEMIRA",
+  "country": "FI",
+  "list": "Large",
+  "sector": "ravaror",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 147368421,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2800000000,
+  "revenue": 2900000000,
+  "ebit": 400000000,
+  "netDebt": 500000000,
+  "dividendPerShare": 0.7,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-kcr",
+  "name": "Konecranes",
+  "ticker": "KCR",
+  "country": "FI",
+  "list": "Large",
+  "sector": "verkstad",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 79365079,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 5000000000,
+  "revenue": 4200000000,
+  "ebit": 500000000,
+  "netDebt": 300000000,
+  "dividendPerShare": 1.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-kalmar",
+  "name": "Kalmar",
+  "ticker": "KALMAR",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 9428571,
+    "votesPerShare": 10,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 53428572,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2200000000,
+  "revenue": 1700000000,
+  "ebit": 200000000,
+  "netDebt": 200000000,
+  "dividendPerShare": 1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-out1v",
+  "name": "Outokumpu",
+  "ticker": "OUT1V",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "ravaror",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 421052632,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1600000000,
+  "revenue": 6000000000,
+  "ebit": 100000000,
+  "netDebt": 300000000,
+  "dividendPerShare": 0.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-tieto",
+  "name": "Tietoevry",
+  "ticker": "TIETO",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "it",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 117647059,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2000000000,
+  "revenue": 4600000000,
+  "ebit": 400000000,
+  "netDebt": 900000000,
+  "dividendPerShare": 1.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-sanoma",
+  "name": "Sanoma",
+  "ticker": "SANOMA",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "media",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 168421053,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1600000000,
+  "revenue": 1400000000,
+  "ebit": 150000000,
+  "netDebt": 900000000,
+  "dividendPerShare": 0.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-alma",
+  "name": "Alma Media",
+  "ticker": "ALMA",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "media",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 81818182,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 900000000,
+  "revenue": 300000000,
+  "ebit": 70000000,
+  "netDebt": 100000000,
+  "dividendPerShare": 0.45,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-qtcom",
+  "name": "Qt Group",
+  "ticker": "QTCOM",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "it",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 24615385,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1600000000,
+  "revenue": 200000000,
+  "ebit": 50000000,
+  "netDebt": 0,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-fsecure",
+  "name": "F-Secure",
+  "ticker": "FSECURE",
+  "country": "FI",
+  "list": "Small",
+  "sector": "it",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 175000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 350000000,
+  "revenue": 150000000,
+  "ebit": 40000000,
+  "netDebt": 100000000,
+  "dividendPerShare": 0.08,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-remedy",
+  "name": "Remedy Entertainment",
+  "ticker": "REMEDY",
+  "country": "FI",
+  "list": "Small",
+  "sector": "spel",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 13888889,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 250000000,
+  "revenue": 50000000,
+  "ebit": -20000000,
+  "netDebt": 0,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-reg1v",
+  "name": "Revenio Group",
+  "ticker": "REG1V",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "medtech",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 25925926,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 700000000,
+  "revenue": 100000000,
+  "ebit": 25000000,
+  "netDebt": 0,
+  "dividendPerShare": 0.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-harvia",
+  "name": "Harvia",
+  "ticker": "HARVIA",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "konsument",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 19047619,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 800000000,
+  "revenue": 180000000,
+  "ebit": 40000000,
+  "netDebt": 100000000,
+  "dividendPerShare": 0.7,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-puuilo",
+  "name": "Puuilo",
+  "ticker": "PUUILO",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "detaljhandel",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 92307692,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1200000000,
+  "revenue": 400000000,
+  "ebit": 60000000,
+  "netDebt": 150000000,
+  "dividendPerShare": 0.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-ttalo",
+  "name": "Terveystalo",
+  "ticker": "TTALO",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "halsovard",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 130000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1300000000,
+  "revenue": 1300000000,
+  "ebit": 120000000,
+  "netDebt": 600000000,
+  "dividendPerShare": 0.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-manta",
+  "name": "Mandatum",
+  "ticker": "MANTA",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "forsakring",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 511111111,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2300000000,
+  "revenue": 1064814814.8148149,
+  "ebit": 191666666.66666666,
+  "netDebt": 0,
+  "dividendPerShare": 0.12,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "fi-aktia",
+  "name": "Aktia Bank",
+  "ticker": "AKTIA",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "bank",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 73684211,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 700000000,
+  "revenue": 300000000,
+  "ebit": 120000000,
+  "netDebt": 0,
+  "dividendPerShare": 0.7,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-kojamo",
+  "name": "Kojamo",
+  "ticker": "KOJAMO",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "fastighet",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 240000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 2400000000,
+  "revenue": 450000000,
+  "ebit": 250000000,
+  "netDebt": 3600000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-cty1s",
+  "name": "Citycon",
+  "ticker": "CTY1S",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "fastighet",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 171428571,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 600000000,
+  "revenue": 300000000,
+  "ebit": 150000000,
+  "netDebt": 2000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-yit",
+  "name": "YIT",
+  "ticker": "YIT",
+  "country": "FI",
+  "list": "Small",
+  "sector": "bygg",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 214285714,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 600000000,
+  "revenue": 1800000000,
+  "ebit": 30000000,
+  "netDebt": 1000000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-tokman",
+  "name": "Tokmanni Group",
+  "ticker": "TOKMAN",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "detaljhandel",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 63636364,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 700000000,
+  "revenue": 1700000000,
+  "ebit": 80000000,
+  "netDebt": 500000000,
+  "dividendPerShare": 0.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-mekko",
+  "name": "Marimekko",
+  "ticker": "MEKKO",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "konsument",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 38461538,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 500000000,
+  "revenue": 180000000,
+  "ebit": 30000000,
+  "netDebt": 0,
+  "dividendPerShare": 0.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-pon1v",
+  "name": "Ponsse",
+  "ticker": "PON1V",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "verkstad",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 28000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 700000000,
+  "revenue": 750000000,
+  "ebit": 40000000,
+  "netDebt": 100000000,
+  "dividendPerShare": 0.6,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-raivv",
+  "name": "Raisio",
+  "ticker": "RAIVV",
+  "country": "FI",
+  "list": "Small",
+  "sector": "livsmedel",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 15909091,
+    "votesPerShare": 20,
+    "listed": true
+   },
+   {
+    "cls": "V",
+    "shares": 143181818,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 350000000,
+  "revenue": 220000000,
+  "ebit": 20000000,
+  "netDebt": -50000000,
+  "dividendPerShare": 0.15,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-atrav",
+  "name": "Atria",
+  "ticker": "ATRAV",
+  "country": "FI",
+  "list": "Small",
+  "sector": "livsmedel",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "KA",
+    "shares": 10909091,
+    "votesPerShare": 10,
+    "listed": false
+   },
+   {
+    "cls": "A",
+    "shares": 16363636,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 300000000,
+  "revenue": 1700000000,
+  "ebit": 40000000,
+  "netDebt": 200000000,
+  "dividendPerShare": 0.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-lat1v",
+  "name": "Lassila & Tikanoja",
+  "ticker": "LAT1V",
+  "country": "FI",
+  "list": "Small",
+  "sector": "transport",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 38888889,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 350000000,
+  "revenue": 800000000,
+  "ebit": 40000000,
+  "netDebt": 100000000,
+  "dividendPerShare": 0.5,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-vaias",
+  "name": "Vaisala",
+  "ticker": "VAIAS",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "it",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "K",
+    "shares": 3695652,
+    "votesPerShare": 20,
+    "listed": false
+   },
+   {
+    "cls": "A",
+    "shares": 33260870,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1700000000,
+  "revenue": 550000000,
+  "ebit": 80000000,
+  "netDebt": 0,
+  "dividendPerShare": 0.8,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-detec",
+  "name": "Detection Technology",
+  "ticker": "DETEC",
+  "country": "FI",
+  "list": "Small",
+  "sector": "it",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 13333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000,
+  "revenue": 100000000,
+  "ebit": 10000000,
+  "netDebt": 0,
+  "dividendPerShare": 0.3,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-gofore",
+  "name": "Gofore",
+  "ticker": "GOFORE",
+  "country": "FI",
+  "list": "Small",
+  "sector": "it",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 15000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 300000000,
+  "revenue": 200000000,
+  "ebit": 20000000,
+  "netDebt": 0,
+  "dividendPerShare": 0.4,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-enento",
+  "name": "Enento Group",
+  "ticker": "ENENTO",
+  "country": "FI",
+  "list": "Small",
+  "sector": "it",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 23529412,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 400000000,
+  "revenue": 150000000,
+  "ebit": 30000000,
+  "netDebt": 100000000,
+  "dividendPerShare": 0.9,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-kamux",
+  "name": "Kamux",
+  "ticker": "KAMUX",
+  "country": "FI",
+  "list": "Small",
+  "sector": "detaljhandel",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 43478261,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 100000000,
+  "revenue": 900000000,
+  "ebit": 10000000,
+  "netDebt": 100000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-verk",
+  "name": "Verkkokauppa.com",
+  "ticker": "VERK",
+  "country": "FI",
+  "list": "Small",
+  "sector": "detaljhandel",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 48000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 120000000,
+  "revenue": 500000000,
+  "ebit": 5000000,
+  "netDebt": 50000000,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-tyres",
+  "name": "Nokian Tyres",
+  "ticker": "TYRES",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "fordon",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 137500000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1100000000,
+  "revenue": 1300000000,
+  "ebit": 60000000,
+  "netDebt": 800000000,
+  "dividendPerShare": 0.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-metsb",
+  "name": "Metsä Board",
+  "ticker": "METSB",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "skog",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "A",
+    "shares": 35294118,
+    "votesPerShare": 20,
+    "listed": true
+   },
+   {
+    "cls": "B",
+    "shares": 317647058,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 1200000000,
+  "revenue": 1900000000,
+  "ebit": 50000000,
+  "netDebt": 300000000,
+  "dividendPerShare": 0.1,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-anora",
+  "name": "Anora Group",
+  "ticker": "ANORA",
+  "country": "FI",
+  "list": "Small",
+  "sector": "livsmedel",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 66666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000,
+  "revenue": 700000000,
+  "ebit": 40000000,
+  "netDebt": 300000000,
+  "dividendPerShare": 0.2,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-kempowr",
+  "name": "Kempower",
+  "ticker": "KEMPOWR",
+  "country": "FI",
+  "list": "Mid",
+  "sector": "energi",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 53333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 800000000,
+  "revenue": 200000000,
+  "ebit": -10000000,
+  "netDebt": 0,
+  "dividendPerShare": 0,
+  "dataQuality": "uppskattad"
+ },
+ {
+  "id": "fi-exl1v",
+  "name": "Exel Composites",
+  "ticker": "EXL1V",
+  "country": "FI",
+  "list": "Small",
+  "sector": "ravaror",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 12500000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 50000000,
+  "revenue": 31250000,
+  "ebit": 6250000,
+  "netDebt": 7500000,
+  "dividendPerShare": 0.16,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "fi-gla1v",
+  "name": "Glaston",
+  "ticker": "GLA1V",
+  "country": "FI",
+  "list": "Small",
+  "sector": "verkstad",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 80000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 80000000,
+  "revenue": 38095238.09523809,
+  "ebit": 5333333.333333333,
+  "netDebt": 12000000,
+  "dividendPerShare": 0.02,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "fi-admcm",
+  "name": "Admicom",
+  "ticker": "ADMCM",
+  "country": "FI",
+  "list": "FirstNorth",
+  "sector": "it",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 5000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 250000000,
+  "revenue": 75757575.75757577,
+  "ebit": 11363636.363636363,
+  "netDebt": 37500000,
+  "dividendPerShare": 0.71,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "fi-health",
+  "name": "Nightingale Health",
+  "ticker": "HEALTH",
+  "country": "FI",
+  "list": "FirstNorth",
+  "sector": "halsovard",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 66666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 200000000,
+  "revenue": 111111111.1111111,
+  "ebit": 11111111.111111112,
+  "netDebt": 30000000,
+  "dividendPerShare": 0.05,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "fi-faron",
+  "name": "Faron Pharmaceuticals",
+  "ticker": "FARON",
+  "country": "FI",
+  "list": "FirstNorth",
+  "sector": "lakemedel",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 100000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 250000000,
+  "revenue": 41666666.66666667,
+  "ebit": 12500000,
+  "netDebt": 37500000,
+  "dividendPerShare": 0.04,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "fi-hrtis",
+  "name": "Herantis Pharma",
+  "ticker": "HRTIS",
+  "country": "FI",
+  "list": "FirstNorth",
+  "sector": "lakemedel",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 50000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 50000000,
+  "revenue": 8333333.333333333,
+  "ebit": 2500000,
+  "netDebt": 7500000,
+  "dividendPerShare": 0.02,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "fi-spinn",
+  "name": "Spinnova",
+  "ticker": "SPINN",
+  "country": "FI",
+  "list": "FirstNorth",
+  "sector": "konsument",
+  "currency": "EUR",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 50000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 50000000,
+  "revenue": 26041666.666666668,
+  "ebit": 3125000,
+  "netDebt": 7500000,
+  "dividendPerShare": 0.02,
+  "dataQuality": "fiktiv"
+ }
+]

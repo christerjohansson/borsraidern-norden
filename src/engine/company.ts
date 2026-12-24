@@ -1,0 +1,82 @@
+import type { CompanySeed, CompanyState, ListName, MacroState, QuarterlyReport } from './types';
+import type { Rng } from './rng';
+import { SECTOR_BY_ID } from '../data/sectors';
+import { RULES } from '../data/rules';
+
+const LIQUIDITY: Record<ListName, number> = { Large: 0.004, Mid: 0.002, Small: 0.001, FirstNorth: 0.0005, Growth: 0.0005 };
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+export const totalShares = (c: { shareClasses: { shares: number }[] }) => c.shareClasses.reduce((a, s) => a + s.shares, 0);
+export const marketCapLocal = (c: CompanyState) => c.price * totalShares(c);
+
+export function initCompany(seed: CompanySeed): CompanyState {
+  const price = seed.marketCap / totalShares(seed);
+  const cash = Math.max(seed.revenue * 0.05, -seed.netDebt + seed.revenue * 0.05);
+  const debt = Math.max(0, cash + seed.netDebt);
+  return {
+    ...seed,
+    price,
+    history: [price],
+    cash,
+    debt,
+    equity: seed.marketCap * 0.45,
+    ttmRevenue: seed.revenue,
+    ttmEbit: seed.ebit,
+    ttmNetIncome: Math.max(-seed.revenue, (seed.ebit - Math.max(0, seed.netDebt) * 0.04) * (1 - RULES[seed.country].corporateTax)),
+    status: 'listed',
+    controllerId: null,
+    dailyLiquidity: LIQUIDITY[seed.list],
+    distressQuarters: 0,
+    newsDrift: 0,
+    highestPaid: {},
+  };
+}
+
+/** Målmarginal: bolagets ursprungliga marginal, pressad i lågkonjunktur för cykliska bolag. */
+function targetMargin(c: CompanyState, m: MacroState): number {
+  const s = SECTOR_BY_ID[c.sector];
+  const base = c.revenue > 0 ? c.ebit / c.revenue : s.typiskMarginal;
+  const gdp = m.perCountry[c.country].gdpGrowth;
+  return clamp(base + s.cykliskhet * (gdp - 0.018) * 1.5, -0.5, 0.8);
+}
+
+/** Ett börsdagssteg för bolagets fundamenta (rullande 12-månaderssiffror). */
+export function stepFundamentals(c: CompanyState, m: MacroState, rng: Rng): CompanyState {
+  if (c.status !== 'listed' && c.status !== 'delisted') return c;
+  const s = SECTOR_BY_ID[c.sector];
+  const gdp = m.perCountry[c.country].gdpGrowth;
+  const demand = m.sectorDemand[c.sector] ?? 1;
+  const annualGrowth = s.trendTillvaxt + s.cykliskhet * (gdp - 0.018) * 4 + (demand - 1) * 0.5 + (m.perCountry[c.country].inflation - 0.02) * 0.5;
+  const ttmRevenue = Math.max(c.revenue * 0.05, c.ttmRevenue * Math.exp(annualGrowth / 252 + 0.004 * rng.normal()));
+  const curMargin = c.ttmRevenue > 0 ? c.ttmEbit / c.ttmRevenue : 0;
+  const margin = curMargin + (targetMargin(c, m) - curMargin) * 0.01 + 0.0008 * rng.normal();
+  const ttmEbit = ttmRevenue * margin;
+  const interest = c.debt * (m.perCountry[c.country].policyRate + 0.02);
+  const pretax = ttmEbit - interest;
+  const ttmNetIncome = pretax > 0 ? pretax * (1 - RULES[c.country].corporateTax) : pretax;
+  const daily = ttmNetIncome / 252;
+  const newsDrift = c.newsDrift * 0.97;
+  return { ...c, ttmRevenue, ttmEbit, ttmNetIncome, cash: c.cash + daily, equity: c.equity + daily, newsDrift };
+}
+
+/** Kvartalsrapport baserad på rullande siffror (ren funktion). */
+export function quarterlyReport(c: CompanyState, m: MacroState, day = 0): QuarterlyReport {
+  const interest = c.debt * (m.perCountry[c.country].policyRate + 0.02) / 4;
+  const ebit = c.ttmEbit / 4;
+  const pretax = ebit - interest;
+  const netIncome = pretax > 0 ? pretax * (1 - RULES[c.country].corporateTax) : pretax;
+  const eps = netIncome / totalShares(c);
+  const expected = c.lastReport ? c.lastReport.netIncome : netIncome;
+  const surprise = expected !== 0 ? clamp((netIncome - expected) / Math.abs(expected), -1, 1) : 0;
+  const payout = netIncome > 0 ? 0.45 : 0;
+  return { day, revenue: c.ttmRevenue / 4, ebit, netIncome, eps, dividendPerShare: Math.max(0, eps * payout * 4), surprise };
+}
+
+/** Kör kvartalsbokslut: rapport, konkurskontroll. */
+export function applyQuarter(c: CompanyState, m: MacroState, day: number): { company: CompanyState; report: QuarterlyReport } {
+  const report = quarterlyReport(c, m, day);
+  const distressed = c.equity < 0 && c.cash < 0;
+  const distressQuarters = distressed ? c.distressQuarters + 1 : 0;
+  const status = distressQuarters >= 2 ? 'bankrupt' : c.status;
+  return { company: { ...c, lastReport: report, distressQuarters, status, newsDrift: c.newsDrift + report.surprise * 0.05 }, report };
+}

@@ -1,0 +1,58 @@
+NOKIA|Nokia|L|telekom|25|4.5|19|2.3|-4|0.14|u|
+NDA|Nordea Bank|L|bank|45|13|12|6.5|0|0.94|u|
+SAMPO|Sampo|L|forsakring|25|9|9|2.2|3|0.5|u|A1/B5@0.99
+KNEBV|Kone|L|verkstad|27|52|11|1.3|-1|1.8|u|A10/B1@0.15u
+NESTE|Neste|L|olja|12|15|20|0.5|3|0.2|u|
+UPM|UPM-Kymmene|L|skog|14|26|10|0.9|3|1.5|u|
+STE|Stora Enso|L|skog|8|10|9|0.4|4|0.25|u|A1/R0.1@0.22
+FORTUM|Fortum|L|energi|13|14|6|1.2|1|1.4|u|
+WRT1V|Wärtsilä|L|verkstad|11|18.5|6.5|0.7|-0.5|0.42|u|
+ELISA|Elisa|L|telekom|7.5|45|2.2|0.5|1.3|2.3|u|
+KESKOB|Kesko|L|detaljhandel|8|20|12|0.6|3|0.9|u|A10/B1@0.3
+METSO|Metso|L|verkstad|9|11|5|0.9|1.2|0.38|u|
+VALMT|Valmet|L|verkstad|5.5|30|5.4|0.5|1|1.35|u|
+ORNBV|Orion|L|lakemedel|7|55|1.5|0.5|0|1.6|u|A20/B1@0.25
+FSKRS|Fiskars|M|konsument|1.2|15|1.2|0.07|0.3|0.8|u|
+HUH1V|Huhtamäki|L|konsument|3.5|33|4.1|0.4|1.5|1.1|u|
+KEMIRA|Kemira|L|ravaror|2.8|19|2.9|0.4|0.5|0.7|u|
+KCR|Konecranes|L|verkstad|5|63|4.2|0.5|0.3|1.6|u|
+KALMAR|Kalmar|M|verkstad|2.2|35|1.7|0.2|0.2|1|u|A10/B1@0.15
+OUT1V|Outokumpu|M|ravaror|1.6|3.8|6|0.1|0.3|0.2|u|
+TIETO|Tietoevry|M|it|2|17|4.6|0.4|0.9|1.5|u|
+SANOMA|Sanoma|M|media|1.6|9.5|1.4|0.15|0.9|0.4|u|
+ALMA|Alma Media|M|media|0.9|11|0.3|0.07|0.1|0.45|u|
+QTCOM|Qt Group|M|it|1.6|65|0.2|0.05|0|0|u|
+FSECURE|F-Secure|S|it|0.35|2|0.15|0.04|0.1|0.08|u|
+REMEDY|Remedy Entertainment|S|spel|0.25|18|0.05|-0.02|0|0|u|
+REG1V|Revenio Group|M|medtech|0.7|27|0.1|0.025|0|0.4|u|
+HARVIA|Harvia|M|konsument|0.8|42|0.18|0.04|0.1|0.7|u|
+PUUILO|Puuilo|M|detaljhandel|1.2|13|0.4|0.06|0.15|0.4|u|
+TTALO|Terveystalo|M|halsovard|1.3|10|1.3|0.12|0.6|0.4|u|
+MANTA|Mandatum|M|forsakring|2.3|4.5|||||f|
+AKTIA|Aktia Bank|M|bank|0.7|9.5|0.3|0.12|0|0.7|u|
+KOJAMO|Kojamo|M|fastighet|2.4|10|0.45|0.25|3.6|0|u|
+CTY1S|Citycon|M|fastighet|0.6|3.5|0.3|0.15|2|0|u|
+YIT|YIT|S|bygg|0.6|2.8|1.8|0.03|1|0|u|
+TOKMAN|Tokmanni Group|M|detaljhandel|0.7|11|1.7|0.08|0.5|0.6|u|
+MEKKO|Marimekko|M|konsument|0.5|13|0.18|0.03|0|0.4|u|
+PON1V|Ponsse|M|verkstad|0.7|25|0.75|0.04|0.1|0.6|u|
+RAIVV|Raisio|S|livsmedel|0.35|2.2|0.22|0.02|-0.05|0.15|u|A20/V1@0.1
+ATRAV|Atria|S|livsmedel|0.3|11|1.7|0.04|0.2|0.5|u|KA10/A1@0.4u
+LAT1V|Lassila & Tikanoja|S|transport|0.35|9|0.8|0.04|0.1|0.5|u|
+VAIAS|Vaisala|M|it|1.7|46|0.55|0.08|0|0.8|u|K20/A1@0.1u
+DETEC|Detection Technology|S|it|0.2|15|0.1|0.01|0|0.3|u|
+GOFORE|Gofore|S|it|0.3|20|0.2|0.02|0|0.4|u|
+ENENTO|Enento Group|S|it|0.4|17|0.15|0.03|0.1|0.9|u|
+KAMUX|Kamux|S|detaljhandel|0.1|2.3|0.9|0.01|0.1|0|u|
+VERK|Verkkokauppa.com|S|detaljhandel|0.12|2.5|0.5|0.005|0.05|0|u|
+TYRES|Nokian Tyres|M|fordon|1.1|8|1.3|0.06|0.8|0.2|u|
+METSB|Metsä Board|M|skog|1.2|3.4|1.9|0.05|0.3|0.1|u|A20/B1@0.1
+ANORA|Anora Group|S|livsmedel|0.2|3|0.7|0.04|0.3|0.2|u|
+KEMPOWR|Kempower|M|energi|0.8|15|0.2|-0.01|0|0|u|
+EXL1V|Exel Composites|S|ravaror|0.05|4|||||f|
+GLA1V|Glaston|S|verkstad|0.08|1|||||f|
+ADMCM|Admicom|FN|it|0.25|50|||||f|
+HEALTH|Nightingale Health|FN|halsovard|0.2|3|||||f|
+FARON|Faron Pharmaceuticals|FN|lakemedel|0.25|2.5|||||f|
+HRTIS|Herantis Pharma|FN|lakemedel|0.05|1|||||f|
+SPINN|Spinnova|FN|konsument|0.05|1|||||f|

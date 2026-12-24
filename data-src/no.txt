@@ -1,0 +1,79 @@
+EQNR|Equinor|L|olja|680|250|1100|330|80|30|u|
+DNB|DNB Bank|L|bank|400|260|80|60|0|16|u|
+TEL|Telenor|L|telekom|190|140|80|20|90|9.6|u|
+NHY|Norsk Hydro|L|ravaror|140|70|200|20|20|2.25|u|
+AKRBP|Aker BP|L|olja|160|250|150|90|60|25|u|
+YAR|Yara International|L|ravaror|95|370|150|15|35|22|u|
+ORK|Orkla|L|livsmedel|110|110|70|8|15|5.5|u|
+MOWI|Mowi|L|livsmedel|105|200|60|12|30|8|u|
+KOG|Kongsberg Gruppen|L|forsvar|280|320|50|7|-5|4|u|
+GJF|Gjensidige Forsikring|L|forsakring|130|260|45|9|5|9|u|
+STB|Storebrand|L|forsakring|55|130|||||f|
+SCHA|Schibsted|L|media|80|330|8|2|2|2.5|u|A1/B0.1@0.4
+SALM|SalMar|L|livsmedel|75|520|30|6|15|20|u|
+LSG|Lerøy Seafood Group|L|livsmedel|28|47|32|3|8|2.5|u|
+BAKKA|Bakkafrost|L|livsmedel|32|550|8|2|5|10|u|
+AUSS|Austevoll Seafood|L|livsmedel|20|100|35|3|8|4|u|
+GSF|Grieg Seafood|M|livsmedel|7|60|10|0.5|6|0|u|
+AKER|Aker|L|investmentbolag|50|660|||||f|
+AKSO|Aker Solutions|L|olja|17|35|60|4|-5|2.5|u|
+SUBC|Subsea 7|L|olja|55|180|70|5|5|7|u|
+TGS|TGS|L|olja|18|90|15|2|3|6|u|
+FRO|Frontline|L|sjofart|50|220|20|7|30|10|u|
+HAFNI|Hafnia|L|sjofart|30|60|||||f|
+WAWI|Wallenius Wilhelmsen|L|sjofart|35|85|55|15|20|10|u|
+HAUTO|Höegh Autoliners|L|sjofart|18|95|15|8|5|15|u|
+WWI|Wilh. Wilhelmsen Holding|M|sjofart|15|400|||||f|A1/B0@0.75
+SNI|Stolt-Nielsen|M|sjofart|15|280|30|4|15|20|u|
+MPCC|MPC Container Ships|M|sjofart|8|18|||||f|
+BWLPG|BW LPG|M|sjofart|18|120|||||f|
+NOD|Nordic Semiconductor|L|it|25|130|7|0.5|-2|0|u|
+TOM|Tomra Systems|L|verkstad|45|150|15|2|3|1.9|u|
+KIT|Kitron|M|it|8|40|7.5|0.6|1|0.9|u|
+ATEA|Atea|M|it|15|135|35|1|1.5|7|u|
+ELK|Elkem|M|ravaror|12|19|30|1|10|0|u|
+BRG|Borregaard|M|ravaror|18|180|7.5|1.2|3|5|u|
+VEI|Veidekke|M|bygg|18|135|45|1.6|-3|8|u|
+AFG|AF Gruppen|M|bygg|15|140|32|1|0|6|u|
+ENTRA|Entra|M|fastighet|20|110|3.5|2.6|35|0|u|
+SB1NO|SpareBank 1 Sør-Norge|L|bank|55|160|||||f|
+MING|SpareBank 1 SMN|M|bank|25|160|||||f|
+SPOL|SpareBank 1 Østlandet|M|bank|20|150|||||f|
+MORG|Sparebanken Møre|S|bank|6|90|||||f|
+PROT|Protector Forsikring|M|forsakring|25|300|||||f|
+EPR|Europris|M|detaljhandel|13|80|12|1.2|4|3.4|u|
+KID|Kid|S|detaljhandel|5|130|4|0.6|1|4|u|
+NAS|Norwegian Air Shuttle|M|transport|13|12|35|2|10|0|u|
+VAR|Vår Energi|L|olja|85|34|80|40|50|3.5|u|
+DNO|DNO|M|olja|12|12|7|2|3|1|u|
+BWO|BW Offshore|M|olja|5|28|||||f|
+ODL|Odfjell Drilling|M|olja|12|50|||||f|
+HEX|Hexagon Composites|S|energi|5|25|5|0.1|2|0|u|
+NEL|Nel|S|energi|3|2.5|1|-0.8|-2|0|u|
+SCATC|Scatec|M|energi|13|85|4|1.5|30|0|u|
+BOUV|Bouvet|S|it|7|70|4|0.5|0|3|u|
+SATS|SATS|S|konsument|5|25|5|0.6|3|0|u|
+ELO|Elopak|M|konsument|12|45|14|1.2|4|1.5|u|
+LINK|LINK Mobility Group|S|it|7|22|7|0.4|2|0|u|
+PEXIP|Pexip Holding|S|it|5|50|1.2|0.1|-0.5|0|u|
+MEDI|Medistim|S|medtech|3|160|0.6|0.15|-0.1|4|u|
+PHO|Photocure|S|lakemedel|1.5|55|||||f|
+NORBT|Norbit|S|it|8|130|2|0.3|0.2|2|u|
+SMCRT|SmartCraft|S|it|4|25|||||f|
+GENT|Gentian Diagnostics|S|medtech|0.8|50|||||f|
+VOW|Vow|S|energi|0.5|4|||||f|
+ZAP|Zaptec|S|energi|2|25|||||f|
+CLOUD|Cloudberry Clean Energy|S|energi|4|13|||||f|
+AFK|Arendals Fossekompani|M|investmentbolag|10|180|||||f|
+BONHR|Bonheur|M|investmentbolag|10|260|||||f|
+BELCO|Belships|S|sjofart|5|18|||||f|
+ODF|Odfjell SE|M|sjofart|10|120|||||f|A1/B0@0.6
+KOA|Kongsberg Automotive|S|fordon|1.5|1.3|||||f|
+SBO|Selvaag Bolig|S|bygg|3|32|||||f|
+MULTI|Multiconsult|S|bygg|5|170|||||f|
+NSKOG|Norske Skog|S|skog|3|30|||||f|
+PEN|Panoro Energy|S|olja|3|25|||||f|
+OKEA|OKEA|S|olja|2|20|||||f|
+OTOVO|Otovo|G|energi|0.3|1.5|||||f|
+HDLY|Huddly|G|it|0.5|0.8|||||f|
+KRAB|Kraft Bank|G|bank|0.4|8|||||f|
