@@ -1,0 +1,48 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { WorldView } from '../worker/protocol';
+import { Newspaper } from './Newspaper';
+import { PictureView } from './PictureView';
+import { CityMapView } from './CityMapView';
+
+type Mode = 'tidning' | 'bild' | 'karta';
+const MODES: { id: Mode; label: string }[] = [{ id: 'tidning', label: 'Tidning' }, { id: 'bild', label: 'Bilder' }, { id: 'karta', label: 'Karta' }];
+const CYCLE_MS = 15000;
+const PAUSE_MS = 60000;
+const REDUCED = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Vänstervyn: växlar mellan Börsposten, bilder och stadskarta. */
+export function LeftPane({ view, selectedId, onSelect }: { view: WorldView; selectedId?: string; onSelect: (id: string) => void }) {
+  const [mode, setMode] = useState<Mode>('tidning');
+  const [auto, setAuto] = useState(!REDUCED);
+  const [pic, setPic] = useState(0);
+  const pausedUntil = useRef(0);
+  const hover = useRef(false);
+  const root = useRef<HTMLElement>(null);
+  const pause = () => { pausedUntil.current = Date.now() + PAUSE_MS; };
+  useEffect(() => {
+    if (!auto) return;
+    const t = setInterval(() => {
+      const focused = root.current && document.activeElement && root.current.contains(document.activeElement) && document.activeElement !== document.body;
+      if (hover.current || focused || Date.now() < pausedUntil.current) return;
+      setMode((m) => { const i = MODES.findIndex((x) => x.id === m); if (m === 'bild') setPic((p) => p + 1); return MODES[(i + 1) % MODES.length].id; });
+    }, CYCLE_MS);
+    return () => clearInterval(t);
+  }, [auto]);
+  useEffect(() => { if (selectedId) { setMode('karta'); pause(); } }, [selectedId]);
+  const choose = (m: Mode) => { setMode(m); pause(); if (m === 'bild') setPic((p) => p + 1); };
+  return (
+    <section class="leftpane" ref={root}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') hover.current = true; }} onPointerLeave={() => { hover.current = false; }}
+      onPointerDown={pause} onWheel={pause} onFocusIn={pause} onKeyDown={pause}>
+      <nav class="lp-tabs" role="tablist" aria-label="Vy">
+        {MODES.map((m) => <button type="button" role="tab" aria-selected={mode === m.id} onClick={() => choose(m.id)}>{m.label}</button>)}
+        <label class="check lp-auto"><input type="checkbox" checked={auto} onChange={() => setAuto(!auto)} /> Växla automatiskt</label>
+      </nav>
+      <div class="lp-body">
+        {mode === 'tidning' && <Newspaper view={view} onSelect={onSelect} />}
+        {mode === 'bild' && <PictureView view={view} index={pic} onSelect={onSelect} />}
+        {mode === 'karta' && <CityMapView view={view} selectedId={selectedId} onSelect={onSelect} />}
+      </div>
+    </section>
+  );
+}

@@ -2,6 +2,22 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.3.0] – 2026-12-24
+
+Börsposten: tidning, bilder och stadskartor.
+
+### Nytt
+- Vänstervyn växlar mellan tidningen *Börsposten*, en bildvy och en stadskarta.
+- Förstasidan byggs av spelets nyheter: huvudnyhet, notiser, citat, marknadsruta och väder efter börsstämningen.
+- Illustrationer i gravyrstil: tre fotografier och sex kodritade motiv som väljs efter nyhet och bransch.
+- Kartor över Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik med alla bolags huvudkontor (riktiga adresser där de är kända, annars fiktiva). Klicka på ett kontor för aktie- och bolagsdata.
+- Nyhetsremsa och kurstavla längst ned med livedata från spelet.
+- Spelkalender med riktiga veckodagar och datum.
+
+### Ändrat
+- 3D-staden och beroendet three är borttagna.
+- Kvartalsrapporter prioriteras lägre än större nyheter på förstasidan.
+
 ## [0.2.0] – 2026-12-24
 
 Etapp 2: koncerner och bolagsstyrning.
