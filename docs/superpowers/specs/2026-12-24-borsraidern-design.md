@@ -122,9 +122,8 @@ En svensk, webbläsarbaserad finanssimulator i 3D med samma djup och typ av simu
 1. **v0.1 (klar):** motor, aktiehandel, ISK/AF, belåning, blankning, flaggning, budplikt, uppköp och tvångsinlösen, AI-motspelare, händelser, båda lägena, sparning, 3D-stad + terminal.
 2. **v0.2 – Koncerner och bolagsstyrning** (se §12): styrelserum för bolag spelaren kontrollerar, eget holdingbolag, bolag som köper aktier och lägger bud (koncerner), autopilot, plus rättning av mindre fel från granskningen av v0.1.
 3. **v0.3 – Börsposten (klar):** tidning, bildvy och stadskartor ersätter 3D-staden; nyhetsremsa och kurstavla.
-4. **v0.4 – Optioner och obligationer** (se §13): köp- och säljoptioner med Black–Scholes, optionsterminal med färdiga strategier, stats-, bostads- och företagsobligationer, konvertibler och bolagsemitterade obligationer.
-5. **v0.5 – Terminer, fonder och banker:** index-, råvaru- och valutaterminer, fonder/ETF (även hävstång), kontrollera banker och försäkringsbolag (utlåningspolicy, allokering).
-6. **v0.6 – Kapitalmarknad och etik:** börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, likvidation, konkurrensprövning, spelaren som VD (lön, optioner, bonus), dolda reserver och karma/etiska dilemman, krypto och fysiska råvaror.
+4. **v0.4 – Instrument och banker** (se §13): optioner och optionsterminal, obligationer och konvertibler, index-, råvaru- och valutaterminer, fonder/ETF och kontroll över banker och försäkringsbolag.
+5. **v0.5 – Kapitalmarknad och etik:** börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, likvidation, konkurrensprövning, spelaren som VD (lön, optioner, bonus), dolda reserver och karma/etiska dilemman, krypto och fysiska råvaror.
 
 ## 10. Lämnat till byggaren
 Exakta formler för kursbildning och efterfrågan, UI-ramverk, visuell stil i detalj, balansering av svårighetsgrad.
@@ -158,7 +157,7 @@ Tillgängligt för bolag där spelaren (direkt eller via koncern) har över 50 %
 ### 12.3 Rättningar från granskningen av v0.1
 Säkerhetskontroll vid blankningsorder, golv 1,25 % för ISK-schablonintäkt, begränsad buddhistorik i långa spel, kontrollägare uppdateras när en AI säljer in i ett bud, inlåningsränta på kontanter (styrränta − 1 pe, lägst 0).
 
-## 13. Etapp 4 – Optioner och obligationer (v0.4)
+## 13. Etapp 4 – Instrument och banker (v0.4)
 
 **Syfte:** lära spelaren hur derivat och räntebärande papper prissätts och används för att spekulera, säkra och finansiera uppköp – på nordiska villkor.
 
@@ -181,20 +180,38 @@ Säkerhetskontroll vid blankningsorder, golv 1,25 % för ISK-schablonintäkt, be
 - Bolagsemission: i styrelserummet kan ett kontrollerat bolag emittera obligationer eller konvertibler för att finansiera förvärv (ersätter delvis banklån). Kovenanten nettoskuld ≤ 4 × EBIT gäller fortfarande.
 - Skatt: AF 30 % på ränta och vinst; ISK schablon.
 
-### 13.3 Gränssnitt och lärande
-- Ny flik *Derivat* (optionsterminal) och *Räntor* (obligationer och avkastningskurva).
-- Ordlistan utökas (minst 25 begrepp: lösenpris, delta, implicit volatilitet, kupong, duration, kreditspread …). Handboken får kapitlen *Optioner* och *Obligationer*.
+### 13.3 Terminer
+- Indexterminer på NORDENINDEX, råvaruterminer (Brent, guld, koppar, el, lax) och valutaterminer (EUR, NOK, DKK, USD mot SEK).
+- Pris = spot × e^((r − y)·t) (cost of carry). Kvartalsvisa förfall, kontantavräkning, daglig marknadsvärdering.
+- Initial marginal 10 % (råvaror 15 %); daglig vinst/förlust bokas mot AF-kontot. Säkerhetsbrist ger marginalkrav.
+- Bolag i styrelserummet kan säkra råvaru- och valutarisk med terminer (sänker resultatsvängningar, kostar vid motsatt rörelse).
+
+### 13.4 Fonder och ETF
+- Indexfonder (Norden, per land), sektorfonder, räntefond (statsobligationer) och hävstångs-ETF (bull/bear ×3 på NORDENINDEX med daglig ombalansering, så att värdet urholkas i sidledes marknad).
+- Pris = NAV ± liten spread, avgift per år (0,2–1,5 %). Kan köpas på ISK och AF.
+- Spelaren kan starta en egen fond: förvaltar sparares kapital, får avgift och prestationsarvode, sparare tar ut pengar efter svag avkastning. Fonden får inte äga mer än 10 % i ett bolag (UCITS-regel, förenklad).
+
+### 13.5 Banker och försäkringsbolag
+- När spelaren kontrollerar en bank eller ett försäkringsbolag visar styrelserummet en balansräkning: kassa, statsobligationer, bolån, konsumentlån, företagslån, högriskpapper; inlåning och eget kapital.
+- Spelaren väljer allokering och utlåningsränta. Kreditförluster följer konjunkturen och risknivån. Kapitalkrav: kärnprimärkapital ≥ 10 % av riskvägda tillgångar, annars ingriper Finansinspektionen (förbud mot utdelning, tvingad nyemission i v0.5).
+- En kontrollerad bank kan låna ut till spelarens bolag eller vägra/säga upp lån till motspelarnas bolag. Försäkringsbolag får skadehändelser (stormar, översvämningar) och placerar premier.
+- Spelarens banklån får räntan från en bank; AI-motspelare kan försöka köpa banken som finansierar dig.
+
+### 13.6 Gränssnitt och lärande
+- Nya flikar: *Derivat* (optionsterminal och terminer), *Räntor* (obligationer och avkastningskurva) och *Fonder*. Bankens balansräkning visas i styrelserummet.
+- Ordlistan utökas (minst 25 begrepp: lösenpris, delta, implicit volatilitet, kupong, duration, kreditspread …). Ordlistan utökas till minst 50 nya begrepp. Handboken får kapitlen *Optioner*, *Obligationer*, *Terminer*, *Fonder* och *Banker*.
 - Börsposten skriver om räntor, kreditbetyg och stora optionsaffärer.
 
-### 13.4 Icke-mål i v0.4
-- Amerikanska optioner, OTC-derivat, ränteswappar och terminer (v0.5).
+### 13.7 Icke-mål i v0.4
+- Amerikanska optioner, OTC-derivat och ränteswappar.
+- Krypto, fysiska råvaror och nyemissioner (v0.5).
 - Exakt SPAN-marginal och exakta svenska flaggningsregler för instrument.
 
-### 13.5 Rättningar från tidigare granskningar
+### 13.8 Rättningar från tidigare granskningar
 - naring-flaggan behålls vid handel, återköp anropar afterTrade, tvångsinlösen räknar koncerninnehav, styrelserummets reglage synkas efter autopilot.
 - Indexets dagsförändring från motorn, infokort för konkursade bolag, tomläge på kartan.
 
-### 13.6 Approaches
-1. **Optioner och obligationer nu, terminer/fonder/banker i v0.5** (vald rekommendation): två kraftfulla, pedagogiska instrument klara ordentligt.
-2. Alla instrument på en gång: för stort för en release och svårt att balansera.
-3. Bara optioner: snabbast, men obligationer behövs för bolagsfinansiering och bankerna i v0.5.
+### 13.9 Approaches
+1. Optioner och obligationer nu, resten senare: mindre release.
+2. **Alla instrument på en gång (vald av användaren):** en stor release; byggs i delsteg med commits per instrument (optioner → obligationer → terminer → fonder → banker → UI → dokumentation) så att arbetet går att återuppta.
+3. Bara optioner: snabbast men tunt.
