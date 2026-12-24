@@ -289,3 +289,5 @@ button.link { background: none; border: 0; padding: 0; color: inherit; text-deco
 .curve figcaption { font-size: .82rem; display: flex; flex-wrap: wrap; gap: .6rem; }
 .bankpanel { margin-top: 1rem; border-top: 2px solid var(--ink); padding-top: .5rem; }
 .greeks { margin-top: .4rem; }
+.citymap { position: relative; }
+.citymap-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--paper); border: 1px solid var(--rule); padding: .5rem 1rem; margin: 0; }

@@ -43,6 +43,9 @@ export interface WorldView {
   offers: (Offer & { companyName: string; bidderName: string })[];
   news: NewsItem[];
   index: number[];
+  /** NORDENINDEX-nivå (bas 1000) och dagsförändring från motorn. */
+  indexLevel: number;
+  indexChange1d: number;
   pendingMandatory: { companyId: string; companyName: string; deadline: number }[];
   instruments: InstrumentsView;
 }
@@ -126,6 +129,8 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
     news: w.news.slice(-50).reverse(),
     index: downsample(w.indexHistory, 400),
+    indexLevel: (w.indexHistory[w.indexHistory.length - 1] ?? 1) / (w.indexHistory[0] || 1) * 1000,
+    indexChange1d: w.indexHistory.length >= 2 && w.indexHistory[w.indexHistory.length - 2] > 0 ? w.indexHistory[w.indexHistory.length - 1] / w.indexHistory[w.indexHistory.length - 2] - 1 : 0,
     pendingMandatory: w.pendingMandatory.filter((p) => p.owner === HUMAN_ID).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
     instruments: buildInstrumentsView(w, chainFor),
   };

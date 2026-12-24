@@ -215,8 +215,18 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       if (!(a.amountSEK > 0) || a.amountSEK > from.cashSEK) return { world: w, error: 'Otillräcklig kassa för överföringen.' };
       return { world: { ...w, accounts: w.accounts.map((x) => (x.id === from.id ? { ...x, cashSEK: x.cashSEK - a.amountSEK } : x.id === to.id ? { ...x, cashSEK: x.cashSEK + a.amountSEK } : x)) } };
     }
-    case 'corp':
-      return applyCorp(w, a.actor, a.companyId, a.op);
+    case 'corp': {
+      if (a.op.kind !== 'buyback') return applyCorp(w, a.actor, a.companyId, a.op);
+      // Återköp minskar antalet aktier: alla ägares andelar räknas om (flaggning, budplikt, kontroll).
+      const c = w.companies.find((x) => x.id === a.companyId);
+      const owners = c ? [...new Set(w.accounts.filter((x) => x.positions.some((p) => p.companyId === c.id && p.qty > 0)).map((x) => ultimateOwner(w, x.ownerId)))] : [];
+      const before = new Map(owners.map((o) => [o, partyVotes(w, o, c!)]));
+      const r = applyCorp(w, a.actor, a.companyId, a.op);
+      if (r.error || !c) return r;
+      let ww = r.world;
+      for (const o of owners) ww = afterTrade(ww, o, c.id, before.get(o)!);
+      return { world: ww };
+    }
     case 'deriv':
       return tradeDeriv(w, a.accountId, a.key, a.qty);
     case 'startFund':
@@ -231,10 +241,13 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       const c = w.companies.find((x) => x.id === a.companyId);
       if (!c || c.status !== 'listed') return { world: w, error: 'Bolaget är inte noterat.' };
       const h = holdingsFromAccounts(w.accounts);
+      const ctrl = controllersOf(w);
       const sq = RULES[c.country].squeezeOutThreshold;
-      if (!(voteShare(h, a.owner, c, {}) > sq && capitalShare(h, a.owner, c) > sq)) return { world: w, error: 'Tvångsinlösen kräver mer än 90 % av både aktier och röster.' };
+      if (!(voteShare(h, a.owner, c, ctrl) > sq && capitalShare(h, a.owner, c, ctrl) > sq)) return { world: w, error: 'Tvångsinlösen kräver mer än 90 % av både aktier och röster.' };
       const acc = w.accounts.find((x) => x.ownerId === a.owner && x.positions.some((p) => p.companyId === c.id));
-      return { world: squeezeOut(w, a.owner, c.id, c.price, acc?.id) };
+      // Koncernens konton (bolag som ägaren kontrollerar) behåller sina aktier.
+      const group = w.accounts.filter((x) => x.id !== acc?.id && x.ownerId !== a.owner && ultimateOwner(w, x.ownerId) === a.owner).map((x) => x.id);
+      return { world: squeezeOut(w, a.owner, c.id, c.price, acc?.id, group) };
     }
   }
 }

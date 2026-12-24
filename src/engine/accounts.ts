@@ -57,7 +57,7 @@ export function placeOrder(acc: Account, c: CompanyState, cls: string, qty: numb
     if (Math.abs(filled) > Math.abs(held)) avgCost = pxSEK; // vänder position
   }
   const positions: Position[] = acc.positions.filter((p) => p !== pos);
-  if (newQty !== 0) positions.push({ companyId: c.id, cls, qty: newQty, avgCost });
+  if (newQty !== 0) positions.push({ companyId: c.id, cls, qty: newQty, avgCost, ...(pos?.naring ? { naring: true } : {}) });
   const cashSEK = acc.cashSEK - Math.sign(filled) * valueSEK - f;
   const next: Account = { ...acc, positions, cashSEK, realizedGainsYTD: acc.realizedGainsYTD + realized };
   return { acc: next, result: { ok: true, filledQty: filled, avgPrice, fee: f }, flow: filled / shares };

@@ -17,9 +17,14 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
   const [hedge, setHedge] = useState(0), [years, setYears] = useState<3 | 5 | 7>(5), [conv, setConv] = useState(false);
   useEffect(() => {
     if (!b) return;
-    setPayout(Math.round(b.policy.payoutRatio * 100)); setRd(+(b.policy.rdPct * 100).toFixed(1)); setMk(+(b.policy.marketingPct * 100).toFixed(1));
-    setAmount(Math.round(b.revenue * 0.02)); setHedge(Math.round((b.policy.hedge ?? 0) * 100)); setPerShare(Math.max(0.5, Math.round((b.cash * 0.1) / b.shares * 100) / 100));
+    setAmount(Math.round(b.revenue * 0.02)); setPerShare(Math.max(0.5, Math.round((b.cash * 0.1) / b.shares * 100) / 100));
   }, [b?.companyId]);
+  // Reglagen följer bolagets policy, även när autopiloten ändrar den.
+  useEffect(() => {
+    if (!b) return;
+    setPayout(Math.round(b.policy.payoutRatio * 100)); setRd(+(b.policy.rdPct * 100).toFixed(1)); setMk(+(b.policy.marketingPct * 100).toFixed(1));
+    setHedge(Math.round((b.policy.hedge ?? 0) * 100));
+  }, [b?.companyId, b?.policy.payoutRatio, b?.policy.rdPct, b?.policy.marketingPct, b?.policy.hedge]);
   if (!b) return <p class="empty">Du kontrollerar inga bolag. Ta över ett bolag med mer än 50 % av rösterna för att öppna styrelserummet.</p>;
   const op = (o: CorpOp) => onAction({ type: 'corp', actor: 'p', companyId: b.companyId, op: o });
   const cur = b.currency;

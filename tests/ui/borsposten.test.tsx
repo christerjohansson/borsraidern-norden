@@ -91,3 +91,33 @@ describe('granskningsfynd Börsposten', () => {
     expect(toViewBox(r, vb, 500, 500)).toEqual({ x: 500, y: 350, scale: 1 });
   });
 });
+
+import { Boardroom } from '../../src/ui/Boardroom';
+describe('rättningar etapp 4 (gränssnitt)', () => {
+  it('NORDENINDEX i kurstavlan använder motorns dagsförändring och nivå', () => {
+    const t = buildTickerItems(view);
+    expect(t.data[0].change).toBe(view.indexChange1d);
+    expect(t.data[0].value).toBe(view.indexLevel.toFixed(1).replace('.', ','));
+  });
+  it('infokort för bolag i konkurs visar status', () => {
+    const c = view.companies.find((x) => x.country === 'SE')!;
+    const v2 = { ...view, companies: view.companies.map((x) => (x.id === c.id ? { ...x, status: 'bankrupt' as const } : x)) };
+    render(<CityMapView view={v2} selectedId={c.id} onSelect={() => {}} />);
+    expect(screen.getByText(/Konkurs/)).toBeTruthy();
+  });
+  it('tom stad visar en förklaring', () => {
+    render(<CityMapView view={view} onSelect={() => {}} />);
+    fireEvent.click(screen.getByLabelText(/Bara mina bolag/));
+    expect(screen.getByText('Inga bolag här ännu.')).toBeTruthy();
+  });
+  it('styrelserummets reglage följer nya värden efter autopilot', () => {
+    const c = w.companies[0];
+    const owned = { ...w, companies: w.companies.map((x) => (x.id === c.id ? { ...x, controllerId: 'p' } : x)), accounts: w.accounts.map((a) => (a.id === 'p-af' ? { ...a, positions: c.shareClasses.map((s) => ({ companyId: c.id, cls: s.cls, qty: Math.ceil(s.shares * 0.6), avgCost: 1 })) } : a)) };
+    const v1 = buildView({ ...owned, companies: owned.companies.map((x) => (x.id === c.id ? { ...x, policy: { ...x.policy, payoutRatio: 0.5 } } : x)) }, 0);
+    const v2 = buildView({ ...owned, companies: owned.companies.map((x) => (x.id === c.id ? { ...x, policy: { ...x.policy, payoutRatio: 0.2 } } : x)) }, 0);
+    const { rerender } = render(<Boardroom view={v1} onAction={() => {}} />);
+    expect((screen.getByLabelText('Utdelningsandel (% av vinsten)') as HTMLInputElement).value).toBe('50');
+    rerender(<Boardroom view={v2} onAction={() => {}} />);
+    expect((screen.getByLabelText('Utdelningsandel (% av vinsten)') as HTMLInputElement).value).toBe('20');
+  });
+});
