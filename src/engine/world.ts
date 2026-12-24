@@ -18,6 +18,7 @@ import { initBonds, initFunds, initBank } from './instruments/init';
 import { settleBonds } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
+import { applyBankQuarter, paysDividend, defaultLender } from './instruments/banks';
 import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK } from './instruments/trading';
 import { RULES } from '../data/rules';
 
@@ -49,6 +50,8 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
   }
   const macro = initialMacro();
   const companies = seeds.map(initCompany).map((c) => { const bank = initBank(c); return bank ? { ...c, bank } : c; });
+  const lender = defaultLender({ companies });
+  for (let i = 0; i < accounts.length; i++) if (accounts[i].type === 'AF' && lender) accounts[i] = { ...accounts[i], lenderId: lender };
   const w: World = {
     version: 3, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
     offers: [], news: [{ day: 0, title: 'Välkommen till Börsraidern Norden', body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
@@ -191,6 +194,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       const acc = w.accounts.find((x) => x.id === a.accountId);
       if (!acc) return { world: w, error: 'Okänt konto.' };
       if (acc.type === 'ISK') return { world: w, error: 'Belåning sker på AF-kontot i den här versionen.' };
+      if (acc.loanRefused) return { world: w, error: 'Banken vägrar låna ut till dig.' };
       if (!(a.amountSEK > 0)) return { world: w, error: 'Ange ett positivt belopp.' };
       const ms = accountMargin(w, acc);
       const room = ms.allowed - ms.netDebt;
@@ -290,6 +294,9 @@ export function stepDay(w0: World): World {
   }
 
   const quarter = w.day % DAYS_PER_QUARTER === 0;
+  // Skadehändelser för försäkringsbolag (egen slumpström, ändrar inte huvudströmmen).
+  const catRoll = quarter ? createRng((w.day * 2246822519) >>> 0).next() : 1;
+  const catastrophe = catRoll < 0.12 ? 0.6 + catRoll * 3 : 0;
   const dividendDay = w.day % TRADING_DAYS_PER_YEAR === 84;
   const reports: NewsItem[] = [];
   const bankrupt: string[] = [];
@@ -309,6 +316,7 @@ export function stepDay(w0: World): World {
       c = { ...c, price, history };
     }
     if (quarter) {
+      if (c.bank) c = applyBankQuarter(c, w.macro, catastrophe);
       const q = applyQuarter(c, w.macro, w.day);
       c = q.company;
       if (c.status === 'bankrupt') bankrupt.push(c.id);
@@ -356,6 +364,7 @@ export function stepDay(w0: World): World {
         for (const p of a.positions) {
           const c = byId.get(p.companyId);
           if (!c || c.status === 'bankrupt') continue;
+          if (!paysDividend(c)) continue;
           const dps = c.lastReport ? c.lastReport.dividendPerShare : c.dividendPerShare;
           const amt = toSEK(p.qty * dps, c.currency, w.macro);
           cash += amt;
@@ -365,7 +374,7 @@ export function stepDay(w0: World): World {
         return cash === 0 ? a : { ...a, cashSEK: a.cashSEK + cash, dividendsYTD: a.dividendsYTD + Math.max(0, cash), taxableYTD: isCorp ? a.taxableYTD + taxable : a.taxableYTD };
       }),
       companies: w.companies.map((c) => {
-        const dps = c.lastReport ? c.lastReport.dividendPerShare : c.dividendPerShare;
+        const dps = paysDividend(c) ? (c.lastReport ? c.lastReport.dividendPerShare : c.dividendPerShare) : 0;
         const paid = dps * totalShares(c);
         divCash.set(c.id, paid);
         return c.status === 'bankrupt' || paid <= 0 ? c : { ...c, cash: c.cash - paid, equity: c.equity - paid, price: Math.max(0.01, c.price - dps) };
@@ -408,6 +417,8 @@ export function stepDay(w0: World): World {
       return cost > 0 || interest > 0 ? { ...a, cashSEK: a.cashSEK - cost + interest } : a;
     }),
   };
+  // Uppsagda lån betalas ur kassan när fristen gått ut; resten tvångsförsäljs via marginalkravet.
+  w = { ...w, accounts: w.accounts.map((a) => (a.loanCallDeadline !== undefined && w.day >= a.loanCallDeadline && a.loanSEK > 0 && a.cashSEK > 0 ? { ...a, loanSEK: a.loanSEK - Math.min(a.loanSEK, a.cashSEK), cashSEK: a.cashSEK - Math.min(a.loanSEK, a.cashSEK) } : a)) };
   // Negativ kassa (avgifter, skatt, uppköp) blir ett räntebärande lån.
   w = { ...w, accounts: w.accounts.map((a) => (a.cashSEK < 0 ? { ...a, loanSEK: a.loanSEK - a.cashSEK, cashSEK: 0 } : a)) };
   for (const a of w.accounts) {

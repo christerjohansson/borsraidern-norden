@@ -145,6 +145,12 @@ export interface Account {
   cashSEK: number;
   loanSEK: number;
   positions: Position[];
+  /** Banken som lånar ut till kontot. */
+  lenderId?: string;
+  /** Sista dag att lösa ett uppsagt lån. */
+  loanCallDeadline?: number;
+  /** Banken vägrar nya lån. */
+  loanRefused?: boolean;
   /** Positioner i optioner, terminer, obligationer och fonder. */
   derivs: import('./instruments/types').DerivPosition[];
   realizedGainsYTD: number;

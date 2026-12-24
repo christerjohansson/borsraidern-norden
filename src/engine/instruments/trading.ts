@@ -94,7 +94,10 @@ export function accountValueSEK(w: World, acc: Account, base: (a: Account) => nu
 /** Belåningsstatus inklusive instrument: långa instrument har inget belåningsvärde, korta kräver säkerhet. */
 export function accountMargin(w: World, acc: Account) {
   // Korta optioners likvid ligger i kassan; kravet (marknadsvärde + 20 %) läggs som skuld. Långa optioner minskar inte skulden.
-  return marginStatus(acc, w.companies, w.macro, derivMarginSEK(w, acc));
+  const st = marginStatus(acc, w.companies, w.macro, derivMarginSEK(w, acc));
+  // Uppsagt lån: efter fristen finns inget belåningsutrymme kvar.
+  if (acc.loanCallDeadline !== undefined && w.day >= acc.loanCallDeadline && acc.loanSEK > 0) return { ...st, allowed: 0, call: st.netDebt > 1e-6 };
+  return st;
 }
 
 function applyFill(acc: Account, key: string, kind: InstrumentKind, qty: number, pricePerContract: number): Account {

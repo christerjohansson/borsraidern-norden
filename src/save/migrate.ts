@@ -2,6 +2,7 @@ import type { World } from '../engine/types';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { RD_DECAY, BRAND_DECAY } from '../engine/group';
 import { initBonds, initFunds, initBank } from '../engine/instruments/init';
+import { defaultLender } from '../engine/instruments/banks';
 
 /** Uppgraderar äldre sparfiler till aktuell version. */
 export function migrateWorld(w: World): World {
@@ -15,7 +16,7 @@ function toV3(w: World): World {
   return {
     ...w, version: 3, companies,
     macro: { ...w.macro, usdSEK: w.macro.usdSEK ?? 10.5, commodities: { ...w.macro.commodities, salmon: w.macro.commodities.salmon ?? 85 } },
-    accounts: w.accounts.map((a) => ({ ...a, derivs: a.derivs ?? [] })),
+    accounts: w.accounts.map((a) => ({ ...a, derivs: a.derivs ?? [], ...(a.type === 'AF' && !a.lenderId ? { lenderId: defaultLender({ companies }) } : {}) })),
     bonds: w.bonds ?? initBonds(w.macro, w.day),
     funds: w.funds ?? initFunds(companies, w.macro),
   };
