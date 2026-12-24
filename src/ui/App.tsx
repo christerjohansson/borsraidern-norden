@@ -7,11 +7,12 @@ import { Market } from './Market';
 import { CompanyView } from './CompanyView';
 import { Portfolio } from './Portfolio';
 import { Takeover } from './Takeover';
-import { News, Ticker } from './News';
+import { News } from './News';
 import { TimeControls } from './TimeControls';
 import { Glossary } from './Glossary';
 import { Saves } from './Saves';
-import { CityView } from './CityView';
+import { LeftPane } from './LeftPane';
+import { LowerThird } from './LowerThird';
 import { Boardroom } from './Boardroom';
 import { kr, smallShare } from './format';
 
@@ -86,14 +87,14 @@ export function App() {
       )}
 
       <main class="board">
-        <CityView view={view} selectedId={selected} onSelect={select} />
+        <LeftPane view={view} selectedId={selected} onSelect={select} />
         <section class="panel">
           <nav class="tabs" role="tablist">
             {TABS_FOR(view).map((t) => <button type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setError(undefined); }}>{t.label}{t.id === 'uppkop' && view.pendingMandatory.length ? ' !' : ''}</button>)}
           </nav>
           <div class="panel-body">
             {tab === 'marknad' && <Market companies={view.companies} onSelect={select} selectedId={selected} />}
-            {tab === 'bolag' && (row ? <CompanyView key={row.id} row={row} detail={detail && detail.company.id === row.id ? detail : null} view={view} onAction={act} error={error} /> : <p class="empty">Välj ett bolag i Marknad eller klicka på ett torn i staden.</p>)}
+            {tab === 'bolag' && (row ? <CompanyView key={row.id} row={row} detail={detail && detail.company.id === row.id ? detail : null} view={view} onAction={act} error={error} /> : <p class="empty">Välj ett bolag i Marknad eller klicka på ett huvudkontor på kartan.</p>)}
             {tab === 'portfolj' && <Portfolio view={view} onAction={act} onSelect={select} error={error} />}
             {tab === 'styrelse' && <Boardroom view={view} onAction={act} error={error} />}
             {tab === 'uppkop' && <Takeover view={view} onAction={act} onSelect={select} />}
@@ -103,7 +104,7 @@ export function App() {
         </section>
       </main>
 
-      <Ticker companies={view.companies} news={view.news} />
+      <LowerThird view={view} />
       <footer class="foot">{DISCLAIMER}</footer>
       {toast && <div class="toast" role="status">{toast}</div>}
       {error && tab !== 'bolag' && tab !== 'portfolj' && tab !== 'styrelse' && <div class="toast toast-error" role="alert">{error}</div>}

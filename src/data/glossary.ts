@@ -40,7 +40,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   "vit-riddare": { term: "Vit riddare", kort: "Vänlig budgivare som räddar ett bolag från en fientlig uppköpare.", lang: "Styrelsen kan söka en vit riddare som lägger ett högre, mer välkommet bud." },
   "greenmail": { term: "Greenmail", kort: "När bolaget köper tillbaka en raiders aktier till överpris.", lang: "En klassisk taktik från 1980-talets Wall Street för att bli av med en ovälkommen ägare." },
   "raider": { term: "Raider", kort: "Investerare som köper stora poster för att ta över eller pressa bolag.", lang: "Raiders letar efter undervärderade bolag och tjänar pengar på uppköp, utförsäljningar eller press på ledningen." },
-  "kontrollagare": { term: "Kontrollägare", kort: "Ägare med mer än hälften av rösterna.", lang: "I spelet blir du kontrollägare när du har över 50 % av rösterna. Då färgas bolagets torn i din färg." },
+  "kontrollagare": { term: "Kontrollägare", kort: "Ägare med mer än hälften av rösterna.", lang: "I spelet blir du kontrollägare när du har över 50 % av rösterna. Då färgas bolagets huvudkontor på kartan i din färg." },
   "avnotering": { term: "Avnotering", kort: "När ett bolag lämnar börsen.", lang: "Sker till exempel efter tvångsinlösen. Aktien går då inte längre att handla." },
   "konkurs": { term: "Konkurs", kort: "När ett bolag inte kan betala sina skulder.", lang: "I spelet går ett bolag i konkurs efter två kvartal i rad med negativt eget kapital och negativ kassa. Aktierna blir värdelösa." },
   "eget-kapital": { term: "Eget kapital", kort: "Tillgångar minus skulder.", lang: "Det bokförda värdet som tillhör aktieägarna." },

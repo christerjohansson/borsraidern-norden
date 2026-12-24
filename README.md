@@ -1,14 +1,14 @@
-<p align="center"><img src="docs/images/banner.png" alt="Börsraidern Norden – en 3D-stad där varje torn är ett nordiskt börsbolag" width="100%"></p>
+<p align="center"><img src="docs/images/banner.png" alt="Börsraidern Norden – med spelets egen tidning Börsposten" width="100%"></p>
 
 # Börsraidern Norden
 
 **Bli Nordens mest fruktade raider – eller dess klokaste investerare.**
 
-Börsraidern Norden är en realistisk börs- och uppköpssimulator som körs direkt i webbläsaren. Du får ett startkapital och 435 riktiga börsbolag från Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik. Köp aktier, blanka övervärderade bolag, belåna portföljen och lägg uppköpsbud. Bygg ett imperium torn för torn i en levande 3D-stad – och lär dig samtidigt hur marknaden, skatterna och de nordiska uppköpsreglerna fungerar på riktigt.
+Börsraidern Norden är en realistisk börs- och uppköpssimulator som körs direkt i webbläsaren. Du får ett startkapital och 435 riktiga börsbolag från Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik. Köp aktier, blanka övervärderade bolag, belåna portföljen och lägg uppköpsbud. Följ marknaden i spelets egen tidning *Börsposten*, på kartor över fem huvudstäder och i en tickande nyhetsremsa – och lär dig samtidigt hur marknaden, skatterna och de nordiska uppköpsreglerna fungerar på riktigt.
 
 Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, men byggt från grunden för den nordiska marknaden.
 
-<p align="center"><img src="docs/images/oversikt.png" alt="Spelvyn: 3D-staden till vänster och handelsterminalen till höger" width="100%"></p>
+<p align="center"><img src="docs/images/oversikt.png" alt="Spelvyn: Börsposten till vänster, handelsterminalen till höger och nyhetsremsan längst ned" width="100%"></p>
 
 ## Varför spela?
 
@@ -20,21 +20,26 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 - **Styr bolagen du tar över.** I styrelserummet bestämmer du utdelning, återköp, FoU- och marknadsbudget, varsel, VD-byte, avyttringar och lån – eller slår på autopilot. Skär i FoU så stiger vinsten nu, men tillväxten sjunker om några år.
 - **Bygg koncerner.** Låt dina bolag köpa aktier och lägga bud på andra bolag, eller äg allt via ett eget holdingbolag med skattefria näringsbetingade andelar och 3:12-beskattning när du tar ut pengar.
 - **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 87 begrepp.
+- **En levande nyhetsvärld.** Tidningen *Börsposten* trycker förstasidan efter det som händer i spelet, med illustrationer i gammal gravyrstil. Kartorna över Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik visar var bolagen har sina huvudkontor – klicka på ett för att se aktien. Längst ned rullar nyheter och kurser i realtid.
 - **Spel eller sandlåda.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – eller låt marknaden rulla i evighet.
 
 ## Så spelar du
 
 1. **Starta ett nytt spel.** Välj spelläge eller sandlåda, startkapital (10 miljoner, 100 miljoner eller 1 miljard kronor), antal motspelare och hur dramatiskt det ska vara.
 2. **Läs marknaden.** I *Marknad* filtrerar du på land, lista och bransch. Kolumnen *Uppsida* visar skillnaden mellan kursen och bolagets beräknade verkliga värde.
-3. **Handla.** Öppna ett bolag (i listan eller genom att klicka på ett torn), välj konto och aktieslag och köp. I småbolag rör sig kursen när du köper – och du kan bara köpa en del av dagsvolymen.
+3. **Handla.** Öppna ett bolag (i listan eller genom att klicka på huvudkontoret på kartan), välj konto och aktieslag och köp. I småbolag rör sig kursen när du köper – och du kan bara köpa en del av dagsvolymen.
 4. **Låt tiden gå.** Pausa, kör 1×, 5× eller 20× börsdagar per sekund, eller hoppa ett kvartal i taget. Rapporter kommer varje kvartal och utdelningar varje vår.
-5. **Ta över.** Bygg en post, lägg ett bud med premie och ett acceptansvillkor. Klarar du 90 % tvångsinlöses resten, bolaget avnoteras – och tornet får din färg och din flagga.
+5. **Ta över.** Bygg en post, lägg ett bud med premie och ett acceptansvillkor. Klarar du 90 % tvångsinlöses resten, bolaget avnoteras – och huvudkontoret på kartan får din färg.
 
-<p align="center"><img src="docs/images/bolag.png" alt="Bolagssidan med kursgraf, nyckeltal, ägarlista och orderformulär" width="49%"> <img src="docs/images/overtagande-3d.png" alt="Ett övertaget bolag i 3D-staden med spelarens flagga på taket" width="49%"></p>
+<p align="center"><img src="docs/images/bolag.png" alt="Bolagssidan med kursgraf, nyckeltal, ägarlista och orderformulär" width="49%"> <img src="docs/images/karta.png" alt="Stadskartan över Stockholm med huvudkontor och ett öppet infokort för AB Volvo" width="49%"></p>
 
 6. **Styr ditt bolag.** Med över 50 % av rösterna öppnas fliken *Styrelserum*. Ändra budgetar, byt VD, gör återköp eller flytta bolagets kassa till ett investeringskonto och låt bolaget köpa aktier åt dig.
 
 <p align="center"><img src="docs/images/styrelserum.png" alt="Styrelserummet med reglage för utdelning, FoU och marknadsföring samt åtgärder" width="49%"> <img src="docs/images/holding.png" alt="Holdingbolaget i portföljen med förhandsvisning av 3:12-skatt" width="49%"></p>
+
+<p align="center"><img src="docs/images/bilder.png" alt="Bildvyn med en gravyrillustration och dagens rubrik" width="100%"></p>
+
+<p align="center"><img src="docs/images/lowerthird.png" alt="Nyhetsremsan och kurstavlan längst ned på skärmen" width="100%"></p>
 
 Den fullständiga guiden för nya spelare finns i **[Handboken](docs/HANDBOK.md)**.
 
@@ -95,16 +100,16 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 
 - **Motor:** deterministisk simulering i ren TypeScript som körs i en Web Worker. Samma startfrö ger samma marknad.
 - **Gränssnitt:** Preact, med typsnitten Newsreader och IBM Plex Sans inbäddade.
-- **3D:** Three.js – en stadsdel per land, ett torn per bolag, höjden efter börsvärde.
+- **Media:** Börsposten, bildvy och stadskartor ritade i SVG, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 161 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 178 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
 src/data/     bolag, branscher, regler, händelser och ordlista
 src/worker/   Web Worker och protokoll mot gränssnittet
 src/ui/       handelsterminalen
-src/scene/    3D-staden
+src/media/    Börsposten, illustrationer, kalender, stadskartor och huvudkontor
 src/save/     sparning
 data-src/     källdata för bolagen
 docs/         handbok, design, plan och bilder
@@ -116,10 +121,11 @@ Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-gre
 
 ### Färdplan
 
-- **Etapp 1 (v0.1):** marknad, aktiehandel, ISK/AF, belåning, blankning, flaggning, budplikt, uppköp, tvångsinlösen, AI, händelser, spellägen, 3D-stad. ✅
+- **Etapp 1 (v0.1):** marknad, aktiehandel, ISK/AF, belåning, blankning, flaggning, budplikt, uppköp, tvångsinlösen, AI, händelser, spellägen. ✅
 - **Etapp 2 (v0.2):** styrelserum för kontrollerade bolag, autopilot, koncerner där bolag köper aktier och lägger bud, eget holdingbolag med 3:12-beskattning. ✅
-- **Etapp 3:** obligationer och konvertibler, optioner och optionsterminal, terminer, fonder/ETF, banker och försäkringsbolag.
-- **Etapp 4:** börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, konkurrensprövning, spelaren som VD, dolda reserver och etiska dilemman, krypto och råvaror.
+- **Börsposten (v0.3):** tidning, bildvy och stadskartor ersätter 3D-staden; nyhetsremsa och kurstavla. ✅
+- **Etapp 3 (v0.4):** obligationer och konvertibler, optioner och optionsterminal, terminer, fonder/ETF, banker och försäkringsbolag.
+- **Etapp 4 (v0.5):** börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, konkurrensprövning, spelaren som VD, dolda reserver och etiska dilemman, krypto och råvaror.
 
 ## Ansvarsfriskrivning
 
