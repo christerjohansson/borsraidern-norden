@@ -9,7 +9,6 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
   const byId = new Map(view.companies.map((c) => [c.id, c]));
   const af = view.myAccounts.find((a) => a.type === 'AF')!;
   const isk = view.myAccounts.find((a) => a.type === 'ISK')!;
-  const fxOf = (cid: string) => { const c = byId.get(cid)!; const shares = c.marketCapSEK / (c.price || 1); return shares ? c.marketCapSEK / (shares * c.price) : 1; };
   return (
     <section class="portfolio">
       <h2>Min portfölj</h2>
@@ -49,7 +48,7 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
               {view.myAccounts.flatMap((a) => a.positions.map((p) => {
                 const c = byId.get(p.companyId);
                 if (!c) return null;
-                const value = p.qty * c.price * fxOf(c.id);
+                const value = p.qty * c.price * c.fxToSEK;
                 const cost = p.qty * p.avgCost;
                 return (
                   <tr onClick={() => onSelect(c.id)}>
