@@ -105,6 +105,8 @@ export interface CompanyState extends CompanySeed {
   lastCostProgramDay: number;
   /** Senaste avyttring (karenstid ett år). */
   lastDivestDay?: number;
+  /** Balansräkning för banker och försäkringsbolag. */
+  bank?: import('./instruments/types').BankBook;
 }
 
 export interface QuarterlyReport {
@@ -139,6 +141,8 @@ export interface Account {
   cashSEK: number;
   loanSEK: number;
   positions: Position[];
+  /** Positioner i optioner, terminer, obligationer och fonder. */
+  derivs: import('./instruments/types').DerivPosition[];
   realizedGainsYTD: number;
   dividendsYTD: number;
   iskCapitalSamples: number[];
@@ -241,7 +245,7 @@ export interface PlayerInfo {
 export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat';
 
 export interface World {
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   day: number;
   config: GameConfig;
   rngState: number;
@@ -263,6 +267,9 @@ export interface World {
   /** Index (SEK-viktat börsvärde) historia, max 2520. */
   indexHistory: number[];
   nextId: number;
+  /** Obligationslån (stat, bostad och bolag). */
+  bonds: import('./instruments/types').BondIssue[];
+  funds: import('./instruments/types').Fund[];
 }
 
 export const TRADING_DAYS_PER_YEAR = 252;

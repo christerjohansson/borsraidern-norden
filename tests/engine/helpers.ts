@@ -23,5 +23,6 @@ export function makeWorld(companies: CompanyState[], accounts: Account[], day = 
     rngState: 1, macro: initialMacro(), companies, holdings: [], accounts,
     players: accounts.map((a) => ({ id: a.ownerId, name: a.ownerId, isHuman: a.ownerId === 'p', color: '#f00' })),
     offers: [], news: [], status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
+    bonds: [], funds: [],
   };
 }

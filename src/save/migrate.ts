@@ -1,10 +1,26 @@
 import type { World } from '../engine/types';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { RD_DECAY, BRAND_DECAY } from '../engine/group';
+import { initBonds, initFunds, initBank } from '../engine/instruments/init';
 
 /** Uppgraderar äldre sparfiler till aktuell version. */
 export function migrateWorld(w: World): World {
-  if (w.version === 2) return w;
+  if (w.version === 3) return w;
+  return toV3(w.version === 2 ? w : toV2(w));
+}
+
+/** v2 → v3: instrument, fonder och bankböcker. */
+function toV3(w: World): World {
+  const companies = w.companies.map((c) => (c.bank || !initBank(c) ? c : { ...c, bank: initBank(c) }));
+  return {
+    ...w, version: 3, companies,
+    accounts: w.accounts.map((a) => ({ ...a, derivs: a.derivs ?? [] })),
+    bonds: w.bonds ?? initBonds(w.macro, w.day),
+    funds: w.funds ?? initFunds(companies, w.macro),
+  };
+}
+
+function toV2(w: World): World {
   return {
     ...w,
     version: 2,

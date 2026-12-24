@@ -14,6 +14,7 @@ import { holdingActions, addTaxable } from './holding';
 import { controllersOf, ultimateOwner } from './group';
 import { toSEK, fromSEK } from './money';
 import { ALL_COMPANIES } from '../data/companies';
+import { initBonds, initFunds, initBank } from './instruments/init';
 import { RULES } from '../data/rules';
 
 export const HUMAN_ID = 'p';
@@ -42,12 +43,13 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
     players.push({ id, name: r.name, isHuman: false, color: r.color, ai });
     accounts.push(newAccount(ai.accountId, id, 'AF', cfg.startCapitalSEK * d.cap * (0.8 + 0.4 * rng.next())));
   }
-  const companies = seeds.map(initCompany);
   const macro = initialMacro();
+  const companies = seeds.map(initCompany).map((c) => { const bank = initBank(c); return bank ? { ...c, bank } : c; });
   const w: World = {
-    version: 2, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
+    version: 3, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
     offers: [], news: [{ day: 0, title: 'Välkommen till Börsraidern Norden', body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
     status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
+    bonds: initBonds(macro), funds: initFunds(companies, macro),
   };
   return { ...w, indexHistory: [indexValue(w)] };
 }
