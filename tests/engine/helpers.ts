@@ -14,3 +14,14 @@ export function macroWith(gdp: number, rate = 0.02): MacroState {
   for (const c of Object.values(m.perCountry)) { c.gdpGrowth = gdp; c.policyRate = rate; }
   return m;
 }
+
+import type { Account, CompanyState, World } from '../../src/engine/types';
+export function makeWorld(companies: CompanyState[], accounts: Account[], day = 100): World {
+  return {
+    version: 1, day,
+    config: { mode: 'sandlåda', seed: 1, startCapitalSEK: 1e8, aiCount: 0, aiDifficulty: 'normal', eventFrequency: 1, antitrust: true, playerName: 'Test' },
+    rngState: 1, macro: initialMacro(), companies, holdings: [], accounts,
+    players: accounts.map((a) => ({ id: a.ownerId, name: a.ownerId, isHuman: a.ownerId === 'p', color: '#f00' })),
+    offers: [], news: [], status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
+  };
+}
