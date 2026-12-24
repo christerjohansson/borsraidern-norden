@@ -116,7 +116,7 @@ Du har två konton:
 
 Ett budpliktsbud är villkorslöst och priset måste vara minst det högsta du betalat för aktier de senaste sex månaderna. Missar du fristen lägger tillsynen budet åt dig. Har du inte råd tvångssäljs aktierna under gränsen och du får ett vite på en miljon kronor.
 
-**Kontroll.** Med över 50 % av rösterna kontrollerar du bolaget. Tornet får din färg.
+**Kontroll.** Med över 50 % av rösterna kontrollerar du bolaget. Huvudkontoret på kartan får din färg.
 
 **Tvångsinlösen.** Äger du mer än 90 % av både aktierna och rösterna kan du lösa in resten. Bolaget avnoteras från börsen men räknas fortfarande till ditt imperium och till målet *Kontrollera halva Norden*.
 

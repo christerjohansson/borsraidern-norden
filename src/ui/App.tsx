@@ -94,7 +94,7 @@ export function App() {
           </nav>
           <div class="panel-body">
             {tab === 'marknad' && <Market companies={view.companies} onSelect={select} selectedId={selected} />}
-            {tab === 'bolag' && (row ? <CompanyView key={row.id} row={row} detail={detail && detail.company.id === row.id ? detail : null} view={view} onAction={act} error={error} /> : <p class="empty">Välj ett bolag i Marknad eller klicka på ett torn i staden.</p>)}
+            {tab === 'bolag' && (row ? <CompanyView key={row.id} row={row} detail={detail && detail.company.id === row.id ? detail : null} view={view} onAction={act} error={error} /> : <p class="empty">Välj ett bolag i Marknad eller klicka på ett huvudkontor på kartan.</p>)}
             {tab === 'portfolj' && <Portfolio view={view} onAction={act} onSelect={select} error={error} />}
             {tab === 'styrelse' && <Boardroom view={view} onAction={act} error={error} />}
             {tab === 'uppkop' && <Takeover view={view} onAction={act} onSelect={select} />}
