@@ -15,6 +15,7 @@ import { controllersOf, ultimateOwner } from './group';
 import { toSEK, fromSEK } from './money';
 import { ALL_COMPANIES } from '../data/companies';
 import { initBonds, initFunds, initBank } from './instruments/init';
+import { settleBonds } from './instruments/bonds';
 import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK } from './instruments/trading';
 import { RULES } from '../data/rules';
 
@@ -312,6 +313,8 @@ export function stepDay(w0: World): World {
   });
   w = { ...w, companies, news: pushCap(w.news, reports.slice(0, 5), MAX_NEWS), filledToday: {}, flowToday: {} };
   for (const id of bankrupt) w = settleBankruptcy(w, id);
+
+  w = settleBonds(w).world;
 
   // Optioner som förfaller avräknas; fysisk leverans kan ändra ägarandelar.
   if (w.accounts.some((a) => a.derivs?.length)) {

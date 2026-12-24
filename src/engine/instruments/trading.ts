@@ -7,6 +7,7 @@ import type { DerivPosition, InstrumentKind } from './types';
 import { marginStatus, forceLiquidate } from '../accounts';
 import { toSEK } from '../money';
 import { expiries, optionQuote, optionUnderlyings, parseOptionKey, strikes, underlyingData } from './options';
+import { bondPriceSEK } from './bonds';
 
 export const OPTION_CONTRACT = 100;
 /** Säkerhet för utfärdad option: andel av underliggande värde utöver optionens marknadsvärde. */
@@ -38,8 +39,15 @@ function optionPricer(w: World, key: string): Quote | null {
   return { kind: 'option', mid, spread: 0.03, minSpread: 0.05 * OPTION_CONTRACT, shortMargin: mid + WRITE_MARGIN * q.spotSEK * OPTION_CONTRACT, longMargin: 0, expired: false };
 }
 
+function bondPricer(w: World, key: string): Quote | null {
+  const b = w.bonds.find((x) => x.id === key.slice(4));
+  if (!b) return null;
+  const gov = b.issuer.startsWith('GOV-') || b.issuer === 'BOST-SE';
+  return { kind: 'bond', mid: bondPriceSEK(w, b), spread: gov ? 0.002 : 0.01, minSpread: 0, shortMargin: 0, longMargin: 0, expired: w.day >= b.maturityDay };
+}
+
 /** Prissättare per nyckelprefix; nya instrument registreras här. */
-export const PRICERS: Record<string, Pricer> = { OPT: optionPricer };
+export const PRICERS: Record<string, Pricer> = { OPT: optionPricer, BND: bondPricer };
 export const quoteFor = (w: World, key: string): Quote | null => PRICERS[key.split(':')[0]]?.(w, key) ?? null;
 const kindOf = (key: string): InstrumentKind | null => ({ OPT: 'option', FUT: 'future', BND: 'bond', FND: 'fund' } as const)[key.split(':')[0] as 'OPT'] ?? null;
 
@@ -115,6 +123,7 @@ export function tradeDeriv(w: World, accountId: string, key: string, qty: number
   const opensOrGrows = held === 0 || Math.sign(held) === Math.sign(qty) || Math.abs(qty) > Math.abs(held);
   if (opensOrGrows && !seriesExists(w, key)) return fail('Serien finns inte.');
   const newQty = held + qty;
+  if (newQty < 0 && (kind === 'bond' || kind === 'fund')) return fail('Obligationer och fonder kan inte blankas.');
   if (newQty < 0 && newQty < held && acc.type !== 'AF') return fail(kind === 'option' ? 'Optioner kan bara utfärdas på AF-konto.' : 'Korta positioner kräver AF-konto.');
   const half = Math.max(q.mid * q.spread, q.minSpread) / 2;
   const px = Math.max(0, q.mid + Math.sign(qty) * half);

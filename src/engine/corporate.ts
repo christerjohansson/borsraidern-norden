@@ -1,4 +1,5 @@
 import type { Account, CompanyState, MacroState, World } from './types';
+import { newCompanyBond } from './instruments/bonds';
 import { restoreRng } from './rng';
 import { totalShares } from './company';
 import { toSEK, fromSEK } from './money';
@@ -22,7 +23,8 @@ export type CorpOp =
   | { kind: 'repay'; amountLocal: number }
   | { kind: 'autopilot'; on: boolean }
   | { kind: 'fundInvest'; amountLocal: number }
-  | { kind: 'withdrawInvest'; amountLocal: number };
+  | { kind: 'withdrawInvest'; amountLocal: number }
+  | { kind: 'issueBond'; amountLocal: number; years: 3 | 5 | 7; convertible: boolean };
 
 export const MAX_BUDGET = 0.3;
 /** Kovenant: räntebärande skuld högst 4 × rörelseresultatet. */
@@ -151,6 +153,14 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       if (c.debt + op.amountLocal > COVENANT_DEBT_EBIT * Math.max(0, c.ttmEbit))
         return fail(`Banken säger nej: kovenanten tillåter högst ${COVENANT_DEBT_EBIT} × rörelseresultatet i skuld (${fmt(Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt) / 1e6)} M${c.currency} kvar).`);
       return set({ debt: c.debt + op.amountLocal, cash: c.cash + op.amountLocal });
+    }
+    case 'issueBond': {
+      if (!(op.amountLocal > 0)) return fail('Ange ett positivt belopp.');
+      if (c.debt + op.amountLocal > COVENANT_DEBT_EBIT * Math.max(0, c.ttmEbit))
+        return fail(`Emissionen bryter kovenanten: högst ${COVENANT_DEBT_EBIT} × rörelseresultatet i skuld (${fmt(Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt) / 1e6)} M${c.currency} kvar).`);
+      const issue = newCompanyBond(w, c, op.amountLocal, op.years, op.convertible);
+      return set({ debt: c.debt + op.amountLocal, cash: c.cash + op.amountLocal }, { bonds: [...w.bonds, issue] },
+        { title: `${c.name} ger ut ${op.convertible ? 'konvertibler' : 'obligationer'}`, body: `${fmt(op.amountLocal / 1e6)} M${c.currency} på ${op.years} år med ${(issue.coupon * 100).toFixed(2).replace('.', ',')} % kupong.` });
     }
     case 'repay': {
       const amt = Math.min(op.amountLocal, c.debt, c.cash);
