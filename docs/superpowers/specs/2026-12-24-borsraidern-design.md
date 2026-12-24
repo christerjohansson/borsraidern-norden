@@ -1,0 +1,130 @@
+# Börsraidern Norden – designdokument
+
+Datum: 2026-12-24 · Status: godkänd 2026-12-24
+
+## 1. Syfte
+En svensk, webbläsarbaserad finanssimulator i 3D med samma djup och typ av simulering som Wall Street Raider, men byggd på den **nordiska marknaden** med **riktiga noterade bolag** och **nordiska regler**. Primärt syfte: **utbildning** – lära sig hur marknaden, bolagsfinansiering, uppköp, derivat och skatt fungerar, genom att spela.
+
+## 2. Mål
+- Realism före spelighet: kurser drivs av fundamenta, ränta, konjunktur, bransch och nyheter.
+- Alla Wall Street Raider-system finns, översatta till nordiska förhållanden (se §5).
+- Två lägen: **Spelläge** (mål) och **Sandlåda** (oändligt).
+- Fungerar helt offline i webbläsaren.
+- Pedagogik inbyggd: ordlista/förklaringar på varje begrepp.
+
+## 3. Icke-mål
+- Livedata eller koppling till riktiga börser/mäklare.
+- Onlinemultiplayer (v1).
+- Investeringsråd – spelet är en simulering.
+
+## 4. Anti-mål (misslyckande även om det "fungerar")
+- Ett arkadspel där kurser rör sig slumpmässigt utan ekonomisk logik.
+- Påhittade skandaler som pekar ut riktiga bolag som om de vore sanna.
+- Regler som är fel jämfört med verkligheten utan att det markeras.
+
+## 5. Funktioner (paritet med Wall Street Raider, nordisk översättning)
+
+### 5.1 Marknad och bolag
+- Marknader: Nasdaq Stockholm, Helsingfors, Köpenhamn, Island, Oslo Børs/Euronext Oslo samt tillväxtlistor (First North, Euronext Growth Oslo).
+- Riktiga bolag med bransch, A-/B-aktier (röstvärde), antal aktier, ungefärligt börsvärde, omsättning, rörelseresultat, skuld, utdelning. Data är statiska ögonblicksvärden från "nu" (2025–2026), märkta som ungefärliga.
+- **Bolagslista (beslut 2026-12-24):** byggs ur Claudes kunskap, ca 400–600 kända nordiska bolag (huvudlistor + kända tillväxtbolag). Där fakta saknas används **realistiska men fiktiva siffror** baserade på bransch och storlek; varje bolag har fältet `datakvalitet` (`känd` / `uppskattad` / `fiktiv`) som visas i spelet.
+- Småbolag på tillväxtlistor: billiga, illikvida, volatila; kan få investeringskapital (nyemission, riskkapital) och växa till storbolag eller gå i konkurs. Kan användas som skal (omvänt förvärv), plattform för förvärv m.m.
+- Spelaren kan grunda egna bolag (startup → privat placering → IPO på First North → listbyte till huvudlista).
+- Valutor: SEK (bas), NOK, DKK, EUR, ISK med rörliga växelkurser.
+- Allt som händer efter start är simulerat (tydlig märkning i spelet).
+
+### 5.2 Ekonomimodell
+- Makro per land: BNP-tillväxt, inflation, styrränta (Riksbanken, Norges Bank, Nationalbanken, ECB), konjunkturcykel, råvarupriser (olja, guld, silver, koppar, trä, el, vete).
+- Bolagsmodell: intäkter ← efterfrågan i branschen × marknadsandel; kostnader, FoU, marknadsföring, investeringar, avskrivningar, räntekostnad, skatt → resultat, kassaflöde, balansräkning.
+- Kursbildning: värdering (P/E, EV/EBIT, direktavkastning mot ränta) + förväntningar + sentiment/nyheter + likviditet. Orderbok förenklad med likviditetspåslag (spread/slippage större i småbolag).
+- Kvartalsrapporter, årsstämmor, utdelningar.
+- Kassaflödesprognoser: 3 mån för bolag, 12 mån för spelare, med varning för likviditetskris.
+
+### 5.3 Spelarroller
+- Privatinvesterare, raider, storägare, styrelseordförande, VD (lön, optioner, bonus kopplad till resultat).
+- Fondförvaltare: förvalta fond/ETF, få prestationsarvode, kan sparkas vid dåliga resultat.
+- Bankägare: styr bank/försäkringsbolag – utlåningspolicy, allokering (kassa, obligationer, konsumentlån, bolån, företagslån, högriskpapper), kan vägra eller säga upp lån till konkurrenter.
+
+### 5.4 Ägande och konton
+- ISK: schablonskatt (2026: statslåneränta 30 nov + 1 pe, × 30 %, skattefri grundnivå 300 000 kr).
+- AF-konto/depå: 30 % skatt på kapitalvinst och utdelning, kvittningsregler.
+- Holdingbolag (eget aktiebolag): bolagsskatt 20,6 %; skattefri utdelning och kapitalvinst på näringsbetingade andelar; koncernbidrag; förenklat 3:12-uttag till ägaren.
+- Kedjor av bolag (holding → dotterbolag → noterade innehav), dolt/indirekt ägande räknas ändå för flaggning och budplikt (närstående/samverkan).
+
+### 5.5 Handel och instrument
+- Aktier (köp, sälj, blankning med lånekostnad), marginallån med belåningsgrad och tvångsförsäljning.
+- Fonder/ETF: index, sektor, räntefonder, hävstång (bull/bear ×3).
+- Obligationer: stats-, bostads- och företagsobligationer, högavkastande, konvertibler; bolag kan emittera.
+- Derivat: köp- och säljoptioner (Black–Scholes-prissättning), optionsterminal med färdiga strategier (straddle, strangle, bull/bear-spread, kalenderspread, butterfly, covered call, protective put); index-, råvaru- och valutaterminer; ränteswappar.
+- Krypto (Bitcoin, Ethereum) spot och terminer.
+- Fysiska råvaror (lagring med kostnad) för icke-bankbolag.
+- Kursbevakning och larm, grafer, sök/screener, "Vem äger vad".
+
+### 5.6 Företagsaffärer
+- Offentliga uppköpserbjudanden: kontant, aktier eller blandat; acceptansvillkor; konkurrerande bud/budstrid; vit riddare; greenmail (återköp till överpris).
+- LBO, fusioner, avknoppningar (spin-off), likvidation, nyemission (företrädes- och riktad), återköp, utdelningspolitik, listbyte/avnotering.
+- Bolagsstyrning: styrelseplatser via röstandel, byta VD, varsel (LAS-kostnader/tid), omstrukturering, sälja tillgångar, FoU/marknadsbudget, resultatmanipulation via reserver (med upptäcktsrisk).
+- Autopilot för bolag man kontrollerar; spelaren behåller stora beslut.
+
+### 5.7 Regler per land (förenklade men korrekta)
+| Regel | Sverige | Finland | Danmark | Norge |
+|---|---|---|---|---|
+| Budplikt | 30 % av rösterna | 30 % och 50 % | kontroll, normalt ⅓ | över ⅓ (upprepas vid 40 % och 50 %) |
+| Tvångsinlösen | över 90 % | över 90 % | över 90 % | över 90 % |
+| Flaggning | 5, 10, 15, 20, 25, 30, 50, 66⅔, 90 % | motsv. | motsv. | 5, 10, 15, 20, 25, ⅓, 50, ⅔, 90 % |
+- Tillsyn: Finansinspektionen (SE), Finanssivalvonta (FI), Finanstilsynet (DK, NO), Aktiemarknadsnämnden; konkurrensmyndigheter + EU-kommissionen (kan stoppa/kräva avyttringar); Skatteverket m.fl.
+- Marknadsmissbruk (MAR): insiderhandel och kursmanipulation – möjligt via "fuskmeny", med upptäcktsrisk, böter, näringsförbud, fängelse (= förlorat spel i spelläge).
+- Blankningsrapportering (0,5 %).
+- Inställning "rövarbaronläge": stäng av konkurrensregler.
+- Alla regelvärden ligger i en konfigfil med källa och datum, så de kan uppdateras.
+
+### 5.8 Händelser
+- Makro: räntebesked, recession, inflationschock, valutakris, råvaruchock, pandemi, svarta svanar, naturkatastrofer.
+- Bransch: regleringar, teknikskiften, strejker/konflikter med fack, miljökrav.
+- Bolag (för riktiga bolag hålls händelser neutrala och generiska, t.ex. "order vinner/förlorar", "produktåterkallelse i branschen"; bolag spelaren kontrollerar kan få specifika händelser).
+- Etiska dilemman med "karma": oetiska val ger snabb vinst men ökar risken för allvarliga följder. Kan stängas av.
+- Datorstyrda motspelare (upp till 4): olika stilar (värdeinvesterare, raider, kortsiktig spekulant, industriell ägare); utnyttjar svaghet – stryper kredit, säger upp lån, stämmer, lägger konkurrerande bud.
+
+### 5.9 Lägen
+- **Spelläge**: välj mål – (a) kontrollera 50 % av total börsvärde i Norden, (b) högst nettoförmögenhet efter 10 år, (c) eget mål. Spelet kan fortsätta efter målet.
+- **Sandlåda**: oändlig tid; inställningar för startkapital, antal/svårighet på motspelare, händelsefrekvens, regler på/av, startår/makroläge.
+
+### 5.10 Gränssnitt och grafik
+- 3D-vy (Three.js): stiliserad nordisk stadssiluett per marknad (Stockholm, Helsingfors, Köpenhamn, Oslo, Reykjavik); ett torn per bolag, höjd = börsvärde, färg = bransch, spelarens kontrollerade bolag i spelarens färg; animationer vid övertagande (kran + flagga), konkurs (rivning), IPO (nytt torn växer), krasch/rally (väder/ljus).
+- Handelsterminal (2D): kursgrafer, orderformulär, portfölj, optionsterminal, screener, "Vem äger vad", bolagsrapporter, nyhetsflöde och rullande ticker.
+- Ordlista och "Förklara"-knappar på alla begrepp (utbildningssyfte).
+- Språk: svenska.
+
+### 5.11 Tid
+- Simulerade börsdagar med hastighetsreglage (paus, 1×, 5×, 20×, hoppa till nästa kvartal). Kvartalsrapporter och årsbokslut på sina datum.
+
+### 5.12 Sparning
+- Lokalt i webbläsaren (IndexedDB), flera sparplatser, export/import av sparfil.
+
+## 6. Begränsningar
+- Ingen livedata; bolagsdata är ungefärliga ögonblicksvärden och får fel med tiden.
+- Riktiga bolagsnamn används; spelet märks tydligt som simulering och utbildning.
+- Ska prestera med ~1 000–1 500 bolag i webbläsaren (simulering i Web Worker).
+
+## 7. Alternativ som övervägdes
+1. **Webbapp: Vite + TypeScript + Three.js, motor i Web Worker** – vald. Offline, ingen server, motorn separat från grafik och testbar.
+2. .NET-backend + webbklient – stöder multiplayer senare, men kräver server för att spela.
+3. En enda HTML-sida – för liten för en djup simulator.
+
+## 8. Arkitektur (byggarens utgångspunkt)
+- `src/engine/` – ren TypeScript, deterministisk med seed: makro, bolag, kursbildning, instrument, regler, skatt, AI-motspelare, händelser. Enhetstester (Vitest).
+- `src/data/` – bolag (JSON per marknad), regelkonfig, händelsemallar, ordlista.
+- `src/ui/` – 2D-terminal (ramverk: byggarens val, t.ex. Preact/React).
+- `src/scene/` – Three.js-stad.
+- `src/save/` – IndexedDB.
+
+## 9. Etapper
+1. Motor (makro, bolag, kurser), aktiehandel, konton (ISK/AF), flaggning, budplikt, uppköp och tvångsinlösen, AI-motspelare, händelser, båda lägena, sparning, 3D-stad + terminal.
+2. Holdingbolag och koncerner, obligationer, derivat och optionsterminal, terminer, fonder/ETF, banker.
+3. IPO/startups, LBO, avknoppning, likvidation, konkurrensprövning, VD/fondförvaltarroller, karma och etiska dilemman, krypto och fysiska råvaror.
+
+## 10. Lämnat till byggaren
+Exakta formler för kursbildning och efterfrågan, UI-ramverk, visuell stil i detalj, balansering av svårighetsgrad.
+
+## 11. Öppna frågor
+- Inga. (Bolagslista avgjord, se §5.1.)
