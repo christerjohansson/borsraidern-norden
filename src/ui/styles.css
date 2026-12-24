@@ -188,3 +188,10 @@ table.grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 @media (prefers-reduced-motion: reduce) {
   .ticker-track { animation: none; }
 }
+
+/* Styrelserum och holding */
+.sliders { display: grid; gap: .6rem; }
+.sliders input[type='range'] { width: 100%; accent-color: var(--navy); }
+.actions.wrap button { flex: 0 1 auto; }
+.holding { border-top: 3px double var(--ink); margin-top: 1.4rem; padding-top: .4rem; }
+.boardroom h3 small { font-family: var(--sans); font-weight: 400; font-size: .85rem; }

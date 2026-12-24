@@ -11,7 +11,9 @@ import { Explain } from './Explain';
 export function CompanyView({ row, detail, view, onAction, error }: { row: CompanyRow; detail: CompanyDetail | null; view: WorldView; onAction: (a: Action) => void; error?: string }) {
   const c = detail?.company;
   const rules = RULES[row.country];
-  const af = view.myAccounts.find((a) => a.type === 'AF')!;
+  const bidAccounts = view.myAccounts.filter((a) => a.type !== 'ISK');
+  const [bidAcc, setBidAcc] = useState(bidAccounts[0]?.id);
+  const af = bidAccounts.find((a) => a.id === bidAcc) ?? bidAccounts[0];
   const pending = view.pendingMandatory.find((p) => p.companyId === row.id);
   const [bidPrice, setBidPrice] = useState(() => Math.round(row.price * 1.35 * 100) / 100);
   const [minAcc, setMinAcc] = useState(0.9);
@@ -73,6 +75,11 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
           <h3>Lägg <Explain term="uppkopserbjudande">uppköpsbud</Explain></h3>
           {pending && <p class="notice">Du har <Explain term="budplikt">budplikt</Explain> i bolaget till dag {pending.deadline}. Budet blir ett villkorslöst budpliktsbud.</p>}
           <div class="field-row">
+            {bidAccounts.length > 1 && (
+              <label class="field"><span>Budgivare</span>
+                <select value={bidAcc} onChange={(e) => setBidAcc((e.target as HTMLSelectElement).value)}>{bidAccounts.map((a) => <option value={a.id}>{a.label}</option>)}</select>
+              </label>
+            )}
             <label class="field"><span>Pris per aktie ({row.currency})</span><input type="number" step="0.01" value={bidPrice} onInput={(e) => setBidPrice(Number((e.target as HTMLInputElement).value))} /></label>
             {!pending && (
               <label class="field"><span><Explain term="acceptansniva">Acceptansvillkor</Explain></span>
@@ -89,7 +96,7 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
           </div>
           <p class="order-est"><Explain term="budpremie">Premie</Explain> {pct(bidPrice / row.price - 1, 0)} mot dagens kurs. Kan kosta upp till {big(bidCostSEK)} kr – kontot har {big(af.cashSEK)} kr.</p>
           <div class="actions">
-            <button type="button" class="primary" onClick={() => onAction({ type: 'offer', offer: { bidder: 'p', accountId: af.id, companyId: row.id, pricePerShare: bidPrice, consideration: 'kontant', minAcceptance: pending ? 0 : minAcc, durationDays: days } })}>Lägg bud</button>
+            <button type="button" class="primary" onClick={() => onAction({ type: 'offer', offer: { bidder: af.ownerId, accountId: af.id, companyId: row.id, pricePerShare: bidPrice, consideration: 'kontant', minAcceptance: pending ? 0 : minAcc, durationDays: days } })}>Lägg bud</button>
             {me && me.votes > 0.9 && me.capital > 0.9 && <button type="button" onClick={() => onAction({ type: 'squeezeOut', owner: 'p', companyId: row.id })}>Påkalla tvångsinlösen</button>}
           </div>
         </section>

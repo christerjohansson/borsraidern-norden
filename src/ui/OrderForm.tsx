@@ -34,7 +34,7 @@ export function OrderForm({ company, accounts, onOrder, error }: { company: Comp
       <div class="field-row">
         <label class="field"><span>Konto</span>
           <select aria-label="Konto" value={accountId} onChange={(e) => setAccountId((e.target as HTMLSelectElement).value)}>
-            {accounts.map((a) => <option value={a.id}>{a.type === 'ISK' ? 'ISK' : 'AF-konto'} – {kr(a.cashSEK)} likvida</option>)}
+            {accounts.map((a) => <option value={a.id}>{a.label} – {kr(a.cashSEK)} likvida</option>)}
           </select>
         </label>
         <label class="field"><span>Aktieslag</span>
