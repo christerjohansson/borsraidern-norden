@@ -121,6 +121,17 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       const acc = w.accounts.find((x) => x.id === a.accountId);
       const c = w.companies.find((x) => x.id === a.companyId);
       if (!acc || !c) return { world: w, error: 'Okänt konto eller bolag.' };
+      if (acc.type === 'BOLAG') {
+        if (a.qty < 0 && (acc.positions.find((p) => p.companyId === c.id && p.cls === a.cls)?.qty ?? 0) + a.qty < 0)
+          return { world: w, error: 'Ett bolags investeringskonto får inte blanka.' };
+        // Ett bolag får inte förvärva aktier i sig självt eller i ett moderbolag (jfr ABL 19 kap.).
+        let cur: string | null = acc.ownerId;
+        for (let i = 0; cur && cur.startsWith('company:') && i < 10; i++) {
+          if (cur === `company:${c.id}`) return { world: w, error: 'Ett bolag får inte köpa egna aktier via investeringskontot eller aktier i sitt moderbolag. Använd återköp i styrelserummet.' };
+          const parent: string | null = w.companies.find((x) => `company:${x.id}` === cur)?.controllerId ?? null;
+          cur = parent;
+        }
+      }
       const before = partyVotes(w, acc.ownerId, c);
       const { acc: acc2, result, flow } = placeOrder(acc, c, a.cls, a.qty, w.macro, w.filledToday[c.id] ?? 0);
       if (!result.ok) return { world: w, error: result.error };
@@ -190,6 +201,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
     case 'transfer': {
       const from = w.accounts.find((x) => x.id === a.fromAccountId), to = w.accounts.find((x) => x.id === a.toAccountId);
       if (!from || !to || from.ownerId !== to.ownerId) return { world: w, error: 'Överföring kan bara ske mellan egna konton.' };
+      if ([from.type, to.type].some((t) => t === 'HOLDING' || t === 'BOLAG')) return { world: w, error: 'Pengar till och från bolag flyttas med tillskott, utdelning eller investeringskontot – inte med överföring.' };
       if (!(a.amountSEK > 0) || a.amountSEK > from.cashSEK) return { world: w, error: 'Otillräcklig kassa för överföringen.' };
       return { world: { ...w, accounts: w.accounts.map((x) => (x.id === from.id ? { ...x, cashSEK: x.cashSEK - a.amountSEK } : x.id === to.id ? { ...x, cashSEK: x.cashSEK + a.amountSEK } : x)) } };
     }
@@ -215,26 +227,35 @@ function settleMandatory(w: World): World {
   let ww = w;
   for (const p of w.pendingMandatory.filter((x) => x.deadline <= w.day)) {
     const c = ww.companies.find((x) => x.id === p.companyId)!;
-    const acc = ww.accounts.find((a) => a.ownerId === p.owner && a.positions.some((x) => x.companyId === c.id && x.qty > 0));
     ww = { ...ww, pendingMandatory: ww.pendingMandatory.filter((x) => x !== p) };
-    if (!acc || c.status !== 'listed') continue;
+    if (c.status !== 'listed') continue;
+    // Alla konton parten styr: egna konton och koncernbolagens investeringskonton.
+    const partyAccounts = ww.accounts.filter((a) => ultimateOwner(ww, a.ownerId) === p.owner && a.type !== 'ISK');
     const hp = c.highestPaid[p.owner];
-    const price = Math.max(c.price, hp && ww.day - hp.day <= 126 ? hp.price : 0);
-    const r = applyAction(ww, { type: 'offer', offer: { bidder: p.owner, accountId: acc.id, companyId: c.id, pricePerShare: price, consideration: 'kontant', minAcceptance: 0, mandatory: true, durationDays: 20 } });
-    if (!r.error) { ww = news(r.world, { title: `Tillsynen tvingar fram budpliktsbud i ${c.name}`, body: 'Fristen gick ut. Ett budpliktsbud har lagts automatiskt till lägsta tillåtna pris.', companyId: c.id, tone: 'regel' }); continue; }
-    // Saknas finansiering: tvångsförsäljning under gränsen + vite.
-    const h = holdingsFromAccounts(ww.accounts);
-    const v = voteShare(h, p.owner, c, {});
-    const t = RULES[c.country].mandatoryBidThresholds[0] - 0.005;
-    let a2 = ww.accounts.find((x) => x.id === acc.id)!;
-    for (const pos of a2.positions.filter((x) => x.companyId === c.id && x.qty > 0)) {
-      const sell = Math.min(pos.qty, Math.ceil(pos.qty * Math.max(0, 1 - t / v)));
-      const pxSEK = toSEK(c.price * 0.95, c.currency, ww.macro);
-      a2 = { ...a2, cashSEK: a2.cashSEK + sell * pxSEK, realizedGainsYTD: a2.realizedGainsYTD + sell * (pxSEK - pos.avgCost), positions: a2.positions.map((x) => (x === pos ? { ...x, qty: x.qty - sell } : x)).filter((x) => x.qty !== 0) };
+    const price = Math.max(c.price, ...partyAccounts.map((a) => { const h = c.highestPaid[a.ownerId]; return h && ww.day - h.day <= 126 ? h.price : 0; }), hp && ww.day - hp.day <= 126 ? hp.price : 0);
+    let done = false;
+    for (const acc of [...partyAccounts].sort((x, y) => y.cashSEK - x.cashSEK)) {
+      const r = applyAction(ww, { type: 'offer', offer: { bidder: acc.ownerId, accountId: acc.id, companyId: c.id, pricePerShare: price, consideration: 'kontant', minAcceptance: 0, mandatory: true, durationDays: 20 } });
+      if (!r.error) { ww = news(r.world, { title: `Tillsynen tvingar fram budpliktsbud i ${c.name}`, body: 'Fristen gick ut. Ett budpliktsbud har lagts automatiskt till lägsta tillåtna pris.', companyId: c.id, tone: 'regel' }); done = true; break; }
     }
-    const fine = 1_000_000;
-    a2 = { ...a2, cashSEK: a2.cashSEK - fine };
-    ww = news({ ...ww, accounts: ww.accounts.map((x) => (x.id === a2.id ? a2 : x)) }, { title: `Vite för brott mot budplikt i ${c.name}`, body: `${RULES[c.country].tillsyn} dömer ut vite på 1 000 000 kr och aktier har tvångssålts under gränsen.`, companyId: c.id, tone: 'regel' });
+    if (done) continue;
+    // Saknas finansiering: tvångsförsäljning under gränsen i alla partens konton + vite.
+    const t = RULES[c.country].mandatoryBidThresholds[0] - 0.005;
+    const v = partyVotes(ww, p.owner, c);
+    const keep = v > 0 ? Math.max(0, t / v) : 1;
+    const pxSEK = toSEK(c.price * 0.95, c.currency, ww.macro);
+    ww = { ...ww, accounts: ww.accounts.map((a) => {
+      if (!partyAccounts.some((x) => x.id === a.id)) return a;
+      let a2 = a;
+      for (const pos of a.positions.filter((x) => x.companyId === c.id && x.qty > 0)) {
+        const sell = Math.min(pos.qty, Math.ceil(pos.qty * (1 - keep)));
+        a2 = { ...a2, cashSEK: a2.cashSEK + sell * pxSEK, realizedGainsYTD: a2.realizedGainsYTD + sell * (pxSEK - pos.avgCost), positions: a2.positions.map((x) => (x.companyId === pos.companyId && x.cls === pos.cls ? { ...x, qty: x.qty - sell } : x)).filter((x) => x.qty !== 0) };
+      }
+      return a2;
+    }) };
+    const payer = ww.accounts.find((a) => a.ownerId === p.owner && a.type === 'AF') ?? ww.accounts.find((a) => partyAccounts.some((x) => x.id === a.id));
+    if (payer) ww = { ...ww, accounts: ww.accounts.map((a) => (a.id === payer.id ? { ...a, cashSEK: a.cashSEK - 1_000_000 } : a)) };
+    ww = news(ww, { title: `Vite för brott mot budplikt i ${c.name}`, body: `${RULES[c.country].tillsyn} dömer ut vite på 1 000 000 kr och aktier har tvångssålts under gränsen.`, companyId: c.id, tone: 'regel' });
   }
   return ww;
 }

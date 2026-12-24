@@ -7,6 +7,7 @@ import { holdingsFromAccounts, voteShare } from './ownership';
 import { controllersOf } from './group';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { RULES } from '../data/rules';
+import { fairValuePerShare } from './pricing';
 
 export type CorpOp =
   | { kind: 'dividendPolicy'; payoutRatio: number }
@@ -87,6 +88,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
         { title: `${c.name} beslutar om extrautdelning`, body: `${op.perShare.toFixed(2)} ${c.currency} per aktie betalas ut till alla aktieägare.` });
     }
     case 'buyback': {
+      if (!(Number.isFinite(op.amountLocal) && op.amountLocal > 0)) return fail('Ange ett positivt belopp för återköpet.');
       if (c.status !== 'listed') return fail('Återköp kräver att bolaget är noterat.');
       const sc = [...c.shareClasses].filter((s) => s.listed).sort((a, b) => b.shares - a.shares)[0];
       const held = w.accounts.reduce((s, a) => s + a.positions.filter((p) => p.companyId === c.id && p.cls === sc.cls && p.qty > 0).reduce((x, p) => x + p.qty, 0), 0);
@@ -105,9 +107,11 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
     case 'costProgram': {
       const p = COST_PROGRAM[op.size];
       const cost = p.cost * c.ttmRevenue;
+      if (w.day - c.lastCostProgramDay < 252) return fail('Ett nytt kostnadsprogram kan starta tidigast ett år efter det förra.');
+      if (cost > c.cash) return fail(`Bolagets kassa räcker inte för kostnadsprogrammet (${fmt(cost / 1e6)} M${c.currency}). Låna först eller sälj tillgångar.`);
       const rng = restoreRng(w.rngState);
       const strike = rng.next() < p.strike;
-      const gain = Math.min(0.08, (c.restructuring?.marginGain ?? 0) + p.gain);
+      const gain = Math.max(c.restructuring?.marginGain ?? 0, p.gain); // ersätter, staplas inte
       const res = set({
         cash: c.cash - cost, equity: c.equity - cost, lastCostProgramDay: w.day,
         restructuring: { marginGain: gain, startsDay: w.day + 126 },
@@ -132,12 +136,14 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
     }
     case 'divest': {
       if (!(op.share >= 0.1 && op.share <= 0.5)) return fail('Avyttra mellan 10 och 50 % av verksamheten.');
+      if (w.day - (c.lastDivestDay ?? -1e9) < 252) return fail('Nästa avyttring kan göras tidigast ett år efter den förra.');
       const k = 1 - op.share;
-      const s = SECTOR_BY_ID[c.sector];
-      const proceeds = c.ttmEbit > 0 ? op.share * c.ttmEbit * s.typiskEvEbit * 0.9 : op.share * c.ttmRevenue * 0.3;
+      // Köparen betalar 90 % av verksamhetens egen värdering (företagsvärde enligt marknadens värderingsmodell).
+      const ev = Math.max(0, fairValuePerShare(c, w.macro) * shares - (c.investValueLocal ?? 0) + c.debt - c.cash);
+      const proceeds = op.share * ev * 0.9;
       return set({
         cash: c.cash + proceeds, ttmRevenue: c.ttmRevenue * k, ttmEbit: c.ttmEbit * k, ttmNetIncome: c.ttmNetIncome * k,
-        revenue: c.revenue * k, ebit: c.ebit * k, marketCap: c.marketCap * k, netDebt: c.netDebt * k, rdStock: c.rdStock * k, brandStock: c.brandStock * k,
+        revenue: c.revenue * k, ebit: c.ebit * k, marketCap: c.marketCap * k, netDebt: c.netDebt * k, rdStock: c.rdStock * k, brandStock: c.brandStock * k, lastDivestDay: w.day,
       }, {}, { title: `${c.name} säljer affärsområde`, body: `${Math.round(op.share * 100)} % av verksamheten avyttras för ${fmt(proceeds / 1e6)} M${c.currency}.` });
     }
     case 'borrow': {
@@ -164,7 +170,8 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
     case 'withdrawInvest': {
       const acc = w.accounts.find((a) => a.id === c.investAccountId);
       const sek = toSEK(op.amountLocal, c.currency, w.macro);
-      if (!acc || !(op.amountLocal > 0) || sek > acc.cashSEK + 1e-6) return fail('Investeringskontot har inte så mycket likvida medel.');
+      const netValue = acc ? acc.cashSEK - acc.loanSEK + acc.positions.reduce((s2, p) => { const x = w.companies.find((y) => y.id === p.companyId); return x ? s2 + toSEK(p.qty * x.price, x.currency, w.macro) : s2; }, 0) : 0;
+      if (!acc || !(op.amountLocal > 0) || sek > acc.cashSEK + 1e-6 || sek > netValue + 1e-6) return fail('Investeringskontot har inte så mycket fria likvida medel.');
       return set({ cash: c.cash + op.amountLocal, investValueLocal: Math.max(0, c.investValueLocal - op.amountLocal) },
         { accounts: w.accounts.map((a) => (a.id === acc.id ? { ...a, cashSEK: a.cashSEK - sek } : a)) });
     }
