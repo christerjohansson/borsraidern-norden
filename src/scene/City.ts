@@ -62,8 +62,10 @@ export class City {
     this.highlight.visible = false;
     this.scene.add(this.highlight);
     canvas.addEventListener('pointerdown', this.onDown);
+    canvas.addEventListener('wheel', () => { this.flyTo = null; }, { passive: true });
     canvas.addEventListener('pointerup', this.onClick);
     canvas.addEventListener('pointermove', this.onMove);
+    canvas.addEventListener('pointerleave', () => this.hoverCbs.forEach((cb) => cb(null, 0, 0)));
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(canvas.parentElement ?? canvas);
     this.resize();
@@ -170,10 +172,16 @@ export class City {
     this.sun.intensity = 1.2 + 0.8 * k;
   }
 
+  private flyTo: { target: THREE.Vector3; pos: THREE.Vector3 } | null = null;
+  /** Flyg kameran mjukt till ett torn. */
   focus(id: string) {
     const m = this.towers.get(id);
     if (!m) return;
-    this.controls.target.set(m.position.x, m.scale.y / 3, m.position.z);
+    const h = this.target.get(id) ?? m.scale.y;
+    const target = new THREE.Vector3(m.position.x, h * 0.5, m.position.z);
+    const pos = target.clone().add(new THREE.Vector3(26 + h * 0.4, 58 + h * 1.1, 44 + h * 0.5));
+    if (REDUCED) { this.controls.target.copy(target); this.camera.position.copy(pos); return; }
+    this.flyTo = { target, pos };
   }
 
   private pick(e: PointerEvent): string | null {
@@ -184,7 +192,7 @@ export class City {
     return (hit?.object.userData.id as string) ?? null;
   }
   private downAt = { x: 0, y: 0 };
-  private onDown = (e: PointerEvent) => { this.downAt = { x: e.clientX, y: e.clientY }; };
+  private onDown = (e: PointerEvent) => { this.downAt = { x: e.clientX, y: e.clientY }; this.flyTo = null; };
   private onClick = (e: PointerEvent) => {
     if (Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y) > 6) return; // dragning, inte klick
     const id = this.pick(e);
@@ -212,6 +220,12 @@ export class City {
     this.anims = this.anims.filter((a) => a(dt));
     this.sky.lerp(this.skyTarget, Math.min(1, dt));
     (this.scene.fog as THREE.Fog).color.copy(this.sky);
+    if (this.flyTo) {
+      const k = Math.min(1, dt * 2.5);
+      this.controls.target.lerp(this.flyTo.target, k);
+      this.camera.position.lerp(this.flyTo.pos, k);
+      if (this.camera.position.distanceTo(this.flyTo.pos) < 0.5) this.flyTo = null;
+    }
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
   };

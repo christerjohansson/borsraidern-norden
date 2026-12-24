@@ -16,3 +16,5 @@ export const COUNTRY_NAMES = { SE: 'Sverige', FI: 'Finland', DK: 'Danmark', NO: 
 export const LIST_NAMES = { Large: 'Large Cap', Mid: 'Mid Cap', Small: 'Small Cap', FirstNorth: 'First North', Growth: 'Euronext Growth' } as const;
 export const LIST_SHORT = { Large: 'Large', Mid: 'Mid', Small: 'Small', FirstNorth: 'First North', Growth: 'Growth' } as const;
 export const trend = (v: number) => (v > 0 ? 'upp' : v < 0 ? 'ned' : '');
+/** Andel med anpassad precision (små andelar visas med fler decimaler). */
+export const smallShare = (v: number) => (v === 0 ? '0 %' : v < 0.0001 ? '< 0,01 %' : v < 0.01 ? `${(v * 100).toFixed(2).replace('.', ',')} %` : `${(v * 100).toFixed(1).replace('.', ',')} %`);

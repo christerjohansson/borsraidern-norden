@@ -12,7 +12,7 @@ import { TimeControls } from './TimeControls';
 import { Glossary } from './Glossary';
 import { Saves } from './Saves';
 import { CityView } from './CityView';
-import { kr, share } from './format';
+import { kr, smallShare } from './format';
 
 type Tab = 'marknad' | 'bolag' | 'portfolj' | 'uppkop' | 'nyheter' | 'ordlista';
 const TABS: { id: Tab; label: string }[] = [
@@ -66,7 +66,7 @@ export function App() {
         <div class="wealth">
           <p class="wealth-label">{me.name}</p>
           <p class="wealth-value">{kr(me.netWorthSEK)}</p>
-          <p class="wealth-sub">kontrollerar {share(me.controlShare, 2)} av börsen{view.config.mode === 'spel' ? ` · mål: ${view.config.goal === 'kontroll50' ? '50 % av börsvärdet' : 'rikast efter 10 år'}` : ' · sandlåda'}</p>
+          <p class="wealth-sub">{(() => { const n = view.companies.filter((c) => c.controllerId === me.id).length; return n ? `kontrollerar ${n} bolag (${smallShare(me.controlShare)} av börsvärdet)` : 'kontrollerar inga bolag än'; })()}{view.config.mode === 'spel' ? ` · mål: ${view.config.goal === 'kontroll50' ? '50 % av börsvärdet' : 'rikast efter 10 år'}` : ' · sandlåda'}</p>
         </div>
         <div class="menu">
           <button type="button" onClick={() => { client.send({ t: 'speed', daysPerSecond: 0 }); setShowSaves(true); }}>Spara / ladda</button>
