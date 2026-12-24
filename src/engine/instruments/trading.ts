@@ -9,6 +9,7 @@ import { toSEK } from '../money';
 import { expiries, optionQuote, optionUnderlyings, parseOptionKey, strikes, underlyingData } from './options';
 import { bondPriceSEK } from './bonds';
 import { futureExpiries, futurePriceSEK, parseFutureKey, underlyingInfo } from './futures';
+import { navPerUnitSEK } from './funds';
 
 export const OPTION_CONTRACT = 100;
 /** Säkerhet för utfärdad option: andel av underliggande värde utöver optionens marknadsvärde. */
@@ -56,7 +57,12 @@ function futurePricer(w: World, key: string): Quote | null {
 }
 
 /** Prissättare per nyckelprefix; nya instrument registreras här. */
-export const PRICERS: Record<string, Pricer> = { OPT: optionPricer, BND: bondPricer, FUT: futurePricer };
+function fundPricer(w: World, key: string): Quote | null {
+  const f = w.funds.find((x) => x.id === key.slice(4));
+  if (!f) return null;
+  return { kind: 'fund', mid: navPerUnitSEK(w, f), spread: f.kind === 'bull3' || f.kind === 'bear3' ? 0.005 : 0.002, minSpread: 0, shortMargin: 0, longMargin: 0, expired: !!f.closed };
+}
+export const PRICERS: Record<string, Pricer> = { OPT: optionPricer, BND: bondPricer, FUT: futurePricer, FND: fundPricer };
 export const quoteFor = (w: World, key: string): Quote | null => PRICERS[key.split(':')[0]]?.(w, key) ?? null;
 const kindOf = (key: string): InstrumentKind | null => ({ OPT: 'option', FUT: 'future', BND: 'bond', FND: 'fund' } as const)[key.split(':')[0] as 'OPT'] ?? null;
 

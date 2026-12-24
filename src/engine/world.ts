@@ -17,6 +17,7 @@ import { ALL_COMPANIES } from '../data/companies';
 import { initBonds, initFunds, initBank } from './instruments/init';
 import { settleBonds } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
+import { stepFunds, startFund, fundTrade } from './instruments/funds';
 import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK } from './instruments/trading';
 import { RULES } from '../data/rules';
 
@@ -214,6 +215,10 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       return applyCorp(w, a.actor, a.companyId, a.op);
     case 'deriv':
       return tradeDeriv(w, a.accountId, a.key, a.qty);
+    case 'startFund':
+      return startFund(w, a.owner ?? HUMAN_ID, a.name, a.seedSEK);
+    case 'fundTrade':
+      return fundTrade(w, a.owner ?? HUMAN_ID, a.fundId, a.companyId, a.cls, a.qty);
     case 'foundHolding':
     case 'holdingContribution':
     case 'holdingDividend':
@@ -439,6 +444,7 @@ export function stepDay(w0: World): World {
     return acc ? { ...c, investValueLocal: fromSEK(portfolioValueSEK(acc, w.companies, w.macro), c.currency, w.macro) } : c;
   }) };
   w = { ...w, rngState: rng.state(), indexHistory: pushCap(w.indexHistory, [indexValue(w)], MAX_HISTORY) };
+  w = stepFunds(w, w0.macro);
   return checkGoal(w);
 }
 

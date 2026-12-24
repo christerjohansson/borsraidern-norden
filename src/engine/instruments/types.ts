@@ -45,6 +45,8 @@ export interface Fund {
   /** NAV vid start (golv för hävstångsfonder) och vid årets början (prestationsarvode). */
   startNavSEK: number;
   yearStartNavSEK: number;
+  /** NORDENINDEX vid årets början (jämförelse för prestationsarvode). */
+  yearStartIndex?: number;
   closed?: boolean;
 }
 

@@ -216,7 +216,9 @@ export type Action =
   | { type: 'foundHolding'; name: string }
   | { type: 'holdingContribution'; amountSEK: number }
   | { type: 'holdingDividend'; amountSEK: number }
-  | { type: 'deriv'; accountId: string; key: string; qty: number };
+  | { type: 'deriv'; accountId: string; key: string; qty: number }
+  | { type: 'startFund'; name: string; seedSEK: number; owner?: string }
+  | { type: 'fundTrade'; fundId: string; companyId: string; cls: string; qty: number; owner?: string };
 
 export interface NewsItem {
   day: number;
