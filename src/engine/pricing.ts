@@ -24,7 +24,8 @@ export function fairValuePerShare(c: CompanyState, m: MacroState): number {
   }
   const netDebtNow = c.debt - c.cash;
   const equityValue = Math.max(ev - netDebtNow, c.ttmRevenue * 0.01, 1);
-  return Math.max(MIN_PRICE, (equityValue / totalShares(c)) * (1 + clamp(c.newsDrift, -0.5, 0.5)));
+  const invest = Math.max(0, c.investValueLocal ?? 0);
+  return Math.max(MIN_PRICE, ((equityValue + invest) / totalShares(c)) * (1 + clamp(c.newsDrift, -0.5, 0.5)));
 }
 
 /** Daglig volatilitet: högre i illikvida bolag. */
