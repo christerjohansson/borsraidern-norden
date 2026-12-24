@@ -1,0 +1,154 @@
+import type { Account, Action, CompanySeed, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
+import { createWorld, stepDay, applyAction, netWorthSEK, controlledMarketCapShare, continueGame, HUMAN_ID } from '../engine/world';
+import { marketCapLocal, totalShares } from '../engine/company';
+import { fairValuePerShare } from '../engine/pricing';
+import { toSEK } from '../engine/money';
+import { marginStatus } from '../engine/accounts';
+import { holdingsFromAccounts, voteShare, capitalShare } from '../engine/ownership';
+import { ALL_COMPANIES } from '../data/companies';
+import { validateWorld } from '../save/validate';
+
+export type Speed = 0 | 1 | 5 | 20;
+export type ToWorker =
+  | { t: 'new'; cfg: GameConfig }
+  | { t: 'load'; world: World }
+  | { t: 'action'; a: Action }
+  | { t: 'speed'; daysPerSecond: Speed }
+  | { t: 'skipQuarter' }
+  | { t: 'tick'; days: number }
+  | { t: 'company'; id: string }
+  | { t: 'continue' }
+  | { t: 'getWorld' };
+
+export interface CompanyRow {
+  id: string; name: string; ticker: string; country: Country; list: ListName; sector: SectorId; currency: Currency;
+  price: number; change1d: number; change1y: number; marketCapSEK: number; pe: number | null; evEbit: number | null; yieldPct: number;
+  dataQuality: DataQuality; status: CompanyState['status']; controllerId: string | null; listedClasses: { cls: string; votes: number }[];
+  myQty: number; myVotes: number; upside: number;
+  /** SEK per enhet av bolagets valuta. */
+  fxToSEK: number;
+}
+export interface WorldView {
+  day: number; dateLabel: string; status: WorldStatus; continuedAfterGoal: boolean; config: GameConfig; speed: Speed;
+  macro: { rates: Record<Country, number>; gdp: Record<Country, number>; inflation: Record<Country, number>; sentiment: number; fx: Record<Currency, number>; oil: number; gold: number };
+  companies: CompanyRow[];
+  players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string }[];
+  myAccounts: (Account & { valueSEK: number; ltv: number; maxLtv: number; marginCall: boolean; borrowRoom: number })[];
+  offers: (Offer & { companyName: string; bidderName: string })[];
+  news: NewsItem[];
+  index: number[];
+  pendingMandatory: { companyId: string; companyName: string; deadline: number }[];
+}
+export interface CompanyDetail {
+  company: CompanyState; history: number[]; fairValue: number; report?: QuarterlyReport;
+  owners: { id: string; name: string; capital: number; votes: number; color: string }[];
+}
+export type FromWorker =
+  | { t: 'snapshot'; view: WorldView }
+  | { t: 'error'; message: string }
+  | { t: 'companyDetail'; detail: CompanyDetail }
+  | { t: 'world'; world: World };
+
+export interface EngineState { world: World | null; speed: Speed; seeds: CompanySeed[] }
+export const initialState = (seeds: CompanySeed[] = ALL_COMPANIES): EngineState => ({ world: null, speed: 0, seeds });
+
+export function dateLabel(day: number): string {
+  const year = Math.floor(day / 252) + 1;
+  const q = Math.floor((day % 252) / 63) + 1;
+  return `År ${year} · Kvartal ${q} · Dag ${day}`;
+}
+
+const downsample = (xs: number[], n: number) => (xs.length <= n ? xs : Array.from({ length: n }, (_, i) => xs[Math.floor((i * (xs.length - 1)) / (n - 1))]));
+
+export function buildView(w: World, speed: Speed): WorldView {
+  const h = holdingsFromAccounts(w.accounts);
+  const mine = new Map<string, number>();
+  for (const a of w.accounts) if (a.ownerId === HUMAN_ID) for (const p of a.positions) mine.set(p.companyId, (mine.get(p.companyId) ?? 0) + p.qty);
+  const companies: CompanyRow[] = w.companies.map((c) => {
+    const hist = c.history;
+    const prev = hist.length > 1 ? hist[hist.length - 2] : c.price;
+    const yearAgo = hist.length > 252 ? hist[hist.length - 253] : hist[0];
+    const mcap = marketCapLocal(c);
+    const ni = c.ttmNetIncome;
+    const dps = c.lastReport ? c.lastReport.dividendPerShare : c.dividendPerShare;
+    return {
+      id: c.id, name: c.name, ticker: c.ticker, country: c.country, list: c.list, sector: c.sector, currency: c.currency,
+      price: c.price, change1d: c.price / prev - 1, change1y: c.price / yearAgo - 1, marketCapSEK: toSEK(mcap, c.currency, w.macro),
+      pe: ni > 0 ? mcap / ni : null, evEbit: c.ttmEbit > 0 ? (mcap + c.debt - c.cash) / c.ttmEbit : null, yieldPct: c.price > 0 ? (dps / c.price) * 100 : 0,
+      dataQuality: c.dataQuality, status: c.status, controllerId: c.controllerId,
+      listedClasses: c.shareClasses.filter((s) => s.listed).map((s) => ({ cls: s.cls, votes: s.votesPerShare })),
+      myQty: mine.get(c.id) ?? 0, myVotes: mine.has(c.id) ? voteShare(h, HUMAN_ID, c, {}) : 0,
+      upside: c.status === 'listed' ? fairValuePerShare(c, w.macro) / c.price - 1 : 0,
+      fxToSEK: toSEK(1, c.currency, w.macro),
+    };
+  });
+  const m = w.macro;
+  const pick = <K extends keyof (typeof m.perCountry)['SE']>(k: K) => Object.fromEntries(Object.entries(m.perCountry).map(([c, v]) => [c, v[k]])) as Record<Country, number>;
+  const name = (id: string) => w.players.find((p) => p.id === id)?.name ?? id;
+  return {
+    day: w.day, dateLabel: dateLabel(w.day), status: w.status, continuedAfterGoal: w.continuedAfterGoal, config: w.config, speed,
+    macro: { rates: pick('policyRate'), gdp: pick('gdpGrowth'), inflation: pick('inflation'), sentiment: m.sentiment, fx: m.fx, oil: m.commodities.oil, gold: m.commodities.gold },
+    companies,
+    players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style })),
+    myAccounts: w.accounts.filter((a) => a.ownerId === HUMAN_ID).map((a) => {
+      const ms = marginStatus(a, w.companies, w.macro);
+      const value = a.cashSEK - a.loanSEK + a.positions.reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(p.qty * c.price, c.currency, w.macro) : s; }, 0);
+      return { ...a, valueSEK: value, ltv: ms.ltv, maxLtv: ms.maxLtv, marginCall: ms.call, borrowRoom: Math.max(0, ms.allowed - ms.netDebt) };
+    }),
+    offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
+    news: w.news.slice(-50).reverse(),
+    index: downsample(w.indexHistory, 400),
+    pendingMandatory: w.pendingMandatory.filter((p) => p.owner === HUMAN_ID).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
+  };
+}
+
+export function companyDetail(w: World, id: string): CompanyDetail | null {
+  const c = w.companies.find((x) => x.id === id);
+  if (!c) return null;
+  const h = holdingsFromAccounts(w.accounts);
+  const owners = w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, capital: capitalShare(h, p.id, c), votes: voteShare(h, p.id, c, {}) })).filter((o) => o.capital > 0);
+  const listedOwned = owners.reduce((s, o) => s + o.capital, 0);
+  owners.push({ id: 'ovriga', name: 'Övriga ägare (fondbolag, institutioner, privatpersoner)', color: '#718096', capital: Math.max(0, 1 - listedOwned), votes: Math.max(0, 1 - owners.reduce((s, o) => s + o.votes, 0)) });
+  return { company: c, history: c.history, fairValue: fairValuePerShare(c, w.macro), report: c.lastReport, owners };
+}
+
+export function handleMessage(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
+  try {
+    return handleUnsafe(state, msg);
+  } catch (e) {
+    return { state: msg.t === 'tick' || msg.t === 'skipQuarter' ? { ...state, speed: 0 } : state, out: [{ t: 'error', message: e instanceof Error && e.message.startsWith('Sparfilen') ? e.message : `Ett fel uppstod i simuleringen: ${e instanceof Error ? e.message : String(e)}` }] };
+  }
+}
+
+function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
+  const snap = (s: EngineState): FromWorker[] => (s.world ? [{ t: 'snapshot', view: buildView(s.world, s.speed) }] : []);
+  switch (msg.t) {
+    case 'new': { const s = { ...state, world: createWorld(msg.cfg, state.seeds), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
+    case 'load': { const s = { ...state, world: validateWorld(msg.world), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
+    case 'speed': { const s = { ...state, speed: msg.daysPerSecond }; return { state: s, out: snap(s) }; }
+    case 'continue': { if (!state.world) return { state, out: [] }; const s = { ...state, world: continueGame(state.world) }; return { state: s, out: snap(s) }; }
+    case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
+    case 'action': {
+      if (!state.world) return { state, out: [{ t: 'error', message: 'Inget spel är igång.' }] };
+      const r = applyAction(state.world, msg.a);
+      if (r.error) return { state, out: [{ t: 'error', message: r.error }] };
+      const s = { ...state, world: r.world };
+      return { state: s, out: snap(s) };
+    }
+    case 'tick':
+    case 'skipQuarter': {
+      if (!state.world) return { state, out: [] };
+      let w = state.world;
+      const days = msg.t === 'skipQuarter' ? 63 : msg.days;
+      for (let i = 0; i < days && w.status === 'pågår'; i++) w = stepDay(w);
+      const s = { ...state, world: w, speed: w.status === 'pågår' ? state.speed : (0 as Speed) };
+      return { state: s, out: snap(s) };
+    }
+    case 'company': {
+      if (!state.world) return { state, out: [] };
+      const d = companyDetail(state.world, msg.id);
+      return { state, out: d ? [{ t: 'companyDetail', detail: d }] : [] };
+    }
+  }
+}
+export { totalShares };

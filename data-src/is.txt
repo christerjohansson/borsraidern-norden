@@ -1,0 +1,16 @@
+ARION|Arion banki|L|bank|250|170|||||f|
+ISB|Íslandsbanki|L|bank|230|120|||||f|
+KVIKA|Kvika banki|M|bank|90|18|||||f|
+HAGA|Hagar|M|livsmedel|90|85|||||f|
+FESTI|Festi|M|detaljhandel|70|230|||||f|
+BRIM|Brim|M|livsmedel|120|60|||||f|
+SVN|Síldarvinnslan|M|livsmedel|140|75|||||f|
+ICEAIR|Icelandair Group|M|transport|70|1.7|||||f|
+EIM|Eimskip|M|sjofart|60|370|||||f|
+ALVO|Alvotech|L|lakemedel|450|1800|||||f|
+SIMINN|Síminn|S|telekom|40|15|||||f|
+SJOVA|Sjóvá-Almennar tryggingar|S|forsakring|55|45|||||f|
+SKAGI|Skagi|S|forsakring|30|20|||||f|
+REITIR|Reitir fasteignafélag|S|fastighet|70|100|||||f|
+HAMP|Hampiðjan|S|verkstad|70|120|||||f|
+OLGERD|Ölgerðin Egill Skallagríms|S|livsmedel|50|18|||||f|

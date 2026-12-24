@@ -1,0 +1,32 @@
+{
+  "name": "borsraidern-norden",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Börsraidern Norden – en realistisk nordisk börs- och uppköpssimulator i webbläsaren",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "data": "node scripts/build-companies.mjs"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@testing-library/preact": "^3.2.6",
+    "@types/three": "^0.188.0",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "idb": "^8.0.4",
+    "preact": "^11.3.0",
+    "three": "^0.188.0"
+  }
+}

@@ -1,0 +1,370 @@
+[
+ {
+  "id": "is-arion",
+  "name": "Arion banki",
+  "ticker": "ARION",
+  "country": "IS",
+  "list": "Large",
+  "sector": "bank",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1470588235,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 250000000000,
+  "revenue": 55555555555.55556,
+  "ebit": 25000000000,
+  "netDebt": 0,
+  "dividendPerShare": 5.3,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-isb",
+  "name": "Íslandsbanki",
+  "ticker": "ISB",
+  "country": "IS",
+  "list": "Large",
+  "sector": "bank",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1916666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 230000000000,
+  "revenue": 51111111111.11111,
+  "ebit": 23000000000,
+  "netDebt": 0,
+  "dividendPerShare": 3.74,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-kvika",
+  "name": "Kvika banki",
+  "ticker": "KVIKA",
+  "country": "IS",
+  "list": "Mid",
+  "sector": "bank",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 5000000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 90000000000,
+  "revenue": 20000000000,
+  "ebit": 9000000000,
+  "netDebt": 0,
+  "dividendPerShare": 0.56,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-haga",
+  "name": "Hagar",
+  "ticker": "HAGA",
+  "country": "IS",
+  "list": "Mid",
+  "sector": "livsmedel",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1058823529,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 90000000000,
+  "revenue": 75000000000,
+  "ebit": 6000000000,
+  "netDebt": 13500000000,
+  "dividendPerShare": 1.77,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-festi",
+  "name": "Festi",
+  "ticker": "FESTI",
+  "country": "IS",
+  "list": "Mid",
+  "sector": "detaljhandel",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 304347826,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 70000000000,
+  "revenue": 62500000000,
+  "ebit": 5000000000,
+  "netDebt": 10500000000,
+  "dividendPerShare": 5.13,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-brim",
+  "name": "Brim",
+  "ticker": "BRIM",
+  "country": "IS",
+  "list": "Mid",
+  "sector": "livsmedel",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 2000000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 120000000000,
+  "revenue": 100000000000,
+  "ebit": 8000000000,
+  "netDebt": 18000000000,
+  "dividendPerShare": 1.25,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-svn",
+  "name": "Síldarvinnslan",
+  "ticker": "SVN",
+  "country": "IS",
+  "list": "Mid",
+  "sector": "livsmedel",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1866666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 140000000000,
+  "revenue": 116666666666.66667,
+  "ebit": 9333333333.333334,
+  "netDebt": 21000000000,
+  "dividendPerShare": 1.56,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-iceair",
+  "name": "Icelandair Group",
+  "ticker": "ICEAIR",
+  "country": "IS",
+  "list": "Mid",
+  "sector": "transport",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 41176470588,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 70000000000,
+  "revenue": 79545454545.45454,
+  "ebit": 6363636363.636363,
+  "netDebt": 10500000000,
+  "dividendPerShare": 0.05,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-eim",
+  "name": "Eimskip",
+  "ticker": "EIM",
+  "country": "IS",
+  "list": "Mid",
+  "sector": "sjofart",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 162162162,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 60000000000,
+  "revenue": 50000000000,
+  "ebit": 10000000000,
+  "netDebt": 9000000000,
+  "dividendPerShare": 19.24,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-alvo",
+  "name": "Alvotech",
+  "ticker": "ALVO",
+  "country": "IS",
+  "list": "Large",
+  "sector": "lakemedel",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 250000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 450000000000,
+  "revenue": 75000000000,
+  "ebit": 22500000000,
+  "netDebt": 67500000000,
+  "dividendPerShare": 28.08,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-siminn",
+  "name": "Síminn",
+  "ticker": "SIMINN",
+  "country": "IS",
+  "list": "Small",
+  "sector": "telekom",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 2666666667,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 40000000000,
+  "revenue": 17094017094.017097,
+  "ebit": 3076923076.923077,
+  "netDebt": 6000000000,
+  "dividendPerShare": 0.36,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-sjova",
+  "name": "Sjóvá-Almennar tryggingar",
+  "ticker": "SJOVA",
+  "country": "IS",
+  "list": "Small",
+  "sector": "forsakring",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1222222222,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 55000000000,
+  "revenue": 25462962962.962963,
+  "ebit": 4583333333.333333,
+  "netDebt": 0,
+  "dividendPerShare": 1.17,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-skagi",
+  "name": "Skagi",
+  "ticker": "SKAGI",
+  "country": "IS",
+  "list": "Small",
+  "sector": "forsakring",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 1500000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 30000000000,
+  "revenue": 13888888888.88889,
+  "ebit": 2500000000,
+  "netDebt": 0,
+  "dividendPerShare": 0.52,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-reitir",
+  "name": "Reitir fasteignafélag",
+  "ticker": "REITIR",
+  "country": "IS",
+  "list": "Small",
+  "sector": "fastighet",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 700000000,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 70000000000,
+  "revenue": 6363636363.636363,
+  "ebit": 3500000000,
+  "netDebt": 56000000000,
+  "dividendPerShare": 1.56,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-hamp",
+  "name": "Hampiðjan",
+  "ticker": "HAMP",
+  "country": "IS",
+  "list": "Small",
+  "sector": "verkstad",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 583333333,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 70000000000,
+  "revenue": 33333333333.333336,
+  "ebit": 4666666666.666667,
+  "netDebt": 10500000000,
+  "dividendPerShare": 2.5,
+  "dataQuality": "fiktiv"
+ },
+ {
+  "id": "is-olgerd",
+  "name": "Ölgerðin Egill Skallagríms",
+  "ticker": "OLGERD",
+  "country": "IS",
+  "list": "Small",
+  "sector": "livsmedel",
+  "currency": "ISK",
+  "shareClasses": [
+   {
+    "cls": "Aktie",
+    "shares": 2777777778,
+    "votesPerShare": 1,
+    "listed": true
+   }
+  ],
+  "marketCap": 50000000000,
+  "revenue": 41666666666.666664,
+  "ebit": 3333333333.3333335,
+  "netDebt": 7500000000,
+  "dividendPerShare": 0.37,
+  "dataQuality": "fiktiv"
+ }
+]

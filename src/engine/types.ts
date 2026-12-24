@@ -1,0 +1,229 @@
+/** Delade typer för hela simuleringen. */
+export type Country = 'SE' | 'FI' | 'DK' | 'NO' | 'IS';
+export type Currency = 'SEK' | 'EUR' | 'DKK' | 'NOK' | 'ISK';
+export type ListName = 'Large' | 'Mid' | 'Small' | 'FirstNorth' | 'Growth';
+export type DataQuality = 'känd' | 'uppskattad' | 'fiktiv';
+export type SectorId =
+  | 'bank' | 'forsakring' | 'investmentbolag' | 'fastighet' | 'verkstad' | 'fordon'
+  | 'telekom' | 'it' | 'spel' | 'halsovard' | 'lakemedel' | 'medtech' | 'ravaror'
+  | 'energi' | 'olja' | 'sjofart' | 'detaljhandel' | 'konsument' | 'livsmedel' | 'bygg'
+  | 'skog' | 'forsvar' | 'transport' | 'media';
+
+export interface ShareClass {
+  cls: string;
+  shares: number;
+  votesPerShare: number;
+  listed: boolean;
+}
+
+export interface CompanySeed {
+  id: string;
+  name: string;
+  ticker: string;
+  country: Country;
+  list: ListName;
+  sector: SectorId;
+  currency: Currency;
+  shareClasses: ShareClass[];
+  /** Börsvärde i lokal valuta. */
+  marketCap: number;
+  revenue: number;
+  ebit: number;
+  netDebt: number;
+  dividendPerShare: number;
+  dataQuality: DataQuality;
+}
+
+export interface CountryMacro {
+  gdpGrowth: number;
+  inflation: number;
+  policyRate: number;
+  cyclePhase: number;
+}
+
+export interface MacroState {
+  day: number;
+  perCountry: Record<Country, CountryMacro>;
+  /** SEK per enhet av valutan. */
+  fx: Record<Currency, number>;
+  commodities: { oil: number; gold: number; copper: number; electricity: number };
+  /** Marknadssentiment -1..1. */
+  sentiment: number;
+  /** Efterfrågechock per bransch (multiplikativ, ~1). */
+  sectorDemand: Record<SectorId, number>;
+}
+
+export type CompanyStatus = 'listed' | 'delisted' | 'bankrupt';
+
+export interface CompanyState extends CompanySeed {
+  /** Kurs per aktie i lokal valuta. */
+  price: number;
+  /** Dagskurser, max 2520. */
+  history: number[];
+  cash: number;
+  debt: number;
+  equity: number;
+  ttmRevenue: number;
+  ttmEbit: number;
+  ttmNetIncome: number;
+  status: CompanyStatus;
+  controllerId: string | null;
+  /** Andel av aktierna som kan handlas per dag. */
+  dailyLiquidity: number;
+  /** Kvartal i rad med negativt eget kapital och kassa. */
+  distressQuarters: number;
+  /** Senaste kvartalsrapport. */
+  lastReport?: QuarterlyReport;
+  /** Kortsiktig kursdrift från nyheter (avklingar). */
+  newsDrift: number;
+  /** Högsta betalda pris per ägare senaste 6 mån (för budpliktspris). */
+  highestPaid: Record<string, { price: number; day: number }>;
+}
+
+export interface QuarterlyReport {
+  day: number;
+  revenue: number;
+  ebit: number;
+  netIncome: number;
+  eps: number;
+  dividendPerShare: number;
+  surprise: number;
+}
+
+export type AccountType = 'ISK' | 'AF';
+
+export interface Position {
+  companyId: string;
+  cls: string;
+  /** Negativt = blankning. */
+  qty: number;
+  avgCost: number;
+}
+
+export interface Account {
+  id: string;
+  ownerId: string;
+  type: AccountType;
+  cashSEK: number;
+  loanSEK: number;
+  positions: Position[];
+  realizedGainsYTD: number;
+  dividendsYTD: number;
+  iskCapitalSamples: number[];
+}
+
+export interface OrderResult {
+  ok: boolean;
+  filledQty: number;
+  avgPrice: number;
+  fee: number;
+  error?: string;
+}
+
+export interface Holding {
+  owner: string;
+  companyId: string;
+  cls: string;
+  qty: number;
+}
+
+export type RuleEventKind = 'flagga' | 'budplikt' | 'tvangsinlosen_ratt' | 'blankningsrapport';
+export interface RuleEvent {
+  kind: RuleEventKind;
+  owner: string;
+  companyId: string;
+  threshold: number;
+}
+
+export type OfferStatus = 'öppen' | 'fullföljd' | 'återkallad' | 'överbjuden' | 'misslyckad';
+export interface Offer {
+  id: string;
+  bidder: string;
+  accountId: string;
+  companyId: string;
+  /** Pris per aktie i bolagets valuta. */
+  pricePerShare: number;
+  consideration: 'kontant' | 'aktier' | 'blandat';
+  minAcceptance: number;
+  openDay: number;
+  closeDay: number;
+  mandatory: boolean;
+  status: OfferStatus;
+}
+
+export type AiStyle = 'värdeinvesterare' | 'raider' | 'spekulant' | 'industriell';
+export interface AiPlayer {
+  id: string;
+  name: string;
+  style: AiStyle;
+  accountId: string;
+  aggression: number;
+}
+
+export type Action =
+  | { type: 'order'; accountId: string; companyId: string; cls: string; qty: number }
+  | { type: 'offer'; offer: Omit<Offer, 'id' | 'status' | 'openDay' | 'closeDay' | 'mandatory'> & { mandatory?: boolean; durationDays?: number } }
+  | { type: 'withdraw'; offerId: string }
+  | { type: 'repayLoan'; accountId: string; amountSEK: number }
+  | { type: 'borrow'; accountId: string; amountSEK: number }
+  | { type: 'transfer'; fromAccountId: string; toAccountId: string; amountSEK: number }
+  | { type: 'squeezeOut'; owner: string; companyId: string };
+
+export interface NewsItem {
+  day: number;
+  title: string;
+  body: string;
+  companyId?: string;
+  sector?: SectorId;
+  tone: 'neutral' | 'positiv' | 'negativ' | 'regel';
+}
+
+export interface GameConfig {
+  mode: 'spel' | 'sandlåda';
+  goal?: 'kontroll50' | 'rikast10ar';
+  seed: number;
+  startCapitalSEK: number;
+  aiCount: 0 | 1 | 2 | 3 | 4;
+  aiDifficulty: 'lätt' | 'normal' | 'svår';
+  eventFrequency: number;
+  antitrust: boolean;
+  playerName: string;
+}
+
+export interface PlayerInfo {
+  id: string;
+  name: string;
+  isHuman: boolean;
+  color: string;
+  ai?: AiPlayer;
+}
+
+export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat';
+
+export interface World {
+  version: 1;
+  day: number;
+  config: GameConfig;
+  rngState: number;
+  macro: MacroState;
+  companies: CompanyState[];
+  holdings: Holding[];
+  accounts: Account[];
+  players: PlayerInfo[];
+  offers: Offer[];
+  news: NewsItem[];
+  status: WorldStatus;
+  continuedAfterGoal: boolean;
+  /** Spelarens pending budplikter: companyId -> sista dag. */
+  pendingMandatory: { owner: string; companyId: string; deadline: number }[];
+  /** Ordervolym fylld idag per bolag (andel av aktier). */
+  filledToday: Record<string, number>;
+  /** Nettoorderflöde idag per bolag (andel av aktier). */
+  flowToday: Record<string, number>;
+  /** Index (SEK-viktat börsvärde) historia, max 2520. */
+  indexHistory: number[];
+  nextId: number;
+}
+
+export const TRADING_DAYS_PER_YEAR = 252;
+export const DAYS_PER_QUARTER = 63;

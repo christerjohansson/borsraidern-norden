@@ -1,0 +1,860 @@
+[
+ {
+  "id": "ranta-hojning-SE",
+  "scope": "makro",
+  "kind": "negativ",
+  "weight": 3,
+  "titleSv": "Riksbanken höjer styrräntan",
+  "bodySv": "{centralbank} höjer räntan med 0,25 procentenheter för att kyla av inflationen. Högre ränta pressar värderingar, särskilt för fastighetsbolag.",
+  "effect": {
+   "rate": 0.0025,
+   "sentiment": -0.05
+  },
+  "country": "SE"
+ },
+ {
+  "id": "ranta-sankning-SE",
+  "scope": "makro",
+  "kind": "positiv",
+  "weight": 3,
+  "titleSv": "Riksbanken sänker styrräntan",
+  "bodySv": "{centralbank} sänker räntan med 0,25 procentenheter. Billigare lån stöttar konjunkturen och höjer värderingar.",
+  "effect": {
+   "rate": -0.0025,
+   "sentiment": 0.05
+  },
+  "country": "SE"
+ },
+ {
+  "id": "ranta-hojning-NO",
+  "scope": "makro",
+  "kind": "negativ",
+  "weight": 3,
+  "titleSv": "Norges Bank höjer styrräntan",
+  "bodySv": "{centralbank} höjer räntan med 0,25 procentenheter för att kyla av inflationen. Högre ränta pressar värderingar, särskilt för fastighetsbolag.",
+  "effect": {
+   "rate": 0.0025,
+   "sentiment": -0.05
+  },
+  "country": "NO"
+ },
+ {
+  "id": "ranta-sankning-NO",
+  "scope": "makro",
+  "kind": "positiv",
+  "weight": 3,
+  "titleSv": "Norges Bank sänker styrräntan",
+  "bodySv": "{centralbank} sänker räntan med 0,25 procentenheter. Billigare lån stöttar konjunkturen och höjer värderingar.",
+  "effect": {
+   "rate": -0.0025,
+   "sentiment": 0.05
+  },
+  "country": "NO"
+ },
+ {
+  "id": "ranta-hojning-DK",
+  "scope": "makro",
+  "kind": "negativ",
+  "weight": 3,
+  "titleSv": "Danmarks Nationalbank höjer styrräntan",
+  "bodySv": "{centralbank} höjer räntan med 0,25 procentenheter för att kyla av inflationen. Högre ränta pressar värderingar, särskilt för fastighetsbolag.",
+  "effect": {
+   "rate": 0.0025,
+   "sentiment": -0.05
+  },
+  "country": "DK"
+ },
+ {
+  "id": "ranta-sankning-DK",
+  "scope": "makro",
+  "kind": "positiv",
+  "weight": 3,
+  "titleSv": "Danmarks Nationalbank sänker styrräntan",
+  "bodySv": "{centralbank} sänker räntan med 0,25 procentenheter. Billigare lån stöttar konjunkturen och höjer värderingar.",
+  "effect": {
+   "rate": -0.0025,
+   "sentiment": 0.05
+  },
+  "country": "DK"
+ },
+ {
+  "id": "ranta-hojning-FI",
+  "scope": "makro",
+  "kind": "negativ",
+  "weight": 3,
+  "titleSv": "ECB höjer styrräntan",
+  "bodySv": "{centralbank} höjer räntan med 0,25 procentenheter för att kyla av inflationen. Högre ränta pressar värderingar, särskilt för fastighetsbolag.",
+  "effect": {
+   "rate": 0.0025,
+   "sentiment": -0.05
+  },
+  "country": "FI"
+ },
+ {
+  "id": "ranta-sankning-FI",
+  "scope": "makro",
+  "kind": "positiv",
+  "weight": 3,
+  "titleSv": "ECB sänker styrräntan",
+  "bodySv": "{centralbank} sänker räntan med 0,25 procentenheter. Billigare lån stöttar konjunkturen och höjer värderingar.",
+  "effect": {
+   "rate": -0.0025,
+   "sentiment": 0.05
+  },
+  "country": "FI"
+ },
+ {
+  "id": "ranta-hojning-IS",
+  "scope": "makro",
+  "kind": "negativ",
+  "weight": 3,
+  "titleSv": "Seðlabanki Íslands höjer styrräntan",
+  "bodySv": "{centralbank} höjer räntan med 0,25 procentenheter för att kyla av inflationen. Högre ränta pressar värderingar, särskilt för fastighetsbolag.",
+  "effect": {
+   "rate": 0.0025,
+   "sentiment": -0.05
+  },
+  "country": "IS"
+ },
+ {
+  "id": "ranta-sankning-IS",
+  "scope": "makro",
+  "kind": "positiv",
+  "weight": 3,
+  "titleSv": "Seðlabanki Íslands sänker styrräntan",
+  "bodySv": "{centralbank} sänker räntan med 0,25 procentenheter. Billigare lån stöttar konjunkturen och höjer värderingar.",
+  "effect": {
+   "rate": -0.0025,
+   "sentiment": 0.05
+  },
+  "country": "IS"
+ },
+ {
+  "id": "recession",
+  "scope": "makro",
+  "kind": "negativ",
+  "weight": 1,
+  "titleSv": "Lågkonjunktur i Norden",
+  "bodySv": "Industriproduktionen faller och arbetslösheten stiger. Cykliska bolag drabbas hårdast.",
+  "effect": {
+   "gdp": -0.02,
+   "sentiment": -0.25
+  }
+ },
+ {
+  "id": "hogkonjunktur",
+  "scope": "makro",
+  "kind": "positiv",
+  "weight": 1,
+  "titleSv": "Exportboom för nordisk industri",
+  "bodySv": "Orderingången rusar när världsekonomin tar fart. Verkstadsbolagen höjer prognoserna.",
+  "effect": {
+   "gdp": 0.015,
+   "sentiment": 0.2
+  }
+ },
+ {
+  "id": "inflationschock",
+  "scope": "makro",
+  "kind": "negativ",
+  "weight": 1,
+  "titleSv": "Inflationen överraskar uppåt",
+  "bodySv": "KPI steg betydligt mer än väntat. Marknaden räknar nu med fler räntehöjningar.",
+  "effect": {
+   "rate": 0.005,
+   "sentiment": -0.12
+  }
+ },
+ {
+  "id": "oljechock-upp",
+  "scope": "makro",
+  "kind": "neutral",
+  "weight": 2,
+  "titleSv": "Oljepriset rusar",
+  "bodySv": "Oro i Mellanöstern driver upp oljepriset kraftigt. Bra för oljebolagen, dyrt för flyg och transport.",
+  "effect": {
+   "commodity": {
+    "oil": 0.25
+   },
+   "sentiment": -0.05
+  }
+ },
+ {
+  "id": "oljechock-ned",
+  "scope": "makro",
+  "kind": "neutral",
+  "weight": 2,
+  "titleSv": "Oljepriset rasar",
+  "bodySv": "OPEC ökar produktionen och priset faller kraftigt. Norska oljebolag tappar, transportbolag jublar.",
+  "effect": {
+   "commodity": {
+    "oil": -0.25
+   }
+  }
+ },
+ {
+  "id": "elpris-upp",
+  "scope": "makro",
+  "kind": "negativ",
+  "weight": 2,
+  "titleSv": "Elpriset slår rekord",
+  "bodySv": "Torrår och låg vindkraft driver upp elpriset i södra Sverige. Energiintensiv industri drabbas.",
+  "effect": {
+   "commodity": {
+    "electricity": 0.6
+   },
+   "sectorDemand": -0.02
+  }
+ },
+ {
+  "id": "guld-upp",
+  "scope": "makro",
+  "kind": "neutral",
+  "weight": 2,
+  "titleSv": "Guldet når ny rekordnivå",
+  "bodySv": "Osäkerhet i världen får investerare att söka sig till guld.",
+  "effect": {
+   "commodity": {
+    "gold": 0.08
+   }
+  }
+ },
+ {
+  "id": "koppar-upp",
+  "scope": "makro",
+  "kind": "positiv",
+  "weight": 2,
+  "titleSv": "Kopparpriset stiger kraftigt",
+  "bodySv": "Elektrifieringen ökar efterfrågan på koppar. Gruvbolagen lyfter.",
+  "effect": {
+   "commodity": {
+    "copper": 0.12
+   }
+  },
+  "sectors": [
+   "ravaror"
+  ]
+ },
+ {
+  "id": "pandemi",
+  "scope": "makro",
+  "kind": "negativ",
+  "weight": 0.15,
+  "titleSv": "Ny pandemi sprider sig",
+  "bodySv": "Smittspridningen tvingar fram nedstängningar. Börserna faller brett, men läkemedels- och medtechbolag efterfrågas.",
+  "effect": {
+   "gdp": -0.04,
+   "sentiment": -0.5,
+   "sectorDemand": -0.05
+  }
+ },
+ {
+  "id": "svart-svan",
+  "scope": "makro",
+  "kind": "negativ",
+  "weight": 0.1,
+  "titleSv": "Svart svan: finanskris",
+  "bodySv": "En stor utländsk bank kollapsar och kreditmarknaderna fryser. Panik på världens börser.",
+  "effect": {
+   "gdp": -0.03,
+   "sentiment": -0.7
+  }
+ },
+ {
+  "id": "bankoro",
+  "scope": "makro",
+  "kind": "negativ",
+  "weight": 0.5,
+  "titleSv": "Oro för fastighetsbolagens skulder",
+  "bodySv": "Kreditinstituten stramar åt och obligationsmarknaden stängs för svagare fastighetsbolag.",
+  "effect": {
+   "sentiment": -0.1,
+   "sectorDemand": -0.1
+  },
+  "sectors": [
+   "fastighet"
+  ]
+ },
+ {
+  "id": "valutakris-isk",
+  "scope": "makro",
+  "kind": "negativ",
+  "weight": 0.5,
+  "titleSv": "Isländska kronan faller kraftigt",
+  "bodySv": "Kapitalflykt pressar kronan och Seðlabanki ingriper.",
+  "effect": {
+   "sentiment": -0.05
+  },
+  "country": "IS"
+ },
+ {
+  "id": "kronan-starkare",
+  "scope": "makro",
+  "kind": "neutral",
+  "weight": 1.5,
+  "titleSv": "Kronan stärks",
+  "bodySv": "Svenska kronan stärks mot euron. Bra för importörer, sämre för exportbolagen.",
+  "effect": {
+   "sentiment": 0.02
+  }
+ },
+ {
+  "id": "ai-boom",
+  "scope": "bransch",
+  "kind": "positiv",
+  "weight": 1.5,
+  "titleSv": "AI-våg lyfter teknikbolagen",
+  "bodySv": "Investerare jagar bolag som gynnas av artificiell intelligens.",
+  "effect": {
+   "sectorDemand": 0.12,
+   "sentiment": 0.05
+  },
+  "sectors": [
+   "it"
+  ]
+ },
+ {
+  "id": "forsvar-budget",
+  "scope": "bransch",
+  "kind": "positiv",
+  "weight": 1.5,
+  "titleSv": "Nordiska länder höjer försvarsbudgetarna",
+  "bodySv": "Regeringarna aviserar kraftigt ökade försvarsanslag. Försvarsindustrin får rekordorder.",
+  "effect": {
+   "sectorDemand": 0.15
+  },
+  "sectors": [
+   "forsvar"
+  ]
+ },
+ {
+  "id": "bostad-ras",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 1,
+  "titleSv": "Bostadsbyggandet rasar",
+  "bodySv": "Nya projekt pausas när räntorna stiger. Byggbolagen varslar.",
+  "effect": {
+   "sectorDemand": -0.15
+  },
+  "sectors": [
+   "bygg",
+   "fastighet"
+  ]
+ },
+ {
+  "id": "bilmarknad-svag",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 1,
+  "titleSv": "Svag bilförsäljning i Europa",
+  "bodySv": "Nyregistreringarna faller för tredje månaden i rad.",
+  "effect": {
+   "sectorDemand": -0.12
+  },
+  "sectors": [
+   "fordon"
+  ]
+ },
+ {
+  "id": "frakt-upp",
+  "scope": "bransch",
+  "kind": "positiv",
+  "weight": 1,
+  "titleSv": "Fraktraterna exploderar",
+  "bodySv": "Flaskhalsar i världshandeln driver upp fraktpriserna. Rederierna tjänar stora pengar.",
+  "effect": {
+   "sectorDemand": 0.25
+  },
+  "sectors": [
+   "sjofart"
+  ]
+ },
+ {
+  "id": "frakt-ned",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 1,
+  "titleSv": "Fraktraterna kollapsar",
+  "bodySv": "Överkapacitet på haven pressar raterna kraftigt.",
+  "effect": {
+   "sectorDemand": -0.25
+  },
+  "sectors": [
+   "sjofart"
+  ]
+ },
+ {
+  "id": "lax-pris",
+  "scope": "bransch",
+  "kind": "positiv",
+  "weight": 1,
+  "titleSv": "Laxpriset når rekord",
+  "bodySv": "Lågt utbud och stark efterfrågan lyfter laxpriset.",
+  "effect": {
+   "sectorDemand": 0.15
+  },
+  "sectors": [
+   "livsmedel"
+  ]
+ },
+ {
+  "id": "laxskatt",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 0.6,
+  "titleSv": "Ny grundränteskatt på havsbruk",
+  "bodySv": "Norska regeringen höjer skatten på laxodling. Odlarna rasar på börsen.",
+  "effect": {
+   "sectorDemand": -0.15
+  },
+  "sectors": [
+   "livsmedel"
+  ],
+  "country": "NO"
+ },
+ {
+  "id": "lakemedel-pris",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 1,
+  "titleSv": "USA pressar läkemedelspriserna",
+  "bodySv": "Nya regler i USA sänker priserna på receptbelagda läkemedel.",
+  "effect": {
+   "sectorDemand": -0.1
+  },
+  "sectors": [
+   "lakemedel"
+  ]
+ },
+ {
+  "id": "viktminsk",
+  "scope": "bransch",
+  "kind": "positiv",
+  "weight": 0.8,
+  "titleSv": "Stark efterfrågan på nya läkemedel",
+  "bodySv": "Nya behandlingar för fetma och diabetes säljer långt över förväntan.",
+  "effect": {
+   "sectorDemand": 0.12
+  },
+  "sectors": [
+   "lakemedel"
+  ]
+ },
+ {
+  "id": "spelreglering",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 1,
+  "titleSv": "Hårdare spelreglering i Europa",
+  "bodySv": "Flera länder inför insättningsgränser och reklamförbud för spelbolag.",
+  "effect": {
+   "sectorDemand": -0.12
+  },
+  "sectors": [
+   "spel"
+  ]
+ },
+ {
+  "id": "spel-hit",
+  "scope": "bransch",
+  "kind": "positiv",
+  "weight": 1,
+  "titleSv": "Spelbranschen växer kraftigt",
+  "bodySv": "Rekordmånga spelare och stark försäljning av nya titlar.",
+  "effect": {
+   "sectorDemand": 0.1
+  },
+  "sectors": [
+   "spel"
+  ]
+ },
+ {
+  "id": "telekom-pris",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 1,
+  "titleSv": "Priskrig inom mobiltelefoni",
+  "bodySv": "En ny aktör pressar priserna. Operatörernas marginaler krymper.",
+  "effect": {
+   "sectorDemand": -0.08
+  },
+  "sectors": [
+   "telekom"
+  ]
+ },
+ {
+  "id": "skog-pris",
+  "scope": "bransch",
+  "kind": "positiv",
+  "weight": 1,
+  "titleSv": "Massapriset stiger",
+  "bodySv": "Starkare efterfrågan på massa och förpackningar.",
+  "effect": {
+   "sectorDemand": 0.12
+  },
+  "sectors": [
+   "skog"
+  ]
+ },
+ {
+  "id": "handel-julhandel",
+  "scope": "bransch",
+  "kind": "positiv",
+  "weight": 1,
+  "titleSv": "Rekordstark julhandel",
+  "bodySv": "Konsumenterna öppnar plånböckerna. Detaljhandeln överraskar positivt.",
+  "effect": {
+   "sectorDemand": 0.08
+  },
+  "sectors": [
+   "detaljhandel",
+   "konsument"
+  ]
+ },
+ {
+  "id": "handel-svag",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 1,
+  "titleSv": "Hushållen drar ned på konsumtionen",
+  "bodySv": "Höga räntor och priser gör att hushållen sparar mer.",
+  "effect": {
+   "sectorDemand": -0.08
+  },
+  "sectors": [
+   "detaljhandel",
+   "konsument"
+  ]
+ },
+ {
+  "id": "energi-omstallning",
+  "scope": "bransch",
+  "kind": "positiv",
+  "weight": 1,
+  "titleSv": "Stora stöd till grön omställning",
+  "bodySv": "EU satsar miljarder på förnybar energi och vätgas.",
+  "effect": {
+   "sectorDemand": 0.12
+  },
+  "sectors": [
+   "energi"
+  ]
+ },
+ {
+  "id": "vindkraft-problem",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 0.8,
+  "titleSv": "Problem i vindkraftsbranschen",
+  "bodySv": "Höga kostnader och försenade projekt pressar vindkraftbolagen.",
+  "effect": {
+   "sectorDemand": -0.15
+  },
+  "sectors": [
+   "energi"
+  ]
+ },
+ {
+  "id": "strejk-hamn",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 0.8,
+  "titleSv": "Hamnstrejk lamslår godsflöden",
+  "bodySv": "Konflikten mellan fack och arbetsgivare stoppar lastning i flera hamnar.",
+  "effect": {
+   "sectorDemand": -0.08
+  },
+  "sectors": [
+   "transport",
+   "verkstad"
+  ]
+ },
+ {
+  "id": "strejk-industri",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 0.6,
+  "titleSv": "Konflikt i avtalsrörelsen",
+  "bodySv": "Facket varslar om strejk inom industrin. Leveranser riskerar att försenas.",
+  "effect": {
+   "sectorDemand": -0.05
+  },
+  "sectors": [
+   "verkstad",
+   "fordon"
+  ]
+ },
+ {
+  "id": "bank-vinster",
+  "scope": "bransch",
+  "kind": "positiv",
+  "weight": 1,
+  "titleSv": "Bankerna gör rekordvinster",
+  "bodySv": "Höga räntenetton ger storbankerna rekordresultat.",
+  "effect": {
+   "sectorDemand": 0.06
+  },
+  "sectors": [
+   "bank"
+  ]
+ },
+ {
+  "id": "bank-skatt",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 0.6,
+  "titleSv": "Regeringen föreslår bankskatt",
+  "bodySv": "En ny skatt på bankernas vinster diskuteras.",
+  "effect": {
+   "sectorDemand": -0.06
+  },
+  "sectors": [
+   "bank"
+  ]
+ },
+ {
+  "id": "forsakring-storm",
+  "scope": "bransch",
+  "kind": "negativ",
+  "weight": 0.8,
+  "titleSv": "Stormen orsakar stora skador",
+  "bodySv": "Försäkringsbolagen väntar sig stora utbetalningar efter stormen.",
+  "effect": {
+   "sectorDemand": -0.08
+  },
+  "sectors": [
+   "forsakring"
+  ]
+ },
+ {
+  "id": "medtech-godk",
+  "scope": "bransch",
+  "kind": "positiv",
+  "weight": 0.8,
+  "titleSv": "Snabbare godkännanden för medicinteknik",
+  "bodySv": "Myndigheterna förenklar regelverket för medicinteknik.",
+  "effect": {
+   "sectorDemand": 0.08
+  },
+  "sectors": [
+   "medtech",
+   "halsovard"
+  ]
+ },
+ {
+  "id": "gruva-tillstand",
+  "scope": "bransch",
+  "kind": "positiv",
+  "weight": 0.6,
+  "titleSv": "Nya gruvtillstånd beviljas",
+  "bodySv": "Regeringen påskyndar tillståndsprocessen för gruvor och kritiska mineral.",
+  "effect": {
+   "sectorDemand": 0.1
+  },
+  "sectors": [
+   "ravaror"
+  ]
+ },
+ {
+  "id": "order-stor",
+  "scope": "bolag",
+  "kind": "positiv",
+  "weight": 4,
+  "titleSv": "{bolag} vinner jätteorder",
+  "bodySv": "{bolag} har tecknat ett av de största avtalen i bolagets historia.",
+  "effect": {
+   "revenueShock": 0.06
+  }
+ },
+ {
+  "id": "order-forlorad",
+  "scope": "bolag",
+  "kind": "negativ",
+  "weight": 3,
+  "titleSv": "{bolag} förlorar viktig kund",
+  "bodySv": "En av {bolag}s största kunder byter leverantör.",
+  "effect": {
+   "revenueShock": -0.05
+  }
+ },
+ {
+  "id": "vinstvarning",
+  "scope": "bolag",
+  "kind": "negativ",
+  "weight": 3,
+  "titleSv": "Vinstvarning från {bolag}",
+  "bodySv": "{bolag} sänker prognosen för helåret på grund av svagare efterfrågan.",
+  "effect": {
+   "revenueShock": -0.04,
+   "drift": -0.08
+  }
+ },
+ {
+  "id": "prognos-hojd",
+  "scope": "bolag",
+  "kind": "positiv",
+  "weight": 3,
+  "titleSv": "{bolag} höjer prognosen",
+  "bodySv": "Efterfrågan är starkare än väntat och {bolag} höjer utsikterna för året.",
+  "effect": {
+   "revenueShock": 0.04,
+   "drift": 0.06
+  }
+ },
+ {
+  "id": "vd-byte",
+  "scope": "bolag",
+  "kind": "neutral",
+  "weight": 2,
+  "titleSv": "VD-byte i {bolag}",
+  "bodySv": "Styrelsen i {bolag} har utsett en ny verkställande direktör.",
+  "effect": {
+   "drift": 0.0
+  }
+ },
+ {
+  "id": "forvarv",
+  "scope": "bolag",
+  "kind": "positiv",
+  "weight": 2,
+  "titleSv": "{bolag} gör strategiskt förvärv",
+  "bodySv": "{bolag} köper en konkurrent och stärker sin marknadsposition.",
+  "effect": {
+   "revenueShock": 0.05,
+   "drift": 0.03
+  }
+ },
+ {
+  "id": "produktlansering",
+  "scope": "bolag",
+  "kind": "positiv",
+  "weight": 2,
+  "titleSv": "{bolag} lanserar ny produkt",
+  "bodySv": "Den nya produkten får ett starkt mottagande av kunderna.",
+  "effect": {
+   "revenueShock": 0.03,
+   "drift": 0.04
+  }
+ },
+ {
+  "id": "aterkallelse-bransch",
+  "scope": "bolag",
+  "kind": "negativ",
+  "weight": 1.5,
+  "titleSv": "Produktåterkallelse i branschen drabbar {bolag}",
+  "bodySv": "En branschövergripande återkallelse påverkar även {bolag}s försäljning.",
+  "effect": {
+   "revenueShock": -0.03,
+   "drift": -0.04
+  }
+ },
+ {
+  "id": "analytiker-kop",
+  "scope": "bolag",
+  "kind": "positiv",
+  "weight": 3,
+  "titleSv": "Analytiker höjer {bolag} till köp",
+  "bodySv": "Flera banker ser stor uppsida i aktien.",
+  "effect": {
+   "drift": 0.05
+  }
+ },
+ {
+  "id": "analytiker-salj",
+  "scope": "bolag",
+  "kind": "negativ",
+  "weight": 3,
+  "titleSv": "Analytiker sänker {bolag} till sälj",
+  "bodySv": "Värderingen anses ansträngd efter uppgången.",
+  "effect": {
+   "drift": -0.05
+  }
+ },
+ {
+  "id": "index-inkludering",
+  "scope": "bolag",
+  "kind": "positiv",
+  "weight": 1,
+  "titleSv": "{bolag} tas in i stort index",
+  "bodySv": "Indexfonder måste köpa aktien när den inkluderas i indexet.",
+  "effect": {
+   "drift": 0.04
+  }
+ },
+ {
+  "id": "kapacitet",
+  "scope": "bolag",
+  "kind": "neutral",
+  "weight": 1.5,
+  "titleSv": "{bolag} bygger ny fabrik",
+  "bodySv": "Investeringen tynger kassaflödet nu men ökar kapaciteten framåt.",
+  "effect": {
+   "revenueShock": 0.02,
+   "drift": -0.01
+  }
+ },
+ {
+  "id": "cyberattack",
+  "scope": "bolag",
+  "kind": "negativ",
+  "weight": 1,
+  "titleSv": "{bolag} drabbas av it-attack",
+  "bodySv": "Produktionen står still i flera dagar efter ett intrång.",
+  "effect": {
+   "revenueShock": -0.02,
+   "drift": -0.05
+  }
+ },
+ {
+  "id": "skandal-redovisning",
+  "scope": "bolag",
+  "kind": "skandal",
+  "weight": 1,
+  "titleSv": "Revisorn ifrågasätter {bolag}s redovisning",
+  "bodySv": "Granskningen visar brister i dina bolags reserver. Finansinspektionen inleder en utredning.",
+  "effect": {
+   "revenueShock": -0.05,
+   "drift": -0.2
+  },
+  "onlyIfControlledByPlayer": true
+ },
+ {
+  "id": "skandal-miljo",
+  "scope": "bolag",
+  "kind": "skandal",
+  "weight": 1,
+  "titleSv": "Miljöutsläpp vid {bolag}s anläggning",
+  "bodySv": "Myndigheterna utreder ett utsläpp. Bolaget du kontrollerar riskerar höga viten.",
+  "effect": {
+   "revenueShock": -0.03,
+   "drift": -0.12
+  },
+  "onlyIfControlledByPlayer": true
+ },
+ {
+  "id": "skandal-ledning",
+  "scope": "bolag",
+  "kind": "skandal",
+  "weight": 1,
+  "titleSv": "Ledningen i {bolag} under lupp",
+  "bodySv": "Media granskar ersättningarna i bolaget du kontrollerar. Aktieägarna är upprörda.",
+  "effect": {
+   "drift": -0.08
+  },
+  "onlyIfControlledByPlayer": true
+ },
+ {
+  "id": "fack-konflikt",
+  "scope": "bolag",
+  "kind": "skandal",
+  "weight": 1,
+  "titleSv": "Konflikt med facket på {bolag}",
+  "bodySv": "Facket i ditt bolag varslar om stridsåtgärder efter dina besparingskrav.",
+  "effect": {
+   "revenueShock": -0.02,
+   "drift": -0.06
+  },
+  "onlyIfControlledByPlayer": true
+ }
+]
