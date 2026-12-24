@@ -4,7 +4,7 @@ import { createRng, restoreRng } from './rng';
 import { initialMacro, stepMacro } from './macro';
 import { initCompany, stepFundamentals, applyQuarter, totalShares, marketCapLocal } from './company';
 import { fairValuePerShare, stepPrice } from './pricing';
-import { newAccount, placeOrder, portfolioValueSEK, marginStatus, forceLiquidate, yearEndTax } from './accounts';
+import { newAccount, placeOrder, portfolioValueSEK, yearEndTax } from './accounts';
 import { holdingsFromAccounts, voteShare, capitalShare, checkThresholds } from './ownership';
 import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptcy } from './takeover';
 import { rollEvents } from './events';
@@ -15,6 +15,7 @@ import { controllersOf, ultimateOwner } from './group';
 import { toSEK, fromSEK } from './money';
 import { ALL_COMPANIES } from '../data/companies';
 import { initBonds, initFunds, initBank } from './instruments/init';
+import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK } from './instruments/trading';
 import { RULES } from '../data/rules';
 
 export const HUMAN_ID = 'p';
@@ -59,7 +60,7 @@ function indexValue(w: World): number {
 }
 
 export function netWorthSEK(w: World, owner: string): number {
-  return w.accounts.filter((a) => a.ownerId === owner).reduce((s, a) => s + portfolioValueSEK(a, w.companies, w.macro), 0);
+  return w.accounts.filter((a) => a.ownerId === owner).reduce((s, a) => s + portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a), 0);
 }
 
 /** Andel av total börsvärde (noterade + uppköpta, ej konkursade) som ägaren kontrollerar. */
@@ -139,7 +140,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       if (!result.ok) return { world: w, error: result.error };
       const prevQty = acc.positions.find((p) => p.companyId === c.id && p.cls === a.cls)?.qty ?? 0;
       const newQty = acc2.positions.find((p) => p.companyId === c.id && p.cls === a.cls)?.qty ?? 0;
-      if (newQty < 0 && newQty < prevQty && marginStatus(acc2, w.companies, w.macro).call)
+      if (newQty < 0 && newQty < prevQty && accountMargin(w, acc2).call)
         return { world: w, error: 'Otillräcklig säkerhet för blankningen. Minska antalet eller sätt in mer pengar.' };
       const oldPos = acc.positions.find((p) => p.companyId === c.id && p.cls === a.cls);
       const acc3 = addTaxable(acc2, c.id, acc2.realizedGainsYTD - acc.realizedGainsYTD, oldPos?.naring);
@@ -188,7 +189,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       if (!acc) return { world: w, error: 'Okänt konto.' };
       if (acc.type === 'ISK') return { world: w, error: 'Belåning sker på AF-kontot i den här versionen.' };
       if (!(a.amountSEK > 0)) return { world: w, error: 'Ange ett positivt belopp.' };
-      const ms = marginStatus(acc, w.companies, w.macro);
+      const ms = accountMargin(w, acc);
       const room = ms.allowed - ms.netDebt;
       if (a.amountSEK > room) return { world: w, error: `Belåningsutrymmet räcker inte. Du kan låna högst ${Math.max(0, Math.floor(room)).toLocaleString('sv-SE')} kr.` };
       return { world: { ...w, accounts: w.accounts.map((x) => (x.id === acc.id ? { ...x, loanSEK: x.loanSEK + a.amountSEK, cashSEK: x.cashSEK + a.amountSEK } : x)) } };
@@ -209,6 +210,8 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
     }
     case 'corp':
       return applyCorp(w, a.actor, a.companyId, a.op);
+    case 'deriv':
+      return tradeDeriv(w, a.accountId, a.key, a.qty);
     case 'foundHolding':
     case 'holdingContribution':
     case 'holdingDividend':
@@ -310,6 +313,14 @@ export function stepDay(w0: World): World {
   w = { ...w, companies, news: pushCap(w.news, reports.slice(0, 5), MAX_NEWS), filledToday: {}, flowToday: {} };
   for (const id of bankrupt) w = settleBankruptcy(w, id);
 
+  // Optioner som förfaller avräknas; fysisk leverans kan ändra ägarandelar.
+  if (w.accounts.some((a) => a.derivs?.length)) {
+    const before = w;
+    const s = settleExpiries(w);
+    w = s.world;
+    for (const t of s.touched) { const c = before.companies.find((x) => x.id === t.companyId)!; w = afterTrade(w, t.owner, t.companyId, partyVotes(before, t.owner, c)); }
+  }
+
   // Autopilot: bolag med AI-ägare eller där ägaren slagit på autopilot sköts av regler varje kvartal.
   if (quarter) {
     for (const c of w.companies) {
@@ -390,9 +401,9 @@ export function stepDay(w0: World): World {
   // Negativ kassa (avgifter, skatt, uppköp) blir ett räntebärande lån.
   w = { ...w, accounts: w.accounts.map((a) => (a.cashSEK < 0 ? { ...a, loanSEK: a.loanSEK - a.cashSEK, cashSEK: 0 } : a)) };
   for (const a of w.accounts) {
-    if (marginStatus(a, w.companies, w.macro).call) {
+    if (accountMargin(w, a).call) {
       const sharesBefore = new Map(a.positions.map((p) => [p.companyId, partyVotes(w, a.ownerId, w.companies.find((c) => c.id === p.companyId)!)]));
-      const fixed = forceLiquidate(a, w.companies, w.macro, w.filledToday);
+      const fixed = forceLiquidateAll(w, a);
       w = { ...w, accounts: w.accounts.map((x) => (x.id === a.id ? fixed : x)) };
       for (const [cid, before] of sharesBefore) if (w.companies.find((c) => c.id === cid)?.status === 'listed') w = afterTrade(w, a.ownerId, cid, before);
       if (a.ownerId === HUMAN_ID) w = news(w, { title: 'Marginalkrav: tvångsförsäljning', body: 'Belåningen översteg tillåten nivå. Banken har sålt innehav och amorterat lånet.', tone: 'negativ' });
@@ -400,7 +411,7 @@ export function stepDay(w0: World): World {
   }
 
   // ISK-underlag per kvartal och årsskatt.
-  if (quarter) w = { ...w, accounts: w.accounts.map((a) => (a.type === 'ISK' ? { ...a, iskCapitalSamples: [...a.iskCapitalSamples, Math.max(0, portfolioValueSEK(a, w.companies, w.macro))] } : a)) };
+  if (quarter) w = { ...w, accounts: w.accounts.map((a) => (a.type === 'ISK' ? { ...a, iskCapitalSamples: [...a.iskCapitalSamples, Math.max(0, portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a))] } : a)) };
   if (w.day % TRADING_DAYS_PER_YEAR === 0) {
     const slr = Math.max(0, w.macro.perCountry.SE.policyRate + 0.005);
     let humanTax = 0;

@@ -211,7 +211,8 @@ export type Action =
   | { type: 'corp'; actor: string; companyId: string; op: import('./corporate').CorpOp }
   | { type: 'foundHolding'; name: string }
   | { type: 'holdingContribution'; amountSEK: number }
-  | { type: 'holdingDividend'; amountSEK: number };
+  | { type: 'holdingDividend'; amountSEK: number }
+  | { type: 'deriv'; accountId: string; key: string; qty: number };
 
 export interface NewsItem {
   day: number;

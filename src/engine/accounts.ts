@@ -76,7 +76,7 @@ export function portfolioValueSEK(acc: Account, companies: CompanyState[], m: Ma
 }
 
 /** Belåningsstatus: nettoskuld (lån + blankningar − kassa) mot belåningsvärdet av långa innehav. */
-export function marginStatus(acc: Account, companies: CompanyState[], m: MacroState): { ltv: number; maxLtv: number; call: boolean; netDebt: number; allowed: number } {
+export function marginStatus(acc: Account, companies: CompanyState[], m: MacroState, extraDebtSEK = 0): { ltv: number; maxLtv: number; call: boolean; netDebt: number; allowed: number } {
   const map = byId(companies);
   let longValue = 0, allowed = 0, shortValue = 0;
   for (const p of acc.positions) {
@@ -86,7 +86,7 @@ export function marginStatus(acc: Account, companies: CompanyState[], m: MacroSt
     if (p.qty > 0) { longValue += v; allowed += v * MAX_LTV[c.list]; } else shortValue += v;
   }
   // Blankningar kräver 50 % säkerhet utöver likviden från blankningen.
-  const netDebt = acc.loanSEK + shortValue * 1.5 - acc.cashSEK;
+  const netDebt = acc.loanSEK + shortValue * 1.5 + extraDebtSEK - acc.cashSEK;
   const ltv = longValue > 0 ? Math.max(0, netDebt) / longValue : netDebt > 0 ? Infinity : 0;
   const maxLtv = longValue > 0 ? allowed / longValue : 0;
   return { ltv, maxLtv, call: netDebt > allowed + 1e-6, netDebt, allowed };
@@ -97,7 +97,7 @@ export function marginStatus(acc: Account, companies: CompanyState[], m: MacroSt
  * inom dagens likviditet och med kurspåverkan, och amorterar lånet. Avnoterade bolag hoppas över.
  * Räcker inte dagens likviditet kvarstår marginalkravet till nästa börsdag.
  */
-export function forceLiquidate(acc: Account, companies: CompanyState[], m: MacroState, filledToday: Record<string, number> = {}): Account {
+export function forceLiquidate(acc: Account, companies: CompanyState[], m: MacroState, filledToday: Record<string, number> = {}, extraDebtSEK = 0): Account {
   const map = byId(companies);
   const filled = { ...filledToday };
   let a: Account = acc;
@@ -106,7 +106,7 @@ export function forceLiquidate(acc: Account, companies: CompanyState[], m: Macro
   const order = [...a.positions].filter((p) => map.get(p.companyId)?.status === 'listed')
     .sort((x, y) => (x.qty < 0 ? -1 : 1) - (y.qty < 0 ? -1 : 1) || Math.abs(y.qty) - Math.abs(x.qty));
   for (const p of order) {
-    const st = marginStatus(a, companies, m);
+    const st = marginStatus(a, companies, m, extraDebtSEK);
     if (!st.call) break;
     const c = map.get(p.companyId)!;
     const pxSEK = toSEK(c.price, c.currency, m);
