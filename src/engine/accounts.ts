@@ -125,7 +125,8 @@ export function forceLiquidate(acc: Account, companies: CompanyState[], m: Macro
 }
 
 /** Årsskatt i SEK. AF: 30 % på vinster och utdelningar. ISK: schablonskatt på genomsnittligt kapital. */
-export function yearEndTax(acc: Account, statslaneranta: number): number {
+export function yearEndTax(acc: Account, statslaneranta: number, corporateRate = 0.206): number {
+  if (acc.type === 'HOLDING' || acc.type === 'BOLAG') return Math.max(0, acc.taxableYTD) * corporateRate;
   if (acc.type === 'ISK') {
     const s = acc.iskCapitalSamples;
     const avg = s.length ? s.reduce((x, y) => x + y, 0) / s.length : 0;

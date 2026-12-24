@@ -42,10 +42,13 @@ export function controls(w: World, actor: string, c: CompanyState): boolean {
 /** Gemensam rutin: betala ett belopp per aktie till alla innehavare (långa får, blankare betalar). */
 export function payPerShare(w: World, c: CompanyState, perShare: number): Account[] {
   return w.accounts.map((a) => {
-    const q = a.positions.filter((p) => p.companyId === c.id).reduce((s, p) => s + p.qty, 0);
+    const mine = a.positions.filter((p) => p.companyId === c.id);
+    const q = mine.reduce((s, p) => s + p.qty, 0);
     if (q === 0) return a;
     const amt = toSEK(q * perShare, c.currency, w.macro);
-    return { ...a, cashSEK: a.cashSEK + amt, dividendsYTD: a.dividendsYTD + Math.max(0, amt) };
+    const isCorp = a.type === 'HOLDING' || a.type === 'BOLAG';
+    const taxable = isCorp && !mine.some((p) => p.naring) ? amt : 0;
+    return { ...a, cashSEK: a.cashSEK + amt, dividendsYTD: a.dividendsYTD + Math.max(0, amt), taxableYTD: a.taxableYTD + taxable };
   });
 }
 

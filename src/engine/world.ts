@@ -10,6 +10,7 @@ import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptc
 import { rollEvents } from './events';
 import { decide } from './ai';
 import { applyCorp } from './corporate';
+import { holdingActions, addTaxable } from './holding';
 import { controllersOf, ultimateOwner } from './group';
 import { toSEK, fromSEK } from './money';
 import { ALL_COMPANIES } from '../data/companies';
@@ -106,6 +107,14 @@ function afterTrade(w: World, trader: string, companyId: string, votesBefore: nu
   return ww;
 }
 
+/** Bolagskonton: innehav blir näringsbetingade när parten har minst 10 % av rösterna (kvarstår tills posten stängs). */
+function markNaring(w: World, accountId: string, c: CompanyState): World {
+  const acc = w.accounts.find((x) => x.id === accountId)!;
+  if (acc.type !== 'HOLDING' && acc.type !== 'BOLAG') return w;
+  if (partyVotes(w, acc.ownerId, c) < 0.1) return w;
+  return { ...w, accounts: w.accounts.map((x) => (x.id === accountId ? { ...x, positions: x.positions.map((p) => (p.companyId === c.id && p.qty > 0 ? { ...p, naring: true } : p)) } : x)) };
+}
+
 export function applyAction(w: World, a: Action): { world: World; error?: string } {
   switch (a.type) {
     case 'order': {
@@ -119,9 +128,11 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       const newQty = acc2.positions.find((p) => p.companyId === c.id && p.cls === a.cls)?.qty ?? 0;
       if (newQty < 0 && newQty < prevQty && marginStatus(acc2, w.companies, w.macro).call)
         return { world: w, error: 'Otillräcklig säkerhet för blankningen. Minska antalet eller sätt in mer pengar.' };
+      const oldPos = acc.positions.find((p) => p.companyId === c.id && p.cls === a.cls);
+      const acc3 = addTaxable(acc2, c.id, acc2.realizedGainsYTD - acc.realizedGainsYTD, oldPos?.naring);
       let ww: World = {
         ...w,
-        accounts: w.accounts.map((x) => (x.id === acc.id ? acc2 : x)),
+        accounts: w.accounts.map((x) => (x.id === acc.id ? acc3 : x)),
         filledToday: { ...w.filledToday, [c.id]: (w.filledToday[c.id] ?? 0) + Math.abs(flow) },
         flowToday: { ...w.flowToday, [c.id]: (w.flowToday[c.id] ?? 0) + flow },
       };
@@ -137,6 +148,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
         const name = w.players.find((p) => p.id === acc.ownerId)?.name ?? acc.ownerId;
         ww = news(ww, { title: `Blankningsrapport: ${name} i ${c.name}`, body: `Nettoblankning ${(shortShare * 100).toFixed(2)} % av aktiekapitalet rapporteras till tillsynsmyndigheten.`, companyId: c.id, tone: 'regel' });
       }
+      ww = markNaring(ww, acc.id, c);
       return { world: afterTrade(ww, acc.ownerId, c.id, before) };
     }
     case 'offer': {
@@ -183,6 +195,10 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
     }
     case 'corp':
       return applyCorp(w, a.actor, a.companyId, a.op);
+    case 'foundHolding':
+    case 'holdingContribution':
+    case 'holdingDividend':
+      return holdingActions(w, a);
     case 'squeezeOut': {
       const c = w.companies.find((x) => x.id === a.companyId);
       if (!c || c.status !== 'listed') return { world: w, error: 'Bolaget är inte noterat.' };
@@ -273,14 +289,17 @@ export function stepDay(w0: World): World {
     w = {
       ...w,
       accounts: w.accounts.map((a) => {
-        let cash = 0;
+        let cash = 0, taxable = 0;
         for (const p of a.positions) {
           const c = byId.get(p.companyId);
           if (!c || c.status === 'bankrupt') continue;
           const dps = c.lastReport ? c.lastReport.dividendPerShare : c.dividendPerShare;
-          cash += toSEK(p.qty * dps, c.currency, w.macro);
+          const amt = toSEK(p.qty * dps, c.currency, w.macro);
+          cash += amt;
+          if (!p.naring) taxable += amt;
         }
-        return cash === 0 ? a : { ...a, cashSEK: a.cashSEK + cash, dividendsYTD: a.dividendsYTD + Math.max(0, cash) };
+        const isCorp = a.type === 'HOLDING' || a.type === 'BOLAG';
+        return cash === 0 ? a : { ...a, cashSEK: a.cashSEK + cash, dividendsYTD: a.dividendsYTD + Math.max(0, cash), taxableYTD: isCorp ? a.taxableYTD + taxable : a.taxableYTD };
       }),
       companies: w.companies.map((c) => {
         const dps = c.lastReport ? c.lastReport.dividendPerShare : c.dividendPerShare;
@@ -300,7 +319,15 @@ export function stepDay(w0: World): World {
       const base = 1 / (1 + Math.exp(-(prem - 0.2) * 12)) + (prem > 0.3 ? 0.15 : 0) - (comp ? 0.25 : 0);
       return Math.min(0.98, Math.max(0, base + 0.1 * rng.normal()));
     });
-    if (w !== before) w = afterTrade(w, o.bidder, o.companyId, votesBefore, true);
+    if (w !== before) {
+      // Vinster för bolagskonton som säljer in eller löses in: skattepliktiga om innehavet inte var näringsbetingat.
+      w = { ...w, accounts: w.accounts.map((acc) => {
+        const prev = before.accounts.find((x) => x.id === acc.id);
+        const pos = prev?.positions.find((p) => p.companyId === o.companyId);
+        return prev && pos ? addTaxable(acc, o.companyId, acc.realizedGainsYTD - prev.realizedGainsYTD, pos.naring) : acc;
+      }) };
+      w = afterTrade(w, o.bidder, o.companyId, votesBefore, true);
+    }
   }
   w = settleMandatory(w);
   // Begränsa historiken över avslutade bud (öppna bud behålls alltid).
@@ -338,9 +365,10 @@ export function stepDay(w0: World): World {
     w = {
       ...w,
       accounts: w.accounts.map((a) => {
-        const tax = yearEndTax(a, slr);
+        const company = a.type === 'BOLAG' ? w.companies.find((c) => `company:${c.id}` === a.ownerId) : undefined;
+        const tax = yearEndTax(a, slr, company ? RULES[company.country].corporateTax : RULES.SE.corporateTax);
         if (a.ownerId === HUMAN_ID) humanTax += tax;
-        return { ...a, cashSEK: a.cashSEK - tax, realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [] };
+        return { ...a, cashSEK: a.cashSEK - tax, realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0, ownerDividendYTD: 0 };
       }),
     };
     w = news(w, { title: `Årsskifte år ${w.day / TRADING_DAYS_PER_YEAR}`, body: `Skatt för året: ${Math.round(humanTax).toLocaleString('sv-SE')} kr har dragits från dina konton.`, tone: 'neutral' });

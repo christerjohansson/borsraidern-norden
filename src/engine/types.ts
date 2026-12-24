@@ -124,10 +124,14 @@ export interface Position {
   /** Negativt = blankning. */
   qty: number;
   avgCost: number;
+  /** Näringsbetingad andel (bolagskonton): skattefri vinst och utdelning. */
+  naring?: boolean;
 }
 
 export interface Account {
   id: string;
+  /** Visningsnamn, t.ex. holdingbolagets firma. */
+  name?: string;
   ownerId: string;
   type: AccountType;
   cashSEK: number;
@@ -198,7 +202,10 @@ export type Action =
   | { type: 'borrow'; accountId: string; amountSEK: number }
   | { type: 'transfer'; fromAccountId: string; toAccountId: string; amountSEK: number }
   | { type: 'squeezeOut'; owner: string; companyId: string }
-  | { type: 'corp'; actor: string; companyId: string; op: import('./corporate').CorpOp };
+  | { type: 'corp'; actor: string; companyId: string; op: import('./corporate').CorpOp }
+  | { type: 'foundHolding'; name: string }
+  | { type: 'holdingContribution'; amountSEK: number }
+  | { type: 'holdingDividend'; amountSEK: number };
 
 export interface NewsItem {
   day: number;
