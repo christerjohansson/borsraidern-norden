@@ -1,6 +1,6 @@
 # Börsraidern Norden – designdokument
 
-Datum: 2026-12-24 · Status: godkänd 2026-12-24
+Datum: 2026-12-24 · Status: godkänd 2026-12-24 · tillägg §12 2026-12-24
 
 ## 1. Syfte
 En svensk, webbläsarbaserad finanssimulator i 3D med samma djup och typ av simulering som Wall Street Raider, men byggd på den **nordiska marknaden** med **riktiga noterade bolag** och **nordiska regler**. Primärt syfte: **utbildning** – lära sig hur marknaden, bolagsfinansiering, uppköp, derivat och skatt fungerar, genom att spela.
@@ -119,12 +119,39 @@ En svensk, webbläsarbaserad finanssimulator i 3D med samma djup och typ av simu
 - `src/save/` – IndexedDB.
 
 ## 9. Etapper
-1. Motor (makro, bolag, kurser), aktiehandel, konton (ISK/AF), flaggning, budplikt, uppköp och tvångsinlösen, AI-motspelare, händelser, båda lägena, sparning, 3D-stad + terminal.
-2. Holdingbolag och koncerner, obligationer, derivat och optionsterminal, terminer, fonder/ETF, banker.
-3. IPO/startups, LBO, avknoppning, likvidation, konkurrensprövning, VD/fondförvaltarroller, karma och etiska dilemman, krypto och fysiska råvaror.
+1. **v0.1 (klar):** motor, aktiehandel, ISK/AF, belåning, blankning, flaggning, budplikt, uppköp och tvångsinlösen, AI-motspelare, händelser, båda lägena, sparning, 3D-stad + terminal.
+2. **v0.2 – Koncerner och bolagsstyrning** (se §12): styrelserum för bolag spelaren kontrollerar, eget holdingbolag, bolag som köper aktier och lägger bud (koncerner), autopilot, plus rättning av mindre fel från granskningen av v0.1.
+3. **v0.3 – Instrument och banker:** obligationer och konvertibler (även bolagsemitterade), optioner och optionsterminal, index-/råvaru-/valutaterminer, fonder/ETF, kontrollera banker och försäkringsbolag (utlåningspolicy, allokering).
+4. **v0.4 – Kapitalmarknad och etik:** börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, likvidation, konkurrensprövning, spelaren som VD (lön, optioner, bonus), dolda reserver och karma/etiska dilemman, krypto och fysiska råvaror.
 
 ## 10. Lämnat till byggaren
 Exakta formler för kursbildning och efterfrågan, UI-ramverk, visuell stil i detalj, balansering av svårighetsgrad.
 
 ## 11. Öppna frågor
 - Inga. (Bolagslista avgjord, se §5.1.)
+
+## 12. Etapp 2 – Koncerner och bolagsstyrning
+
+Tillägg 2026-12-24 på användarens önskan: när spelaren kontrollerar ett bolag ska man kunna styra det, i likhet med Wall Street Raider (utdelningar, varsel och omstrukturering, sälja tillgångar, sparka ledningen, FoU- och marknadsbudget, autopilot).
+
+### 12.1 Styrelserummet
+Tillgängligt för bolag där spelaren (direkt eller via koncern) har över 50 % av rösterna. Åtgärder:
+- **Utdelningspolicy**: utdelningsandel 0–100 % av vinsten; **extrautdelning** per aktie (betalas till alla aktieägare pro rata).
+- **Återköp**: bolaget köper egna aktier på börsen (inom dagslikviditeten, med kurspåverkan) och makulerar dem.
+- **FoU-budget** och **marknadsföringsbudget** i % av omsättningen. Kostnaden belastar rörelseresultatet direkt; effekten på tillväxt och marginal kommer med eftersläpning (FoU långsamt, marknadsföring snabbare). Att skära ned höjer vinsten nu men sänker tillväxten senare.
+- **Kostnadsprogram/varsel** (litet eller stort): engångskostnad (LAS, avvecklingskostnader), marginalförbättring efter ca ett halvår, risk för konflikt med facket.
+- **Byt VD**: internrekrytering (billig) eller extern stjärn-VD (dyr, högre förväntad skicklighet). VD:ns skicklighet påverkar marginal och tillväxt; avgångsvederlag kostar.
+- **Avyttra affärsområde** (10–50 %): omsättning och resultat minskar, kassan ökar med försäljningslikviden.
+- **Låna/amortera** i bolaget, med kovenant: nettoskuld/EBIT högst 4.
+- **Investeringskonto**: flytta bolagets kassa till ett konto där bolaget kan köpa aktier och lägga bud (koncern).
+- **Autopilot**: bolaget sköts av regler (budgetar nära branschnormal, utdelning efter vinst, sänkt utdelning vid hög skuld).
+
+### 12.2 Koncerner och holdingbolag
+- Bolag spelaren kontrollerar kan äga aktier i andra bolag; innehav via kontrollerade bolag räknas ihop för flaggning, budplikt och kontroll.
+- Bolagets investeringskonto ingår i bolagets värdering (verkligt värde).
+- Spelaren kan grunda ett **eget holdingbolag** (aktiekapital 25 000 kr). Pengar in som aktieägartillskott (skattefritt), ut som utdelning till spelaren enligt förenklade 3:12-regler 2026: 20 % upp till grundbeloppet 322 400 kr per år, därefter 50 % (tjänstebeskattning, förenklad) upp till 90 inkomstbasbelopp, därefter 30 %.
+- Holdingbolag och koncernbolag betalar 20,6 % bolagsskatt på vinster och utdelningar från kapitalplaceringsandelar; **näringsbetingade andelar** (minst 10 % av rösterna i ett noterat bolag) är skattefria.
+- AI-kontrollerade bolag sköts med autopilot.
+
+### 12.3 Rättningar från granskningen av v0.1
+Säkerhetskontroll vid blankningsorder, golv 1,25 % för ISK-schablonintäkt, begränsad buddhistorik i långa spel, kontrollägare uppdateras när en AI säljer in i ett bud, inlåningsränta på kontanter (styrränta − 1 pe, lägst 0).
