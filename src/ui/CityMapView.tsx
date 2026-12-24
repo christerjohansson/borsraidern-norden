@@ -11,6 +11,17 @@ const HQ = placeAll(ALL_COMPANIES);
 const pts = (p: Poly) => p.reduce((s, v, i) => s + (i % 2 ? `,${v} ` : `${v}`), '');
 const CAPITALS: Country[] = ['SE', 'FI', 'DK', 'NO', 'IS'];
 
+type Box = { x: number; y: number; w: number; h: number };
+/**
+ * Skärmpunkt till kartkoordinat för en SVG med preserveAspectRatio="xMidYMid meet",
+ * där tomma band uppstår när rutan har ett annat förhållande än kartan. scale = pixlar per kartenhet.
+ */
+export function toViewBox(r: { left: number; top: number; width: number; height: number }, vb: Box, clientX: number, clientY: number) {
+  const scale = Math.min(r.width / vb.w, r.height / vb.h) || 1;
+  const ox = (r.width - vb.w * scale) / 2, oy = (r.height - vb.h * scale) / 2;
+  return { x: vb.x + (clientX - r.left - ox) / scale, y: vb.y + (clientY - r.top - oy) / scale, scale };
+}
+
 /** Lekfull stadskarta med bolagens huvudkontor. */
 export function CityMapView({ view, selectedId, onSelect }: { view: WorldView; selectedId?: string; onSelect: (id: string) => void }) {
   const defaultCountry = useMemo<Country>(() => {
@@ -35,10 +46,13 @@ export function CityMapView({ view, selectedId, onSelect }: { view: WorldView; s
   const card = view.companies.find((c) => c.id === open);
   const cardHq = card ? HQ.get(card.id) : undefined;
 
-  const toMap = (e: { clientX: number; clientY: number }) => {
-    const r = svg.current!.getBoundingClientRect();
-    return { x: vb.x + ((e.clientX - r.left) / r.width) * vb.w, y: vb.y + ((e.clientY - r.top) / r.height) * vb.h };
-  };
+  const toMap = (e: { clientX: number; clientY: number }) => toViewBox(svg.current!.getBoundingClientRect(), vb, e.clientX, e.clientY);
+  const cardRef = useRef<HTMLElement>(null);
+  const opener = useRef<Element | null>(null);
+  const fromKey = useRef(false);
+  const openCard = (id: string) => { opener.current = document.activeElement; fromKey.current = true; setOpen(id); };
+  const closeCard = () => { setOpen(undefined); const o = opener.current as HTMLElement | SVGElement | null; if (o && 'focus' in o && o.isConnected) o.focus(); };
+  useEffect(() => { if (open && fromKey.current) cardRef.current?.focus(); fromKey.current = false; }, [open]);
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
     const p = toMap(e);
@@ -54,10 +68,10 @@ export function CityMapView({ view, selectedId, onSelect }: { view: WorldView; s
         <label class="check"><input type="checkbox" checked={onlyMine} onChange={() => setOnlyMine(!onlyMine)} /> Bara mina bolag</label>
         <button type="button" onClick={() => setVb({ x: 0, y: 0, w: MAP_W, h: MAP_H })}>Visa hela staden</button>
       </div>
-      <svg ref={svg} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="img" aria-label={`Karta över ${map.city} med bolagens huvudkontor`} class="citymap-svg"
+      <svg ref={svg} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} role="group" aria-label={`Karta över ${map.city} med bolagens huvudkontor`} class="citymap-svg"
         onWheel={onWheel as never}
         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y }; }}
-        onPointerMove={(e) => { if (!drag.current || !svg.current) return; const r = svg.current.getBoundingClientRect(); const dx = ((e.clientX - drag.current.x) / r.width) * vb.w, dy = ((e.clientY - drag.current.y) / r.height) * vb.h; setVb({ ...vb, x: Math.max(0, Math.min(MAP_W - vb.w, drag.current.vx - dx)), y: Math.max(0, Math.min(MAP_H - vb.h, drag.current.vy - dy)) }); }}
+        onPointerMove={(e) => { if (!drag.current || !svg.current) return; const { scale } = toViewBox(svg.current.getBoundingClientRect(), vb, 0, 0); const dx = (e.clientX - drag.current.x) / scale, dy = (e.clientY - drag.current.y) / scale; setVb({ ...vb, x: Math.max(0, Math.min(MAP_W - vb.w, drag.current.vx - dx)), y: Math.max(0, Math.min(MAP_H - vb.h, drag.current.vy - dy)) }); }}
         onPointerUp={() => { drag.current = null; }} onPointerLeave={() => { drag.current = null; }}>
         <defs>
           <pattern id="waves" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 6c4-4 8-4 12 0s8 4 12 0" fill="none" stroke="#7fa3b8" stroke-width="1" /></pattern>
@@ -79,8 +93,8 @@ export function CityMapView({ view, selectedId, onSelect }: { view: WorldView; s
           const r = 3.5 + 9 * Math.sqrt(c.marketCapSEK / maxCap);
           const owner = c.controllerId ? colorOf.get(c.controllerId) ?? '#f6ad55' : undefined;
           return (
-            <g class={`hq ${c.id === open ? 'open' : ''}`} role="button" tabIndex={0} aria-label={`${c.name}, ${h.address}`}
-              onClick={(e) => { e.stopPropagation(); setOpen(c.id); }} onKeyDown={(e) => { if (e.key === 'Enter') setOpen(c.id); }}>
+            <g key={c.id} class={`hq ${c.id === open ? 'open' : ''}`} role="button" tabIndex={0} aria-label={`${c.name}, ${h.address}`}
+              onClick={(e) => { e.stopPropagation(); setOpen(c.id); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(c.id); } }}>
               <circle cx={h.x} cy={h.y} r={r + (c.id === open ? 4 : 0)} fill={owner ?? SECTOR_BY_ID[c.sector].farg} stroke={c.myQty ? '#f6ad55' : '#fffaf0'} stroke-width={c.myQty ? 3 : 1.5} />
               {r > 7 && <text x={h.x} y={h.y + r + 11} class="map-ticker" text-anchor="middle">{c.ticker}</text>}
             </g>
@@ -88,8 +102,8 @@ export function CityMapView({ view, selectedId, onSelect }: { view: WorldView; s
         })}
       </svg>
       {card && cardHq && (
-        <aside class="hq-card" aria-label={`Fakta om ${card.name}`}>
-          <button type="button" class="explain-close" aria-label="Stäng" onClick={() => setOpen(undefined)}>×</button>
+        <aside class="hq-card" aria-label={`Fakta om ${card.name}`} ref={cardRef} tabIndex={-1} onKeyDown={(e) => { if (e.key === 'Escape') closeCard(); }}>
+          <button type="button" class="explain-close" aria-label="Stäng" onClick={closeCard}>×</button>
           <h3>{card.name}</h3>
           <p class="meta">{card.ticker} · {SECTOR_BY_ID[card.sector].namn}</p>
           <p><small>Huvudkontor:</small> {cardHq.address}, {cardHq.city}{!cardHq.real && <em class="q-fiktiv"> (fiktiv adress)</em>}</p>

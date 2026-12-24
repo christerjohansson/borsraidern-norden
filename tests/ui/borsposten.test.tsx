@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, fireEvent, screen, cleanup } from '@testing-library/preact';
+import { render, fireEvent, screen, cleanup, act } from '@testing-library/preact';
 import { LeftPane } from '../../src/ui/LeftPane';
 import { CityMapView } from '../../src/ui/CityMapView';
 import { buildTickerItems } from '../../src/ui/LowerThird';
@@ -27,7 +27,7 @@ describe('vänstervyn', () => {
     render(<LeftPane view={view} onSelect={() => {}} />);
     expect(screen.getByText('Börsposten')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Karta' }));
-    expect(screen.getByRole('img', { name: /Karta över Stockholm/ })).toBeTruthy();
+    expect(screen.getByRole('group', { name: /Karta över Stockholm/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Bilder' }));
     expect(document.querySelector('.picture')).toBeTruthy();
   });
@@ -39,5 +39,55 @@ describe('vänstervyn', () => {
     expect(screen.getByText(/huvudkontor/i)).toBeTruthy();
     fireEvent.click(screen.getByText('Öppna bolaget'));
     expect(onSelect).toHaveBeenCalledWith(c.id);
+  });
+});
+
+import { LowerThird } from '../../src/ui/LowerThird';
+import { toViewBox } from '../../src/ui/CityMapView';
+import { buildFrontPage } from '../../src/media/frontpage';
+
+describe('granskningsfynd Börsposten', () => {
+  it('citatet byts inte varje börsdag', () => {
+    const quotes = new Set(Array.from({ length: 21 }, (_, i) => buildFrontPage({ ...view, day: 105 + i }).quote));
+    expect(quotes.size).toBe(1);
+  });
+  it('nya rubriker skjuter inte undan remsan medan den rullar, men kurserna uppdateras', () => {
+    const { rerender, container } = render(<LowerThird view={view} />);
+    const top = view.companies.filter((c) => c.status === 'listed').sort((a, b) => b.marketCapSEK - a.marketCapSEK)[0];
+    const v2 = { ...view, news: [{ day: 1, title: 'Helt ny rubrik', body: '', tone: 'neutral' as const }, ...view.news], companies: view.companies.map((c) => (c.id === top.id ? { ...c, price: 123.45 } : c)) };
+    rerender(<LowerThird view={v2} />);
+    expect(container.querySelector('.lt-news')!.textContent).not.toContain('Helt ny rubrik');
+    expect(container.querySelector('.lt-data')!.textContent).toContain('123,45');
+  });
+  it('vyn byter inte läge när användaren har fokus i den', () => {
+    vi.useFakeTimers();
+    try {
+      render(<LeftPane view={view} onSelect={() => {}} />);
+      const tab = screen.getByRole('tab', { name: 'Tidning' });
+      tab.focus();
+      fireEvent.focusIn(tab);
+      act(() => { vi.advanceTimersByTime(16000); });
+      expect(screen.getByRole('tab', { name: 'Tidning' }).getAttribute('aria-selected')).toBe('true');
+      tab.blur(); fireEvent.focusOut(tab);
+      act(() => { vi.advanceTimersByTime(61000); });
+      expect(screen.getByRole('tab', { name: 'Tidning' }).getAttribute('aria-selected')).toBe('false');
+    } finally { vi.useRealTimers(); }
+  });
+  it('kartan är tillgänglig för skärmläsare och tangentbord', () => {
+    render(<CityMapView view={view} onSelect={() => {}} />);
+    expect(screen.getByRole('group', { name: /Karta över Stockholm/ })).toBeTruthy();
+    const c = view.companies.find((x) => x.country === 'SE')!;
+    const marker = screen.getByRole('button', { name: new RegExp(`^${c.name}`) });
+    fireEvent.keyDown(marker, { key: ' ' });
+    const card = screen.getByRole('complementary', { name: new RegExp(c.name) });
+    expect(card.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(card, { key: 'Escape' });
+    expect(screen.queryByRole('complementary', { name: new RegExp(c.name) })).toBeNull();
+  });
+  it('omräkning till kartkoordinater tar hänsyn till tomma band', () => {
+    const r = { left: 0, top: 0, width: 1000, height: 1000 };
+    const vb = { x: 0, y: 0, w: 1000, h: 700 };
+    expect(toViewBox(r, vb, 0, 150)).toEqual({ x: 0, y: 0, scale: 1 });
+    expect(toViewBox(r, vb, 500, 500)).toEqual({ x: 500, y: 350, scale: 1 });
   });
 });

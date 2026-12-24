@@ -90,7 +90,7 @@ export function buildFrontPage(view: WorldView): FrontPage {
   void COUNTRY_NAMES;
   return {
     masthead: 'Börsposten', city: CAP[cityCountry], date: gameDate(view.day).toUpperCase(), price: 'PRIS 5 KR', weather: weatherFor(view.macro.sentiment),
-    lead, columns, quote: pick(QUOTES, `${view.day}`), market,
+    lead, columns, quote: pick(QUOTES, `${Math.floor(view.day / 21)}`), market,
   };
 }
 
