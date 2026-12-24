@@ -36,7 +36,10 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
 <img src="images/oversikt.png" alt="Spelvyn" width="100%">
 
 - **Tidningshuvudet** visar datum (år, kvartal, börsdag), tidskontrollerna och din förmögenhet.
-- **3D-staden** till vänster: en stadsdel per land. Varje torn är ett bolag. Höjden visar börsvärdet och färgen branschen. Bolag du kontrollerar lyser i din färg. Dra för att rotera, scrolla för att zooma och klicka på ett torn för att öppna bolaget. När marknaden stiger blir himlen varm, när den faller blir den kall och grå.
+- **Vänstervyn** växlar var 15:e sekund mellan tre lägen (bocka ur *Växla automatiskt* för att låsa ett läge):
+  - *Tidning* – förstasidan av *Börsposten* med dagens största nyhet, tre kortare notiser, ett citat och en marknadsruta. Vädret i hörnet visar stämningen på börsen.
+  - *Bilder* – dagens nyheter som illustrationer i gammal gravyrstil.
+  - *Karta* – en karta över Stockholm, Helsingfors, Köpenhamn, Oslo eller Reykjavik. Varje prick är ett huvudkontor; större prick betyder högre börsvärde och färgen visar vem som kontrollerar bolaget. Scrolla för att zooma och dra för att flytta. Klicka på en prick för kurs, börsvärde, P/E och adress, och på *Öppna bolaget* för att handla. Riktiga adresser används där de är kända, annars står det *(fiktiv adress)*. När du väljer ett bolag hoppar vyn till kartan.
 - **Terminalen** till höger har sex flikar:
   - *Marknad* – alla bolag, med filter och sortering
   - *Bolag* – graf, nyckeltal, ägarlista, handel och bud för valt bolag
@@ -44,7 +47,7 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
   - *Uppköp* – alla bud på marknaden och eventuell budplikt
   - *Nyheter* – händelser, rapporter, flaggningar
   - *Ordlista* – alla begrepp
-- **Kurstavlan** längst ned visar dagens största rörelser och senaste nyheten.
+- **Nyhetsremsan** längst ned rullar de senaste nyheterna. Under den visar **kurstavlan** (*LIVE*) Nordenindex, de största bolagen, dagens största rörelser, valutor, räntor, olja och guld – allt direkt från simuleringen.
 
 **Tid:** *Paus* stoppar tiden. *1×*, *5×* och *20×* kör så många börsdagar per sekund. *Nästa kvartal* hoppar 63 börsdagar. Ett år har 252 börsdagar.
 
@@ -126,9 +129,9 @@ Ett räkneexempel med påhittade siffror:
 3. **Bygg en post (valfritt).** Några procent köpta på börsen sänker vad budet kostar och ger dig en röst i budstriden. Håll dig under budpliktsgränsen om du inte är redo att lägga bud.
 4. **Lägg budet** på bolagssidan: pris, acceptansvillkor och acceptfrist. Välj *Över 90 %* om du vill kunna tvångsinlösa direkt. Kursen hoppar upp mot budpriset så fort budet är offentligt.
 5. **Vänta ut acceptfristen.** Ju högre premie, desto fler aktieägare säljer. En motspelare kan lägga ett högre bud – då blir ditt *överbjudet* och du får välja om du vill bjuda över.
-6. **Resultatet.** Nås villkoret köper du alla aktier som lämnats in. Över 90 % sker tvångsinlösen automatiskt: bolaget avnoteras, tornet färgas i din färg och en lyftkran hissar upp din flagga.
+6. **Resultatet.** Nås villkoret köper du alla aktier som lämnats in. Över 90 % sker tvångsinlösen automatiskt: bolaget avnoteras och huvudkontoret på kartan färgas i din färg.
 
-<img src="images/overtagande-3d.png" alt="Övertaget bolag med spelarens flagga" width="60%">
+<img src="images/karta.png" alt="Stadskartan med ett öppet infokort" width="80%">
 
 **Vanliga misstag:**
 - Att lägga bud utan premie – nästan ingen säljer.
@@ -154,7 +157,7 @@ Ungefär femton gånger per år (normal frekvens) händer något:
 - **Bransch:** AI-våg, försvarsbudgetar, bostadsras, fraktpriser, laxpris och laxskatt, spelreglering, strejker.
 - **Bolag:** stora order, vinstvarningar, prognoshöjningar, analytikerråd, it-attacker. Skandaler drabbar bara bolag du själv kontrollerar.
 
-Kvartalsrapporter som avviker mycket från förra kvartalet syns också i nyhetsflödet. Ändra frekvensen på startskärmen: *Lugnt*, *Normalt* eller *Dramatiskt*.
+Kvartalsrapporter som avviker mycket från förra kvartalet syns också i nyhetsflödet. De största nyheterna hamnar på *Börspostens* förstasida och i nyhetsremsan. Ändra frekvensen på startskärmen: *Lugnt*, *Normalt* eller *Dramatiskt*.
 
 ## 10. Styr ditt bolag
 
