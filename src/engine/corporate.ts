@@ -173,3 +173,18 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
 
 export { fromSEK, RULES };
 export type { MacroState };
+
+/** Regelstyrda beslut för bolag på autopilot eller med AI-ägare. Körs varje kvartal. */
+export function autopilotDecisions(c: CompanyState, _m: MacroState, day: number): CorpOp[] {
+  const ops: CorpOp[] = [];
+  const s = SECTOR_BY_ID[c.sector];
+  const leverage = c.ttmEbit > 0 ? (c.debt - c.cash) / c.ttmEbit : Infinity;
+  if (leverage > COVENANT_DEBT_EBIT && c.policy.payoutRatio > 0) ops.push({ kind: 'dividendPolicy', payoutRatio: Math.max(0, c.policy.payoutRatio - 0.2) });
+  const normalMargin = c.revenue > 0 ? c.ebit / c.revenue : s.typiskMarginal;
+  const margin = c.ttmRevenue > 0 ? c.ttmEbit / c.ttmRevenue : 0;
+  if (margin < normalMargin - 0.03 && day - c.lastCostProgramDay >= 252) ops.push({ kind: 'costProgram', size: 'liten' });
+  const toward = (cur: number, base: number) => cur + (base - cur) * 0.25;
+  if (Math.abs(c.policy.rdPct - s.baseRd) > 0.002) ops.push({ kind: 'rdBudget', pct: toward(c.policy.rdPct, s.baseRd) });
+  if (Math.abs(c.policy.marketingPct - s.baseMarketing) > 0.002) ops.push({ kind: 'marketingBudget', pct: toward(c.policy.marketingPct, s.baseMarketing) });
+  return ops;
+}

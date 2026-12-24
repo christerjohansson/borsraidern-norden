@@ -9,7 +9,7 @@ import { holdingsFromAccounts, voteShare, capitalShare, checkThresholds } from '
 import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptcy } from './takeover';
 import { rollEvents } from './events';
 import { decide } from './ai';
-import { applyCorp } from './corporate';
+import { applyCorp, autopilotDecisions } from './corporate';
 import { holdingActions, addTaxable } from './holding';
 import { controllersOf, ultimateOwner } from './group';
 import { toSEK, fromSEK } from './money';
@@ -281,6 +281,20 @@ export function stepDay(w0: World): World {
   });
   w = { ...w, companies, news: pushCap(w.news, reports.slice(0, 5), MAX_NEWS), filledToday: {}, flowToday: {} };
   for (const id of bankrupt) w = settleBankruptcy(w, id);
+
+  // Autopilot: bolag med AI-ägare eller där ägaren slagit på autopilot sköts av regler varje kvartal.
+  if (quarter) {
+    for (const c of w.companies) {
+      if (!c.controllerId || c.status === 'bankrupt') continue;
+      const owner = ultimateOwner(w, c.controllerId);
+      const isAi = w.players.some((p) => p.id === owner && !p.isHuman);
+      if (!isAi && !c.policy.autopilot) continue;
+      for (const op of autopilotDecisions(w.companies.find((x) => x.id === c.id)!, w.macro, w.day)) {
+        const r = applyCorp(w, owner, c.id, op);
+        if (!r.error) w = r.world;
+      }
+    }
+  }
 
   // Utdelningar (årlig, på våren).
   if (dividendDay) {
