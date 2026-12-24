@@ -103,6 +103,8 @@ export interface CompanyState extends CompanySeed {
   investValueLocal: number;
   /** Senaste dag ett kostnadsprogram startades (autopilot max ett per år). */
   lastCostProgramDay: number;
+  /** Senaste avyttring (karenstid ett år). */
+  lastDivestDay?: number;
 }
 
 export interface QuarterlyReport {
