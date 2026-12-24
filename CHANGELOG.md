@@ -22,6 +22,11 @@ Etapp 2: koncerner och bolagsstyrning.
 - Historiken över avslutade bud begränsas i mycket långa spel.
 - Kontrollägaren räknas om efter varje fullföljt bud.
 - Avnoterade dotterbolag värderas löpande mot verkligt värde.
+- Investeringskonton kan inte blanka och värderas med tecken; uttag begränsas till kontots fria värde.
+- Överföringar till och från holding- och koncernkonton nekas, så 3:12-skatten kan inte kringgås.
+- Budplikt via koncern verkställs med alla partens konton.
+- Bolag får inte köpa egna aktier eller aktier i moderbolaget via investeringskontot.
+- Avyttring prissätts efter bolagets egen värdering; avyttring och kostnadsprogram har ett års karenstid och kostnadsprogram kräver kassa.
 
 ## [0.1.0] – 2026-12-24
 
