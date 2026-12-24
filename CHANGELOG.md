@@ -2,6 +2,27 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.2.0] – 2026-12-24
+
+Etapp 2: koncerner och bolagsstyrning.
+
+### Nytt
+- Styrelserum för bolag du kontrollerar: utdelningsandel, extrautdelning, återköp, FoU- och marknadsföringsbudget, kostnadsprogram, VD-byte, avyttring, lån med kovenant och autopilot.
+- FoU, marknadsföring, VD-skicklighet och omstruktureringar påverkar bolagens tillväxt och marginal med realistisk eftersläpning.
+- Koncerner: kontrollerade bolag får investeringskonto, kan köpa aktier och lägga bud; innehav i koncernen räknas ihop för flaggning, budplikt och kontroll.
+- Eget holdingbolag med aktieägartillskott, utdelning enligt förenklade 3:12-regler 2026 och bolagsskatt på kapitalplaceringsandelar (näringsbetingade andelar skattefria).
+- AI-ägda bolag sköts med autopilot.
+- Inlåningsränta på kontanter.
+- Ordlistan utökad till 87 begrepp, handboken med kapitlen *Styr ditt bolag* och *Holdingbolag och koncerner*.
+- Sparfiler migreras automatiskt från version 1.
+
+### Rättat
+- Blankning kontrolleras mot säkerheten när ordern läggs.
+- ISK-schablonintäkten har golvet 1,25 %.
+- Historiken över avslutade bud begränsas i mycket långa spel.
+- Kontrollägaren räknas om efter varje fullföljt bud.
+- Avnoterade dotterbolag värderas löpande mot verkligt värde.
+
 ## [0.1.0] – 2026-12-24
 
 Första spelbara versionen (etapp 1).
