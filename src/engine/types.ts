@@ -165,7 +165,9 @@ export type Action =
   | { type: 'offer'; offer: Omit<Offer, 'id' | 'status' | 'openDay' | 'closeDay' | 'mandatory'> & { mandatory?: boolean; durationDays?: number } }
   | { type: 'withdraw'; offerId: string }
   | { type: 'repayLoan'; accountId: string; amountSEK: number }
-  | { type: 'borrow'; accountId: string; amountSEK: number };
+  | { type: 'borrow'; accountId: string; amountSEK: number }
+  | { type: 'transfer'; fromAccountId: string; toAccountId: string; amountSEK: number }
+  | { type: 'squeezeOut'; owner: string; companyId: string };
 
 export interface NewsItem {
   day: number;

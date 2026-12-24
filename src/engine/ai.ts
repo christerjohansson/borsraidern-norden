@@ -1,7 +1,7 @@
 import type { Action, AiPlayer, CompanyState, World } from './types';
 import type { Rng } from './rng';
 import { fairValuePerShare } from './pricing';
-import { totalShares } from './company';
+import { totalShares, marketCapLocal } from './company';
 import { toSEK } from './money';
 import { holdingsFromAccounts, voteShare, totalVotes } from './ownership';
 import { marginStatus, isShortable } from './accounts';
@@ -99,21 +99,37 @@ export function decide(ai: AiPlayer, w: World, rng: Rng): Action[] {
     case 'industriell': {
       const mySectors = new Set(acc.positions.map((p) => w.companies.find((c) => c.id === p.companyId)?.sector));
       for (const c of sample) if ((mySectors.size === 0 || mySectors.has(c.sector)) && c.price < fairValuePerShare(c, w.macro)) buy(c, budget, true);
+      // Strategisk köpare: lägger ibland bud på ett bolag i samma bransch där den redan har en post.
+      for (const p of acc.positions.filter((x) => x.qty > 0)) {
+        const c = w.companies.find((x) => x.id === p.companyId);
+        if (!c || c.status !== 'listed' || w.offers.some((o) => o.companyId === c.id && o.status === 'öppen')) continue;
+        if (p.qty / totalShares(c) > 0.03 && rng.next() < 0.004 * ai.aggression) {
+          const price = c.price * (1.3 + 0.1 * rng.next());
+          if (toSEK((totalShares(c) - p.qty) * price, c.currency, w.macro) <= acc.cashSEK) actions.push({ type: 'offer', offer: { bidder: ai.id, accountId: acc.id, companyId: c.id, pricePerShare: price, consideration: 'kontant', minAcceptance: 0.9, durationDays: 30 } });
+        }
+      }
       break;
     }
     case 'raider': {
-      for (const c of sample) {
-        const r = c.price / fairValuePerShare(c, w.macro);
-        const h = holdingsFromAccounts(w.accounts);
-        const v = voteShare(h, ai.id, c, {});
-        const hasOpen = w.offers.some((o) => o.companyId === c.id && o.status === 'öppen');
-        if (r < 0.85) buy(c, budget, true);
-        if (v > 0.2 && r < 1 && !hasOpen && rng.next() < 0.1 * ai.aggression) {
-          const price = c.price * (1.25 + 0.15 * rng.next());
-          const cost = toSEK((totalShares(c) - pos(c.id)) * price, c.currency, w.macro);
-          if (cost <= acc.cashSEK) actions.push({ type: 'offer', offer: { bidder: ai.id, accountId: acc.id, companyId: c.id, pricePerShare: price, consideration: 'kontant', minAcceptance: 0.5, durationDays: 30 } });
+      // Raidern fokuserar på ett mål i taget: bygger post upp mot budpliktsgränsen och lägger sedan bud.
+      const affordable = listed.filter((c) => toSEK(marketCapLocal(c), c.currency, w.macro) < acc.cashSEK * 2.5);
+      const held = acc.positions.filter((p) => p.qty > 0).map((p) => w.companies.find((x) => x.id === p.companyId)!).filter((x) => x && x.status === 'listed');
+      let target = held.sort((a, b) => pos(b.id) / totalShares(b) - pos(a.id) / totalShares(a))[0];
+      if (!target && affordable.length) {
+        const cands = Array.from({ length: Math.min(10, affordable.length) }, () => affordable[Math.floor(rng.next() * affordable.length)]);
+        target = cands.sort((a, b) => a.price / fairValuePerShare(a, w.macro) - b.price / fairValuePerShare(b, w.macro))[0];
+      }
+      if (target) {
+        const r = target.price / fairValuePerShare(target, w.macro);
+        const v = voteShare(holdingsFromAccounts(w.accounts), ai.id, target, {});
+        const hasOpen = w.offers.some((o) => o.companyId === target.id && o.status === 'öppen');
+        if (r < 1.15) buy(target, acc.cashSEK * 0.2, true);
+        if (v > 0.03 && !hasOpen && rng.next() < 0.03 * ai.aggression) {
+          const price = target.price * (1.25 + 0.15 * rng.next());
+          const cost = toSEK((totalShares(target) - pos(target.id)) * price, target.currency, w.macro);
+          if (cost <= acc.cashSEK) actions.push({ type: 'offer', offer: { bidder: ai.id, accountId: acc.id, companyId: target.id, pricePerShare: price, consideration: 'kontant', minAcceptance: 0.5, durationDays: 30 } });
         }
-        if (r > 1.4 && pos(c.id) > 0) sell(c, 0.3);
+        if (r > 1.5) sell(target, 0.3);
       }
       break;
     }
