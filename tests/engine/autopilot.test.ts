@@ -28,7 +28,7 @@ describe('autopilot', () => {
     let w = createWorld({ mode: 'sandlåda', seed: 2, startCapitalSEK: 1e8, aiCount: 0, aiDifficulty: 'normal', eventFrequency: 0, antitrust: true, playerName: 'T' }, ALL_COMPANIES.slice(0, 3));
     const target = w.companies[0];
     w = { ...w, players: [...w.players, { id: 'ai9', name: 'AI', isHuman: false, color: '#0f0' }],
-      accounts: [...w.accounts, { id: 'ai9-af', ownerId: 'ai9', type: 'AF', cashSEK: 0, loanSEK: 0, positions: target.shareClasses.filter((s) => s.listed).map((s) => ({ companyId: target.id, cls: s.cls, qty: Math.floor(s.shares * 0.9), avgCost: 1 })), realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0 }],
+      accounts: [...w.accounts, { id: 'ai9-af', ownerId: 'ai9', type: 'AF', cashSEK: 0, loanSEK: 0, derivs: [], positions: target.shareClasses.filter((s) => s.listed).map((s) => ({ companyId: target.id, cls: s.cls, qty: Math.floor(s.shares * 0.9), avgCost: 1 })), realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0 }],
       companies: w.companies.map((c) => (c.id === target.id ? { ...c, controllerId: 'ai9', policy: { ...c.policy, rdPct: 0.25 } } : c)) };
     for (let i = 0; i < 63; i++) w = stepDay(w);
     expect(w.companies.find((c) => c.id === target.id)!.policy.rdPct).toBeLessThan(0.25);

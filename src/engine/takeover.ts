@@ -126,14 +126,15 @@ export function resolveOffer(w: World, o: Offer, accept?: (premium: number, comp
 }
 
 /** Tvångsinlösen: alla övriga aktier löses in till budpriset och bolaget avnoteras. */
-export function squeezeOut(w: World, bidder: string, companyId: string, price?: number, bidderAccountId?: string): World {
+/** keepAccountIds: koncernens övriga konton, som behåller sina aktier. */
+export function squeezeOut(w: World, bidder: string, companyId: string, price?: number, bidderAccountId?: string, keepAccountIds: string[] = []): World {
   const c = company(w, companyId)!;
   const px = price ?? c.price;
   const pxSEK = toSEK(px, c.currency, w.macro);
   const total = totalShares(c);
   const bidAccId = bidderAccountId ?? w.accounts.find((a) => a.ownerId === bidder)!.id;
   let accounts = w.accounts.map((a) => {
-    if (a.id === bidAccId) return a;
+    if (a.id === bidAccId || keepAccountIds.includes(a.id)) return a;
     const mine = a.positions.filter((p) => p.companyId === c.id);
     if (!mine.length) return a;
     let cash = a.cashSEK, gain = 0;
@@ -141,12 +142,14 @@ export function squeezeOut(w: World, bidder: string, companyId: string, price?: 
     return { ...a, cashSEK: cash, realizedGainsYTD: a.realizedGainsYTD + gain, positions: a.positions.filter((p) => p.companyId !== c.id) };
   });
   let bidAcc = accounts.find((a) => a.id === bidAccId)!;
-  const held = bidAcc.positions.filter((p) => p.companyId === c.id && p.qty > 0).reduce((s, p) => s + p.qty, 0);
+  const keep = accounts.filter((a) => keepAccountIds.includes(a.id) && a.id !== bidAccId);
+  const keptOf = (cls?: string) => keep.reduce((s, a) => s + a.positions.filter((p) => p.companyId === c.id && p.qty > 0 && (!cls || p.cls === cls)).reduce((x, p) => x + p.qty, 0), 0);
+  const held = bidAcc.positions.filter((p) => p.companyId === c.id && p.qty > 0).reduce((s, p) => s + p.qty, 0) + keptOf();
   const rest = total - held;
   if (rest > 0) {
     // Fördela resterande per aktieslag.
     for (const sc of c.shareClasses) {
-      const have = bidAcc.positions.filter((p) => p.companyId === c.id && p.cls === sc.cls).reduce((s, p) => s + p.qty, 0);
+      const have = bidAcc.positions.filter((p) => p.companyId === c.id && p.cls === sc.cls).reduce((s, p) => s + p.qty, 0) + keptOf(sc.cls);
       const need = sc.shares - have;
       if (need > 0) bidAcc = addPosition(bidAcc, c.id, sc.cls, need, pxSEK);
     }

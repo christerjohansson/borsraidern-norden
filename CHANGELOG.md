@@ -2,6 +2,30 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.4.0] – 2026-12-24
+
+Instrument och banker.
+
+### Nytt
+- Optioner på Large Cap, de 30 största Mid Cap-bolagen och NORDENINDEX: Black–Scholes, förfall tredje fredagen, fysisk leverans och kontant avräkning, utfärdande med säkerhet på AF-kontot.
+- Optionsterminal med greker, åtta färdiga strategier och resultatdiagram vid förfall.
+- Terminer på index, olja, guld, koppar, el, lax och fyra valutor med daglig avräkning och marginalkrav.
+- Stats-, bostads- och företagsobligationer, konvertibler, kreditspread efter skuldsättning och 40 % återvinning vid konkurs. Kontrollerade bolag kan ge ut obligationer och konvertibler.
+- Index-, sektor- och räntefonder, BULL/BEAR NORDEN X3 och egen fond med prestationsarvode och 10 %-regel.
+- Styrning av banker och försäkringsbolag: allokering, utlåningsmarginal, kärnprimärkapital, utdelningsstopp, skadeår och möjlighet att vägra eller säga upp lån.
+- Råvarupriser påverkar branschernas marginaler; bolag kan säkra exponeringen.
+- AI-motspelare handlar optioner; Börsposten skriver om optionsaffärer, kreditbetyg och tioårsräntan.
+- Nya flikar *Derivat*, *Räntor* och *Fonder*; ordlistan utökad till 154 begrepp och handboken med fem nya kapitel.
+- Sparfiler migreras automatiskt till version 3.
+
+### Rättat
+- Näringsbetingade poster behåller flaggan vid handel.
+- Återköp räknar om ägarandelar, flaggning och kontroll.
+- Tvångsinlösen räknar koncernens innehav.
+- Styrelserummets reglage följer policyn efter autopilot.
+- NORDENINDEX i kurstavlan visar motorns dagsförändring.
+- Infokort för bolag i konkurs och tomläge på kartan.
+
 ## [0.3.0] – 2026-12-24
 
 Börsposten: tidning, bilder och stadskartor.

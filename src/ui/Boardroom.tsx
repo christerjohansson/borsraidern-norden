@@ -4,6 +4,9 @@ import type { CorpOp } from '../engine/corporate';
 import type { WorldView } from '../worker/protocol';
 import { big, pct, share, trend } from './format';
 import { Explain } from './Explain';
+import { BankPanel } from './BankPanel';
+
+const HEDGEABLE = ['olja', 'ravaror', 'energi', 'livsmedel', 'sjofart', 'transport'];
 
 export function Boardroom({ view, onAction, error }: { view: WorldView; onAction: (a: Action) => void; error?: string }) {
   const rows = view.boardroom;
@@ -11,11 +14,17 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
   const b = rows.find((r) => r.companyId === id) ?? rows[0];
   const [payout, setPayout] = useState(50), [rd, setRd] = useState(0), [mk, setMk] = useState(0);
   const [amount, setAmount] = useState(0), [perShare, setPerShare] = useState(1), [divest, setDivest] = useState(0.2);
+  const [hedge, setHedge] = useState(0), [years, setYears] = useState<3 | 5 | 7>(5), [conv, setConv] = useState(false);
+  useEffect(() => {
+    if (!b) return;
+    setAmount(Math.round(b.revenue * 0.02)); setPerShare(Math.max(0.5, Math.round((b.cash * 0.1) / b.shares * 100) / 100));
+  }, [b?.companyId]);
+  // Reglagen följer bolagets policy, även när autopiloten ändrar den.
   useEffect(() => {
     if (!b) return;
     setPayout(Math.round(b.policy.payoutRatio * 100)); setRd(+(b.policy.rdPct * 100).toFixed(1)); setMk(+(b.policy.marketingPct * 100).toFixed(1));
-    setAmount(Math.round(b.revenue * 0.02)); setPerShare(Math.max(0.5, Math.round((b.cash * 0.1) / b.shares * 100) / 100));
-  }, [b?.companyId]);
+    setHedge(Math.round((b.policy.hedge ?? 0) * 100));
+  }, [b?.companyId, b?.policy.payoutRatio, b?.policy.rdPct, b?.policy.marketingPct, b?.policy.hedge]);
   if (!b) return <p class="empty">Du kontrollerar inga bolag. Ta över ett bolag med mer än 50 % av rösterna för att öppna styrelserummet.</p>;
   const op = (o: CorpOp) => onAction({ type: 'corp', actor: 'p', companyId: b.companyId, op: o });
   const cur = b.currency;
@@ -77,6 +86,19 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
         <button type="button" onClick={() => op({ kind: 'replaceCeo', style: 'intern' })}>Byt <Explain term="vd">VD</Explain> (internt)</button>
         <button type="button" onClick={() => op({ kind: 'replaceCeo', style: 'stjärna' })}>Rekrytera stjärn-VD</button>
       </div>
+      <h3><Explain term="obligation">Obligationer</Explain> och säkring</h3>
+      <div class="field-row">
+        <label class="field"><span>Löptid</span><select value={years} onChange={(e) => setYears(Number((e.target as HTMLSelectElement).value) as 3 | 5 | 7)}>{[3, 5, 7].map((y) => <option value={y}>{y} år</option>)}</select></label>
+        <label class="check"><input type="checkbox" checked={conv} onChange={() => setConv(!conv)} /> <Explain term="konvertibel">Konvertibel</Explain></label>
+        <button type="button" onClick={() => op({ kind: 'issueBond', amountLocal: amount, years, convertible: conv })}>Ge ut {conv ? 'konvertibler' : 'obligationer'} för beloppet</button>
+      </div>
+      {HEDGEABLE.includes(b.sector) && (
+        <div class="field-row">
+          <label class="field"><span><Explain term="sakring">Säkring</Explain> av råvarupris: {hedge} %</span><input type="range" min={0} max={100} step={10} value={hedge} aria-label="Säkringsandel (%)" onInput={(e) => setHedge(Number((e.target as HTMLInputElement).value))} /></label>
+          <button type="button" onClick={() => op({ kind: 'hedge', share: hedge / 100 })}>Spara säkring</button>
+        </div>
+      )}
+      {b.bank && <BankPanel bank={b.bank} currency={cur} op={op} />}
       <p class="hint">Kostnadsprogram kostar nu (<Explain term="las">LAS</Explain>) och förbättrar marginalen efter ett halvår. VD-byte kostar <Explain term="avgangsvederlag">avgångsvederlag</Explain>. Lån begränsas av <Explain term="kovenant">kovenanten</Explain>.</p>
     </section>
   );

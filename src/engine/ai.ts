@@ -6,6 +6,9 @@ import { toSEK } from './money';
 import { holdingsFromAccounts, voteShare, totalVotes } from './ownership';
 import { marginStatus, isShortable } from './accounts';
 import { RULES } from '../data/rules';
+import { createRng } from './rng';
+import { expiries, strikes, optionKey, optionUnderlyings, optionValueSEK, indexLevel } from './instruments/options';
+import { OPTION_CONTRACT } from './instruments/trading';
 
 const listedClass = (c: CompanyState, preferVotes = false) => {
   const l = c.shareClasses.filter((s) => s.listed);
@@ -70,6 +73,30 @@ export function decide(ai: AiPlayer, w: World, rng: Rng): Action[] {
         const qty = Math.max(1, Math.floor(c.dailyLiquidity * totalShares(c) * 0.3));
         actions.push({ type: 'order', accountId: acc.id, companyId: c.id, cls: listedClass(c).cls, qty: -qty });
       }
+    }
+  }
+
+  // Instrument (egen slumpström så att aktiehandeln är oförändrad): raider och spekulant köper köpoptioner,
+  // försiktiga AI köper skyddande indexsäljoptioner när stämningen är dålig.
+  const side = createRng((w.day * 40503 + ai.id.charCodeAt(ai.id.length - 1) * 7919) >>> 0);
+  if (acc.type === 'AF' && side.next() < 0.04 && !acc.derivs?.some((p) => p.kind === 'option')) {
+    const exp = expiries(w.day)[1];
+    if (ai.style === 'raider' || ai.style === 'spekulant') {
+      const und = optionUnderlyings(w).filter((id) => id !== 'IDX');
+      const held = und.filter((id) => pos(id) > 0);
+      const id = held.length && ai.style === 'raider' ? held[Math.floor(side.next() * held.length)] : und[Math.floor(side.next() * und.length)];
+      const c = w.companies.find((x) => x.id === id);
+      if (c) {
+        const key = optionKey(c.id, true, strikes(c.price)[5], exp);
+        const prem = optionValueSEK(w, key) * OPTION_CONTRACT;
+        const qty = prem > 0 ? Math.min(500, Math.floor((acc.cashSEK * 0.02) / prem)) : 0;
+        if (qty > 0) actions.push({ type: 'deriv', accountId: acc.id, key, qty });
+      }
+    } else if (w.macro.sentiment < -0.3) {
+      const key = optionKey('IDX', false, strikes(indexLevel(w))[3], exp);
+      const prem = optionValueSEK(w, key) * OPTION_CONTRACT;
+      const qty = prem > 0 ? Math.min(500, Math.floor((acc.cashSEK * 0.01) / prem)) : 0;
+      if (qty > 0) actions.push({ type: 'deriv', accountId: acc.id, key, qty });
     }
   }
 

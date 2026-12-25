@@ -17,8 +17,13 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
 9. [Händelser och nyheter](#9-händelser-och-nyheter)
 10. [Styr ditt bolag](#10-styr-ditt-bolag)
 11. [Holdingbolag och koncerner](#11-holdingbolag-och-koncerner)
-12. [Strategier att prova](#12-strategier-att-prova)
-13. [Vanliga frågor](#13-vanliga-frågor)
+12. [Optioner](#12-optioner)
+13. [Terminer](#13-terminer)
+14. [Obligationer](#14-obligationer)
+15. [Fonder och ETF](#15-fonder-och-etf)
+16. [Banker och försäkringsbolag](#16-banker-och-försäkringsbolag)
+17. [Strategier att prova](#17-strategier-att-prova)
+18. [Vanliga frågor](#18-vanliga-frågor)
 
 ---
 
@@ -40,10 +45,13 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
   - *Tidning* – förstasidan av *Börsposten* med dagens största nyhet, tre kortare notiser, ett citat och en marknadsruta. Vädret i hörnet visar stämningen på börsen.
   - *Bilder* – dagens nyheter som illustrationer i gammal gravyrstil.
   - *Karta* – en karta över Stockholm, Helsingfors, Köpenhamn, Oslo eller Reykjavik. Varje prick är ett huvudkontor; större prick betyder högre börsvärde och färgen visar vem som kontrollerar bolaget. Scrolla för att zooma och dra för att flytta. Klicka på en prick för kurs, börsvärde, P/E och adress, och på *Öppna bolaget* för att handla. Riktiga adresser används där de är kända, annars står det *(fiktiv adress)*. När du väljer ett bolag hoppar vyn till kartan.
-- **Terminalen** till höger har sex flikar:
+- **Terminalen** till höger har nio flikar (tio när du kontrollerar ett bolag):
   - *Marknad* – alla bolag, med filter och sortering
   - *Bolag* – graf, nyckeltal, ägarlista, handel och bud för valt bolag
-  - *Portfölj* – konton, innehav, lån och ställningen
+  - *Portfölj* – konton, innehav, lån, instrument och ställningen
+  - *Derivat* – optionskedja, strategier och terminer
+  - *Räntor* – avkastningskurvor och obligationer
+  - *Fonder* – index-, sektor-, ränte- och hävstångsfonder samt din egen fond
   - *Uppköp* – alla bud på marknaden och eventuell budplikt
   - *Nyheter* – händelser, rapporter, flaggningar
   - *Ordlista* – alla begrepp
@@ -193,7 +201,65 @@ Helägda, avnoterade bolag värderas löpande efter sitt verkliga värde, så en
 
 **Koncerner.** Ett bolag du kontrollerar kan få ett investeringskonto i styrelserummet. Då kan bolaget köpa aktier och lägga bud – välj bolaget som konto i orderformuläret eller som *budgivare* på bolagssidan. Alla innehav i koncernen räknas ihop: äger du 20 % själv och ditt bolag 15 % har du 35 % – och därmed budplikt i ett svenskt bolag.
 
-## 12. Strategier att prova
+## 12. Optioner
+
+<img src="images/derivat.png" alt="Optionskedjan för NORDENINDEX med köp- och säljoptioner" width="100%">
+
+En **köpoption** ger rätt att köpa 100 aktier till lösenpriset, en **säljoption** rätt att sälja. Du betalar en premie och kan som mest förlora premien. Optioner finns på alla bolag i Large Cap, de 30 största i Mid Cap och på NORDENINDEX.
+
+- **Förfall:** tredje fredagen i månaden, 1, 3, 6 och 12 månader fram.
+- **Lösen:** aktieoptioner löses med fysisk leverans – köper du en köpoption i pengarna får du aktierna och betalar lösenpriset. Indexoptionen avräknas kontant.
+- **Pris:** Black–Scholes med bolagets historiska volatilitet, styrräntan och utdelningen. Klicka på ett pris för att se delta, gamma, theta och vega.
+- **Utfärda:** sälj en option du inte äger och få premien direkt. Det kräver säkerhet (optionens värde plus 20 % av det underliggande) och går bara på AF-kontot.
+- **Skatt:** på AF-kontot 30 % på vinsten när du stänger eller optionen förfaller. På ISK ingår optionerna i schablonen.
+
+Under *Strategier* kan du välja en färdig kombination – covered call, protective put, straddle, strangle, bull/bear spread, butterfly eller kalenderspread – och se resultatet vid förfall i diagrammet innan du lägger den.
+
+**Tips för raidern:** köpoptioner i ett bolag du planerar att bjuda på stiger kraftigt när budet blir offentligt. Optioner ger inga röster och räknas inte mot budplikten. Motspelarna kan göra samma sak, så Börsposten rapporterar rekordstora optionsaffärer.
+
+## 13. Terminer
+
+Terminer finns på NORDENINDEX, Brentolja, guld, koppar, nordisk el, lax och valutorna EUR, NOK, DKK och USD mot kronan. De förfaller kvartalsvis (mars, juni, september, december).
+
+- **Pris:** spotpriset uppräknat med räntan minus avkastningen på det underliggande (*cost of carry*).
+- **Daglig avräkning:** vinsten eller förlusten bokas på AF-kontot varje börsdag. Ingen premie betalas – men du måste ha **marginal**: 10 % av kontraktets värde för index och valuta, 15 % för råvaror.
+- **Marginalkrav:** räcker inte säkerheten stängs korta instrument först, sedan långa, sist säljs aktier.
+
+I styrelserummet kan bolag i olje-, råvaru-, energi-, livsmedels-, sjöfarts- och transportbranschen **säkra** en andel av sin råvaruexponering. Säkring jämnar ut resultatet men tar bort uppsidan när priset går åt rätt håll.
+
+## 14. Obligationer
+
+<img src="images/rantor.png" alt="Räntefliken med avkastningskurvor och obligationer" width="100%">
+
+En obligation är ett lån du kan handla. Du får en årlig **kupong** och 1 000 kr tillbaka på förfallodagen.
+
+- **Statsobligationer** för alla fem länder (2, 5 och 10 år), **svenska bostadsobligationer** och **företagsobligationer** från bolag som gett ut lån.
+- **Priset** faller när räntan stiger – mer ju längre löptid (duration). Räntan är styrräntan plus en löptidspremie och, för bolag, en **kreditspread** som växer med skulden. Över 4 % kallas obligationen **högavkastande**.
+- **Konkurs:** obligationsägarna får 40 % tillbaka, aktieägarna ingenting.
+- **Konvertibler** kan bytas mot aktier till en konverteringskurs 25 % över kursen när de gavs ut. De är värda obligationen plus en köpoption.
+- **Bolagsemission:** ett bolag du kontrollerar kan ge ut obligationer eller konvertibler i styrelserummet för att finansiera förvärv. Skulden räknas mot kovenanten.
+
+## 15. Fonder och ETF
+
+<img src="images/fonder.png" alt="Fondfliken med fondlista och egen fond" width="100%">
+
+Köp andelar i indexfonder (Norden och varje land), sektorfonder (bank, teknik, fastighet), en räntefond och två hävstångs-ETF:er: **BULL NORDEN X3** och **BEAR NORDEN X3**. Hävstångsfonderna ombalanseras dagligen och tappar värde när marknaden svänger fram och tillbaka – de passar för korta spekulationer, inte för långsiktigt sparande.
+
+Du kan också **starta en egen fond** med minst 1 miljon kronor. Fonden handlar aktier (högst 10 % av ett bolag). Slår du index sätter sparare in mer pengar och du får 20 % av överavkastningen som prestationsarvode vid årsskiftet.
+
+## 16. Banker och försäkringsbolag
+
+När du kontrollerar en bank eller ett försäkringsbolag visar styrelserummet balansräkningen:
+
+- **Allokering:** fördela placeringarna mellan statsobligationer, bolån, konsumentlån, företagslån och högriskpapper. Mer risk ger högre räntenetto i högkonjunktur – och större kreditförluster i lågkonjunktur.
+- **Utlåningsmarginal:** påslaget över styrräntan.
+- **Kapitalkrav:** kärnprimärkapitalet ska vara minst 10 % av de riskvägda tillgångarna. Annars stoppar Finansinspektionen utdelningen.
+- **Kreditbeslut:** din bank kan vägra ny kredit till en motspelare eller säga upp lånen. Motspelaren måste då lösa lånet inom tre månader, annars tvångssäljs innehav.
+- **Försäkringsbolag** tjänar på premier och placeringar men drabbas av stormår med stora skador.
+
+Varje AF-konto lånar av den största banken i landet. Den som äger din bank har alltså makt över din belåning.
+
+## 17. Strategier att prova
 
 - **Indexbyggaren.** Köp de 20 största bolagen jämnt fördelat på ISK och låt tiden gå. Bra referens för att se om dina andra idéer slår marknaden.
 - **Värdejägaren.** Sortera på *Uppsida*, köp bolag med hög uppsida och låg skuld, sälj när kursen nått verkligt värde.
@@ -203,8 +269,11 @@ Helägda, avnoterade bolag värderas löpande efter sitt verkliga värde, så en
 - **Turnaround-raidern.** Ta över ett bolag med svag marginal, byt VD, kör ett kostnadsprogram och låt marginalen stiga. Sälj eller behåll när värdet har ökat.
 - **Koncernbyggaren.** Äg ett kassastarkt bolag, flytta kassan till investeringskontot och låt bolaget köpa upp konkurrenter i samma bransch.
 - **Blankaren.** Blanka bolag med negativ uppsida i en sektor som drabbats av dåliga nyheter. Håll koll på säkerheten.
+- **Optionsraidern.** Köp köpoptioner i målbolaget, lägg sedan budet. Kurshoppet gör optionerna värda många gånger premien.
+- **Ränteväxlaren.** Köp långa statsobligationer när centralbankerna börjar sänka räntan; priset stiger mest på lång löptid.
+- **Bankbaronen.** Ta över en bank, höj marginalen och säg upp raiderns lån när hen är högt belånad.
 
-## 13. Vanliga frågor
+## 18. Vanliga frågor
 
 **Varför kan jag inte köpa fler aktier i ett bolag idag?**
 Dagsvolymen är slut. I illikvida bolag kan du bara köpa en liten del av aktierna per dag. Vänta en börsdag eller lägg ett bud.

@@ -4,6 +4,7 @@ import type { WorldView } from '../worker/protocol';
 import { kr, pct, share, trend, big, smallShare } from './format';
 import { Explain } from './Explain';
 import { HoldingPanel } from './HoldingPanel';
+import { InstrumentPositions } from './InstrumentPositions';
 
 export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView; onAction: (a: Action) => void; onSelect: (id: string) => void; error?: string }) {
   const [amount, setAmount] = useState(1_000_000);
@@ -69,6 +70,7 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
         </div>
       )}
 
+      <InstrumentPositions rows={view.instruments.myDerivs} onAction={onAction} title="Optioner, terminer, obligationer och fonder" />
       <h3>Ställning</h3>
       <table class="grid">
         <thead><tr><th class="txt">Spelare</th><th class="num">Förmögenhet</th><th class="num">Kontrollerar</th></tr></thead>
