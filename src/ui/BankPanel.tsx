@@ -37,7 +37,7 @@ export function BankPanel({ bank, currency, op }: { bank: BankView; currency: st
         {!bank.isInsurer && <label class="field"><span><Explain term="utlaningsmarginal">Utlåningsmarginal</Explain>: {margin.toFixed(2).replace('.', ',')} %</span><input type="range" min={0.5} max={6} step={0.25} value={margin} aria-label="Utlåningsmarginal (%)" onInput={(e) => setMargin(Number((e.target as HTMLInputElement).value))} /></label>}
       </div>
       {sum !== 100 && <p class="error" role="alert">Allokeringen måste summera till 100 % (nu {sum} %).</p>}
-      <button type="button" class="primary" disabled={sum !== 100} onClick={() => op({ kind: 'bankPolicy', allocation: Object.fromEntries(CATS.map((c) => [c.id, (alloc[c.id] ?? 0) / 100])) as unknown as BankAllocation, lendingMargin: bank.isInsurer ? Math.max(0.005, bank.lendingMargin) : margin / 100 })}>Spara allokering</button>
+      <button type="button" class="primary" disabled={sum !== 100} onClick={() => op({ kind: 'bankPolicy', allocation: Object.fromEntries(CATS.map((c) => [c.id, (alloc[c.id] ?? 0) / 100])) as unknown as BankAllocation, lendingMargin: bank.isInsurer ? bank.lendingMargin : margin / 100 })}>Spara allokering</button>
       {!bank.isInsurer && bank.borrowers.length > 0 && (
         <>
           <h4>Låntagare</h4>

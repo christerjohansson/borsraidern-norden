@@ -187,7 +187,10 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
   switch (msg.t) {
     case 'new': { const s = { ...state, world: createWorld(msg.cfg, state.seeds), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
     case 'load': { const s = { ...state, world: finishDay(validateWorld(msg.world)), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
-    case 'speed': { const s = { ...state, speed: msg.daysPerMinute }; return { state: s, out: snap(s) }; }
+    case 'speed': {
+      if (msg.daysPerMinute > 0 && state.world?.dilemmas?.length) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
+      const s = { ...state, speed: msg.daysPerMinute }; return { state: s, out: snap(s) };
+    }
     case 'continue': { if (!state.world) return { state, out: [] }; const s = { ...state, world: continueGame(state.world) }; return { state: s, out: snap(s) }; }
     case 'chain': { const s = { ...state, chainFor: msg.underlying }; return { state: s, out: snap(s) }; }
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
@@ -197,7 +200,9 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       const acct = acctId ? state.world.accounts.find((x) => x.id === acctId) : undefined;
       if (acct && acct.ownerId !== HUMAN_ID && controllersOf(state.world)[acct.ownerId.replace('company:', '')] !== HUMAN_ID)
         return { state, out: [{ t: 'error', message: 'Du kontrollerar inte längre bolaget som äger kontot.' }] };
-      const r = applyAction(state.world, msg.a);
+      // Åtgärder från gränssnittet gäller alltid den mänskliga spelaren.
+      const a = msg.a.type === 'startFund' || msg.a.type === 'fundTrade' || msg.a.type === 'invest' ? { ...msg.a, owner: HUMAN_ID } : msg.a;
+      const r = applyAction(state.world, a);
       if (r.error) return { state, out: [{ t: 'error', message: r.error }] };
       const s = { ...state, world: r.world };
       return { state: s, out: snap(s) };
@@ -221,6 +226,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
     case 'tick':
     case 'skipQuarter': {
       if (!state.world) return { state, out: [] };
+      if (state.world.dilemmas?.length) return { state, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
       let w = finishDay(state.world);
       const days = msg.t === 'skipQuarter' ? 63 : msg.days;
       for (let i = 0; i < days && w.status === 'pågår'; i++) w = stepDay(w);

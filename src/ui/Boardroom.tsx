@@ -100,7 +100,7 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
         </div>
       )}
       {b.bank && <BankPanel bank={b.bank} currency={cur} op={op} />}
-      <CeoPanel b={b} view={view} op={op} onAction={onAction} />
+      <CeoPanel key={b.companyId} b={b} view={view} op={op} onAction={onAction} />
       <p class="hint">Kostnadsprogram kostar nu (<Explain term="las">LAS</Explain>) och förbättrar marginalen efter ett halvår. VD-byte kostar <Explain term="avgangsvederlag">avgångsvederlag</Explain>. Lån begränsas av <Explain term="kovenant">kovenanten</Explain>.</p>
     </section>
   );

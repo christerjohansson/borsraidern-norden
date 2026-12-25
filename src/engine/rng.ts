@@ -37,3 +37,10 @@ export function restoreRng(state: number): Rng {
 export function createRng(seed: number): Rng {
   return restoreRng((seed ^ 0x9e3779b9) >>> 0);
 }
+
+/** Stabil hash av en sträng (FNV-1a) för egna slumpströmmar per bolag eller ärende. */
+export function hashStr(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}

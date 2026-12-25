@@ -2,9 +2,10 @@
 import type { Country, SectorId, World } from '../types';
 import type { AntitrustCase } from './types';
 import { ultimateOwner } from '../group';
-import { createRng } from '../rng';
+import { createRng, hashStr } from '../rng';
 import { totalShares } from '../company';
 import { toSEK } from '../money';
+import { scheduleIpo } from './ipo';
 
 export const ANTITRUST_LIMIT = 0.4;
 export const REVIEW_DAYS = 30;
@@ -54,10 +55,11 @@ export function decideCase(w: World, id: string, outcome: 'godkänt' | 'villkor'
 
 /** Daglig hantering: beslut när utredningstiden är slut (egen slumpström) och tvångsförsäljning efter förbud. */
 export function stepAntitrust(w0: World): World {
-  let w = w0;
+  // Avgjorda ärenden äldre än två år rensas.
+  let w = w0.antitrustCases.some((c) => c.status !== 'utreds' && c.divestDeadline === undefined && w0.day - c.decisionDay > 504) ? { ...w0, antitrustCases: w0.antitrustCases.filter((c) => c.status === 'utreds' || c.divestDeadline !== undefined || w0.day - c.decisionDay <= 504) } : w0;
   for (const cs of w0.antitrustCases) {
     if (cs.status !== 'utreds' || cs.decisionDay > w.day) continue;
-    const r = createRng((w.day * 211 + cs.startDay * 13 + cs.companyId.length) >>> 0).next();
+    const r = createRng((w.day * 211 + cs.startDay * 13 + hashStr(cs.companyId)) >>> 0).next();
     const pBlock = Math.min(0.8, Math.max(0.1, (cs.share - ANTITRUST_LIMIT) * 2.5));
     w = decideCase(w, cs.id, r < pBlock ? 'förbud' : r < pBlock + 0.35 ? 'villkor' : 'godkänt');
   }
@@ -74,6 +76,14 @@ export function enforceCases(w0: World): World {
     const N = totalShares(c);
     const owned = w.accounts.filter((a) => ultimateOwner(w, a.ownerId) === cs.bidder);
     let excess = owned.reduce((s, a) => s + a.positions.filter((p) => p.companyId === c.id && p.qty > 0).reduce((x, p) => x + p.qty, 0), 0) - Math.floor(N * 0.29);
+    if (c.status === 'delisted') {
+      // Bolaget är avnoterat: överskottet säljs genom en ny börsintroduktion.
+      const seller = owned.filter((a) => a.positions.some((p) => p.companyId === c.id && p.qty > 0)).sort((x, y) => y.positions.filter((p) => p.companyId === c.id).reduce((s, p) => s + p.qty, 0) - x.positions.filter((p) => p.companyId === c.id).reduce((s, p) => s + p.qty, 0))[0];
+      if (seller && excess > 0 && !w.ipos.some((i) => i.companyId === c.id && i.status === 'öppen')) w = scheduleIpo(w, c.id, excess, seller.id);
+      w = { ...w, antitrustCases: w.antitrustCases.map((x) => (x.id === cs.id ? { ...x, divestDeadline: undefined } : x)) };
+      w = news(w, `${name(w, cs.bidder)} tvingas notera ${c.name} igen`, 'Konkurrensverkets förbud verkställs genom att 71 % av aktierna säljs i en börsintroduktion.', c.id, 'negativ');
+      continue;
+    }
     const px = toSEK(c.price * 0.9, c.currency, w.macro);
     const ids = new Set(owned.map((a) => a.id));
     w = {

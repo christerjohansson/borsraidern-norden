@@ -55,7 +55,7 @@ describe('startups', () => {
     let w = base;
     for (let d = 0; d < 252 * 4; d++) w = stepDay(w);
     expect(w.startups.some((s) => s.status !== 'aktiv' || s.stage !== base.startups.find((x) => x.id === s.id)?.stage)).toBe(true);
-    expect(w.startups.length).toBeGreaterThan(base.startups.length);
+    expect(w.startups.some((s) => s.foundedDay > 0)).toBe(true);
   });
 });
 

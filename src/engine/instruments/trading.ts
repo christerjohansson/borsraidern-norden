@@ -107,7 +107,9 @@ export function accountValueSEK(w: World, acc: Account, base: (a: Account) => nu
 const loanCap = (w: World, acc: Account) => (acc.loanCallDeadline !== undefined && w.day >= acc.loanCallDeadline && acc.loanSEK > 0 ? 0 : Infinity);
 export function accountMargin(w: World, acc: Account) {
   // Korta optioners likvid ligger i kassan; kravet (marknadsvärde + 20 %) läggs som skuld. Långa optioner minskar inte skulden.
-  return marginStatus(acc, w.companies, w.macro, derivMarginSEK(w, acc), loanCap(w, acc));
+  // Pengar från ett förvärvslån som ännu inte använts ger inget belåningsutrymme.
+  const lboCash = Math.min(Math.max(0, acc.cashSEK), acc.acquisitionLoanSEK ?? 0);
+  return marginStatus(acc, w.companies, w.macro, derivMarginSEK(w, acc) + lboCash, loanCap(w, acc));
 }
 
 function applyFill(acc: Account, key: string, kind: InstrumentKind, qty: number, pricePerContract: number): Account {
