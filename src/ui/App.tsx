@@ -19,16 +19,45 @@ import { Rantor } from './Rantor';
 import { Fonder } from './Fonder';
 import { Kapitalmarknad } from './Kapitalmarknad';
 import { DilemmaDialog } from './DilemmaDialog';
+import { Tillsyn } from './Tillsyn';
+import { Larande } from './Larande';
+import { ReflectionDialog } from './ReflectionDialog';
+import { ConceptCard } from './ConceptCard';
+import { Newspaper } from './Newspaper';
+import { CityMapView } from './CityMapView';
+import { Shell, type NavItem } from './modern/Shell';
+import { Overview } from './modern/Overview';
 import { kr, smallShare } from './format';
 
-type Tab = 'marknad' | 'bolag' | 'portfolj' | 'derivat' | 'rantor' | 'fonder' | 'kapital' | 'styrelse' | 'uppkop' | 'nyheter' | 'ordlista';
+type Tab = 'marknad' | 'bolag' | 'portfolj' | 'derivat' | 'rantor' | 'fonder' | 'kapital' | 'styrelse' | 'uppkop' | 'tillsyn' | 'larande' | 'nyheter' | 'ordlista';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'marknad', label: 'Marknad' }, { id: 'bolag', label: 'Bolag' }, { id: 'portfolj', label: 'Portfölj' },
   { id: 'derivat', label: 'Derivat' }, { id: 'rantor', label: 'Räntor' }, { id: 'fonder', label: 'Fonder' }, { id: 'kapital', label: 'Kapitalmarknad' }, { id: 'styrelse', label: 'Styrelserum' },
-  { id: 'uppkop', label: 'Uppköp' }, { id: 'nyheter', label: 'Nyheter' }, { id: 'ordlista', label: 'Ordlista' },
+  { id: 'uppkop', label: 'Uppköp' }, { id: 'tillsyn', label: 'Tillsyn' }, { id: 'larande', label: 'Lärande' }, { id: 'nyheter', label: 'Nyheter' }, { id: 'ordlista', label: 'Ordlista' },
 ];
 /** Flikar som visas: Styrelserum bara när spelaren kontrollerar minst ett bolag. */
 export const TABS_FOR = (v: WorldView) => TABS.filter((t) => t.id !== 'styrelse' || v.boardroom.length > 0);
+
+export type Theme = 'modern' | 'klassisk';
+const THEME_KEY = 'borsraidern-tema';
+const readTheme = (): Theme => { try { return localStorage.getItem(THEME_KEY) === 'klassisk' ? 'klassisk' : 'modern'; } catch { return 'modern'; } };
+const saveTheme = (t: Theme) => { try { localStorage.setItem(THEME_KEY, t); } catch { /* lagring kan saknas */ } };
+
+/** Sidor i det moderna gränssnittet. */
+export function navFor(v: WorldView): NavItem[] {
+  const items: NavItem[] = [
+    { id: 'oversikt', label: 'Översikt', icon: 'oversikt' }, { id: 'marknad', label: 'Marknad', icon: 'marknad' }, { id: 'bolag', label: 'Bolag', icon: 'bolag' },
+    { id: 'portfolj', label: 'Portfölj', icon: 'portfolj' }, { id: 'derivat', label: 'Derivat', icon: 'derivat' }, { id: 'rantor', label: 'Räntor', icon: 'rantor' },
+    { id: 'fonder', label: 'Fonder', icon: 'fonder' }, { id: 'kapital', label: 'Kapitalmarknad', icon: 'kapital' },
+  ];
+  if (v.boardroom.length) items.push({ id: 'styrelse', label: 'Styrelserum', icon: 'styrelse' });
+  items.push(
+    { id: 'uppkop', label: 'Uppköp', icon: 'uppkop', ...(v.pendingMandatory.length ? { badge: '!' } : {}) },
+    { id: 'tillsyn', label: 'Tillsyn', icon: 'tillsyn', ...(v.supervision.stage > 0 ? { badge: String(Math.round(v.supervision.heat)) } : {}) },
+    { id: 'larande', label: 'Lärande', icon: 'larande' }, { id: 'borsposten', label: 'Börsposten', icon: 'borsposten' }, { id: 'karta', label: 'Stadskarta', icon: 'karta' },
+  );
+  return items;
+}
 
 export function App() {
   const client = useMemo(() => new EngineClient(), []);
@@ -36,6 +65,11 @@ export function App() {
   const [detail, setDetail] = useState<CompanyDetail | null>(null);
   const [selected, setSelected] = useState<string | undefined>();
   const [tab, setTab] = useState<Tab>('marknad');
+  const [page, setPage] = useState('oversikt');
+  const [back, setBack] = useState<string[]>([]);
+  const [fwd, setFwd] = useState<string[]>([]);
+  const [theme, setTheme] = useState<Theme>(readTheme);
+  const [seenNewsDay, setSeenNewsDay] = useState(0);
   const [error, setError] = useState<string | undefined>();
   const [toast, setToast] = useState<string | undefined>();
   const [showSaves, setShowSaves] = useState(false);
@@ -47,13 +81,18 @@ export function App() {
     client.onDetail(setDetail);
     client.onError((m) => setError(m));
   }, []);
+  useEffect(() => { document.documentElement.classList.toggle('theme-modern', theme === 'modern'); saveTheme(theme); }, [theme]);
 
   const act = (a: Action) => { setError(undefined); client.send({ t: 'action', a }); if (a.type === 'order') setToast(a.qty > 0 ? 'Köporder skickad' : 'Säljorder skickad'); if (a.type === 'offer') setToast('Bud skickat'); if (a.type === 'deriv') setToast(a.qty > 0 ? 'Köp skickat' : 'Sälj skickat'); };
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(undefined), 2200); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { if (!error) return; const t = setTimeout(() => setError(undefined), 8000); return () => clearTimeout(t); }, [error]);
-  const select = (id: string) => { setSelected(id); setTab('bolag'); setError(undefined); client.send({ t: 'company', id }); };
+  const go = (p: string) => { if (p === page) return; setBack([...back.slice(-30), page]); setFwd([]); setPage(p); setError(undefined); };
+  const select = (id: string) => { setSelected(id); setTab('bolag'); go('bolag'); setError(undefined); client.send({ t: 'company', id }); };
   const start = (cfg: GameConfig) => client.send({ t: 'new', cfg });
   const load = (w: World) => client.send({ t: 'load', world: w });
+  const newGame = () => { if (confirm('Avsluta och starta ett nytt spel? Osparade framsteg försvinner.')) location.reload(); };
+  const openSaves = () => { client.send({ t: 'speed', daysPerMinute: 0 }); setShowSaves(true); };
+  useEffect(() => { if (view && page === 'borsposten') setSeenNewsDay(view.day); }, [page, view?.day]);
 
   if (!view) {
     return (
@@ -67,6 +106,63 @@ export function App() {
   const me = view.players.find((p) => p.isHuman)!;
   const row = selected ? view.companies.find((c) => c.id === selected) : undefined;
   const over = view.status !== 'pågår';
+  const panel = (id: string) => {
+    switch (id) {
+      case 'oversikt': return <Overview view={view} onSelect={select} onGo={go} />;
+      case 'marknad': return <Market companies={view.companies} onSelect={select} selectedId={selected} onWatch={(id, on) => act({ type: 'watch', companyId: id, on })} />;
+      case 'bolag': return row ? <CompanyView key={row.id} row={row} detail={detail && detail.company.id === row.id ? detail : null} view={view} onAction={act} error={error} /> : <p class="empty">Välj ett bolag i Marknad, sök i menyn eller klicka på ett huvudkontor på kartan.</p>;
+      case 'portfolj': return <Portfolio view={view} onAction={act} onSelect={select} error={error} />;
+      case 'derivat': return <Derivat view={view} onAction={act} onChain={(u) => client.send({ t: 'chain', underlying: u })} error={error} />;
+      case 'rantor': return <Rantor view={view} onAction={act} error={error} />;
+      case 'fonder': return <Fonder view={view} onAction={act} error={error} />;
+      case 'kapital': return <Kapitalmarknad view={view} onAction={act} error={error} />;
+      case 'styrelse': return <Boardroom view={view} onAction={act} error={error} />;
+      case 'uppkop': return <Takeover view={view} onAction={act} onSelect={select} />;
+      case 'tillsyn': return <Tillsyn view={view} onSelect={select} />;
+      case 'larande': return <Larande view={view} onAction={act} />;
+      case 'nyheter': return <News news={view.news} onSelect={select} />;
+      case 'borsposten': return <div class="mx-paper"><div class="mx-card mx-paper-main"><Newspaper view={view} onSelect={select} /></div><div class="mx-card"><News news={view.news} onSelect={select} /></div></div>;
+      case 'karta': return <div class="mx-card mx-map"><CityMapView view={view} selectedId={selected} onSelect={select} /></div>;
+      case 'ordlista': return <Glossary />;
+      default: return null;
+    }
+  };
+  const overlays = (
+    <>
+      {over && (
+        <div class="banner" role="status">
+          <h2>{view.status === 'mål_uppnått' ? 'Målet är nått!' : 'Spelet är slut'}</h2>
+          <p>{view.news[0]?.body}</p>
+          <button type="button" class="primary" onClick={() => client.send({ t: 'continue' })}>Fortsätt spela</button>
+        </div>
+      )}
+      {view.capital.dilemmas[0] ? <DilemmaDialog dilemma={view.capital.dilemmas[0]} onAction={act} />
+        : view.learning.pendingReflection ? <ReflectionDialog key={view.learning.pendingReflection.id} reflection={view.learning.pendingReflection} onAction={act} /> : null}
+      {view.learning.concept && <ConceptCard concept={view.learning.concept} onAction={act} />}
+      {toast && <div class="toast" role="status">{toast}</div>}
+      {showSaves && <Saves getWorld={() => client.getWorld()} onLoad={load} onClose={() => setShowSaves(false)} />}
+    </>
+  );
+
+  if (theme === 'modern') {
+    const inPanel = ['bolag', 'portfolj', 'styrelse', 'derivat', 'rantor', 'fonder', 'kapital'];
+    return (
+      <>
+        <Shell view={view} page={page} nav={navFor(view)} onPage={go} onSelect={select}
+          canBack={back.length > 0} canForward={fwd.length > 0}
+          onBack={() => { const p = back[back.length - 1]; if (!p) return; setBack(back.slice(0, -1)); setFwd([page, ...fwd]); setPage(p); }}
+          onForward={() => { const p = fwd[0]; if (!p) return; setFwd(fwd.slice(1)); setBack([...back, page]); setPage(p); }}
+          onSpeed={(s: Speed) => client.send({ t: 'speed', daysPerMinute: s })} onSkip={() => client.send({ t: 'skipQuarter' })}
+          onSave={openSaves} onNew={newGame} onTheme={() => setTheme('klassisk')}
+          unreadNews={view.news.filter((n) => n.day > seenNewsDay).length} openTips={view.contacts.tips.filter((t) => !t.resolved).length}
+          footer={<LowerThird view={view} />}>
+          <div class={`mx-page mx-page-${page}`}>{page === 'oversikt' || page === 'borsposten' || page === 'karta' ? panel(page) : <div class="mx-card mx-panel">{panel(page)}</div>}</div>
+        </Shell>
+        {overlays}
+        {error && !inPanel.includes(page) && <div class="toast toast-error" role="alert">{error}</div>}
+      </>
+    );
+  }
 
   return (
     <div class="app">
@@ -79,47 +175,26 @@ export function App() {
           <p class="wealth-sub">{(() => { const n = view.companies.filter((c) => c.controllerId === me.id).length; return n ? `kontrollerar ${n} bolag (${smallShare(me.controlShare)} av börsvärdet)` : 'kontrollerar inga bolag än'; })()}{view.config.mode === 'spel' ? ` · mål: ${view.config.goal === 'kontroll50' ? '50 % av börsvärdet' : 'rikast efter 10 år'}` : ' · sandlåda'}</p>
         </div>
         <div class="menu">
-          <button type="button" onClick={() => { client.send({ t: 'speed', daysPerMinute: 0 }); setShowSaves(true); }}>Spara / ladda</button>
-          <button type="button" onClick={() => { if (confirm('Avsluta och starta ett nytt spel? Osparade framsteg försvinner.')) location.reload(); }}>Nytt spel</button>
+          <button type="button" onClick={openSaves}>Spara / ladda</button>
+          <button type="button" onClick={() => setTheme('modern')}>Modernt tema</button>
+          <button type="button" onClick={newGame}>Nytt spel</button>
         </div>
       </header>
-
-      {over && (
-        <div class="banner" role="status">
-          <h2>{view.status === 'mål_uppnått' ? 'Målet är nått!' : 'Spelet är slut'}</h2>
-          <p>{view.news[0]?.body}</p>
-          <button type="button" class="primary" onClick={() => client.send({ t: 'continue' })}>Fortsätt spela</button>
-        </div>
-      )}
 
       <main class="board">
         <LeftPane view={view} selectedId={selected} onSelect={select} />
         <section class="panel">
           <nav class="tabs" role="tablist">
-            {TABS_FOR(view).map((t) => <button type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setError(undefined); }}>{t.label}{t.id === 'uppkop' && view.pendingMandatory.length ? ' !' : ''}</button>)}
+            {TABS_FOR(view).map((t) => <button type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setError(undefined); }}>{t.label}{t.id === 'uppkop' && view.pendingMandatory.length ? ' !' : ''}{t.id === 'tillsyn' && view.supervision.stage > 0 ? ' !' : ''}</button>)}
           </nav>
-          <div class="panel-body">
-            {tab === 'marknad' && <Market companies={view.companies} onSelect={select} selectedId={selected} />}
-            {tab === 'bolag' && (row ? <CompanyView key={row.id} row={row} detail={detail && detail.company.id === row.id ? detail : null} view={view} onAction={act} error={error} /> : <p class="empty">Välj ett bolag i Marknad eller klicka på ett huvudkontor på kartan.</p>)}
-            {tab === 'portfolj' && <Portfolio view={view} onAction={act} onSelect={select} error={error} />}
-            {tab === 'derivat' && <Derivat view={view} onAction={act} onChain={(u) => client.send({ t: 'chain', underlying: u })} error={error} />}
-            {tab === 'rantor' && <Rantor view={view} onAction={act} error={error} />}
-            {tab === 'fonder' && <Fonder view={view} onAction={act} error={error} />}
-            {tab === 'kapital' && <Kapitalmarknad view={view} onAction={act} error={error} />}
-            {tab === 'styrelse' && <Boardroom view={view} onAction={act} error={error} />}
-            {tab === 'uppkop' && <Takeover view={view} onAction={act} onSelect={select} />}
-            {tab === 'nyheter' && <News news={view.news} onSelect={select} />}
-            {tab === 'ordlista' && <Glossary />}
-          </div>
+          <div class="panel-body">{panel(tab)}</div>
         </section>
       </main>
 
       <LowerThird view={view} />
       <footer class="foot">{DISCLAIMER}</footer>
-      {view.capital.dilemmas[0] && <DilemmaDialog dilemma={view.capital.dilemmas[0]} onAction={act} />}
-      {toast && <div class="toast" role="status">{toast}</div>}
+      {overlays}
       {error && !['bolag', 'portfolj', 'styrelse', 'derivat', 'rantor', 'fonder', 'kapital'].includes(tab) && <div class="toast toast-error" role="alert">{error}</div>}
-      {showSaves && <Saves getWorld={() => client.getWorld()} onLoad={load} onClose={() => setShowSaves(false)} />}
     </div>
   );
 }

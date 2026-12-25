@@ -11,7 +11,7 @@ describe('worker-protokoll', () => {
     const { out, state } = handleMessage(initialState(seeds), { t: 'new', cfg });
     expect(out[0].t).toBe('snapshot');
     expect(state.world?.day).toBe(0);
-    if (out[0].t === 'snapshot') { expect(out[0].view.companies.length).toBe(30); expect(out[0].view.myAccounts.length).toBe(2); }
+    if (out[0].t === 'snapshot') { expect(out[0].view.companies.length).toBe(30); expect(out[0].view.myAccounts.length).toBe(3); }
   });
   it('ogiltig order ger svenskt fel och oförändrad värld', () => {
     let s = handleMessage(initialState(seeds), { t: 'new', cfg }).state;

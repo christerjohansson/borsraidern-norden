@@ -1,4 +1,4 @@
-import type { Illustration } from '../../media/illustrations';
+import { resolveIllustration, type Illustration } from '../../media/illustrations';
 
 const INK = '#3a2a1c';
 /** Gemensamma mönster: papper, skraffering och korsskraffering i kopparstickstil. */
@@ -101,8 +101,10 @@ function Stad({ id }: { id: string }) {
 const SVGS: Record<string, (p: { id: string }) => preact.JSX.Element> = { borsgolv: Borsgolv, fabrik: Fabrik, hamn: Hamn, plattform: Plattform, labb: Labb, stad: Stad };
 
 /** Visar en illustration: foto eller kodritad SVG. */
-export function ArtImage({ ill, uid = 'a' }: { ill: Illustration; uid?: string }) {
-  if (ill.kind === 'photo') return <img class="art" src={ill.src} alt={ill.alt} loading="lazy" />;
+export function ArtImage({ ill: wanted, uid = 'a' }: { ill: Illustration; uid?: string }) {
+  // Bildfilen om den finns, annars den kodritade bilden eller illustrationens reserv.
+  const ill = resolveIllustration(wanted);
+  if (ill.src) return <img class="art" src={ill.src} alt={ill.alt} loading="lazy" />;
   const C = SVGS[ill.id] ?? Borsgolv;
   return <C id={`${ill.id}-${uid}`} />;
 }

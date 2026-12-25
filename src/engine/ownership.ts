@@ -7,7 +7,8 @@ export const totalVotes = (c: CompanyState) => c.shareClasses.reduce((a, s) => a
 /** Innehav från kontonas långa positioner. Bolagsägda innehav har ägar-id "company:<id>". */
 export function holdingsFromAccounts(accounts: Account[]): Holding[] {
   const out: Holding[] = [];
-  for (const a of accounts) for (const p of a.positions) if (p.qty > 0) out.push({ owner: a.ownerId, companyId: p.companyId, cls: p.cls, qty: p.qty });
+  // Aktier i en kapitalförsäkring ägs formellt av försäkringsbolaget – rösterna är inte spelarens.
+  for (const a of accounts) for (const p of a.positions) if (p.qty > 0) out.push({ owner: a.type === 'KF' ? 'kf-forsakring' : a.ownerId, companyId: p.companyId, cls: p.cls, qty: p.qty });
   return out;
 }
 

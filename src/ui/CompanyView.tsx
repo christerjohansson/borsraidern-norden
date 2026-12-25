@@ -11,7 +11,7 @@ import { Explain } from './Explain';
 export function CompanyView({ row, detail, view, onAction, error }: { row: CompanyRow; detail: CompanyDetail | null; view: WorldView; onAction: (a: Action) => void; error?: string }) {
   const c = detail?.company;
   const rules = RULES[row.country];
-  const bidAccounts = view.myAccounts.filter((a) => a.type !== 'ISK');
+  const bidAccounts = view.myAccounts.filter((a) => a.type !== 'ISK' && a.type !== 'KF');
   const [bidAcc, setBidAcc] = useState(bidAccounts[0]?.id);
   const af = bidAccounts.find((a) => a.id === bidAcc) ?? bidAccounts[0];
   const pending = view.pendingMandatory.find((p) => p.companyId === row.id);
@@ -19,6 +19,8 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
   const [minAcc, setMinAcc] = useState(0.9);
   const [days, setDays] = useState(20);
   const [lbo, setLbo] = useState(false);
+  const [alertKind, setAlertKind] = useState<'över' | 'under'>('över');
+  const [alertPrice, setAlertPrice] = useState(() => Math.round(row.price * 1.1 * 100) / 100);
   useEffect(() => { setBidPrice(Math.round(row.price * 1.35 * 100) / 100); }, [row.id]);
   const shares = c ? c.shareClasses.reduce((s, x) => s + x.shares, 0) : 0;
   const me = detail?.owners.find((o) => o.id === 'p');
@@ -27,7 +29,16 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
   return (
     <article class="company">
       <header>
-        <h2>{row.name}</h2>
+        <h2>{row.name}{row.fictional && <span class="tag tag-fiktiv">påhittat bolag</span>}</h2>
+        <div class="watch-row">
+          <button type="button" aria-pressed={row.watched} onClick={() => onAction({ type: 'watch', companyId: row.id, on: !row.watched })}>{row.watched ? '★ Bevakas' : '☆ Bevaka'}</button>
+          <label class="field-inline">Larma när kursen går
+            <select aria-label="Larmriktning" value={alertKind} onChange={(e) => setAlertKind((e.target as HTMLSelectElement).value as 'över' | 'under')}><option value="över">över</option><option value="under">under</option></select>
+            <input type="number" aria-label="Larmnivå" step="0.01" value={alertPrice} onInput={(e) => setAlertPrice(Number((e.target as HTMLInputElement).value))} /> {row.currency}
+          </label>
+          <button type="button" onClick={() => onAction({ type: 'alert', companyId: row.id, kind: alertKind, price: alertPrice })}>Sätt larm</button>
+          {view.watch.alerts.filter((a) => a.companyId === row.id).map((a) => <span class="tag">{a.kind} {price(a.price)} <button type="button" class="link" aria-label="Ta bort larmet" onClick={() => onAction({ type: 'removeAlert', id: a.id })}>×</button></span>)}
+        </div>
         <p class="meta">{row.ticker} · {COUNTRY_NAMES[row.country]} · {LIST_NAMES[row.list]} · {SECTOR_BY_ID[row.sector].namn} · <span class={`quality q-${row.dataQuality}`}>data: {row.dataQuality}</span></p>
         <p class="quote"><span class="big-price">{price(row.price)}</span> {row.currency} <span class={trend(row.change1d)}>{pct(row.change1d)}</span> idag · <span class={trend(row.change1y)}>{pct(row.change1y, 0)}</span> på ett år</p>
         {row.status !== 'listed' && <p class="notice">{row.status === 'delisted' ? 'Bolaget är avnoterat och handlas inte längre.' : 'Bolaget har gått i konkurs.'}</p>}

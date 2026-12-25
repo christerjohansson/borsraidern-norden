@@ -10,7 +10,7 @@ const cfg = { mode: 'sandlåda' as const, seed: 7, startCapitalSEK: 1e8, aiCount
 describe('instrumentmodell och version 3', () => {
   const w = createWorld(cfg, ALL_COMPANIES);
   it('ny värld är version 3 och alla konton har derivs', () => {
-    expect(w.version).toBe(4);
+    expect(w.version).toBe(5);
     expect(w.accounts.every((a) => Array.isArray(a.derivs))).toBe(true);
   });
   it('statsobligationer 2, 5 och 10 år för alla länder samt svenska bostadsobligationer', () => {
@@ -41,7 +41,7 @@ describe('instrumentmodell och version 3', () => {
     v2.accounts = v2.accounts.map((a) => { const { derivs: _d, ...rest } = a; return { ...rest, positions: [{ companyId: 'se-volv', cls: 'B', qty: 10, avgCost: 1 }] } as never; });
     v2.companies = v2.companies.map((c) => { const { bank: _b, ...rest } = c; return rest as never; });
     const m = migrateWorld(v2);
-    expect(m.version).toBe(4);
+    expect(m.version).toBe(5);
     expect(m.accounts[0].positions).toHaveLength(1);
     expect(m.accounts.every((a) => Array.isArray(a.derivs))).toBe(true);
     expect(m.bonds.length).toBeGreaterThan(10);
