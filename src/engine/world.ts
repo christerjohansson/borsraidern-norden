@@ -58,7 +58,8 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
     status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
     bonds: initBonds(macro), funds: initFunds(companies, macro),
   };
-  return { ...w, indexHistory: [indexValue(w)] };
+  const iv = indexValue(w);
+  return { ...w, indexHistory: [iv], indexBase: iv };
 }
 
 function indexValue(w: World): number {

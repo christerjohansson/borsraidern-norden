@@ -11,6 +11,7 @@ import { COVENANT_DEBT_EBIT } from '../engine/corporate';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { buildInstrumentsView, bankView, type InstrumentsView, type BankView } from './instrumentsView';
 import { accountMargin, derivMarketValueSEK } from '../engine/instruments/trading';
+import { indexLevel as indexLevelOf } from '../engine/instruments/options';
 
 export type Speed = 0 | 1 | 5 | 20;
 export type ToWorker =
@@ -129,7 +130,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
     news: w.news.slice(-50).reverse(),
     index: downsample(w.indexHistory, 400),
-    indexLevel: (w.indexHistory[w.indexHistory.length - 1] ?? 1) / (w.indexHistory[0] || 1) * 1000,
+    indexLevel: indexLevelOf(w),
     indexChange1d: w.indexHistory.length >= 2 && w.indexHistory[w.indexHistory.length - 2] > 0 ? w.indexHistory[w.indexHistory.length - 1] / w.indexHistory[w.indexHistory.length - 2] - 1 : 0,
     pendingMandatory: w.pendingMandatory.filter((p) => p.owner === HUMAN_ID).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
     instruments: buildInstrumentsView(w, chainFor),

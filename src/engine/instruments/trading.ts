@@ -92,12 +92,11 @@ export function accountValueSEK(w: World, acc: Account, base: (a: Account) => nu
   return base(acc) + derivMarketValueSEK(w, acc);
 }
 /** Belåningsstatus inklusive instrument: långa instrument har inget belåningsvärde, korta kräver säkerhet. */
+/** Uppsagt lån: efter fristen finns inget belåningsutrymme kvar. */
+const loanCap = (w: World, acc: Account) => (acc.loanCallDeadline !== undefined && w.day >= acc.loanCallDeadline && acc.loanSEK > 0 ? 0 : Infinity);
 export function accountMargin(w: World, acc: Account) {
   // Korta optioners likvid ligger i kassan; kravet (marknadsvärde + 20 %) läggs som skuld. Långa optioner minskar inte skulden.
-  const st = marginStatus(acc, w.companies, w.macro, derivMarginSEK(w, acc));
-  // Uppsagt lån: efter fristen finns inget belåningsutrymme kvar.
-  if (acc.loanCallDeadline !== undefined && w.day >= acc.loanCallDeadline && acc.loanSEK > 0) return { ...st, allowed: 0, call: st.netDebt > 1e-6 };
-  return st;
+  return marginStatus(acc, w.companies, w.macro, derivMarginSEK(w, acc), loanCap(w, acc));
 }
 
 function applyFill(acc: Account, key: string, kind: InstrumentKind, qty: number, pricePerContract: number): Account {
@@ -184,7 +183,7 @@ function moveShares(acc: Account, c: CompanyState, qty: number, pxSEK: number): 
 /**
  * Avräkna optioner som förfaller idag eller tidigare. Aktieoptioner på noterade bolag löses fysiskt
  * (inre värdet avräknas kontant och aktierna byter ägare till marknadskurs, vilket netto blir lösenpriset);
- * indexoptioner och optioner på avnoterade bolag avräknas kontant. Returnerar påverkade (ägare, bolag).
+* indexoptioner, optioner på avnoterade bolag och optioner på ISK avräknas kontant (ISK får varken blanka eller belånas). Returnerar påverkade (ägare, bolag).
  */
 export function settleExpiries(w: World): { world: World; touched: { owner: string; companyId: string }[] } {
   const touched: { owner: string; companyId: string }[] = [];
@@ -199,7 +198,7 @@ export function settleExpiries(w: World): { world: World; touched: { owner: stri
       const cash = p.qty * OPTION_CONTRACT * intrinsic * fx;
       acc = { ...acc, derivs: acc.derivs.filter((x) => x.key !== p.key), cashSEK: acc.cashSEK + cash, realizedGainsYTD: acc.realizedGainsYTD + cash - p.qty * p.avgCost };
       const c = o.underlying === 'IDX' ? undefined : w.companies.find((x) => x.id === o.underlying);
-      if (intrinsic > 0 && c && c.status === 'listed') {
+      if (intrinsic > 0 && c && c.status === 'listed' && acc.type !== 'ISK') {
         // Köpare av call och utfärdare av put tar emot aktier; köpare av put och utfärdare av call levererar.
         const shares = p.qty * OPTION_CONTRACT * (o.call ? 1 : -1);
         acc = moveShares(acc, c, shares, S * fx);
@@ -227,7 +226,7 @@ export function forceLiquidateAll(w: World, acc0: Account): Account {
     if (acc.cashSEK < 0) acc = { ...acc, loanSEK: acc.loanSEK - acc.cashSEK, cashSEK: 0 };
   }
   const ww = { ...w, accounts: w.accounts.map((a) => (a.id === acc.id ? acc : a)) };
-  return forceLiquidate(acc, w.companies, w.macro, w.filledToday, derivMarginSEK(ww, acc));
+  return forceLiquidate(acc, w.companies, w.macro, w.filledToday, derivMarginSEK(ww, acc), loanCap(w, acc));
 }
 
 export type { DerivPosition };

@@ -283,6 +283,8 @@ export interface World {
   /** Obligationslån (stat, bostad och bolag). */
   bonds: import('./instruments/types').BondIssue[];
   funds: import('./instruments/types').Fund[];
+  /** NORDENINDEX bas (indexvärdet dag 0); historiken kapas men basen ligger fast. */
+  indexBase?: number;
   /** Tioårsräntan vid senaste räntenyheten (hysteres så att nyheten inte upprepas). */
   lastRateNews?: number;
 }

@@ -5,7 +5,8 @@ import { initBonds, initFunds, initBank } from '../engine/instruments/init';
 import { defaultLender } from '../engine/instruments/banks';
 
 /** Uppgraderar äldre sparfiler till aktuell version. */
-export function migrateWorld(w: World): World {
+export function migrateWorld(w0: World): World {
+  const w = w0.indexBase === undefined && w0.indexHistory?.length ? { ...w0, indexBase: w0.indexHistory[0] } : w0;
   if (w.version === 3) return w;
   return toV3(w.version === 2 ? w : toV2(w));
 }

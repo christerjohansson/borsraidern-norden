@@ -100,12 +100,13 @@ function volOf(series: number[]): number {
 export const historicalVol = (c: CompanyState) => volOf(c.history);
 
 /** NORDENINDEX-nivå (bas 1000 vid start). */
-export const indexLevel = (w: World) => ((w.indexHistory[w.indexHistory.length - 1] ?? 1) / (w.indexHistory[0] || 1)) * 1000;
+export const indexBase = (w: World) => w.indexBase ?? (w.indexHistory[0] || 1);
+export const indexLevel = (w: World) => ((w.indexHistory[w.indexHistory.length - 1] ?? 1) / indexBase(w)) * 1000;
 
 /** Underliggande data i lokal valuta: kurs, volatilitet, utdelningsavkastning, ränta och valutakurs. */
 export function underlyingData(w: World, underlying: string): { S: number; sigma: number; q: number; r: number; fx: number } | null {
   if (underlying === 'IDX') {
-    const levels = w.indexHistory.map((v) => (v / (w.indexHistory[0] || 1)) * 1000);
+    const b = indexBase(w), levels = w.indexHistory.slice(-64).map((v) => (v / b) * 1000);
     return { S: indexLevel(w), sigma: volOf(levels), q: 0.03, r: w.macro.perCountry.SE.policyRate, fx: 1 };
   }
   const c = w.companies.find((x) => x.id === underlying);
