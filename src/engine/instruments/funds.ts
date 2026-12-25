@@ -12,10 +12,17 @@ export const MAX_FUND_STAKE = 0.1;
 export const PERF_FEE = 0.2;
 const LEVERAGED_FLOOR = 0.01;
 
+const byIdCache = new WeakMap<World['companies'], Map<string, World['companies'][number]>>();
+function companyMap(w: World) {
+  let m = byIdCache.get(w.companies);
+  if (!m) { m = new Map(w.companies.map((c) => [c.id, c])); byIdCache.set(w.companies, m); }
+  return m;
+}
 function holdingsValueSEK(w: World, f: Fund): number {
   let v = 0;
+  const map = companyMap(w);
   for (const h of f.holdings) {
-    const c = w.companies.find((x) => x.id === h.companyId);
+    const c = map.get(h.companyId);
     if (c && c.status !== 'bankrupt') v += toSEK(h.qty * c.price, c.currency, w.macro);
   }
   return v;

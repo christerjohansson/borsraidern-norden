@@ -2,6 +2,19 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.5.1] – 2026-12-25
+
+### Rättat
+- Två obligationsemissioner samma dag och löptid får egna id; bolagets obligationslån amorteras vid förfall.
+- Försäkringsbolagets utlåningsmarginal ändras inte när allokeringen sparas.
+- Riktad emission kan bara gå till den beslutandes egna konton; fond- och startupåtgärder från gränssnittet gäller alltid spelaren.
+- Pengar från ett oanvänt förvärvslån (LBO) ger inget belåningsutrymme.
+- Konkurrensverkets förbud mot ett avnoterat bolag verkställs genom en ny börsintroduktion.
+- Egna slumpströmmar per bolag skiljer på id med samma längd.
+- *Nästa kvartal* och snabbare tid nekas medan ett etiskt dilemma är öppet.
+- Styrelserummets kapitalmarknadspanel nollställs när du byter bolag.
+- Gamla startups, börsintroduktioner och konkurrensärenden rensas så att långa spel inte växer obegränsat; snabbare fondvärdering.
+
 ## [0.5.0] – 2026-12-25
 
 Kapitalmarknad, etik och ny tid.

@@ -1,7 +1,7 @@
 /** Börsintroduktioner: teckning, tilldelning, första handelsdagen och återintroduktion. */
 import type { Account, World } from '../types';
 import type { IpoOffer } from './types';
-import { createRng } from '../rng';
+import { createRng, hashStr } from '../rng';
 import { fairValuePerShare } from '../pricing';
 import { toSEK } from '../money';
 
@@ -53,8 +53,9 @@ function addShares(a: Account, companyId: string, cls: string, qty: number, pxSE
 
 /** Avsluta börsintroduktioner vars teckningstid gått ut. Egen slumpström för efterfrågan och första dagen. */
 export function settleIpos(w0: World): World {
-  let w = w0;
-  for (let ipo of w0.ipos) {
+  // Avslutade börsintroduktioner äldre än ett år rensas.
+  let w = w0.ipos.some((i) => i.status !== 'öppen' && w0.day - i.closeDay > 252) ? { ...w0, ipos: w0.ipos.filter((i) => i.status === 'öppen' || w0.day - i.closeDay <= 252) } : w0;
+  for (let ipo of w.ipos) {
     if (ipo.status !== 'öppen' || ipo.closeDay > w.day) continue;
     const c = w.companies.find((x) => x.id === ipo.companyId);
     const sellerHeld = ipo.seller === 'nyemission' ? Infinity : (w.accounts.find((a) => a.id === ipo.seller)?.positions.filter((p) => p.companyId === ipo.companyId && p.qty > 0).reduce((s, p) => s + p.qty, 0) ?? 0);
@@ -65,7 +66,7 @@ export function settleIpos(w0: World): World {
       continue;
     }
     if (sellerHeld < ipo.sharesOffered) ipo = { ...ipo, sharesOffered: sellerHeld };
-    const rng = createRng((w.day * 131 + ipo.closeDay * 17 + c.id.length * 7919) >>> 0);
+    const rng = createRng((w.day * 131 + ipo.closeDay * 17 + hashStr(c.id)) >>> 0);
     const px = toSEK(ipo.priceLocal, c.currency, w.macro);
     const subs = Object.values(ipo.subscriptions).reduce((s, q) => s + q, 0);
     const market = ipo.sharesOffered * (0.7 + 0.4 * (w.macro.sentiment + 1) + 0.6 * rng.next());

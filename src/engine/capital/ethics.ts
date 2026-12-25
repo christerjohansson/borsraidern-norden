@@ -1,7 +1,7 @@
 /** Etik: karma, etiska dilemman med konsekvenser och dolda reserver. Gäller bara den mänskliga spelaren. */
 import type { CompanyState, World } from '../types';
 import type { Dilemma } from './types';
-import { createRng } from '../rng';
+import { createRng, hashStr } from '../rng';
 import { portfolioValueSEK } from '../accounts';
 import { totalShares } from '../company';
 import { toSEK } from '../money';
@@ -69,7 +69,7 @@ export function applyChoice(w0: World, id: string, choice: string, forceCaught?:
   const c = d.companyId ? w.companies.find((x) => x.id === d.companyId) : undefined;
   const nw = Math.max(0, netWorth(w, HUMAN));
   const karma = karmaOf(w, HUMAN);
-  const caught = (base: number) => forceCaught ?? createRng((w.day * 9173 + id.length * 31 + choice.length) >>> 0).next() < caughtP(base, karma);
+  const caught = (base: number) => forceCaught ?? createRng((w.day * 9173 + hashStr(`${id}:${choice}`)) >>> 0).next() < caughtP(base, karma);
   const probe = (title: string, body: string) => news(w, `Ekobrottsmyndigheten: ${title}`, body, 'negativ', c?.id);
   switch (`${d.kind}:${choice}`) {
     case 'insider:kop': {

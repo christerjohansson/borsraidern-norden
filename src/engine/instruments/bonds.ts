@@ -4,7 +4,7 @@ import { TRADING_DAYS_PER_YEAR } from '../types';
 import type { BondIssue } from './types';
 import { termPremium } from './init';
 import { blackScholes, historicalVol } from './options';
-import { toSEK } from '../money';
+import { toSEK, fromSEK } from '../money';
 
 /** Återvinning per nominellt belopp vid konkurs. */
 export const RECOVERY = 0.4;
@@ -68,7 +68,7 @@ export function isHighYield(w: World, b: BondIssue): boolean {
 export function newCompanyBond(w: World, c: CompanyState, amountLocal: number, years: number, convertible: boolean): BondIssue {
   const y = w.macro.perCountry[c.country].policyRate + termPremium(years) + creditSpread(c);
   return {
-    id: `${c.id}-${w.day}-${years}`, issuer: c.id, currency: c.currency, coupon: Math.max(0.0025, convertible ? y * 0.5 : y),
+    id: `${c.id}-b${w.nextId}`, issuer: c.id, currency: c.currency, coupon: Math.max(0.0025, convertible ? y * 0.5 : y),
     issueDay: w.day, maturityDay: w.day + years * TRADING_DAYS_PER_YEAR, faceSEK: 1000,
     outstanding: Math.round(toSEK(amountLocal, c.currency, w.macro) / 1000), ...(convertible ? { convertPrice: c.price * 1.25 } : {}),
   };
@@ -107,15 +107,21 @@ export function settleBonds(w: World): { world: World } {
     return acc;
   });
   const bonds: BondIssue[] = [];
+  let companies = w.companies;
   for (const b of w.bonds) {
     const c = issuerCompany(w, b);
     if (c?.status === 'bankrupt' || done.has(b.id)) continue;
     if (w.day < b.maturityDay) { bonds.push(b); continue; }
+    if (c) {
+      // Bolaget betalar tillbaka lånet vid förfall.
+      const amt = fromSEK(b.outstanding * b.faceSEK, c.currency, w.macro);
+      companies = companies.map((x) => (x.id === c.id ? { ...x, debt: Math.max(0, x.debt - amt), cash: x.cash - amt } : x));
+    }
     if (b.issuer.startsWith('GOV-') || b.issuer === 'BOST-SE') {
       const years = Math.round((b.maturityDay - b.issueDay) / TRADING_DAYS_PER_YEAR);
       const country = countryOf(w, b);
       bonds.push({ ...b, id: `${b.issuer.toLowerCase()}-${years}-d${w.day}`, coupon: Math.max(0.0025, w.macro.perCountry[country].policyRate + termPremium(years) + (b.issuer === 'BOST-SE' ? 0.004 : 0)), issueDay: w.day, maturityDay: w.day + years * TRADING_DAYS_PER_YEAR });
     }
   }
-  return { world: { ...w, accounts, bonds } };
+  return { world: { ...w, accounts, bonds, companies } };
 }

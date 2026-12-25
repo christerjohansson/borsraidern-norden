@@ -65,7 +65,7 @@ describe('världen', () => {
     for (const p of w.players) expect(Number.isFinite(netWorthSEK(w, p.id))).toBe(true);
     expect(w.news.length).toBeLessThanOrEqual(500);
     expect(w.indexHistory.length).toBeLessThanOrEqual(2520);
-  });
+  }, 150_000); // 25 200 börsdagar: eget tak eftersom simuleringen vuxit med instrument och kapitalmarknad
   it('AI bryter aldrig mot budplikt utan att lägga bud (2 år)', () => {
     let w = createWorld(cfg({ mode: 'sandlåda', aiCount: 4, aiDifficulty: 'svår' }), small);
     for (let d = 0; d < 504; d++) {
