@@ -16,6 +16,7 @@ import { toSEK, fromSEK } from './money';
 import { ALL_COMPANIES } from '../data/companies';
 import { initBonds, initFunds, initBank } from './instruments/init';
 import { initStartups } from './capital/init';
+import { stepStartups, invest, startupValueSEK } from './capital/startups';
 import { settleBonds, creditSpread } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
@@ -64,12 +65,27 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
   return { ...w, indexHistory: [iv], indexBase: iv };
 }
 
+/**
+ * Kedjat index: dagens förändring mäts på bolag som var noterade både igår och idag, med dagens antal aktier.
+ * Nya noteringar, emissioner och återköp flyttar därför inte indexet.
+ */
+export function nextIndexValue(w: World, prev: number): number {
+  let num = 0, den = 0;
+  for (const c of w.companies) {
+    if (c.status !== 'listed' || c.history.length < 2) continue;
+    const sh = totalShares(c), fx = toSEK(1, c.currency, w.macro);
+    num += sh * c.history[c.history.length - 1] * fx;
+    den += sh * c.history[c.history.length - 2] * fx;
+  }
+  return den > 0 ? prev * (num / den) : prev;
+}
+
 function indexValue(w: World): number {
   return w.companies.filter((c) => c.status === 'listed').reduce((s, c) => s + toSEK(marketCapLocal(c), c.currency, w.macro), 0);
 }
 
 export function netWorthSEK(w: World, owner: string): number {
-  return w.accounts.filter((a) => a.ownerId === owner).reduce((s, a) => s + portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a), 0);
+  return w.accounts.filter((a) => a.ownerId === owner).reduce((s, a) => s + portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a), 0) + startupValueSEK(w, owner);
 }
 
 /** Andel av total börsvärde (noterade + uppköpta, ej konkursade) som ägaren kontrollerar. */
@@ -234,6 +250,8 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       return tradeDeriv(w, a.accountId, a.key, a.qty);
     case 'startFund':
       return startFund(w, a.owner ?? HUMAN_ID, a.name, a.seedSEK);
+    case 'invest':
+      return invest(w, a.owner ?? HUMAN_ID, a.startupId, a.amountSEK);
     case 'fundTrade':
       return fundTrade(w, a.owner ?? HUMAN_ID, a.fundId, a.companyId, a.cls, a.qty);
     case 'foundHolding':
@@ -348,6 +366,7 @@ export function stepDay(w0: World): World {
   for (const id of bankrupt) w = settleBankruptcy(w, id);
 
   w = settleBonds(w).world;
+  w = stepStartups(w);
   {
     const y0 = w.lastRateNews ?? w0.macro.perCountry.SE.policyRate + 0.01, y1 = w.macro.perCountry.SE.policyRate + 0.01;
     if (w.lastRateNews === undefined) w = { ...w, lastRateNews: y0 };
@@ -478,7 +497,7 @@ export function stepDay(w0: World): World {
     const acc = w.accounts.find((a) => a.id === c.investAccountId);
     return acc ? { ...c, investValueLocal: fromSEK(portfolioValueSEK(acc, w.companies, w.macro), c.currency, w.macro) } : c;
   }) };
-  w = { ...w, rngState: rng.state(), indexHistory: pushCap(w.indexHistory, [indexValue(w)], MAX_HISTORY) };
+  w = { ...w, rngState: rng.state(), indexHistory: pushCap(w.indexHistory, [nextIndexValue(w, w.indexHistory[w.indexHistory.length - 1] ?? indexValue(w))], MAX_HISTORY) };
   w = stepFunds(w, w0.macro);
   return checkGoal(w);
 }
