@@ -10,7 +10,8 @@ import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptc
 import { rollEvents } from './events';
 import { stepChains } from './chains';
 import { stepTips, onHumanTrade } from './contacts';
-import { logTrade, seeConcept, ackConcept, reflect } from './learning';
+import { logTrade, seeConcept, ackConcept, reflect, startChallenge, stepChallenges, checkAchievements } from './learning';
+import { toggleWatch, addAlert, removeAlert, checkAlerts } from './watch';
 import { addHeat, inClosedPeriod, isInsiderOf, stepSupervision, tradingBanned } from './supervision';
 import { decide } from './ai';
 import { applyCorp, autopilotDecisions } from './corporate';
@@ -332,6 +333,10 @@ function v5Action(w: World, a: Action): { world: World; error?: string } {
   switch (a.type) {
     case 'reflect': return reflect(w, a.id, a.answers);
     case 'ackConcept': return { world: ackConcept(w, a.id) };
+    case 'startChallenge': return startChallenge(w, a.id);
+    case 'watch': return toggleWatch(w, a.companyId, a.on);
+    case 'alert': return addAlert(w, a.companyId, a.kind, a.price);
+    case 'removeAlert': return removeAlert(w, a.id);
     default: return { world: w, error: `Åtgärden ${a.type} stöds inte.` };
   }
 }
@@ -609,6 +614,7 @@ export function stepDay(w0: World): World {
   w = { ...w, rngState: rng.state(), indexHistory: pushCap(w.indexHistory, [nextIndexValue(w, w.indexHistory[w.indexHistory.length - 1] ?? indexValue(w))], MAX_HISTORY) };
   w = stepFunds(w, w0.macro);
   if (w.players.some((p) => p.id === HUMAN_ID)) w = { ...w, humanHistory: pushCap(w.humanHistory ?? [], [netWorthSEK(w, HUMAN_ID)], MAX_HISTORY) };
+  w = checkAchievements(stepChallenges(checkAlerts(w)));
   return checkGoal(w);
 }
 
