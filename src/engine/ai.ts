@@ -100,6 +100,26 @@ export function decide(ai: AiPlayer, w: World, rng: Rng): Action[] {
     }
   }
 
+  // Kapitalmarknad (samma egna slumpström): teckna i börsintroduktioner och investera i startups.
+  if (acc.type === 'AF') {
+    for (const ipo of w.ipos ?? []) {
+      if (ipo.status !== 'öppen' || ipo.subscriptions[acc.id] || side.next() > 0.35) continue;
+      const c = w.companies.find((x) => x.id === ipo.companyId);
+      if (!c) continue;
+      const px = toSEK(ipo.priceLocal, c.currency, w.macro);
+      const qty = Math.floor(Math.min(acc.cashSEK * (0.01 + 0.02 * ai.aggression), ipo.sharesOffered * px * 0.3) / px);
+      if (qty > 0) actions.push({ type: 'subscribe', ipoId: ipo.id, accountId: acc.id, qty });
+    }
+    if (ai.style !== 'värdeinvesterare' && side.next() < 0.03) {
+      const open = (w.startups ?? []).filter((s) => s.status === 'aktiv' && s.round && s.round.closeDay >= w.day && s.round.amountSEK - s.round.raisedSEK >= 100_000);
+      const s = open[Math.floor(side.next() * open.length)];
+      if (s?.round) {
+        const amount = Math.floor(Math.min(s.round.amountSEK - s.round.raisedSEK, acc.cashSEK * 0.01));
+        if (amount >= 100_000) actions.push({ type: 'invest', startupId: s.id, amountSEK: amount, owner: ai.id });
+      }
+    }
+  }
+
   // Handla bara ibland – annars blir AI:n överaktiv.
   if (rng.next() > 0.25 + 0.5 * ai.aggression) return actions;
   const sample = Array.from({ length: Math.min(12, listed.length) }, () => listed[Math.floor(rng.next() * listed.length)]);
