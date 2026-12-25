@@ -9,6 +9,7 @@ import { holdingsFromAccounts, voteShare, capitalShare, checkThresholds } from '
 import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptcy } from './takeover';
 import { rollEvents } from './events';
 import { stepChains } from './chains';
+import { stepTips, onHumanTrade } from './contacts';
 import { addHeat, inClosedPeriod, isInsiderOf, stepSupervision, tradingBanned } from './supervision';
 import { decide } from './ai';
 import { applyCorp, autopilotDecisions } from './corporate';
@@ -315,6 +316,7 @@ function onHumanOrder(w0: World, companyId: string, qty: number, price: number, 
   let w = w0;
   const c = w.companies.find((x) => x.id === companyId)!;
   if (inClosedPeriod(w.day) && isInsiderOf(w, HUMAN_ID, c)) w = addHeat(w, HUMAN_ID, 8, `handel i ${c.name} under stängd period före rapporten`);
+  w = onHumanTrade(w, companyId, qty);
   void price; void avgCost; void newQty;
   return w;
 }
@@ -447,6 +449,7 @@ export function stepDay(w0: World): World {
   w = rollDilemmas(w);
   w = stepChains(w);
   w = stepSupervision(w);
+  w = stepTips(w);
 
   w = settleBonds(w).world;
   w = stepStartups(w);
