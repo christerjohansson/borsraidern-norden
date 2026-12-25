@@ -10,6 +10,7 @@ import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptc
 import { rollEvents } from './events';
 import { stepChains } from './chains';
 import { stepTips, onHumanTrade } from './contacts';
+import { logTrade, seeConcept, ackConcept, reflect } from './learning';
 import { addHeat, inClosedPeriod, isInsiderOf, stepSupervision, tradingBanned } from './supervision';
 import { decide } from './ai';
 import { applyCorp, autopilotDecisions } from './corporate';
@@ -133,7 +134,9 @@ function afterTrade(w: World, trader: string, companyId: string, votesBefore: nu
   const cap = capitalShare(h, owner, c, ctrlMap);
   const name = w.players.find((p) => p.id === owner)?.name ?? owner;
   let ww = w;
+  if (owner === HUMAN_ID && after >= 0.25 && after > votesBefore) ww = seeConcept(ww, 'budplikt');
   for (const ev of checkThresholds(votesBefore, after, cap, c.country, owner, companyId)) {
+    if (owner === HUMAN_ID && ev.kind === 'flagga') ww = seeConcept(ww, 'flaggning');
     if (ev.kind === 'flagga') ww = news(ww, { title: `Flaggning: ${name} i ${c.name}`, body: `${name} har ${after > votesBefore ? 'passerat' : 'gått under'} ${(ev.threshold * 100).toFixed(ev.threshold % 0.05 === 0 ? 0 : 1)} % och äger nu ${(after * 100).toFixed(1)} % av rösterna.`, companyId, tone: 'regel' });
     // Passeras gränsen genom ett offentligt bud på alla aktier uppstår ingen ny budplikt.
     if (ev.kind === 'budplikt' && !viaOffer && !ww.offers.some((o) => ultimateOwner(ww, o.bidder) === owner && o.companyId === companyId && o.status === 'öppen')) {
@@ -260,7 +263,8 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       if (!from || !to || from.ownerId !== to.ownerId) return { world: w, error: 'Överföring kan bara ske mellan egna konton.' };
       if ([from.type, to.type].some((t) => t === 'HOLDING' || t === 'BOLAG')) return { world: w, error: 'Pengar till och från bolag flyttas med tillskott, utdelning eller investeringskontot – inte med överföring.' };
       if (!(a.amountSEK > 0) || a.amountSEK > from.cashSEK) return { world: w, error: 'Otillräcklig kassa för överföringen.' };
-      return { world: { ...w, accounts: w.accounts.map((x) => (x.id === from.id ? { ...x, cashSEK: x.cashSEK - a.amountSEK } : x.id === to.id ? { ...x, cashSEK: x.cashSEK + a.amountSEK } : x)) } };
+      const moved = { ...w, accounts: w.accounts.map((x) => (x.id === from.id ? { ...x, cashSEK: x.cashSEK - a.amountSEK } : x.id === to.id ? { ...x, cashSEK: x.cashSEK + a.amountSEK } : x)) };
+      return { world: to.ownerId === HUMAN_ID && (to.type === 'ISK' || to.type === 'KF') ? seeConcept(moved, 'isk-kf') : moved };
     }
     case 'corp': {
       if (a.op.kind !== 'buyback') return applyCorp(w, a.actor, a.companyId, a.op);
@@ -315,15 +319,21 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
 function onHumanOrder(w0: World, companyId: string, qty: number, price: number, avgCost: number, newQty: number): World {
   let w = w0;
   const c = w.companies.find((x) => x.id === companyId)!;
-  if (inClosedPeriod(w.day) && isInsiderOf(w, HUMAN_ID, c)) w = addHeat(w, HUMAN_ID, 8, `handel i ${c.name} under stängd period före rapporten`);
+  if (inClosedPeriod(w.day) && isInsiderOf(w, HUMAN_ID, c)) w = seeConcept(addHeat(w, HUMAN_ID, 8, `handel i ${c.name} under stängd period före rapporten`), 'stangd-period');
+  const heatBefore = w.players.find((p) => p.id === HUMAN_ID)?.heat ?? 0;
   w = onHumanTrade(w, companyId, qty);
-  void price; void avgCost; void newQty;
-  return w;
+  if ((w.players.find((p) => p.id === HUMAN_ID)?.heat ?? 0) > heatBefore) w = seeConcept(w, 'insider');
+  if (newQty < 0) w = seeConcept(w, 'blankning');
+  return logTrade(w, companyId, qty, price, avgCost);
 }
 
 /** Åtgärder från etapp 6 (lärande, bevakning, utmaningar). */
 function v5Action(w: World, a: Action): { world: World; error?: string } {
-  return { world: w, error: `Åtgärden ${a.type} stöds inte.` };
+  switch (a.type) {
+    case 'reflect': return reflect(w, a.id, a.answers);
+    case 'ackConcept': return { world: ackConcept(w, a.id) };
+    default: return { world: w, error: `Åtgärden ${a.type} stöds inte.` };
+  }
 }
 
 function settleMandatory(w: World): World {
@@ -563,7 +573,7 @@ export function stepDay(w0: World): World {
       const fixed = forceLiquidateAll(w, a);
       w = { ...w, accounts: w.accounts.map((x) => (x.id === a.id ? fixed : x)) };
       for (const [cid, before] of sharesBefore) if (w.companies.find((c) => c.id === cid)?.status === 'listed') w = afterTrade(w, a.ownerId, cid, before);
-      if (a.ownerId === HUMAN_ID) w = news(w, { title: 'Marginalkrav: tvångsförsäljning', body: 'Belåningen översteg tillåten nivå. Banken har sålt innehav och amorterat lånet.', tone: 'negativ' });
+      if (a.ownerId === HUMAN_ID) w = seeConcept(news(w, { title: 'Marginalkrav: tvångsförsäljning', body: 'Belåningen översteg tillåten nivå. Banken har sålt innehav och amorterat lånet.', tone: 'negativ' }), 'marginalkrav');
     }
   }
 
@@ -598,6 +608,7 @@ export function stepDay(w0: World): World {
   }) };
   w = { ...w, rngState: rng.state(), indexHistory: pushCap(w.indexHistory, [nextIndexValue(w, w.indexHistory[w.indexHistory.length - 1] ?? indexValue(w))], MAX_HISTORY) };
   w = stepFunds(w, w0.macro);
+  if (w.players.some((p) => p.id === HUMAN_ID)) w = { ...w, humanHistory: pushCap(w.humanHistory ?? [], [netWorthSEK(w, HUMAN_ID)], MAX_HISTORY) };
   return checkGoal(w);
 }
 

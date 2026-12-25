@@ -277,7 +277,7 @@ export interface ChainState { id: string; startDay: number; step: number; done: 
 /** Tips från en kontakt. */
 export interface Tip { id: string; contactId: string; companyId: string; dir: 1 | -1; createdDay: number; horizon: number; insider: boolean; truth: boolean; resolved: boolean; acted?: boolean }
 /** Spelarens affär (för beteendemått). */
-export interface TradeLog { day: number; companyId: string; qty: number; price: number; avgCost: number }
+export interface TradeLog { day: number; companyId: string; qty: number; price: number; avgCost: number; /** Kursutveckling 20 dagar före affären. */ chg20?: number }
 /** Reflektion efter en avslutad kedja. */
 export interface Reflection { id: string; chainId: string; title: string; startDay: number; endDay: number; me: number; index: number; trades: number; questions: string[]; lesson: string; answers?: string[] }
 export interface ChallengeState { id: string; startDay: number; deadline: number; status: 'pågår' | 'klar' | 'misslyckad'; ref?: number }
