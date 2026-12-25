@@ -1,4 +1,5 @@
 import type { Account, CompanyState, MacroState, World } from './types';
+import { newCompanyBond } from './instruments/bonds';
 import { restoreRng } from './rng';
 import { totalShares } from './company';
 import { toSEK, fromSEK } from './money';
@@ -22,7 +23,11 @@ export type CorpOp =
   | { kind: 'repay'; amountLocal: number }
   | { kind: 'autopilot'; on: boolean }
   | { kind: 'fundInvest'; amountLocal: number }
-  | { kind: 'withdrawInvest'; amountLocal: number };
+  | { kind: 'withdrawInvest'; amountLocal: number }
+  | { kind: 'issueBond'; amountLocal: number; years: 3 | 5 | 7; convertible: boolean }
+  | { kind: 'hedge'; share: number }
+  | { kind: 'bankPolicy'; allocation: import('./instruments/types').BankAllocation; lendingMargin: number }
+  | { kind: 'bankLoanPolicy'; ownerId: string; action: 'vägra' | 'säg_upp' };
 
 export const MAX_BUDGET = 0.3;
 /** Kovenant: räntebärande skuld högst 4 × rörelseresultatet. */
@@ -151,6 +156,33 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       if (c.debt + op.amountLocal > COVENANT_DEBT_EBIT * Math.max(0, c.ttmEbit))
         return fail(`Banken säger nej: kovenanten tillåter högst ${COVENANT_DEBT_EBIT} × rörelseresultatet i skuld (${fmt(Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt) / 1e6)} M${c.currency} kvar).`);
       return set({ debt: c.debt + op.amountLocal, cash: c.cash + op.amountLocal });
+    }
+    case 'bankPolicy': {
+      if (!c.bank) return fail(`${c.name} är varken bank eller försäkringsbolag.`);
+      const vals = Object.values(op.allocation);
+      if (vals.some((v) => !(v >= 0)) || Math.abs(vals.reduce((s, v) => s + v, 0) - 1) > 1e-6) return fail('Allokeringen måste summera till 100 %.');
+      if (!(op.lendingMargin >= 0.005 && op.lendingMargin <= 0.06)) return fail('Utlåningsmarginalen ska vara mellan 0,5 och 6 %.');
+      return set({ bank: { ...c.bank, allocation: { ...op.allocation }, lendingMargin: op.lendingMargin } });
+    }
+    case 'bankLoanPolicy': {
+      if (c.sector !== 'bank') return fail(`${c.name} är ingen bank.`);
+      const targets = w.accounts.filter((a) => a.ownerId === op.ownerId && a.lenderId === c.id);
+      if (!targets.length) return fail('Den ägaren har inga lån i banken.');
+      const name = w.players.find((p) => p.id === op.ownerId)?.name ?? op.ownerId;
+      return set({}, { accounts: w.accounts.map((a) => (targets.includes(a) ? (op.action === 'vägra' ? { ...a, loanRefused: true } : { ...a, loanRefused: true, loanCallDeadline: w.day + 63 }) : a)) },
+        { title: `${c.name} ${op.action === 'vägra' ? 'stoppar krediten till' : 'säger upp lånen för'} ${name}`, body: op.action === 'vägra' ? 'Inga nya lån beviljas.' : 'Lånen ska lösas inom tre månader.' });
+    }
+    case 'hedge': {
+      if (!(op.share >= 0 && op.share <= 1)) return fail('Säkringsandelen ska vara mellan 0 och 100 %.');
+      return set({ policy: { ...c.policy, hedge: op.share } });
+    }
+    case 'issueBond': {
+      if (!(op.amountLocal > 0)) return fail('Ange ett positivt belopp.');
+      if (c.debt + op.amountLocal > COVENANT_DEBT_EBIT * Math.max(0, c.ttmEbit))
+        return fail(`Emissionen bryter kovenanten: högst ${COVENANT_DEBT_EBIT} × rörelseresultatet i skuld (${fmt(Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt) / 1e6)} M${c.currency} kvar).`);
+      const issue = newCompanyBond(w, c, op.amountLocal, op.years, op.convertible);
+      return set({ debt: c.debt + op.amountLocal, cash: c.cash + op.amountLocal }, { bonds: [...w.bonds, issue] },
+        { title: `${c.name} ger ut ${op.convertible ? 'konvertibler' : 'obligationer'}`, body: `${fmt(op.amountLocal / 1e6)} M${c.currency} på ${op.years} år med ${(issue.coupon * 100).toFixed(2).replace('.', ',')} % kupong.` });
     }
     case 'repay': {
       const amt = Math.min(op.amountLocal, c.debt, c.cash);

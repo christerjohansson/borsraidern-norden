@@ -43,7 +43,7 @@ export function holdingActions(w: World, a: { type: 'foundHolding'; name: string
       if (h) return { world: w, error: `Du har redan ett holdingbolag (${h.name}).` };
       const name = a.name.trim() || 'Mitt Holding AB';
       if (af.cashSEK < AKTIEKAPITAL) return { world: w, error: 'Du behöver 25 000 kr i aktiekapital på AF-kontot.' };
-      return upd([{ ...af, cashSEK: af.cashSEK - AKTIEKAPITAL }, { id: 'p-holding', ownerId: 'p', type: 'HOLDING', name, cashSEK: AKTIEKAPITAL, loanSEK: 0, positions: [], realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0, ownerDividendYTD: 0 }]);
+      return upd([{ ...af, cashSEK: af.cashSEK - AKTIEKAPITAL }, { id: 'p-holding', ownerId: 'p', type: 'HOLDING', name, cashSEK: AKTIEKAPITAL, loanSEK: 0, positions: [], derivs: [], realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0, ownerDividendYTD: 0 }]);
     }
     case 'holdingContribution': {
       if (!h) return { world: w, error: 'Grunda ett holdingbolag först.' };

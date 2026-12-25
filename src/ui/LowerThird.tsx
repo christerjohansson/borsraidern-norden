@@ -6,9 +6,7 @@ export interface TickerData { news: string[]; data: { label: string; value: stri
 
 /** Innehållet i nyhetsremsan och kurstavlan, direkt från spelets data. */
 export function buildTickerItems(view: WorldView): TickerData {
-  const idx = view.index;
-  const last = idx[idx.length - 1] ?? 0, prev = idx[idx.length - 2] ?? last;
-  const data: TickerData['data'] = [{ label: 'NORDENINDEX', value: ((last / (idx[0] || 1)) * 1000).toFixed(1).replace('.', ','), change: prev ? last / prev - 1 : 0 }];
+  const data: TickerData['data'] = [{ label: 'NORDENINDEX', value: view.indexLevel.toFixed(1).replace('.', ','), change: view.indexChange1d }];
   const listed = view.companies.filter((c) => c.status === 'listed').sort((a, b) => b.marketCapSEK - a.marketCapSEK);
   for (const c of listed.slice(0, 40)) data.push({ label: c.ticker, value: fmtPrice(c.price), change: c.change1d });
   const movers = [...listed].sort((a, b) => Math.abs(b.change1d) - Math.abs(a.change1d)).slice(0, 8).filter((c) => !data.some((d) => d.label === c.ticker));

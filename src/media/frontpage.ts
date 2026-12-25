@@ -75,11 +75,10 @@ export function buildFrontPage(view: WorldView): FrontPage {
   const rest = sorted.slice(1).filter((x) => x.title !== leadNews?.title);
   const columns = rest.slice(0, 3).map((x) => toArticle(x, view));
   while (columns.length < 3) columns.push({ headline: ['DAGENS MARKNAD', 'RÄNTORNA I FOKUS', 'BOLAGEN I SIKTET'][columns.length], body: ['Inga nya besked under dagen.'], image: illustrationById(['borsgolv', 'valvet', 'stad'][columns.length]), tone: 'neutral' });
-  const idx = view.index;
-  const idxChange = idx.length > 1 ? idx[idx.length - 1] / idx[idx.length - 2] - 1 : 0;
+  const idxChange = view.indexChange1d;
   const me = view.players.find((p) => p.isHuman);
   const market = [
-    { label: 'Nordenindex', value: `${(idx[idx.length - 1] / (idx[0] || 1) * 1000).toFixed(0)}`, change: idxChange },
+    { label: 'Nordenindex', value: `${view.indexLevel.toFixed(0)}`, change: idxChange },
     { label: 'Styrränta SE', value: `${(view.macro.rates.SE * 100).toFixed(2).replace('.', ',')} %` },
     { label: 'EUR/SEK', value: view.macro.fx.EUR.toFixed(2).replace('.', ',') },
     { label: 'Olja', value: `${view.macro.oil.toFixed(1).replace('.', ',')} USD` },

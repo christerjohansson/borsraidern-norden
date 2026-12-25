@@ -1,5 +1,6 @@
 import type { Country, CountryMacro, Currency, MacroState, SectorId } from './types';
 import type { Rng } from './rng';
+import { createRng } from './rng';
 import { SECTORS } from '../data/sectors';
 
 const COUNTRIES: Country[] = ['SE', 'FI', 'DK', 'NO', 'IS'];
@@ -22,7 +23,8 @@ export function initialMacro(): MacroState {
     day: 0,
     perCountry: structuredClone(START),
     fx: { ...FX0 },
-    commodities: { oil: 70, gold: 3000, copper: 9500, electricity: 0.6 },
+    commodities: { oil: 70, gold: 3000, copper: 9500, electricity: 0.6, salmon: 85 },
+    usdSEK: 10.5,
     sentiment: 0.1,
     sectorDemand: Object.fromEntries(SECTORS.map((s) => [s.id, 1])) as Record<SectorId, number>,
   };
@@ -60,10 +62,16 @@ export function stepMacro(m: MacroState, rng: Rng): MacroState {
     gold: Math.max(200, m.commodities.gold * Math.exp(0.0002 + 0.011 * rng.normal())),
     copper: Math.max(1000, m.commodities.copper * Math.exp((Math.log(9500) - Math.log(m.commodities.copper)) * 0.003 + 0.015 * rng.normal())),
     electricity: Math.max(0.02, m.commodities.electricity * Math.exp((Math.log(0.6) - Math.log(m.commodities.electricity)) * 0.02 + 0.05 * rng.normal())),
+    salmon: m.commodities.salmon,
   };
+  // Lax och dollar slumpas i en egen ström så att huvudströmmen (och alla tidigare spel) är oförändrad.
+  const side = createRng(((m.day + 1) * 2654435761 + Math.round(m.commodities.oil * 1000)) >>> 0);
+  const salmon0 = m.commodities.salmon ?? 85, usd0 = m.usdSEK ?? 10.5;
+  commodities.salmon = Math.max(20, salmon0 * Math.exp((Math.log(85) - Math.log(salmon0)) * 0.005 + 0.02 * side.normal()));
+  const usdSEK = usd0 * Math.exp((Math.log(10.5) - Math.log(usd0)) * 0.003 + 0.006 * side.normal());
   const avgGrowth = COUNTRIES.reduce((a, c) => a + perCountry[c].gdpGrowth, 0) / COUNTRIES.length;
   const sentiment = clamp(m.sentiment + (avgGrowth * 12 - m.sentiment) * 0.02 + 0.04 * global, -1, 1);
   const sectorDemand = { ...m.sectorDemand };
   for (const s of SECTORS) sectorDemand[s.id] = clamp(sectorDemand[s.id] + (1 - sectorDemand[s.id]) * 0.01 + 0.004 * rng.normal(), 0.5, 1.6);
-  return { day: m.day + 1, perCountry, fx, commodities, sentiment, sectorDemand };
+  return { day: m.day + 1, perCountry, fx, commodities, usdSEK, sentiment, sectorDemand };
 }

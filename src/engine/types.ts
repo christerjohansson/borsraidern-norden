@@ -46,7 +46,9 @@ export interface MacroState {
   perCountry: Record<Country, CountryMacro>;
   /** SEK per enhet av valutan. */
   fx: Record<Currency, number>;
-  commodities: { oil: number; gold: number; copper: number; electricity: number };
+  commodities: { oil: number; gold: number; copper: number; electricity: number; salmon: number };
+  /** SEK per USD (olja, metaller, USD-terminer). */
+  usdSEK: number;
   /** Marknadssentiment -1..1. */
   sentiment: number;
   /** Efterfrågechock per bransch (multiplikativ, ~1). */
@@ -64,6 +66,8 @@ export interface CompanyPolicy {
   /** Marknadsföringsbudget som andel av omsättningen. */
   marketingPct: number;
   autopilot: boolean;
+  /** Andel av råvaru- och valutaexponeringen som säkras med terminer (0–1). */
+  hedge?: number;
 }
 export interface Ceo { name: string; skill: number }
 
@@ -105,6 +109,8 @@ export interface CompanyState extends CompanySeed {
   lastCostProgramDay: number;
   /** Senaste avyttring (karenstid ett år). */
   lastDivestDay?: number;
+  /** Balansräkning för banker och försäkringsbolag. */
+  bank?: import('./instruments/types').BankBook;
 }
 
 export interface QuarterlyReport {
@@ -139,6 +145,14 @@ export interface Account {
   cashSEK: number;
   loanSEK: number;
   positions: Position[];
+  /** Banken som lånar ut till kontot. */
+  lenderId?: string;
+  /** Sista dag att lösa ett uppsagt lån. */
+  loanCallDeadline?: number;
+  /** Banken vägrar nya lån. */
+  loanRefused?: boolean;
+  /** Positioner i optioner, terminer, obligationer och fonder. */
+  derivs: import('./instruments/types').DerivPosition[];
   realizedGainsYTD: number;
   dividendsYTD: number;
   iskCapitalSamples: number[];
@@ -207,7 +221,10 @@ export type Action =
   | { type: 'corp'; actor: string; companyId: string; op: import('./corporate').CorpOp }
   | { type: 'foundHolding'; name: string }
   | { type: 'holdingContribution'; amountSEK: number }
-  | { type: 'holdingDividend'; amountSEK: number };
+  | { type: 'holdingDividend'; amountSEK: number }
+  | { type: 'deriv'; accountId: string; key: string; qty: number }
+  | { type: 'startFund'; name: string; seedSEK: number; owner?: string }
+  | { type: 'fundTrade'; fundId: string; companyId: string; cls: string; qty: number; owner?: string };
 
 export interface NewsItem {
   day: number;
@@ -241,7 +258,7 @@ export interface PlayerInfo {
 export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat';
 
 export interface World {
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   day: number;
   config: GameConfig;
   rngState: number;
@@ -263,6 +280,13 @@ export interface World {
   /** Index (SEK-viktat börsvärde) historia, max 2520. */
   indexHistory: number[];
   nextId: number;
+  /** Obligationslån (stat, bostad och bolag). */
+  bonds: import('./instruments/types').BondIssue[];
+  funds: import('./instruments/types').Fund[];
+  /** NORDENINDEX bas (indexvärdet dag 0); historiken kapas men basen ligger fast. */
+  indexBase?: number;
+  /** Tioårsräntan vid senaste räntenyheten (hysteres så att nyheten inte upprepas). */
+  lastRateNews?: number;
 }
 
 export const TRADING_DAYS_PER_YEAR = 252;

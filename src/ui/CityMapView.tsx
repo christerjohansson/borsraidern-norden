@@ -101,10 +101,12 @@ export function CityMapView({ view, selectedId, onSelect }: { view: WorldView; s
           );
         })}
       </svg>
+      {companies.length === 0 && <p class="citymap-empty" role="status">Inga bolag här ännu.</p>}
       {card && cardHq && (
         <aside class="hq-card" aria-label={`Fakta om ${card.name}`} ref={cardRef} tabIndex={-1} onKeyDown={(e) => { if (e.key === 'Escape') closeCard(); }}>
           <button type="button" class="explain-close" aria-label="Stäng" onClick={closeCard}>×</button>
           <h3>{card.name}</h3>
+          {card.status !== 'listed' && <p class="ned"><strong>{card.status === 'bankrupt' ? 'Konkurs' : 'Avnoterat'}</strong>{card.status === 'bankrupt' ? ' – aktien är värdelös och kontoret är stängt.' : ' – bolaget handlas inte längre på börsen.'}</p>}
           <p class="meta">{card.ticker} · {SECTOR_BY_ID[card.sector].namn}</p>
           <p><small>Huvudkontor:</small> {cardHq.address}, {cardHq.city}{!cardHq.real && <em class="q-fiktiv"> (fiktiv adress)</em>}</p>
           <dl>

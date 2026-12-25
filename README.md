@@ -19,7 +19,9 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 - **Händelser som skakar marknaden.** Räntebesked från fem centralbanker, oljechocker, hamnstrejker, AI-vågor, pandemier och svarta svanar – 65 olika händelser.
 - **Styr bolagen du tar över.** I styrelserummet bestämmer du utdelning, återköp, FoU- och marknadsbudget, varsel, VD-byte, avyttringar och lån – eller slår på autopilot. Skär i FoU så stiger vinsten nu, men tillväxten sjunker om några år.
 - **Bygg koncerner.** Låt dina bolag köpa aktier och lägga bud på andra bolag, eller äg allt via ett eget holdingbolag med skattefria näringsbetingade andelar och 3:12-beskattning när du tar ut pengar.
-- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 87 begrepp.
+- **Optioner, terminer, obligationer och fonder.** Optionskedja med Black–Scholes, greker och färdiga strategier; index-, råvaru- och valutaterminer med daglig avräkning; stats-, bostads- och företagsobligationer, konvertibler och hävstångs-ETF:er. Starta din egen fond och ta prestationsarvode.
+- **Styr banker.** Kontrollerar du en bank bestämmer du allokering, utlåningsmarginal och vem som får låna – du kan säga upp raiderns lån. Håll kärnprimärkapitalet över 10 % eller förlora utdelningen.
+- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 154 begrepp.
 - **En levande nyhetsvärld.** Tidningen *Börsposten* trycker förstasidan efter det som händer i spelet, med illustrationer i gammal gravyrstil. Kartorna över Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik visar var bolagen har sina huvudkontor – klicka på ett för att se aktien. Längst ned rullar nyheter och kurser i realtid.
 - **Spel eller sandlåda.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – eller låt marknaden rulla i evighet.
 
@@ -40,6 +42,12 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 <p align="center"><img src="docs/images/bilder.png" alt="Bildvyn med en gravyrillustration och dagens rubrik" width="100%"></p>
 
 <p align="center"><img src="docs/images/lowerthird.png" alt="Nyhetsremsan och kurstavlan längst ned på skärmen" width="100%"></p>
+
+7. **Handla instrument.** Under *Derivat*, *Räntor* och *Fonder* köper du optioner, terminer, obligationer och fondandelar. Bygg en strategi och se resultatet vid förfall innan du lägger den.
+
+<p align="center"><img src="docs/images/derivat.png" alt="Optionskedjan med köp- och säljoptioner, greker och knappar för köp och sälj" width="100%"></p>
+
+<p align="center"><img src="docs/images/rantor.png" alt="Räntefliken med avkastningskurvor för fem länder" width="49%"> <img src="docs/images/fonder.png" alt="Fondfliken med hävstångs-ETF och egen fond" width="49%"></p>
 
 Den fullständiga guiden för nya spelare finns i **[Handboken](docs/HANDBOK.md)**.
 
@@ -102,10 +110,11 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact, med typsnitten Newsreader och IBM Plex Sans inbäddade.
 - **Media:** Börsposten, bildvy och stadskartor ritade i SVG, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 178 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 258 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
+src/engine/instruments/  optioner, terminer, obligationer, fonder och banker
 src/data/     bolag, branscher, regler, händelser och ordlista
 src/worker/   Web Worker och protokoll mot gränssnittet
 src/ui/       handelsterminalen
@@ -124,8 +133,8 @@ Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-gre
 - **Etapp 1 (v0.1):** marknad, aktiehandel, ISK/AF, belåning, blankning, flaggning, budplikt, uppköp, tvångsinlösen, AI, händelser, spellägen. ✅
 - **Etapp 2 (v0.2):** styrelserum för kontrollerade bolag, autopilot, koncerner där bolag köper aktier och lägger bud, eget holdingbolag med 3:12-beskattning. ✅
 - **Börsposten (v0.3):** tidning, bildvy och stadskartor ersätter 3D-staden; nyhetsremsa och kurstavla. ✅
-- **Etapp 3 (v0.4):** obligationer och konvertibler, optioner och optionsterminal, terminer, fonder/ETF, banker och försäkringsbolag.
-- **Etapp 4 (v0.5):** börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, konkurrensprövning, spelaren som VD, dolda reserver och etiska dilemman, krypto och råvaror.
+- **Instrument och banker (v0.4):** optioner och optionsterminal, terminer, obligationer och konvertibler, fonder/ETF och egen fond, banker och försäkringsbolag. ✅
+- **Kapitalmarknad och etik (v0.5):** börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, konkurrensprövning, spelaren som VD, dolda reserver och etiska dilemman, krypto och råvaror.
 
 ## Ansvarsfriskrivning
 
