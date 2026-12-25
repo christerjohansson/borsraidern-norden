@@ -42,3 +42,10 @@ describe('datamodell version 4', () => {
     expect(() => validateWorld(bad)).toThrow();
   });
 });
+
+describe('startups vid start', () => {
+  it('några startups tar in pengar redan från början', () => {
+    const w = createWorld(cfg, ALL_COMPANIES.slice(0, 40));
+    expect(w.startups.filter((s) => s.round && s.round.closeDay > w.day).length).toBeGreaterThanOrEqual(4);
+  });
+});

@@ -17,12 +17,14 @@ import { Boardroom } from './Boardroom';
 import { Derivat } from './Derivat';
 import { Rantor } from './Rantor';
 import { Fonder } from './Fonder';
+import { Kapitalmarknad } from './Kapitalmarknad';
+import { DilemmaDialog } from './DilemmaDialog';
 import { kr, smallShare } from './format';
 
-type Tab = 'marknad' | 'bolag' | 'portfolj' | 'derivat' | 'rantor' | 'fonder' | 'styrelse' | 'uppkop' | 'nyheter' | 'ordlista';
+type Tab = 'marknad' | 'bolag' | 'portfolj' | 'derivat' | 'rantor' | 'fonder' | 'kapital' | 'styrelse' | 'uppkop' | 'nyheter' | 'ordlista';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'marknad', label: 'Marknad' }, { id: 'bolag', label: 'Bolag' }, { id: 'portfolj', label: 'Portfölj' },
-  { id: 'derivat', label: 'Derivat' }, { id: 'rantor', label: 'Räntor' }, { id: 'fonder', label: 'Fonder' }, { id: 'styrelse', label: 'Styrelserum' },
+  { id: 'derivat', label: 'Derivat' }, { id: 'rantor', label: 'Räntor' }, { id: 'fonder', label: 'Fonder' }, { id: 'kapital', label: 'Kapitalmarknad' }, { id: 'styrelse', label: 'Styrelserum' },
   { id: 'uppkop', label: 'Uppköp' }, { id: 'nyheter', label: 'Nyheter' }, { id: 'ordlista', label: 'Ordlista' },
 ];
 /** Flikar som visas: Styrelserum bara när spelaren kontrollerar minst ett bolag. */
@@ -103,6 +105,7 @@ export function App() {
             {tab === 'derivat' && <Derivat view={view} onAction={act} onChain={(u) => client.send({ t: 'chain', underlying: u })} error={error} />}
             {tab === 'rantor' && <Rantor view={view} onAction={act} error={error} />}
             {tab === 'fonder' && <Fonder view={view} onAction={act} error={error} />}
+            {tab === 'kapital' && <Kapitalmarknad view={view} onAction={act} error={error} />}
             {tab === 'styrelse' && <Boardroom view={view} onAction={act} error={error} />}
             {tab === 'uppkop' && <Takeover view={view} onAction={act} onSelect={select} />}
             {tab === 'nyheter' && <News news={view.news} onSelect={select} />}
@@ -113,8 +116,9 @@ export function App() {
 
       <LowerThird view={view} />
       <footer class="foot">{DISCLAIMER}</footer>
+      {view.capital.dilemmas[0] && <DilemmaDialog dilemma={view.capital.dilemmas[0]} onAction={act} />}
       {toast && <div class="toast" role="status">{toast}</div>}
-      {error && !['bolag', 'portfolj', 'styrelse', 'derivat', 'rantor', 'fonder'].includes(tab) && <div class="toast toast-error" role="alert">{error}</div>}
+      {error && !['bolag', 'portfolj', 'styrelse', 'derivat', 'rantor', 'fonder', 'kapital'].includes(tab) && <div class="toast toast-error" role="alert">{error}</div>}
       {showSaves && <Saves getWorld={() => client.getWorld()} onLoad={load} onClose={() => setShowSaves(false)} />}
     </div>
   );

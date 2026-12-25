@@ -73,8 +73,8 @@ small { color: var(--ink-soft); }
 .banner p { margin: 0; flex: 1; }
 .board { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(24rem, 1fr); min-height: 0; }
 .panel { display: grid; grid-template-rows: auto 1fr; min-height: 0; border-left: 1px solid var(--rule); background: var(--paper-2); }
-.tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--rule); }
-.tabs button { border: 0; border-radius: 0; background: none; padding: .7em 1em; font-family: var(--serif); font-size: 1.05rem; border-bottom: 3px solid transparent; }
+.tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.tabs button { border: 0; border-radius: 0; background: none; padding: .55em .8em; font-family: var(--serif); font-size: 1.05rem; border-bottom: 3px solid transparent; }
 .tabs button[aria-selected='true'] { border-bottom-color: var(--navy); font-weight: 700; }
 .panel-body { overflow: auto; padding: 1rem 1.2rem 2rem; }
 
@@ -291,3 +291,15 @@ button.link { background: none; border: 0; padding: 0; color: inherit; text-deco
 .greeks { margin-top: .4rem; }
 .citymap { position: relative; }
 .citymap-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--paper); border: 1px solid var(--rule); padding: .5rem 1rem; margin: 0; }
+
+/* Kapitalmarknad och dilemman */
+.clock { font-variant-numeric: tabular-nums; font-weight: 600; }
+.dialog-backdrop { position: fixed; inset: 0; background: rgba(30, 20, 10, .55); display: grid; place-items: center; z-index: 50; }
+.dialog { background: var(--paper); max-width: 34rem; padding: 1.4rem 1.6rem; border: 2px solid var(--ink); box-shadow: 0 1rem 3rem rgba(0,0,0,.35); }
+.dialog h2 { margin: .2rem 0 .6rem; }
+.dialog-kicker { font-size: .8rem; color: #9b2c2c; margin: 0; font-weight: 600; }
+.dialog-options { display: grid; gap: .5rem; margin: 1rem 0 .5rem; }
+.ceopanel { margin-top: 1rem; border-top: 2px solid var(--ink); padding-top: .5rem; }
+button.danger { color: #9b2c2c; border-color: #9b2c2c; }
+.kapital td input[type=number] { width: 6.5rem; }
+.kapital .grid { font-size: .92rem; }

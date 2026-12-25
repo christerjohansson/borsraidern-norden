@@ -11,6 +11,7 @@ import { controllersOf } from '../engine/group';
 import { COVENANT_DEBT_EBIT } from '../engine/corporate';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { buildInstrumentsView, bankView, type InstrumentsView, type BankView } from './instrumentsView';
+import { buildCapitalView, type CapitalView } from './capitalView';
 import { accountMargin, derivMarketValueSEK } from '../engine/instruments/trading';
 import { indexLevel as indexLevelOf } from '../engine/instruments/options';
 
@@ -51,6 +52,7 @@ export interface WorldView {
   indexChange1d: number;
   pendingMandatory: { companyId: string; companyName: string; deadline: number }[];
   instruments: InstrumentsView;
+  capital: CapitalView;
 }
 export interface BoardroomRow {
   companyId: string; name: string; currency: Currency; status: CompanyState['status'];
@@ -59,6 +61,7 @@ export interface BoardroomRow {
   baseRd: number; baseMarketing: number; covenantRoom: number; investValueLocal: number; investAccountId: string | null;
   restructuring: CompanyState['restructuring']; votes: number; price: number; shares: number;
   sector: SectorId; bank?: BankView;
+  ceoIsPlayer: boolean; ceoPay?: { salarySEK: number; bonusPct: number }; hiddenPct: number; hiddenReserves: number; canDirected: boolean; antitrustReview: boolean;
 }
 export interface CompanyDetail {
   company: CompanyState; history: number[]; fairValue: number; report?: QuarterlyReport;
@@ -127,6 +130,9 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
         baseRd: s.baseRd, baseMarketing: s.baseMarketing, covenantRoom: Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt), investValueLocal: c.investValueLocal,
         investAccountId: c.investAccountId, restructuring: c.restructuring, votes: voteShare(h, HUMAN_ID, c, ctrlMap), price: c.price, shares: totalShares(c),
         sector: c.sector, bank: bankView(w, c.id),
+        ceoIsPlayer: c.ceoIsPlayer === HUMAN_ID, ...(c.ceoPay ? { ceoPay: { salarySEK: c.ceoPay.salarySEK, bonusPct: c.ceoPay.bonusPct } } : {}),
+        hiddenPct: c.policy.hiddenPct ?? 0, hiddenReserves: c.hiddenReserves ?? 0, canDirected: voteShare(h, HUMAN_ID, c, ctrlMap) >= 2 / 3,
+        antitrustReview: (w.antitrustCases ?? []).some((x) => x.companyId === c.id && x.status === 'utreds'),
       };
     }),
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
@@ -136,6 +142,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     indexChange1d: w.indexHistory.length >= 2 && w.indexHistory[w.indexHistory.length - 2] > 0 ? w.indexHistory[w.indexHistory.length - 1] / w.indexHistory[w.indexHistory.length - 2] - 1 : 0,
     pendingMandatory: w.pendingMandatory.filter((p) => p.owner === HUMAN_ID).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
     instruments: buildInstrumentsView(w, chainFor),
+    capital: buildCapitalView(w),
   };
 }
 

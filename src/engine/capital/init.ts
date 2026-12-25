@@ -26,6 +26,11 @@ export function initStartups(seed: number): Startup[] {
   const rng = createRng((seed * 7919 + 104729) >>> 0);
   const taken = new Set<string>();
   const stages: StartupStage[] = ['seed', 'seed', 'seed', 'seed', 'seed', 'seed', 'seed', 'A', 'A', 'A', 'A', 'A', 'A', 'B', 'B', 'B', 'B', 'C', 'C', 'C'];
-  return stages.map((st, i) => newStartup(rng, `st-${i + 1}`, 0, taken, st));
+  const NEXT: Record<StartupStage, StartupStage> = { seed: 'A', A: 'B', B: 'C', C: 'redo', redo: 'redo' };
+  // Var tredje startup tar in pengar redan vid start (rundan stänger efter två månader).
+  return stages.map((st, i) => {
+    const s = newStartup(rng, `st-${i + 1}`, 0, taken, st);
+    return i % 3 === 0 ? { ...s, round: { stage: NEXT[st], pricePerShare: s.valuationSEK / s.sharesOutstanding, amountSEK: s.valuationSEK * 0.25, raisedSEK: 0, closeDay: 42 } } : s;
+  });
 }
 export { STAGE_VALUE };

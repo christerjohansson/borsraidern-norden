@@ -110,6 +110,8 @@ export function stepStartups(w0: World): World {
       const r = rng.next();
       const pFail = 0.01 + 0.05 * (1 - s.quality), pWin = 0.12 + 0.22 * s.quality;
       w = r < pFail ? applyOutcome(w, s.id, 'konkurs') : r < pFail + pWin ? applyOutcome(w, s.id, 'framgång', 1.6 + rng.next() * 1.6) : applyOutcome(w, s.id, 'stilla');
+      // Stillastående bolag tar ibland in pengar till oförändrad värdering (brygglån).
+      if (r >= pFail + pWin && rng.next() < 0.3) w = openRound(w, s.id);
     }
     if (w.day % TRADING_DAYS_PER_YEAR === 0) {
       const taken = new Set(w.startups.map((s) => s.name));

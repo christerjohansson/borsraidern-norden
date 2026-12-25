@@ -18,6 +18,7 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
   const [bidPrice, setBidPrice] = useState(() => Math.round(row.price * 1.35 * 100) / 100);
   const [minAcc, setMinAcc] = useState(0.9);
   const [days, setDays] = useState(20);
+  const [lbo, setLbo] = useState(false);
   useEffect(() => { setBidPrice(Math.round(row.price * 1.35 * 100) / 100); }, [row.id]);
   const shares = c ? c.shareClasses.reduce((s, x) => s + x.shares, 0) : 0;
   const me = detail?.owners.find((o) => o.id === 'p');
@@ -94,9 +95,10 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
               </select>
             </label>
           </div>
+          <label class="check"><input type="checkbox" checked={lbo} onChange={() => setLbo(!lbo)} /> Finansiera med <Explain term="lbo">förvärvslån (LBO)</Explain> – högst 5 × bolagets rörelseresultat</label>
           <p class="order-est"><Explain term="budpremie">Premie</Explain> {pct(bidPrice / row.price - 1, 0)} mot dagens kurs. Kan kosta upp till {big(bidCostSEK)} kr – kontot har {big(af.cashSEK)} kr.</p>
           <div class="actions">
-            <button type="button" class="primary" onClick={() => onAction({ type: 'offer', offer: { bidder: af.ownerId, accountId: af.id, companyId: row.id, pricePerShare: bidPrice, consideration: 'kontant', minAcceptance: pending ? 0 : minAcc, durationDays: days } })}>Lägg bud</button>
+            <button type="button" class="primary" onClick={() => onAction({ type: 'offer', offer: { bidder: af.ownerId, accountId: af.id, companyId: row.id, pricePerShare: bidPrice, consideration: 'kontant', minAcceptance: pending ? 0 : minAcc, durationDays: days, financing: lbo ? 'lbo' : 'kassa' } })}>Lägg bud</button>
             {me && me.votes > 0.9 && me.capital > 0.9 && <button type="button" onClick={() => onAction({ type: 'squeezeOut', owner: 'p', companyId: row.id })}>Påkalla tvångsinlösen</button>}
           </div>
         </section>
