@@ -19,6 +19,7 @@ import { initStartups } from './capital/init';
 import { stepStartups, invest, startupValueSEK } from './capital/startups';
 import { settleIpos, subscribe } from './capital/ipo';
 import { rightsIssueWorld } from './capital/emission';
+import { lboLoanFor, settleLboLoans } from './capital/lbo';
 import { settleBonds, creditSpread } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
@@ -200,10 +201,19 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       const o: Offer = {
         id: `bud${w.nextId}`, bidder: a.offer.bidder, accountId: a.offer.accountId, companyId: a.offer.companyId, pricePerShare: a.offer.pricePerShare,
         consideration: a.offer.consideration, minAcceptance: mandatory ? 0 : a.offer.minAcceptance, openDay: w.day, closeDay: w.day + dur, mandatory, status: 'öppen',
+        ...(a.offer.financing === 'lbo' ? { financing: 'lbo' as const } : {}),
       };
-      const err = validateOffer(o, w);
+      let wf = w;
+      if (o.financing === 'lbo') {
+        if (!w.companies.some((x) => x.id === o.companyId && x.status === 'listed') || !w.accounts.some((x) => x.id === o.accountId && x.ownerId === o.bidder)) return { world: w, error: validateOffer(o, w) ?? 'Ogiltigt bud.' };
+        const l = lboLoanFor(w, o.accountId, o.companyId, o.pricePerShare);
+        if (l.error) return { world: w, error: l.error };
+        o.lboLoanSEK = l.loanSEK;
+        wf = { ...w, accounts: w.accounts.map((x) => (x.id === o.accountId ? { ...x, acquisitionLoanSEK: (x.acquisitionLoanSEK ?? 0) + l.loanSEK, cashSEK: x.cashSEK + l.loanSEK } : x)) };
+      }
+      const err = validateOffer(o, wf);
       if (err) return { world: w, error: err };
-      return { world: { ...registerOffer({ ...w, nextId: w.nextId + 1 }, o), pendingMandatory: w.pendingMandatory.filter((p) => !(p.owner === party && p.companyId === o.companyId)) } };
+      return { world: { ...registerOffer({ ...wf, nextId: w.nextId + 1 }, o), pendingMandatory: w.pendingMandatory.filter((p) => !(p.owner === party && p.companyId === o.companyId)) } };
     }
     case 'withdraw': {
       const o = w.offers.find((x) => x.id === a.offerId);
@@ -462,6 +472,8 @@ export function stepDay(w0: World): World {
     }
   }
   w = settleMandatory(w);
+  // LBO: förvärvslån flyttas ned i helägda målbolag, annars blir de vanliga lån.
+  w = settleLboLoans(w);
   // Begränsa historiken över avslutade bud (öppna bud behålls alltid).
   const closed = w.offers.filter((o) => o.status !== 'öppen');
   if (closed.length > 200) { const keep = new Set(closed.slice(-200)); w = { ...w, offers: w.offers.filter((o) => o.status === 'öppen' || keep.has(o)) }; }
@@ -472,7 +484,7 @@ export function stepDay(w0: World): World {
     ...w,
     accounts: w.accounts.map((a) => {
       const shortValue = a.positions.filter((p) => p.qty < 0).reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(-p.qty * c.price, c.currency, w.macro) : s; }, 0);
-      const cost = (a.loanSEK * loanRate + shortValue * 0.02) / TRADING_DAYS_PER_YEAR;
+      const cost = ((a.loanSEK + (a.acquisitionLoanSEK ?? 0)) * loanRate + shortValue * 0.02) / TRADING_DAYS_PER_YEAR;
       const interest = (Math.max(0, a.cashSEK) * Math.max(0, w.macro.perCountry.SE.policyRate - 0.01)) / TRADING_DAYS_PER_YEAR;
       return cost > 0 || interest > 0 ? { ...a, cashSEK: a.cashSEK - cost + interest } : a;
     }),

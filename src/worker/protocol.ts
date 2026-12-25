@@ -114,7 +114,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style })),
     myAccounts: w.accounts.filter((a) => a.ownerId === HUMAN_ID || (a.ownerId.startsWith('company:') && ctrlMap[a.ownerId.slice(8)] === HUMAN_ID)).map((a) => {
       const ms = accountMargin(w, a);
-      const value = derivMarketValueSEK(w, a) + a.cashSEK - a.loanSEK + a.positions.reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(p.qty * c.price, c.currency, w.macro) : s; }, 0);
+      const value = derivMarketValueSEK(w, a) + a.cashSEK - a.loanSEK - (a.acquisitionLoanSEK ?? 0) + a.positions.reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(p.qty * c.price, c.currency, w.macro) : s; }, 0);
       const owner = a.type === 'BOLAG' ? w.companies.find((c) => `company:${c.id}` === a.ownerId) : undefined;
       const label = a.type === 'AF' ? 'AF-konto' : a.type === 'ISK' ? 'ISK' : a.type === 'HOLDING' ? (a.name ?? 'Holdingbolag') : `${owner?.name ?? 'Bolag'} (investeringskonto)`;
       return { ...a, label, valueSEK: value, ltv: ms.ltv, maxLtv: ms.maxLtv, marginCall: ms.call, borrowRoom: Math.max(0, ms.allowed - ms.netDebt) };

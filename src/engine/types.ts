@@ -153,6 +153,8 @@ export interface Account {
   cashSEK: number;
   loanSEK: number;
   positions: Position[];
+  /** Förvärvslån (LBO) som är undantaget från marginalkravet medan budet pågår. */
+  acquisitionLoanSEK?: number;
   /** Banken som lånar ut till kontot. */
   lenderId?: string;
   /** Sista dag att lösa ett uppsagt lån. */
@@ -207,6 +209,12 @@ export interface Offer {
   closeDay: number;
   mandatory: boolean;
   status: OfferStatus;
+  /** Finansiering: egen kassa eller förvärvslån (LBO). */
+  financing?: 'kassa' | 'lbo';
+  /** Förvärvslån i SEK som togs när budet lades. */
+  lboLoanSEK?: number;
+  /** Lånet har flyttats ned i målbolaget. */
+  lboPushed?: boolean;
 }
 
 export type AiStyle = 'värdeinvesterare' | 'raider' | 'spekulant' | 'industriell';
