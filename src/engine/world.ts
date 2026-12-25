@@ -337,7 +337,10 @@ export function stepDay(w0: World): World {
     for (const c of w.companies) {
       if (c.status !== 'listed' || c.distressQuarters < 1 || c.equity >= 0 || c.cash >= 0) continue;
       if (c.controllerId && ultimateOwner(w, c.controllerId) === HUMAN_ID) continue;
-      const r = rightsIssueWorld(w, c.id, -Math.min(c.equity, c.cash) + 0.1 * c.ttmRevenue, 0.4, 'Räddningsemission');
+      // Investerare ställer bara upp om emissionen är högst hälften av börsvärdet; annars går bolaget i konkurs.
+      const need = -Math.min(c.equity, c.cash) + 0.1 * c.ttmRevenue;
+      if (need > 0.5 * totalShares(c) * c.price) continue;
+      const r = rightsIssueWorld(w, c.id, need, 0.4, 'Räddningsemission');
       if (!r.error) w = r.world;
     }
   }

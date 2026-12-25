@@ -58,3 +58,12 @@ describe('nyemission', () => {
     expect(after.news.some((n) => /räddningsemission/i.test(n.title))).toBe(true);
   });
 });
+
+describe('räddningsemission har gränser', () => {
+  it('ett bolag med för stort hål går i konkurs ändå', () => {
+    const w = setup();
+    const c = w.companies[0];
+    const hopeless: World = { ...w, day: 62, companies: [{ ...c, controllerId: null, equity: -2e10, cash: -1e10, distressQuarters: 1 }] };
+    expect(stepDay(hopeless).companies[0].status).toBe('bankrupt');
+  });
+});
