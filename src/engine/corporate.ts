@@ -176,7 +176,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       if (!c.bank) return fail(`${c.name} är varken bank eller försäkringsbolag.`);
       const vals = Object.values(op.allocation);
       if (vals.some((v) => !(v >= 0)) || Math.abs(vals.reduce((s, v) => s + v, 0) - 1) > 1e-6) return fail('Allokeringen måste summera till 100 %.');
-      if (!(op.lendingMargin >= 0.005 && op.lendingMargin <= 0.06)) return fail('Utlåningsmarginalen ska vara mellan 0,5 och 6 %.');
+      if (c.sector === 'bank' ? !(op.lendingMargin >= 0.005 && op.lendingMargin <= 0.06) : !(op.lendingMargin >= 0 && op.lendingMargin <= 0.06)) return fail('Utlåningsmarginalen ska vara mellan 0,5 och 6 %.');
       return set({ bank: { ...c.bank, allocation: { ...op.allocation }, lendingMargin: op.lendingMargin } });
     }
     case 'bankLoanPolicy': {
@@ -201,6 +201,8 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
     case 'directedIssue': {
       if (voteShare(holdingsFromAccounts(w.accounts), actor, c, controllersOf(w)) < 2 / 3) return fail('En riktad emission kräver att stämman beslutar med minst två tredjedelar av rösterna.');
       if (c.status !== 'listed') return fail('Bara noterade bolag kan göra riktad emission i spelet.');
+      const buyer = w.accounts.find((a) => a.id === op.toAccountId);
+      if (!buyer || ultimateOwner(w, buyer.ownerId) !== ultimateOwner(w, actor)) return fail('En riktad emission kan bara gå till dina egna konton.');
       return directedIssueWorld(w, c.id, op.amountLocal, op.toAccountId);
     }
     case 'relist': {
@@ -222,7 +224,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       if (c.debt + op.amountLocal > COVENANT_DEBT_EBIT * Math.max(0, c.ttmEbit))
         return fail(`Emissionen bryter kovenanten: högst ${COVENANT_DEBT_EBIT} × rörelseresultatet i skuld (${fmt(Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt) / 1e6)} M${c.currency} kvar).`);
       const issue = newCompanyBond(w, c, op.amountLocal, op.years, op.convertible);
-      return set({ debt: c.debt + op.amountLocal, cash: c.cash + op.amountLocal }, { bonds: [...w.bonds, issue] },
+      return set({ debt: c.debt + op.amountLocal, cash: c.cash + op.amountLocal }, { bonds: [...w.bonds, issue], nextId: w.nextId + 1 },
         { title: `${c.name} ger ut ${op.convertible ? 'konvertibler' : 'obligationer'}`, body: `${fmt(op.amountLocal / 1e6)} M${c.currency} på ${op.years} år med ${(issue.coupon * 100).toFixed(2).replace('.', ',')} % kupong.` });
     }
     case 'repay': {

@@ -114,9 +114,13 @@ export function stepStartups(w0: World): World {
       if (r >= pFail + pWin && rng.next() < 0.3) w = openRound(w, s.id);
     }
     if (w.day % TRADING_DAYS_PER_YEAR === 0) {
-      const taken = new Set(w.startups.map((s) => s.name));
-      const fresh = [0, 1, 2].map((i) => newStartup(rng, `st-${w.day}-${i}`, w.day, taken));
-      w = { ...w, startups: [...w.startups, ...fresh] };
+      // Avslutade startups äldre än två år rensas (om inte spelaren investerat); högst 40 aktiva.
+      w = { ...w, startups: w.startups.filter((s) => s.status === 'aktiv' || s.investors.p || w.day - s.foundedDay < 2 * TRADING_DAYS_PER_YEAR) };
+      if (w.startups.filter((s) => s.status === 'aktiv').length < 40) {
+        const taken = new Set(w.startups.map((s) => s.name));
+        const fresh = [0, 1, 2].map((i) => newStartup(rng, `st-${w.day}-${i}`, w.day, taken));
+        w = { ...w, startups: [...w.startups, ...fresh] };
+      }
     }
   }
   return w;

@@ -1,6 +1,6 @@
 import type { Account, Action, CompanyState, AiPlayer, AiStyle, CompanySeed, GameConfig, NewsItem, Offer, PlayerInfo, World } from './types';
 import { DAYS_PER_QUARTER, TRADING_DAYS_PER_YEAR } from './types';
-import { createRng, restoreRng } from './rng';
+import { createRng, restoreRng, hashStr } from './rng';
 import { initialMacro, stepMacro } from './macro';
 import { initCompany, stepFundamentals, applyQuarter, totalShares, marketCapLocal } from './company';
 import { fairValuePerShare, stepPrice } from './pricing';
@@ -414,7 +414,7 @@ export function stepDay(w0: World): World {
       if (!(c.hiddenReserves && c.hiddenReserves > 0)) continue;
       const owner = c.controllerId ? ultimateOwner(w, c.controllerId) : '';
       const p = 0.03 + 0.5 * (c.policy.hiddenPct ?? 0) + Math.max(0, -karmaOf(w, owner)) / 1000;
-      if (createRng((w.day * 613 + c.id.length * 97) >>> 0).next() < p) w = discoverReserves(w, c.id);
+      if (createRng((w.day * 613 + hashStr(c.id)) >>> 0).next() < p) w = discoverReserves(w, c.id);
     }
   }
   w = rollDilemmas(w);
