@@ -13,7 +13,8 @@ function Head({ a, onSelect, size = 'col' }: { a: Article; onSelect: (id: string
 export function Newspaper({ view, onSelect }: { view: WorldView; onSelect: (id: string) => void }) {
   const fp = buildFrontPage(view);
   return (
-    <article class="np" aria-label="Börsposten, förstasidan">
+    <article class={fp.special ? 'np np-special' : 'np'} aria-label="Börsposten, förstasidan">
+      {fp.special && <p class="np-extra">Extra upplaga · {fp.special.title} · {fp.special.era}</p>}
       <header class="np-top">
         <h2 class="np-masthead">{fp.masthead}</h2>
         <div class="np-weather"><strong>VÄDER:</strong><br />{fp.weather.toUpperCase()}</div>

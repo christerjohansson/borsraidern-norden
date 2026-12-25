@@ -1,0 +1,89 @@
+[
+ {
+  "id": "tandsticksimperiet", "title": "Tändsticksimperiet", "era": "1929–1932", "probPerYear": 0.06, "minDay": 126, "companies": ["fx-kron"],
+  "steps": [
+   { "offset": 0, "title": "Kronholms Tändsticks köper tändsticksmonopol i tre länder", "body": "Finansmannen bakom Kronholms Tändsticks bygger ett världsimperium. Köpen betalas med lån och nya aktier, och aktien är börsens favorit.", "tone": "positiv", "image": "tandsticksimperiet", "frontpage": true, "effect": { "companies": { "fx-kron": { "price": 1.15, "debt": 0.3 } } } },
+   { "offset": 21, "title": "Kronholms finansierar köpen med nya obligationslån", "body": "Bolaget säljer obligationer till sparare i flera länder. Kritiker undrar hur lånen ska betalas om försäljningen viker.", "tone": "neutral", "image": "tandsticksimperiet", "effect": { "companies": { "fx-kron": { "debt": 0.3, "drift": 0.02 } } } },
+   { "offset": 63, "title": "Kreditmarknaden stramas åt – Kronholms får svårt att rulla lånen", "body": "Efter oron på Wall Street vill bankerna inte förlänga lånen. Kronholms söker nya långivare.", "tone": "negativ", "image": "svart-svan", "effect": { "sentiment": -0.15, "companies": { "fx-kron": { "price": 0.85 } } } },
+   { "offset": 84, "title": "Revisorer hittar hål i Kronholms balansräkning", "body": "Tillgångar som finns i bokföringen går inte att hitta. Revisorerna vägrar skriva under årsredovisningen.", "tone": "negativ", "image": "revisor", "effect": { "companies": { "fx-kron": { "price": 0.5, "drift": -0.05 } } } },
+   { "offset": 105, "title": "Kronholms Tändsticks ställer in betalningarna", "body": "Imperiet rasar. Tusentals sparare förlorar pengar och flera banker får stora kreditförluster.", "tone": "negativ", "image": "tandsticksfallet", "frontpage": true, "effect": { "sentiment": -0.2, "sectors": { "bank": { "price": 0.95 } }, "companies": { "fx-kron": { "price": 0.2 } } } },
+   { "offset": 147, "title": "Efter kraschen: krav på hårdare revision", "body": "Riksdagen utreder hur revisionen kunde brista så länge. Förtroendet för börsen återvänder långsamt.", "tone": "neutral", "image": "riksdag", "effect": { "sentiment": 0.1 } }
+  ],
+  "questions": ["Vilka varningstecken fanns i Kronholms balansräkning innan kraschen?", "Hur påverkade belåningen bolagets motståndskraft när kreditmarknaden stramades åt?", "Vad visste du när du köpte eller sålde, och vad visste marknaden?"],
+  "lesson": "Ett imperium byggt på lån kan rasa snabbt när kreditmarknaden stramas åt. Granska skuldsättning och revision, inte bara tillväxt."
+ },
+ {
+  "id": "ranta500", "title": "Räntan 500 procent", "era": "1990–1994", "probPerYear": 0.06, "minDay": 126, "companies": ["fx-sund"],
+  "steps": [
+   { "offset": 0, "title": "Fastighetspriserna faller – bankerna oroas", "body": "Efter flera år av lättillgängliga lån vänder fastighetsmarknaden. Banker med stora fastighetslån pressas.", "tone": "negativ", "image": "lagkonjunktur", "effect": { "gdp": -0.01, "sentiment": -0.15, "sectors": { "fastighet": { "price": 0.85 }, "bank": { "price": 0.92 } } } },
+   { "offset": 42, "title": "Valutaoro: centralbanken höjer räntan kraftigt", "body": "Spekulanter säljer kronor. Centralbanken försvarar den fasta växelkursen med kraftiga räntehöjningar.", "tone": "negativ", "image": "ranta500", "frontpage": true, "effect": { "rate": 0.04, "sentiment": -0.2, "companies": { "fx-sund": { "price": 0.8 } } } },
+   { "offset": 49, "title": "Marginalräntan 500 procent för en natt", "body": "I ett sista försök att stoppa utflödet höjs marginalräntan till 500 procent. Fastighetsbolagen vacklar.", "tone": "negativ", "image": "ranta500", "effect": { "rate": 0.02, "sentiment": -0.15, "sectors": { "fastighet": { "price": 0.85 } } } },
+   { "offset": 63, "title": "Kronan släpps fri och faller", "body": "Försvaret av växelkursen överges. Kronan försvagas kraftigt men räntorna kan sänkas.", "tone": "neutral", "image": "valutakris", "effect": { "rate": -0.04, "sentiment": 0.1 } },
+   { "offset": 105, "title": "Staten tar över Sundbanken", "body": "Kreditförlusterna har ätit upp Sundbankens kapital. Staten går in som ägare för att rädda banksystemet, och aktieägarna förlorar nästan allt.", "tone": "negativ", "image": "badbank", "frontpage": true, "effect": { "sectors": { "bank": { "price": 0.95 } }, "companies": { "fx-sund": { "price": 0.15, "debt": -0.5 } } } },
+   { "offset": 189, "title": "Sundbankens dåliga lån flyttas till ett statligt förvaltningsbolag", "body": "Den livskraftiga delen av banken får fortsätta. De dåliga lånen avvecklas i lugn takt i ett separat bolag.", "tone": "positiv", "image": "badbank", "effect": { "rate": -0.02, "sentiment": 0.15, "companies": { "fx-sund": { "price": 1.6, "drift": 0.05 } } } }
+  ],
+  "questions": ["Hur slog den höga räntan mot fastighetsbolag och banker i din portfölj?", "Varför valde staten att skilja ut de dåliga lånen från banken?", "Vad hade du gjort annorlunda om du vetat hur krisen skulle sluta?"],
+  "lesson": "Hög belåning och stigande räntor är en farlig kombination. Att skilja dåliga tillgångar från en livskraftig bank kan rädda banksystemet, men aktieägarna förlorar ofta det mesta."
+ },
+ {
+  "id": "itbubblan", "title": "IT-bubblan", "era": "1999–2002", "probPerYear": 0.06, "minDay": 126, "companies": ["fx-fram", "fx-ljus"],
+  "steps": [
+   { "offset": 0, "title": "Framtidsnät tredubblar kundbasen – aktien rusar", "body": "Internet ska förändra allt. Investerare köper teknikaktier till nästan vilket pris som helst.", "tone": "positiv", "image": "itbubblan", "frontpage": true, "effect": { "sentiment": 0.2, "sectors": { "it": { "price": 1.15 }, "telekom": { "price": 1.1 } }, "companies": { "fx-fram": { "price": 1.6 } } } },
+   { "offset": 42, "title": "Rekordmånga noteringar: alla vill äga IT-aktier", "body": "Nya bolag noteras varje vecka och teckningarna övertecknas många gånger.", "tone": "positiv", "image": "noteringsboom", "effect": { "sentiment": 0.1, "sectors": { "it": { "price": 1.1 } }, "companies": { "fx-fram": { "price": 1.4 }, "fx-ljus": { "price": 1.3 } } } },
+   { "offset": 84, "title": "Varningar för övervärdering: P/E-talen över 30", "body": "Analytiker påpekar att många bolag saknar vinst. Optimisterna menar att den nya ekonomin har nya regler.", "tone": "neutral", "image": "blankning", "effect": { "sentiment": -0.05 } },
+   { "offset": 105, "title": "IT-aktierna rasar efter en jättes vinstvarning", "body": "En av sektorns största aktörer varnar för sämre försäljning. Flocken vänder och säljer.", "tone": "negativ", "image": "rapport-minus", "frontpage": true, "effect": { "sentiment": -0.25, "sectors": { "it": { "price": 0.7 }, "telekom": { "price": 0.75 } }, "companies": { "fx-fram": { "price": 0.5 }, "fx-ljus": { "price": 0.7 } } } },
+   { "offset": 189, "title": "Framtidsnät tar in pengar i en nödemission", "body": "Kassan räcker inte länge till. Bolaget ber aktieägarna om nya pengar till en låg kurs.", "tone": "negativ", "image": "emission", "effect": { "companies": { "fx-fram": { "price": 0.6 } } } },
+   { "offset": 315, "title": "Lugnet återvänder – teknikbolagen värderas om", "body": "Efter raset handlas de överlevande bolagen på rimligare värderingar.", "tone": "neutral", "image": "it", "effect": { "sentiment": 0.15 } }
+  ],
+  "questions": ["Vad betalade du för teknikaktierna jämfört med deras vinster?", "Följde du flocken uppåt, eller sålde du när värderingarna sprang iväg?", "Vilken signal fick marknaden att vända, och såg du den i tid?"],
+  "lesson": "Värdering spelar roll även när alla tror på framtiden. När förväntningarna är som högst räcker en vinstvarning för att vända flocken."
+ },
+ {
+  "id": "finanskrisen", "title": "Finanskrisen", "era": "2007–2009", "probPerYear": 0.06, "minDay": 126, "companies": ["fx-oster"],
+  "steps": [
+   { "offset": 0, "title": "Oro på den amerikanska bolånemarknaden sprider sig", "body": "Lån till hushåll med svag betalningsförmåga har paketerats och sålts över hela världen. Ingen vet riktigt vem som sitter med förlusterna.", "tone": "negativ", "image": "svart-svan", "frontpage": true, "effect": { "sentiment": -0.15, "sectors": { "bank": { "price": 0.92 } } } },
+   { "offset": 21, "title": "Interbankmarknaden fryser – bankerna slutar låna ut till varandra", "body": "En stor amerikansk investmentbank går omkull. Bankerna litar inte på varandra och korta lån blir dyra eller omöjliga.", "tone": "negativ", "image": "finanskrisen", "effect": { "sentiment": -0.2, "sectors": { "bank": { "price": 0.85 }, "fastighet": { "price": 0.9 } }, "companies": { "fx-oster": { "price": 0.7 } } } },
+   { "offset": 42, "title": "Östersjö Finans förlorar stort på lån i Baltikum", "body": "Bolagets snabba utlåning i de baltiska länderna leder till stora kreditförluster när bostadspriserna rasar.", "tone": "negativ", "effect": { "companies": { "fx-oster": { "price": 0.6, "revenue": -0.2 } } } },
+   { "offset": 63, "title": "Centralbankerna sänker räntan och staten garanterar bankernas lån", "body": "Myndigheterna öppnar kranarna för att få igång utlåningen igen.", "tone": "positiv", "image": "centralbank", "effect": { "rate": -0.02, "sentiment": 0.15 } },
+   { "offset": 126, "title": "Världshandeln krymper – exportindustrin varslar", "body": "Beställningarna faller kraftigt. Verkstads- och fordonsbolag varslar personal.", "tone": "negativ", "image": "lagkonjunktur", "effect": { "gdp": -0.015, "sectors": { "verkstad": { "price": 0.88 }, "fordon": { "price": 0.85 } } } },
+   { "offset": 252, "title": "Återhämtningen tar fart", "body": "Lägre räntor och statliga stöd börjar verka. Börserna har stigit kraftigt från botten.", "tone": "positiv", "effect": { "gdp": 0.015, "rate": 0.01, "sentiment": 0.2 } }
+  ],
+  "questions": ["Hur reagerade dina innehav när likviditeten på interbankmarknaden försvann?", "Varför drabbades banker med kortsiktig upplåning först?", "Köpte du när andra var rädda, eller sålde du nära botten?"],
+  "lesson": "Likviditet kan försvinna över en natt. Banker med kortsiktig finansiering och dåliga lån drabbas först, och krisen sprider sig snabbt till resten av ekonomin."
+ },
+ {
+  "id": "penningtvatt", "title": "Tvättade miljarder", "era": "2019", "probPerYear": 0.06, "minDay": 126, "companies": ["fx-barn"],
+  "steps": [
+   { "offset": 0, "title": "Granskande journalister ställer frågor till Bärnstensbanken", "body": "Ett tv-program har fått tag i transaktionsdata från bankens baltiska kontor. Banken har ännu inte kommenterat.", "tone": "neutral", "image": "pressuppbad", "dilemma": "publicera" },
+   { "offset": 10, "title": "Avslöjande: miljarder kan ha tvättats via Bärnstensbankens baltiska kontor", "body": "Misstänkta pengar har passerat banken under flera år. Aktien faller kraftigt när nyheten sprids.", "tone": "negativ", "image": "penningtvatt", "frontpage": true, "effect": { "companies": { "fx-barn": { "price": 0.86 } } } },
+   { "offset": 30, "title": "VD för Bärnstensbanken får lämna", "body": "Styrelsen säger att förtroendet för ledningen är förbrukat.", "tone": "negativ", "image": "vd", "effect": { "companies": { "fx-barn": { "price": 0.95 } } } },
+   { "offset": 120, "title": "Finansinspektionen: sanktionsavgift på fyra miljarder", "body": "Banken har inte haft tillräcklig styrning och kontroll av arbetet mot penningtvätt och har undanhållit information.", "tone": "negativ", "image": "tillsyn", "effect": { "companies": { "fx-barn": { "price": 0.95, "debt": 0.07 } } } },
+   { "offset": 200, "title": "Bärnstensbanken har byggt om arbetet mot penningtvätt", "body": "En ny ledning och nya kontroller ska återställa förtroendet.", "tone": "positiv", "effect": { "companies": { "fx-barn": { "drift": 0.03 } } } }
+  ],
+  "questions": ["När blev frågorna från journalisterna insiderinformation?", "Vad blir följden av att vänta med att offentliggöra dåliga nyheter?", "Hur ska en bank styra sina utländska kontor för att undvika penningtvätt?"],
+  "lesson": "Den som har insiderinformation måste offentliggöra den utan dröjsmål. Att tiga gör skadan större när sanningen kommer fram, och kan bli brottsligt."
+ },
+ {
+  "id": "rantechocken", "title": "Räntechocken", "era": "2022–2023", "probPerYear": 0.06, "minDay": 126, "companies": ["fx-kvarn"],
+  "steps": [
+   { "offset": 0, "title": "Inflationen stiger snabbt – centralbankerna börjar höja", "body": "Efter år med nollränta stiger priserna snabbt. Marknaden förbereder sig på flera räntehöjningar.", "tone": "negativ", "image": "inflation", "effect": { "rate": 0.015, "sentiment": -0.1, "sectors": { "fastighet": { "price": 0.9 } } } },
+   { "offset": 42, "title": "Räntan höjs igen – fastighetsbolagens obligationer handlas ned", "body": "Obligationsmarknaden stängs för de mest belånade fastighetsbolagen. Kvarnberg Fastigheter har stora lån som förfaller inom två år.", "tone": "negativ", "image": "rantechocken", "frontpage": true, "effect": { "rate": 0.015, "sectors": { "fastighet": { "price": 0.85 } }, "companies": { "fx-kvarn": { "price": 0.75 } } } },
+   { "offset": 84, "title": "Kreditbetyget för Kvarnberg Fastigheter sänks till skräpnivå", "body": "Kreditvärderingsinstitutet pekar på hög skuldsättning och stora förfall de närmaste åren.", "tone": "negativ", "image": "kreditbetyg", "effect": { "companies": { "fx-kvarn": { "price": 0.6 } } } },
+   { "offset": 105, "title": "Kvarnberg ställer in utdelningen och säljer fastigheter", "body": "Bolaget säljer fastigheter under bokfört värde för att betala tillbaka lån.", "tone": "negativ", "image": "likvidation", "effect": { "companies": { "fx-kvarn": { "price": 0.85, "debt": -0.3 } } } },
+   { "offset": 210, "title": "Inflationen vänder – räntehöjningarna är över", "body": "Centralbanken signalerar att räntan har nått toppen. Fastighetsaktierna studsar.", "tone": "positiv", "image": "centralbank", "effect": { "rate": -0.015, "sentiment": 0.15, "sectors": { "fastighet": { "price": 1.15 } } } }
+  ],
+  "questions": ["Hur stor del av Kvarnbergs hyresintäkter gick till räntor när räntan steg?", "Varför stängdes obligationsmarknaden för just de mest belånade bolagen?", "Hade du sålt, köpt eller väntat om du ägt Kvarnberg från början?"],
+  "lesson": "Fastighetsbolag lånar mycket. När räntan stiger snabbt räcker inte hyrorna till räntorna, och obligationsmarknaden kan stängas. Räntetäckningsgrad och förfallostruktur avgör vem som klarar sig."
+ },
+ {
+  "id": "noteringsboomen", "title": "Noteringsboomen", "era": "2025", "probPerYear": 0.06, "minDay": 126, "companies": ["fx-ljus"],
+  "steps": [
+   { "offset": 0, "title": "Rekordår för börsnoteringar i Stockholm", "body": "Stockholmsbörsen tar in mest kapital i Europa. Bolag i alla storlekar vill noteras.", "tone": "positiv", "image": "noteringsboom", "frontpage": true, "effect": { "sentiment": 0.15, "companies": { "fx-ljus": { "price": 1.25 } } } },
+   { "offset": 30, "title": "Ljusberg Teknik övertecknas tio gånger i nyemission", "body": "Intresset är enormt. Bara en bråkdel av ordrarna kan tilldelas aktier.", "tone": "positiv", "image": "emission", "effect": { "companies": { "fx-ljus": { "price": 1.2 } } } },
+   { "offset": 75, "title": "Nya bolag handlas under teckningskursen", "body": "Flera av årets noteringar har fallit under priset i erbjudandet. Investerarna blir mer försiktiga.", "tone": "negativ", "image": "rapport-minus", "effect": { "sentiment": -0.1, "companies": { "fx-ljus": { "price": 0.8 } } } },
+   { "offset": 120, "title": "Noteringsfönstret stängs igen", "body": "Flera planerade noteringar skjuts upp i väntan på bättre tider.", "tone": "neutral", "image": "borsgolv", "effect": { "sentiment": -0.05 } }
+  ],
+  "questions": ["Varför steg priserna på nya bolag så snabbt under boomen?", "Vad säger en kraftig överteckning om priset i erbjudandet?", "Hur gick det för dina teckningar efter den första handelsdagen?"],
+  "lesson": "När många bolag noteras samtidigt kan priserna bli för höga. En övertecknad emission är ingen garanti för att aktien stiger efteråt."
+ }
+]

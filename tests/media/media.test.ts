@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { gameDate } from '../../src/media/calendar';
-import { pickIllustration, ILLUSTRATIONS } from '../../src/media/illustrations';
+import { pickIllustration, ILLUSTRATIONS, resolveIllustration, illustrationById } from '../../src/media/illustrations';
 import { buildFrontPage, weatherFor } from '../../src/media/frontpage';
 import { buildView } from '../../src/worker/protocol';
 import { createWorld } from '../../src/engine/world';
@@ -19,16 +19,22 @@ describe('kalender', () => {
 
 describe('illustrationer', () => {
   it('väljer bild efter ämne', () => {
-    expect(pickIllustration(n('Riksbanken höjer styrräntan')).id).toBe('valvet');
-    expect(pickIllustration(n('Ny VD i Volvo')).id).toBe('teamet');
-    expect(pickIllustration(n('Baronessan lägger bud på Orexo', { tone: 'regel' })).id).toBe('teamet');
-    expect(pickIllustration(n('Lågkonjunktur i Norden')).id).toBe('taget');
+    expect(pickIllustration(n('Riksbanken höjer styrräntan')).id).toBe('centralbank');
+    expect(pickIllustration(n('Ny VD i Volvo')).id).toBe('vd');
+    expect(pickIllustration(n('Baronessan lägger bud på Orexo', { tone: 'regel' })).id).toBe('bud');
+    expect(pickIllustration(n('Lågkonjunktur i Norden')).id).toBe('lagkonjunktur');
     expect(pickIllustration(n('Fraktraterna exploderar', { sector: 'sjofart' })).id).toBe('hamn');
-    expect(pickIllustration(n('Oljepriset rusar')).id).toBe('plattform');
+    expect(pickIllustration(n('Oljepriset rusar')).id).toBe('olja');
   });
-  it('har minst nio bilder varav tre foton', () => {
-    expect(ILLUSTRATIONS.length).toBeGreaterThanOrEqual(9);
-    expect(ILLUSTRATIONS.filter((i) => i.kind === 'photo').length).toBe(3);
+  it('visar reservbilden när bildfilen saknas', () => {
+    const r = resolveIllustration(pickIllustration(n('Riksbanken höjer styrräntan')));
+    expect(r.id).toBe('valvet');
+    expect(r.src).toBeTruthy();
+    expect(resolveIllustration(illustrationById('olja')).id).toBe('plattform');
+  });
+  it('har alla bilder ur bildprompterna, varav tre foton', () => {
+    expect(ILLUSTRATIONS.length).toBe(86);
+    expect(ILLUSTRATIONS.filter((i) => i.src).length).toBe(3);
   });
 });
 

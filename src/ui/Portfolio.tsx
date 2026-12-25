@@ -11,13 +11,14 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
   const byId = new Map(view.companies.map((c) => [c.id, c]));
   const af = view.myAccounts.find((a) => a.type === 'AF')!;
   const isk = view.myAccounts.find((a) => a.type === 'ISK')!;
+  const kf = view.myAccounts.find((a) => a.type === 'KF');
   return (
     <section class="portfolio">
       <h2>Min portfölj</h2>
       <div class="accounts">
         {view.myAccounts.filter((a) => a.type !== 'HOLDING').map((a) => (
           <div class={`account ${a.marginCall ? 'warn' : ''}`}>
-            <h3>{a.type === 'ISK' ? <Explain term="isk">ISK</Explain> : a.type === 'AF' ? <Explain term="af-konto">AF-konto</Explain> : a.label}</h3>
+            <h3>{a.type === 'ISK' ? <Explain term="isk">ISK</Explain> : a.type === 'AF' ? <Explain term="af-konto">AF-konto</Explain> : a.type === 'KF' ? <Explain term="kapitalforsakring">Kapitalförsäkring</Explain> : a.label}</h3>
             <p class="account-value">{kr(a.valueSEK)}</p>
             <dl>
               <div><dt>Likvida medel</dt><dd>{kr(a.cashSEK)}</dd></div>
@@ -36,6 +37,8 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
         <button type="button" onClick={() => onAction({ type: 'repayLoan', accountId: af.id, amountSEK: amount })}>Amortera</button>
         <button type="button" onClick={() => onAction({ type: 'transfer', fromAccountId: af.id, toAccountId: isk.id, amountSEK: amount })}>AF → ISK</button>
         <button type="button" onClick={() => onAction({ type: 'transfer', fromAccountId: isk.id, toAccountId: af.id, amountSEK: amount })}>ISK → AF</button>
+        {kf && <button type="button" onClick={() => onAction({ type: 'transfer', fromAccountId: af.id, toAccountId: kf.id, amountSEK: amount })}>AF → KF</button>}
+        {kf && <button type="button" onClick={() => onAction({ type: 'transfer', fromAccountId: kf.id, toAccountId: af.id, amountSEK: amount })}>KF → AF</button>}
       </div>
       {error && <p class="error" role="alert">{error}</p>}
 

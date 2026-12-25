@@ -30,6 +30,10 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
 22. [Krypto och råvarulager](#22-krypto-och-råvarulager)
 23. [Strategier att prova](#23-strategier-att-prova)
 24. [Vanliga frågor](#24-vanliga-frågor)
+25. [Historiska kriser](#25-historiska-kriser)
+26. [Tillsyn och kontakter](#26-tillsyn-och-kontakter)
+27. [Lärande, prestationer och utmaningar](#27-lärande-prestationer-och-utmaningar)
+28. [Modernt och klassiskt tema](#28-modernt-och-klassiskt-tema)
 
 ---
 
@@ -44,7 +48,11 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
 
 ## 2. Skärmen
 
-<img src="images/oversikt.png" alt="Spelvyn" width="100%">
+<img src="images/oversikt.png" alt="Översikten i det moderna temat" width="100%">
+
+Spelet startar i det **moderna temat** med en sidomeny till vänster och sidor i stället för flikar – se [kapitel 28](#28-modernt-och-klassiskt-tema). Beskrivningen nedan gäller det **klassiska temat**, som du väljer under *Inställningar → Klassiskt tema*. Innehållet i flikarna är detsamma i båda.
+
+<img src="images/oversikt-klassisk.png" alt="Spelvyn i det klassiska temat" width="100%">
 
 - **Tidningshuvudet** visar datum (år, kvartal, börsdag), tidskontrollerna och din förmögenhet.
 - **Vänstervyn** växlar var 15:e sekund mellan tre lägen (bocka ur *Växla automatiskt* för att låsa ett läge):
@@ -348,3 +356,57 @@ Nej. Allt efter spelstart är simulerat. Spelet är till för att lära sig hur 
 ---
 
 Fler begrepp hittar du i fliken *Ordlista* i spelet.
+
+## 25. Historiska kriser
+
+Några gånger under ett långt spel kan en kris ur nordisk börshistoria slå till. Varje kris spelas ut i flera steg under några månader och drabbar först ett av de åtta **påhittade bolagen** (märkta *påhittat bolag* i Marknad), sedan branschen och ibland hela ekonomin. När krisen bryter ut trycker *Börsposten* en **extra upplaga**.
+
+| Kris | Förlaga | Bolag i centrum |
+| --- | --- | --- |
+| Tändsticksimperiet | Kreugerkraschen 1929–1932 | Kronholms Tändsticks |
+| Räntan 500 procent | Bankkrisen 1990–1994 | Sundbanken |
+| IT-bubblan | 1999–2002 | Framtidsnät, Ljusberg Teknik |
+| Finanskrisen | 2007–2009 | Östersjö Finans |
+| Tvättade miljarder | Penningtvättsavslöjandet 2019 | Bärnstensbanken |
+| Räntechocken | Fastighetskrisen 2022–2023 | Kvarnberg Fastigheter |
+| Noteringsboomen | Rekordåret 2025 | Ljusberg Teknik |
+
+Alla bolag och personer i kriserna är påhittade. Varje kris inträffar högst en gång per spel och bara en åt gången. Äger du aktier i Bärnstensbanken när journalisterna ringer får du välja: kräva att banken offentliggör uppgifterna direkt, eller vänta och sälja i tysthet.
+
+## 26. Tillsyn och kontakter
+
+**Tillsynsmätaren** (0–100) visar hur intresserad Finansinspektionen är av dig. Den stiger när du:
+
+- köper eller säljer i riktning med ett **insidertips** medan tipset gäller (+30)
+- väljer insiderhandel i ett etiskt dilemma (+30)
+- väntar med att offentliggöra känsliga uppgifter (+25)
+- bryter mot budplikten (+15)
+- handlar i ett bolag du kontrollerar eller är VD i under **stängd period**, de sista 21 börsdagarna före kvartalsskiftet (+8)
+
+Mätaren sjunker 0,2 per börsdag. Vid **30** får du ett brev, vid **55** inleds en utredning som efter 42 börsdagar kan sluta med en sanktionsavgift på 2–10 % av förmögenheten, och vid **80** får du handelsförbud i 63 börsdagar. Under förbudet kan du inte lägga nya order, men pågående bud och budplikter fullföljs.
+
+**Kontakterna** – portiern, sekreteraren, geologen, skvallerskribenten, analytikern, ingenjören och Herr X – ringer ungefär en gång i månaden med ett tips om ett bolag. Vissa tips stämmer, andra inte. Ett tips om något som inte är offentligt, som ett kommande bud eller en vinstvarning, är **insiderinformation**: att handla på det kan ge vinst men också böter. På nivån *Nybörjare* ser du hur pålitlig varje kontakt är och vilka tips som är insiderinformation; på *Expert* får du gissa.
+
+## 27. Lärande, prestationer och utmaningar
+
+Sidan **Lärande** visar:
+
+- din avkastning mot NORDENINDEX sedan start och det senaste året
+- ditt **beteende som investerare**: hur stor andel av vinnarna och förlorarna du säljer (säljer du vinnare oftare än förlorare kallas det *dispositionseffekten*) och hur ofta du köper efter att en aktie redan stigit kraftigt (*flockbeteende*)
+- **utmaningar** du kan starta: *Kontroll för under 100 Mkr*, *Pressa blankaren* i Polstjärnan Gruv och *Notera ett First North-bolag*
+- tolv **prestationer**
+- dina **reflektioner** efter kriser
+
+När en kris är över pausar spelet och visar en **reflektion**: hur din förmögenhet utvecklades jämfört med index, hur många affärer du gjorde, krisens lärdom och tre frågor att svara på. Svaren sparas i spelet.
+
+Första gången du närmar dig budplikt, passerar en flaggningsgräns, blankar, får marginalkrav, handlar under stängd period eller sätter in pengar på ISK eller KF visas ett kort som förklarar begreppet.
+
+**Kapitalförsäkring (KF)** fungerar som ISK med schablonskatt. Den skattefria nivån på 300 000 kr gäller sammanlagt för ISK och KF. Aktierna i en KF ägs formellt av försäkringsbolaget, så du får inga röster och innehavet räknas inte för flaggning, budplikt eller kontroll.
+
+## 28. Modernt och klassiskt tema
+
+Det **moderna temat** är standard. Sidomenyn till vänster har en sökruta för bolag och alla sidor: *Översikt*, *Marknad*, *Bolag*, *Portfölj*, *Derivat*, *Räntor*, *Fonder*, *Kapitalmarknad*, *Styrelserum* (när du kontrollerar ett bolag), *Uppköp*, *Tillsyn*, *Lärande*, *Börsposten* och *Stadskarta*. I toppfältet finns pilar för att gå tillbaka och framåt mellan sidor, datum och klocka, tidskontrollerna, genvägar till ordlistan, kontakterna och nyheterna samt knappen *Spara*.
+
+*Översikten* visar fyra nyckeltal (förmögenhet, NORDENINDEX, kassa och tillsyn), ett diagram över din förmögenhet mot index, ditt AF-konto med belåningsutrymme och dina senaste affärer.
+
+Vill du hellre ha det gamla tidningsutseendet med Börsposten bredvid terminalen väljer du *Klassiskt tema* i sidomenyn. Tillbaka kommer du med knappen *Modernt tema* i tidningshuvudet. Valet sparas i webbläsaren.
