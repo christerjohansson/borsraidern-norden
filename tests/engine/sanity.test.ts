@@ -16,5 +16,8 @@ describe('realism över 10 år (alla bolag)', () => {
     // Instrument: fonder och konton håller sig ändliga och positiva.
     expect(w.funds.every((f) => Number.isFinite(f.navSEK) && f.navSEK > 0)).toBe(true);
     expect(w.accounts.every((a) => Number.isFinite(a.cashSEK) && Number.isFinite(a.loanSEK))).toBe(true);
+    // Kapitalmarknad: minst en börsintroduktion på tio år och inga NaN i nya bolag.
+    expect(w.ipos.length).toBeGreaterThanOrEqual(1);
+    expect(w.companies.every((c) => Number.isFinite(c.price) && c.price > 0)).toBe(true);
   });
 });

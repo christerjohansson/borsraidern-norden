@@ -15,6 +15,15 @@ import { controllersOf, ultimateOwner } from './group';
 import { toSEK, fromSEK } from './money';
 import { ALL_COMPANIES } from '../data/companies';
 import { initBonds, initFunds, initBank } from './instruments/init';
+import { initStartups } from './capital/init';
+import { stepStartups, invest, startupValueSEK } from './capital/startups';
+import { settleIpos, subscribe } from './capital/ipo';
+import { rightsIssueWorld } from './capital/emission';
+import { lboLoanFor, settleLboLoans } from './capital/lbo';
+import { openCaseIfNeeded, stepAntitrust } from './capital/antitrust';
+import { payCeos } from './capital/ceo';
+import { applyChoice, rollDilemmas, discoverReserves, karmaOf } from './capital/ethics';
+import { PHYSICAL, physicalSEK } from './instruments/crypto';
 import { settleBonds, creditSpread } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
@@ -38,14 +47,14 @@ const pushCap = <T>(arr: T[], items: T[], cap: number) => { const out = arr.conc
 
 export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIES): World {
   const rng = createRng(cfg.seed);
-  const players: PlayerInfo[] = [{ id: HUMAN_ID, name: cfg.playerName || 'Du', isHuman: true, color: '#f6ad55' }];
+  const players: PlayerInfo[] = [{ id: HUMAN_ID, name: cfg.playerName || 'Du', isHuman: true, color: '#f6ad55', karma: 0 }];
   const accounts: Account[] = [newAccount('p-af', HUMAN_ID, 'AF', cfg.startCapitalSEK), newAccount('p-isk', HUMAN_ID, 'ISK', 0)];
   const d = DIFFICULTY[cfg.aiDifficulty];
   for (let i = 0; i < cfg.aiCount; i++) {
     const r = AI_ROSTER[i];
     const id = `ai${i + 1}`;
     const ai: AiPlayer = { id, name: r.name, style: r.style, accountId: `${id}-af`, aggression: d.aggr };
-    players.push({ id, name: r.name, isHuman: false, color: r.color, ai });
+    players.push({ id, name: r.name, isHuman: false, color: r.color, ai, karma: 0 });
     accounts.push(newAccount(ai.accountId, id, 'AF', cfg.startCapitalSEK * d.cap * (0.8 + 0.4 * rng.next())));
   }
   const macro = initialMacro();
@@ -53,13 +62,29 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
   const lender = defaultLender({ companies });
   for (let i = 0; i < accounts.length; i++) if (accounts[i].type === 'AF' && lender) accounts[i] = { ...accounts[i], lenderId: lender };
   const w: World = {
-    version: 3, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
+    version: 4, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
     offers: [], news: [{ day: 0, title: 'Välkommen till Börsraidern Norden', body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
     status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
     bonds: initBonds(macro), funds: initFunds(companies, macro),
+    startups: initStartups(cfg.seed), ipos: [], antitrustCases: [], dilemmas: [],
   };
   const iv = indexValue(w);
   return { ...w, indexHistory: [iv], indexBase: iv };
+}
+
+/**
+ * Kedjat index: dagens förändring mäts på bolag som var noterade både igår och idag, med dagens antal aktier.
+ * Nya noteringar, emissioner och återköp flyttar därför inte indexet.
+ */
+export function nextIndexValue(w: World, prev: number): number {
+  let num = 0, den = 0;
+  for (const c of w.companies) {
+    if (c.status !== 'listed' || c.history.length < 2) continue;
+    const sh = totalShares(c), fx = toSEK(1, c.currency, w.macro);
+    num += sh * c.history[c.history.length - 1] * fx;
+    den += sh * c.history[c.history.length - 2] * fx;
+  }
+  return den > 0 ? prev * (num / den) : prev;
 }
 
 function indexValue(w: World): number {
@@ -67,7 +92,7 @@ function indexValue(w: World): number {
 }
 
 export function netWorthSEK(w: World, owner: string): number {
-  return w.accounts.filter((a) => a.ownerId === owner).reduce((s, a) => s + portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a), 0);
+  return w.accounts.filter((a) => a.ownerId === owner).reduce((s, a) => s + portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a), 0) + startupValueSEK(w, owner);
 }
 
 /** Andel av total börsvärde (noterade + uppköpta, ej konkursade) som ägaren kontrollerar. */
@@ -180,10 +205,19 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       const o: Offer = {
         id: `bud${w.nextId}`, bidder: a.offer.bidder, accountId: a.offer.accountId, companyId: a.offer.companyId, pricePerShare: a.offer.pricePerShare,
         consideration: a.offer.consideration, minAcceptance: mandatory ? 0 : a.offer.minAcceptance, openDay: w.day, closeDay: w.day + dur, mandatory, status: 'öppen',
+        ...(a.offer.financing === 'lbo' ? { financing: 'lbo' as const } : {}),
       };
-      const err = validateOffer(o, w);
+      let wf = w;
+      if (o.financing === 'lbo') {
+        if (!w.companies.some((x) => x.id === o.companyId && x.status === 'listed') || !w.accounts.some((x) => x.id === o.accountId && x.ownerId === o.bidder)) return { world: w, error: validateOffer(o, w) ?? 'Ogiltigt bud.' };
+        const l = lboLoanFor(w, o.accountId, o.companyId, o.pricePerShare);
+        if (l.error) return { world: w, error: l.error };
+        o.lboLoanSEK = l.loanSEK;
+        wf = { ...w, accounts: w.accounts.map((x) => (x.id === o.accountId ? { ...x, acquisitionLoanSEK: (x.acquisitionLoanSEK ?? 0) + l.loanSEK, cashSEK: x.cashSEK + l.loanSEK } : x)) };
+      }
+      const err = validateOffer(o, wf);
       if (err) return { world: w, error: err };
-      return { world: { ...registerOffer({ ...w, nextId: w.nextId + 1 }, o), pendingMandatory: w.pendingMandatory.filter((p) => !(p.owner === party && p.companyId === o.companyId)) } };
+      return { world: { ...registerOffer({ ...wf, nextId: w.nextId + 1 }, o), pendingMandatory: w.pendingMandatory.filter((p) => !(p.owner === party && p.companyId === o.companyId)) } };
     }
     case 'withdraw': {
       const o = w.offers.find((x) => x.id === a.offerId);
@@ -196,6 +230,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       if (!acc) return { world: w, error: 'Okänt konto.' };
       if (acc.type === 'ISK') return { world: w, error: 'Belåning sker på AF-kontot i den här versionen.' };
       if (acc.loanRefused) return { world: w, error: 'Banken vägrar låna ut till dig.' };
+      if (karmaOf(w, ultimateOwner(w, acc.ownerId)) < -50) return { world: w, error: 'Banken vill inte låna ut till dig efter skandalerna.' };
       if (!(a.amountSEK > 0)) return { world: w, error: 'Ange ett positivt belopp.' };
       const ms = accountMargin(w, acc);
       const room = ms.allowed - ms.netDebt;
@@ -232,6 +267,16 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       return tradeDeriv(w, a.accountId, a.key, a.qty);
     case 'startFund':
       return startFund(w, a.owner ?? HUMAN_ID, a.name, a.seedSEK);
+    case 'dilemma': {
+      const d = w.dilemmas.find((x) => x.id === a.id);
+      if (!d) return { world: w, error: 'Dilemmat finns inte längre.' };
+      if (!d.options.some((o) => o.id === a.choice)) return { world: w, error: 'Okänt val.' };
+      return { world: applyChoice(w, a.id, a.choice) };
+    }
+    case 'subscribe':
+      return subscribe(w, a.ipoId, a.accountId, a.qty);
+    case 'invest':
+      return invest(w, a.owner ?? HUMAN_ID, a.startupId, a.amountSEK);
     case 'fundTrade':
       return fundTrade(w, a.owner ?? HUMAN_ID, a.fundId, a.companyId, a.cls, a.qty);
     case 'foundHolding':
@@ -308,6 +353,18 @@ export function stepDay(w0: World): World {
   }
 
   const quarter = w.day % DAYS_PER_QUARTER === 0;
+  // Räddningsemission: bolag i kris utan mänsklig kontrollägare tar in pengar innan konkurs.
+  if (quarter) {
+    for (const c of w.companies) {
+      if (c.status !== 'listed' || c.distressQuarters < 1 || c.equity >= 0 || c.cash >= 0) continue;
+      if (c.controllerId && ultimateOwner(w, c.controllerId) === HUMAN_ID) continue;
+      // Investerare ställer bara upp om emissionen är högst hälften av börsvärdet; annars går bolaget i konkurs.
+      const need = -Math.min(c.equity, c.cash) + 0.1 * c.ttmRevenue;
+      if (need > 0.5 * totalShares(c) * c.price) continue;
+      const r = rightsIssueWorld(w, c.id, need, 0.4, 'Räddningsemission');
+      if (!r.error) w = r.world;
+    }
+  }
   // Skadehändelser för försäkringsbolag (egen slumpström, ändrar inte huvudströmmen).
   const catRoll = quarter ? createRng((w.day * 2246822519) >>> 0).next() : 1;
   const catastrophe = catRoll < 0.12 ? 0.6 + catRoll * 3 : 0;
@@ -334,6 +391,13 @@ export function stepDay(w0: World): World {
       if (c.bank) c = applyBankQuarter(c, w.macro, catastrophe);
       const q = applyQuarter(c, w.macro, w.day);
       c = q.company;
+      const hp = c.policy.hiddenPct ?? 0;
+      if (hp > 0 && c.status !== 'bankrupt') {
+        // Dolda reserver: goda kvartal byggs reserven upp, dåliga släpps den; kursreaktionen dämpas.
+        const slice = (hp * c.ttmRevenue) / 4;
+        const reserve = Math.max(0, (c.hiddenReserves ?? 0) + (q.report.surprise > 0 ? slice : -slice));
+        c = { ...c, hiddenReserves: reserve, newsDrift: c.newsDrift - q.report.surprise * 0.05 * 0.6 };
+      }
       if (c.status !== 'bankrupt' && spread0 <= 0.04 && creditSpread(c) > 0.04 && (c.list === 'Large' || c.list === 'Mid'))
         reports.push({ day: w.day, title: `Kreditbetyget sänks för ${c.name}`, body: 'Skuldsättningen har ökat och bolagets obligationer räknas nu som högavkastande.', companyId: c.id, tone: 'negativ' });
       if (c.status === 'bankrupt') bankrupt.push(c.id);
@@ -344,8 +408,20 @@ export function stepDay(w0: World): World {
   });
   w = { ...w, companies, news: pushCap(w.news, reports.slice(0, 5), MAX_NEWS), filledToday: {}, flowToday: {} };
   for (const id of bankrupt) w = settleBankruptcy(w, id);
+  if (quarter) {
+    // Revisorn kan upptäcka dolda reserver (egen slumpström); låg karma ökar risken.
+    for (const c of w.companies) {
+      if (!(c.hiddenReserves && c.hiddenReserves > 0)) continue;
+      const owner = c.controllerId ? ultimateOwner(w, c.controllerId) : '';
+      const p = 0.03 + 0.5 * (c.policy.hiddenPct ?? 0) + Math.max(0, -karmaOf(w, owner)) / 1000;
+      if (createRng((w.day * 613 + c.id.length * 97) >>> 0).next() < p) w = discoverReserves(w, c.id);
+    }
+  }
+  w = rollDilemmas(w);
 
   w = settleBonds(w).world;
+  w = stepStartups(w);
+  w = settleIpos(w);
   {
     const y0 = w.lastRateNews ?? w0.macro.perCountry.SE.policyRate + 0.01, y1 = w.macro.perCountry.SE.policyRate + 0.01;
     if (w.lastRateNews === undefined) w = { ...w, lastRateNews: y0 };
@@ -411,7 +487,8 @@ export function stepDay(w0: World): World {
     const votesBefore = target ? partyVotes(w, o.bidder, target) : 0;
     w = resolveOffer(w, o, (prem, comp) => {
       const base = 1 / (1 + Math.exp(-(prem - 0.2) * 12)) + (prem > 0.3 ? 0.15 : 0) - (comp ? 0.25 : 0);
-      return Math.min(0.98, Math.max(0, base + 0.1 * rng.normal()));
+      // Budgivarens rykte (karma) påverkar aktieägarnas vilja att sälja.
+      return Math.min(0.98, Math.max(0, (base + 0.1 * rng.normal()) * (1 + karmaOf(w, ultimateOwner(w, o.bidder)) / 400)));
     });
     if (w !== before) {
       // Vinster för bolagskonton som säljer in eller löses in: skattepliktiga om innehavet inte var näringsbetingat.
@@ -421,9 +498,13 @@ export function stepDay(w0: World): World {
         return prev && pos ? addTaxable(acc, o.companyId, acc.realizedGainsYTD - prev.realizedGainsYTD, pos.naring) : acc;
       }) };
       w = afterTrade(w, o.bidder, o.companyId, votesBefore, true);
+      if (w.offers.find((x) => x.id === o.id)?.status === 'fullföljd') w = openCaseIfNeeded(w, ultimateOwner(w, o.bidder), o.companyId);
     }
   }
+  w = stepAntitrust(w);
   w = settleMandatory(w);
+  // LBO: förvärvslån flyttas ned i helägda målbolag, annars blir de vanliga lån.
+  w = settleLboLoans(w);
   // Begränsa historiken över avslutade bud (öppna bud behålls alltid).
   const closed = w.offers.filter((o) => o.status !== 'öppen');
   if (closed.length > 200) { const keep = new Set(closed.slice(-200)); w = { ...w, offers: w.offers.filter((o) => o.status === 'öppen' || keep.has(o)) }; }
@@ -434,7 +515,8 @@ export function stepDay(w0: World): World {
     ...w,
     accounts: w.accounts.map((a) => {
       const shortValue = a.positions.filter((p) => p.qty < 0).reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(-p.qty * c.price, c.currency, w.macro) : s; }, 0);
-      const cost = (a.loanSEK * loanRate + shortValue * 0.02) / TRADING_DAYS_PER_YEAR;
+      const storage = (a.derivs ?? []).reduce((s, p) => (p.kind === 'physical' ? s + p.qty * physicalSEK(w.macro, p.key.slice(4)) * (PHYSICAL[p.key.slice(4) as keyof typeof PHYSICAL]?.storage ?? 0) : s), 0);
+      const cost = ((a.loanSEK + (a.acquisitionLoanSEK ?? 0)) * loanRate + shortValue * 0.02 + storage) / TRADING_DAYS_PER_YEAR;
       const interest = (Math.max(0, a.cashSEK) * Math.max(0, w.macro.perCountry.SE.policyRate - 0.01)) / TRADING_DAYS_PER_YEAR;
       return cost > 0 || interest > 0 ? { ...a, cashSEK: a.cashSEK - cost + interest } : a;
     }),
@@ -455,6 +537,7 @@ export function stepDay(w0: World): World {
 
   // ISK-underlag per kvartal och årsskatt.
   if (quarter) w = { ...w, accounts: w.accounts.map((a) => (a.type === 'ISK' ? { ...a, iskCapitalSamples: [...a.iskCapitalSamples, Math.max(0, portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a))] } : a)) };
+  w = payCeos(w);
   if (w.day % TRADING_DAYS_PER_YEAR === 0) {
     const slr = Math.max(0, w.macro.perCountry.SE.policyRate + 0.005);
     let humanTax = 0;
@@ -474,9 +557,9 @@ export function stepDay(w0: World): World {
   w = { ...w, companies: w.companies.map((c) => {
     if (!c.investAccountId) return c;
     const acc = w.accounts.find((a) => a.id === c.investAccountId);
-    return acc ? { ...c, investValueLocal: fromSEK(portfolioValueSEK(acc, w.companies, w.macro), c.currency, w.macro) } : c;
+    return acc ? { ...c, investValueLocal: fromSEK(portfolioValueSEK(acc, w.companies, w.macro) + derivMarketValueSEK(w, acc), c.currency, w.macro) } : c;
   }) };
-  w = { ...w, rngState: rng.state(), indexHistory: pushCap(w.indexHistory, [indexValue(w)], MAX_HISTORY) };
+  w = { ...w, rngState: rng.state(), indexHistory: pushCap(w.indexHistory, [nextIndexValue(w, w.indexHistory[w.indexHistory.length - 1] ?? indexValue(w))], MAX_HISTORY) };
   w = stepFunds(w, w0.macro);
   return checkGoal(w);
 }

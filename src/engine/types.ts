@@ -49,6 +49,8 @@ export interface MacroState {
   commodities: { oil: number; gold: number; copper: number; electricity: number; salmon: number };
   /** SEK per USD (olja, metaller, USD-terminer). */
   usdSEK: number;
+  /** Kryptopriser i USD. */
+  crypto: { btc: number; eth: number };
   /** Marknadssentiment -1..1. */
   sentiment: number;
   /** Efterfrågechock per bransch (multiplikativ, ~1). */
@@ -66,6 +68,8 @@ export interface CompanyPolicy {
   /** Marknadsföringsbudget som andel av omsättningen. */
   marketingPct: number;
   autopilot: boolean;
+  /** Dolda reserver som andel av omsättningen per år (0–0,05). */
+  hiddenPct?: number;
   /** Andel av råvaru- och valutaexponeringen som säkras med terminer (0–1). */
   hedge?: number;
 }
@@ -109,6 +113,14 @@ export interface CompanyState extends CompanySeed {
   lastCostProgramDay: number;
   /** Senaste avyttring (karenstid ett år). */
   lastDivestDay?: number;
+  /** Spelaren (id) som är VD i bolaget. */
+  ceoIsPlayer?: string;
+  /** VD-ersättning när spelaren är VD. */
+  ceoPay?: import('./capital/ceo').CeoPay;
+  /** Dolda reserver (lokal valuta). */
+  hiddenReserves?: number;
+  /** Bolaget har likviderats (status bankrupt men ägarna fick betalt). */
+  liquidated?: boolean;
   /** Balansräkning för banker och försäkringsbolag. */
   bank?: import('./instruments/types').BankBook;
 }
@@ -145,6 +157,8 @@ export interface Account {
   cashSEK: number;
   loanSEK: number;
   positions: Position[];
+  /** Förvärvslån (LBO) som är undantaget från marginalkravet medan budet pågår. */
+  acquisitionLoanSEK?: number;
   /** Banken som lånar ut till kontot. */
   lenderId?: string;
   /** Sista dag att lösa ett uppsagt lån. */
@@ -199,6 +213,12 @@ export interface Offer {
   closeDay: number;
   mandatory: boolean;
   status: OfferStatus;
+  /** Finansiering: egen kassa eller förvärvslån (LBO). */
+  financing?: 'kassa' | 'lbo';
+  /** Förvärvslån i SEK som togs när budet lades. */
+  lboLoanSEK?: number;
+  /** Lånet har flyttats ned i målbolaget. */
+  lboPushed?: boolean;
 }
 
 export type AiStyle = 'värdeinvesterare' | 'raider' | 'spekulant' | 'industriell';
@@ -224,6 +244,9 @@ export type Action =
   | { type: 'holdingDividend'; amountSEK: number }
   | { type: 'deriv'; accountId: string; key: string; qty: number }
   | { type: 'startFund'; name: string; seedSEK: number; owner?: string }
+  | { type: 'dilemma'; id: string; choice: string }
+  | { type: 'subscribe'; ipoId: string; accountId: string; qty: number }
+  | { type: 'invest'; startupId: string; amountSEK: number; owner?: string }
   | { type: 'fundTrade'; fundId: string; companyId: string; cls: string; qty: number; owner?: string };
 
 export interface NewsItem {
@@ -253,12 +276,18 @@ export interface PlayerInfo {
   isHuman: boolean;
   color: string;
   ai?: AiPlayer;
+  /** Karma −100…100 (etiska val). */
+  karma?: number;
+  /** Näringsförbud till och med denna dag. */
+  banUntilDay?: number;
+  /** Spelarens VD-skicklighet (−0,5…1). */
+  ceoSkill?: number;
 }
 
 export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat';
 
 export interface World {
-  version: 1 | 2 | 3;
+  version: 1 | 2 | 3 | 4;
   day: number;
   config: GameConfig;
   rngState: number;
@@ -283,6 +312,13 @@ export interface World {
   /** Obligationslån (stat, bostad och bolag). */
   bonds: import('./instruments/types').BondIssue[];
   funds: import('./instruments/types').Fund[];
+  startups: import('./capital/types').Startup[];
+  ipos: import('./capital/types').IpoOffer[];
+  antitrustCases: import('./capital/types').AntitrustCase[];
+  /** Öppna etiska dilemman som väntar på spelarens val. */
+  dilemmas: import('./capital/types').Dilemma[];
+  /** Pågående börsdag (intradag), saknas mellan dagarna. */
+  intraday?: import('./intraday').IntradayState;
   /** NORDENINDEX bas (indexvärdet dag 0); historiken kapas men basen ligger fast. */
   indexBase?: number;
   /** Tioårsräntan vid senaste räntenyheten (hysteres så att nyheten inte upprepas). */

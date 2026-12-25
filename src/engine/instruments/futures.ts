@@ -15,6 +15,8 @@ export const FUTURE_UNDERLYINGS = [
   { id: 'NOK', namn: 'NOK/SEK', marginal: 0.1, multiplier: 100_000, enhet: 'NOK' },
   { id: 'DKK', namn: 'DKK/SEK', marginal: 0.1, multiplier: 100_000, enhet: 'DKK' },
   { id: 'USD', namn: 'USD/SEK', marginal: 0.1, multiplier: 100_000, enhet: 'USD' },
+  { id: 'BTC', namn: 'Bitcoin', marginal: 0.5, multiplier: 1, enhet: 'BTC' },
+  { id: 'ETH', namn: 'Ethereum', marginal: 0.5, multiplier: 10, enhet: 'ETH' },
 ] as const;
 export type FutureUnderlying = (typeof FUTURE_UNDERLYINGS)[number]['id'];
 export const underlyingInfo = (id: string) => FUTURE_UNDERLYINGS.find((u) => u.id === id);
@@ -53,6 +55,8 @@ export function spotSEK(w: World, u: string): number {
     case 'NOK': return m.fx.NOK;
     case 'DKK': return m.fx.DKK;
     case 'USD': return usd;
+    case 'BTC': return (m.crypto?.btc ?? 95_000) * usd;
+    case 'ETH': return (m.crypto?.eth ?? 3_500) * usd;
     default: return 0;
   }
 }

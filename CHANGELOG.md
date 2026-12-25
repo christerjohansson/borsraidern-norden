@@ -2,6 +2,27 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.5.0] – 2026-12-25
+
+Kapitalmarknad, etik och ny tid.
+
+### Nytt
+- 1×, 5× och 20× är nu börsdagar per minut. Börsdagen visas som en klocka 09:00–17:30 och kurserna rör sig under dagen; order genomförs till aktuell kurs.
+- Startups med finansieringsrundor där du kan investera; de lyckas, står still eller går i konkurs.
+- Börsintroduktioner med teckning på AF eller ISK, tilldelning vid överteckning och första dagens kursrörelse. Avnoterade bolag kan noteras igen.
+- Företrädesemission, riktad emission (två tredjedelar av rösterna) och räddningsemissioner för bolag i kris.
+- LBO: bud finansierade med förvärvslån som flyttas ned i målbolaget efter tvångsinlösen.
+- Avknoppning och likvidation i styrelserummet.
+- Konkurrensverket prövar uppköp som ger över 40 % av en bransch.
+- Spelaren som VD med lön, bonus, personaloptioner och VD-skicklighet.
+- Karma och etiska dilemman med böter och näringsförbud; dolda reserver som revisorn kan upptäcka.
+- Bitcoin och Ethereum (spot och terminer) samt råvarulager för bolag.
+- Ny flik *Kapitalmarknad*, dilemmadialog och utökat styrelserum. Ordlistan har 199 begrepp och handboken sex nya kapitel.
+- Sparfiler migreras automatiskt till version 4.
+
+### Ändrat
+- NORDENINDEX är ett kedjat index: nya noteringar och emissioner flyttar inte indexet.
+
 ## [0.4.0] – 2026-12-24
 
 Instrument och banker.
