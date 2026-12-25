@@ -233,8 +233,10 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
         df -= step;
         if (w.intraday!.f >= 1 - 1e-12) w = finishDay(w);
       }
-      // Ett etiskt dilemma pausar spelet tills spelaren valt.
-      const s = { ...state, world: w, speed: w.status === 'pågår' && !w.dilemmas.length ? state.speed : (0 as Speed) };
+      // Ett etiskt dilemma eller en ny reflektion efter en kris pausar spelet.
+      const openRefl = (x: World) => (x.reflections ?? []).filter((r) => r.answers === undefined).length;
+      const pause = w.status !== 'pågår' || w.dilemmas.length > 0 || openRefl(w) > openRefl(state.world);
+      const s = { ...state, world: w, speed: pause ? (0 as Speed) : state.speed };
       return { state: s, out: snap(s) };
     }
     case 'tick':

@@ -44,6 +44,16 @@ describe('etapp 6 – protokoll', () => {
     expect(view(r.out).learning.pendingReflection).toBeUndefined();
   });
 
+  it('en ny reflektion pausar tiden', () => {
+    let s: EngineState = handleMessage(initialState(), { t: 'new', cfg }).state;
+    const w = s.world!;
+    s = { ...s, world: { ...w, dilemmas: [], chains: [{ id: 'noteringsboomen', startDay: w.day - 119, step: 3, done: false, indexStart: 1, worthStart: 1e8 }] } };
+    s = handleMessage(s, { t: 'speed', daysPerMinute: 20 }).state;
+    s = handleMessage(s, { t: 'subtick', dt: 3200 }).state;
+    expect(s.world!.reflections!.some((r) => r.chainId === 'noteringsboomen')).toBe(true);
+    expect(s.speed).toBe(0);
+  });
+
   it('kurslarm utlöses även under börsdagen', () => {
     let s: EngineState = handleMessage(initialState(), { t: 'new', cfg }).state;
     const p = s.world!.companies.find((c) => c.id === 'fx-pol')!.price;
