@@ -21,6 +21,7 @@ import { settleIpos, subscribe } from './capital/ipo';
 import { rightsIssueWorld } from './capital/emission';
 import { lboLoanFor, settleLboLoans } from './capital/lbo';
 import { openCaseIfNeeded, stepAntitrust } from './capital/antitrust';
+import { payCeos } from './capital/ceo';
 import { settleBonds, creditSpread } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
@@ -508,6 +509,7 @@ export function stepDay(w0: World): World {
 
   // ISK-underlag per kvartal och årsskatt.
   if (quarter) w = { ...w, accounts: w.accounts.map((a) => (a.type === 'ISK' ? { ...a, iskCapitalSamples: [...a.iskCapitalSamples, Math.max(0, portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a))] } : a)) };
+  w = payCeos(w);
   if (w.day % TRADING_DAYS_PER_YEAR === 0) {
     const slr = Math.max(0, w.macro.perCountry.SE.policyRate + 0.005);
     let humanTax = 0;

@@ -113,6 +113,8 @@ export interface CompanyState extends CompanySeed {
   lastDivestDay?: number;
   /** Spelaren (id) som är VD i bolaget. */
   ceoIsPlayer?: string;
+  /** VD-ersättning när spelaren är VD. */
+  ceoPay?: import('./capital/ceo').CeoPay;
   /** Dolda reserver (lokal valuta). */
   hiddenReserves?: number;
   /** Bolaget har likviderats (status bankrupt men ägarna fick betalt). */
@@ -275,6 +277,8 @@ export interface PlayerInfo {
   karma?: number;
   /** Näringsförbud till och med denna dag. */
   banUntilDay?: number;
+  /** Spelarens VD-skicklighet (−0,5…1). */
+  ceoSkill?: number;
 }
 
 export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat';

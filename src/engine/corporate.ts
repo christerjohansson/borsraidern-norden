@@ -3,6 +3,8 @@ import { newCompanyBond } from './instruments/bonds';
 import { scheduleIpo } from './capital/ipo';
 import { rightsIssueWorld, directedIssueWorld } from './capital/emission';
 import { spinOff, liquidate } from './capital/restructure';
+import { appointSelf } from './capital/ceo';
+import { ultimateOwner } from './group';
 import { restoreRng } from './rng';
 import { totalShares } from './company';
 import { toSEK, fromSEK } from './money';
@@ -32,6 +34,7 @@ export type CorpOp =
   | { kind: 'relist'; share: number }
   | { kind: 'spinOff'; share: number; name: string }
   | { kind: 'liquidate' }
+  | { kind: 'appointSelf'; salarySEK: number; bonusPct: number; optionsPct: number }
   | { kind: 'rightsIssue'; amountLocal: number; discount: number }
   | { kind: 'directedIssue'; amountLocal: number; toAccountId: string }
   | { kind: 'bankPolicy'; allocation: import('./instruments/types').BankAllocation; lendingMargin: number }
@@ -72,6 +75,8 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
   if (c.status === 'bankrupt') return { world: w, error: `${c.name} är i konkurs.` };
   if (!controls(w, actor, c)) return { world: w, error: `Du kontrollerar inte ${c.name}. Styrelseåtgärder kräver mer än 50 % av rösterna.` };
   const fail = (error: string) => ({ world: w, error });
+  const ban = w.players.find((p) => p.id === ultimateOwner(w, actor))?.banUntilDay;
+  if (ban !== undefined && w.day <= ban) return fail(`Du har näringsförbud och får inte styra bolag förrän efter dag ${ban}.`);
   if (w.antitrustCases?.some((x) => x.companyId === c.id && x.status === 'utreds')) return fail('Konkurrensverket utreder affären. Du kan inte styra bolaget förrän beslutet kommit.');
   const set = (patch: Partial<CompanyState>, extra: Partial<World> = {}, news?: { title: string; body: string }) => ({
     world: {
@@ -145,7 +150,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       let name = c.ceo.name;
       while (name === c.ceo.name) name = `${FIRST[rng.int(0, FIRST.length - 1)]} ${LAST[rng.int(0, LAST.length - 1)]}`;
       const skill = clamp(p.mu + 0.3 * rng.normal(), -1, 1);
-      return set({ cash: c.cash - cost, equity: c.equity - cost, ceo: { name, skill } }, { rngState: rng.state() },
+      return set({ ceoIsPlayer: undefined, ceoPay: undefined, cash: c.cash - cost, equity: c.equity - cost, ceo: { name, skill } }, { rngState: rng.state() },
         { title: `Ny VD i ${c.name}`, body: `${c.ceo.name} lämnar. ${name} tillträder ${op.style === 'stjärna' ? 'efter en extern rekrytering' : 'efter internrekrytering'}. Avgångsvederlag ${fmt(cost / 1e6)} M${c.currency}.` });
     }
     case 'divest': {
@@ -181,6 +186,8 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       return set({}, { accounts: w.accounts.map((a) => (targets.includes(a) ? (op.action === 'vägra' ? { ...a, loanRefused: true } : { ...a, loanRefused: true, loanCallDeadline: w.day + 63 }) : a)) },
         { title: `${c.name} ${op.action === 'vägra' ? 'stoppar krediten till' : 'säger upp lånen för'} ${name}`, body: op.action === 'vägra' ? 'Inga nya lån beviljas.' : 'Lånen ska lösas inom tre månader.' });
     }
+    case 'appointSelf':
+      return appointSelf(w, ultimateOwner(w, actor), c.id, op.salarySEK, op.bonusPct, op.optionsPct);
     case 'spinOff':
       return spinOff(w, c.id, op.share, op.name);
     case 'liquidate':
