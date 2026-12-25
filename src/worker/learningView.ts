@@ -22,6 +22,8 @@ export interface LearningView {
   sinceStart: { me: number; index: number };
   lastYear: { me: number; index: number };
   history: { me: number[]; index: number[] };
+  /** Antal dagar som historiken täcker. */
+  historyDays: number;
   achievements: { id: string; title: string; text: string; unlocked: boolean }[];
   challenges: { id: string; title: string; text: string; status?: 'pågår' | 'klar' | 'misslyckad'; daysLeft?: number }[];
   activeChain?: { id: string; title: string; era: string };
@@ -70,7 +72,7 @@ export function learningView(w: World): LearningView {
     ...(c ? { concept: { id: c.id, title: c.title, text: c.text } } : {}),
     behaviour: behaviour(w),
     sinceStart: returnsVsIndex(w), lastYear: returnsVsIndex(w, 252),
-    history: { me: downsample(hh, 200), index: downsample(ih, 200) },
+    history: { me: downsample(hh, 200), index: downsample(ih, 200) }, historyDays: hh.length,
     achievements: ACHIEVEMENTS.map((a) => ({ ...a, unlocked: have.has(a.id) })),
     challenges: CHALLENGES.map((d) => {
       const st = (w.challenges ?? []).find((x) => x.id === d.id);

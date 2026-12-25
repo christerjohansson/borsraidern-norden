@@ -5,7 +5,17 @@ import { COUNTRY_NAMES, LIST_NAMES, LIST_SHORT, big, pct, price, trend } from '.
 import { Explain } from './Explain';
 
 type SortKey = 'marketCapSEK' | 'change1d' | 'change1y' | 'pe' | 'yieldPct' | 'upside' | 'name';
-export function Market({ companies, onSelect, selectedId }: { companies: CompanyRow[]; onSelect: (id: string) => void; selectedId?: string }) {
+export type Preset = 'alla' | 'bevakade' | 'belaning' | 'lagpe' | 'direktavk' | 'fiktiva';
+export const PRESETS: { id: Preset; label: string; test: (c: CompanyRow) => boolean }[] = [
+  { id: 'alla', label: 'Alla bolag', test: () => true },
+  { id: 'bevakade', label: 'Bevakade', test: (c) => c.watched },
+  { id: 'belaning', label: 'Hög belåning och fallande kurs', test: (c) => (c.leverage === null || c.leverage > 4) && c.change1y < -0.2 },
+  { id: 'lagpe', label: 'Låg P/E (under 10)', test: (c) => c.pe !== null && c.pe < 10 },
+  { id: 'direktavk', label: 'Hög direktavkastning (över 5 %)', test: (c) => c.yieldPct > 5 },
+  { id: 'fiktiva', label: 'Påhittade bolag', test: (c) => c.fictional },
+];
+export function Market({ companies, onSelect, selectedId, onWatch }: { companies: CompanyRow[]; onSelect: (id: string) => void; selectedId?: string; onWatch?: (id: string, on: boolean) => void }) {
+  const [preset, setPreset] = useState<Preset>('alla');
   const [country, setCountry] = useState('alla');
   const [list, setList] = useState('alla');
   const [sector, setSector] = useState('alla');
@@ -17,10 +27,11 @@ export function Market({ companies, onSelect, selectedId }: { companies: Company
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const r = companies.filter((c) => (country === 'alla' || c.country === country) && (list === 'alla' || c.list === list) && (sector === 'alla' || c.sector === sector)
-      && (!needle || c.name.toLowerCase().includes(needle) || c.ticker.toLowerCase().includes(needle)) && (!onlyMine || c.myQty !== 0) && c.status !== 'bankrupt');
+      && (!needle || c.name.toLowerCase().includes(needle) || c.ticker.toLowerCase().includes(needle)) && (!onlyMine || c.myQty !== 0) && c.status !== 'bankrupt'
+      && PRESETS.find((p) => p.id === preset)!.test(c));
     const val = (c: CompanyRow) => (sort === 'name' ? c.name : (c[sort] ?? -Infinity)) as number | string;
     return r.sort((a, b) => { const x = val(a), y = val(b); const cmp = typeof x === 'string' ? x.localeCompare(y as string, 'sv') : (x as number) - (y as number); return desc ? -cmp : cmp; });
-  }, [companies, country, list, sector, q, sort, desc, onlyMine]);
+  }, [companies, country, list, sector, q, sort, desc, onlyMine, preset]);
 
   const head = (k: SortKey, label: preact.ComponentChildren, cls = 'num') => (
     <th class={cls} aria-sort={sort === k ? (desc ? 'descending' : 'ascending') : 'none'}>
@@ -43,6 +54,9 @@ export function Market({ companies, onSelect, selectedId }: { companies: Company
         <select aria-label="Bransch" value={sector} onChange={(e) => setSector((e.target as HTMLSelectElement).value)}>
           <option value="alla">Alla branscher</option>
           {SECTORS.map((s) => <option value={s.id}>{s.namn}</option>)}
+        </select>
+        <select aria-label="Filter" value={preset} onChange={(e) => setPreset((e.target as HTMLSelectElement).value as Preset)}>
+          {PRESETS.map((p) => <option value={p.id}>{p.label}</option>)}
         </select>
         <label class="check"><input type="checkbox" checked={onlyMine} onChange={() => setOnlyMine(!onlyMine)} /> Mina innehav</label>
       </div>
@@ -67,9 +81,11 @@ export function Market({ companies, onSelect, selectedId }: { companies: Company
             {rows.map((c) => (
               <tr key={c.id} class={c.id === selectedId ? 'selected' : ''} onClick={() => onSelect(c.id)}>
                 <td class="txt">
+                  {onWatch && <button type="button" class={c.watched ? 'star on' : 'star'} aria-pressed={c.watched} aria-label={c.watched ? `Sluta bevaka ${c.name}` : `Bevaka ${c.name}`} onClick={(e) => { e.stopPropagation(); onWatch(c.id, !c.watched); }}>★</button>}
                   <button type="button" class="link" onClick={(e) => { e.stopPropagation(); onSelect(c.id); }}>
                     <span data-testid="bolagsnamn">{c.name}</span>
                   </button>
+                  {c.fictional && <span class="tag tag-fiktiv">påhittat bolag</span>}
                   <small>{c.ticker} · {SECTOR_BY_ID[c.sector].namn}{c.status === 'delisted' ? ' · avnoterad' : ''}{c.myQty ? ` · du äger ${c.myQty.toLocaleString('sv-SE')}` : ''}</small>
                 </td>
                 <td class="txt nowrap"><span class={`flag flag-${c.country}`}>{c.country}</span> {LIST_SHORT[c.list]}</td>

@@ -11,12 +11,13 @@ export function NewGame({ onStart, onOpenSaves }: { onStart: (cfg: GameConfig) =
   const [capital, setCapital] = useState(100_000_000);
   const [ai, setAi] = useState<GameConfig['aiCount']>(2);
   const [diff, setDiff] = useState<GameConfig['aiDifficulty']>('normal');
+  const [level, setLevel] = useState<NonNullable<GameConfig['playerDifficulty']>>('normal');
   const [freq, setFreq] = useState(1);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e6));
 
   const start = (e: Event) => {
     e.preventDefault();
-    onStart({ mode, goal: mode === 'spel' ? goal : undefined, seed, startCapitalSEK: capital, aiCount: ai, aiDifficulty: diff, eventFrequency: freq, antitrust: true, playerName: name.trim() || 'Du' });
+    onStart({ mode, goal: mode === 'spel' ? goal : undefined, seed, startCapitalSEK: capital, aiCount: ai, aiDifficulty: diff, eventFrequency: freq, antitrust: true, playerName: name.trim() || 'Du', playerDifficulty: level });
   };
 
   return (
@@ -50,6 +51,14 @@ export function NewGame({ onStart, onOpenSaves }: { onStart: (cfg: GameConfig) =
             <option value={10_000_000}>10 miljoner kr – svårt</option>
             <option value={100_000_000}>100 miljoner kr – normalt</option>
             <option value={1_000_000_000}>1 miljard kr – raider från start</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Din nivå</span>
+          <select aria-label="Din nivå" value={level} onChange={(e) => setLevel((e.target as HTMLSelectElement).value as NonNullable<GameConfig['playerDifficulty']>)}>
+            <option value="lätt">Nybörjare – tydliga tips och mild tillsyn</option>
+            <option value="normal">Normal</option>
+            <option value="svår">Expert – okänd tillförlitlighet och sträng tillsyn</option>
           </select>
         </label>
         <div class="field-row">
