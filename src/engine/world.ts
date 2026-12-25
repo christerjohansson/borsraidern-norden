@@ -15,6 +15,7 @@ import { controllersOf, ultimateOwner } from './group';
 import { toSEK, fromSEK } from './money';
 import { ALL_COMPANIES } from '../data/companies';
 import { initBonds, initFunds, initBank } from './instruments/init';
+import { initStartups } from './capital/init';
 import { settleBonds, creditSpread } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
@@ -38,14 +39,14 @@ const pushCap = <T>(arr: T[], items: T[], cap: number) => { const out = arr.conc
 
 export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIES): World {
   const rng = createRng(cfg.seed);
-  const players: PlayerInfo[] = [{ id: HUMAN_ID, name: cfg.playerName || 'Du', isHuman: true, color: '#f6ad55' }];
+  const players: PlayerInfo[] = [{ id: HUMAN_ID, name: cfg.playerName || 'Du', isHuman: true, color: '#f6ad55', karma: 0 }];
   const accounts: Account[] = [newAccount('p-af', HUMAN_ID, 'AF', cfg.startCapitalSEK), newAccount('p-isk', HUMAN_ID, 'ISK', 0)];
   const d = DIFFICULTY[cfg.aiDifficulty];
   for (let i = 0; i < cfg.aiCount; i++) {
     const r = AI_ROSTER[i];
     const id = `ai${i + 1}`;
     const ai: AiPlayer = { id, name: r.name, style: r.style, accountId: `${id}-af`, aggression: d.aggr };
-    players.push({ id, name: r.name, isHuman: false, color: r.color, ai });
+    players.push({ id, name: r.name, isHuman: false, color: r.color, ai, karma: 0 });
     accounts.push(newAccount(ai.accountId, id, 'AF', cfg.startCapitalSEK * d.cap * (0.8 + 0.4 * rng.next())));
   }
   const macro = initialMacro();
@@ -53,10 +54,11 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
   const lender = defaultLender({ companies });
   for (let i = 0; i < accounts.length; i++) if (accounts[i].type === 'AF' && lender) accounts[i] = { ...accounts[i], lenderId: lender };
   const w: World = {
-    version: 3, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
+    version: 4, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
     offers: [], news: [{ day: 0, title: 'Välkommen till Börsraidern Norden', body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
     status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
     bonds: initBonds(macro), funds: initFunds(companies, macro),
+    startups: initStartups(cfg.seed), ipos: [], antitrustCases: [], dilemmas: [],
   };
   const iv = indexValue(w);
   return { ...w, indexHistory: [iv], indexBase: iv };

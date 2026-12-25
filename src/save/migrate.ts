@@ -3,12 +3,24 @@ import { SECTOR_BY_ID } from '../data/sectors';
 import { RD_DECAY, BRAND_DECAY } from '../engine/group';
 import { initBonds, initFunds, initBank } from '../engine/instruments/init';
 import { defaultLender } from '../engine/instruments/banks';
+import { initStartups } from '../engine/capital/init';
 
 /** Uppgraderar äldre sparfiler till aktuell version. */
 export function migrateWorld(w0: World): World {
   const w = w0.indexBase === undefined && w0.indexHistory?.length ? { ...w0, indexBase: w0.indexHistory[0] } : w0;
-  if (w.version === 3) return w;
-  return toV3(w.version === 2 ? w : toV2(w));
+  if (w.version === 4) return w;
+  return toV4(w.version === 3 ? w : toV3(w.version === 2 ? w : toV2(w)));
+}
+
+/** v3 → v4: startups, börsintroduktioner, konkurrensprövning, dilemman, karma och krypto. */
+function toV4(w: World): World {
+  return {
+    ...w, version: 4,
+    startups: w.startups ?? initStartups(w.config.seed),
+    ipos: w.ipos ?? [], antitrustCases: w.antitrustCases ?? [], dilemmas: w.dilemmas ?? [],
+    players: w.players.map((p) => ({ ...p, karma: p.karma ?? 0 })),
+    macro: { ...w.macro, crypto: w.macro.crypto ?? { btc: 95_000, eth: 3_500 } },
+  };
 }
 
 /** v2 → v3: instrument, fonder och bankböcker. */

@@ -49,6 +49,8 @@ export interface MacroState {
   commodities: { oil: number; gold: number; copper: number; electricity: number; salmon: number };
   /** SEK per USD (olja, metaller, USD-terminer). */
   usdSEK: number;
+  /** Kryptopriser i USD. */
+  crypto: { btc: number; eth: number };
   /** Marknadssentiment -1..1. */
   sentiment: number;
   /** Efterfrågechock per bransch (multiplikativ, ~1). */
@@ -109,6 +111,12 @@ export interface CompanyState extends CompanySeed {
   lastCostProgramDay: number;
   /** Senaste avyttring (karenstid ett år). */
   lastDivestDay?: number;
+  /** Spelaren (id) som är VD i bolaget. */
+  ceoIsPlayer?: string;
+  /** Dolda reserver (lokal valuta). */
+  hiddenReserves?: number;
+  /** Bolaget har likviderats (status bankrupt men ägarna fick betalt). */
+  liquidated?: boolean;
   /** Balansräkning för banker och försäkringsbolag. */
   bank?: import('./instruments/types').BankBook;
 }
@@ -253,12 +261,16 @@ export interface PlayerInfo {
   isHuman: boolean;
   color: string;
   ai?: AiPlayer;
+  /** Karma −100…100 (etiska val). */
+  karma?: number;
+  /** Näringsförbud till och med denna dag. */
+  banUntilDay?: number;
 }
 
 export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat';
 
 export interface World {
-  version: 1 | 2 | 3;
+  version: 1 | 2 | 3 | 4;
   day: number;
   config: GameConfig;
   rngState: number;
@@ -283,6 +295,11 @@ export interface World {
   /** Obligationslån (stat, bostad och bolag). */
   bonds: import('./instruments/types').BondIssue[];
   funds: import('./instruments/types').Fund[];
+  startups: import('./capital/types').Startup[];
+  ipos: import('./capital/types').IpoOffer[];
+  antitrustCases: import('./capital/types').AntitrustCase[];
+  /** Öppna etiska dilemman som väntar på spelarens val. */
+  dilemmas: import('./capital/types').Dilemma[];
   /** Pågående börsdag (intradag), saknas mellan dagarna. */
   intraday?: import('./intraday').IntradayState;
   /** NORDENINDEX bas (indexvärdet dag 0); historiken kapas men basen ligger fast. */
