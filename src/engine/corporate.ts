@@ -72,6 +72,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
   if (c.status === 'bankrupt') return { world: w, error: `${c.name} är i konkurs.` };
   if (!controls(w, actor, c)) return { world: w, error: `Du kontrollerar inte ${c.name}. Styrelseåtgärder kräver mer än 50 % av rösterna.` };
   const fail = (error: string) => ({ world: w, error });
+  if (w.antitrustCases?.some((x) => x.companyId === c.id && x.status === 'utreds')) return fail('Konkurrensverket utreder affären. Du kan inte styra bolaget förrän beslutet kommit.');
   const set = (patch: Partial<CompanyState>, extra: Partial<World> = {}, news?: { title: string; body: string }) => ({
     world: {
       ...w, ...extra,

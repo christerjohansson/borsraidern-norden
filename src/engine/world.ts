@@ -20,6 +20,7 @@ import { stepStartups, invest, startupValueSEK } from './capital/startups';
 import { settleIpos, subscribe } from './capital/ipo';
 import { rightsIssueWorld } from './capital/emission';
 import { lboLoanFor, settleLboLoans } from './capital/lbo';
+import { openCaseIfNeeded, stepAntitrust } from './capital/antitrust';
 import { settleBonds, creditSpread } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
@@ -469,8 +470,10 @@ export function stepDay(w0: World): World {
         return prev && pos ? addTaxable(acc, o.companyId, acc.realizedGainsYTD - prev.realizedGainsYTD, pos.naring) : acc;
       }) };
       w = afterTrade(w, o.bidder, o.companyId, votesBefore, true);
+      if (w.offers.find((x) => x.id === o.id)?.status === 'fullföljd') w = openCaseIfNeeded(w, ultimateOwner(w, o.bidder), o.companyId);
     }
   }
+  w = stepAntitrust(w);
   w = settleMandatory(w);
   // LBO: förvärvslån flyttas ned i helägda målbolag, annars blir de vanliga lån.
   w = settleLboLoans(w);
