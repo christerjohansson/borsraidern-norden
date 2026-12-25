@@ -360,3 +360,5 @@ textarea { width: 100%; font: inherit; resize: vertical; }
 .concept-card h3 { margin: .1rem 0 .4rem; }
 .concept-card p { margin: 0 0 .7rem; }
 .concept-kicker { font-size: .78rem; font-weight: 600; color: var(--up); text-transform: uppercase; letter-spacing: .05em; margin: 0 !important; }
+.np-extra { margin: -.2rem 0 .4rem; background: var(--np-red); color: #fff; text-align: center; font: 600 .8rem 'Oswald', var(--sans); letter-spacing: .12em; text-transform: uppercase; padding: .25rem .5rem; }
+.np-special { box-shadow: 0 0 0 2px var(--np-red), 4px 6px 0 #cdb991; }

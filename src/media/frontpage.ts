@@ -3,10 +3,13 @@ import type { WorldView } from '../worker/protocol';
 import { pickIllustration, illustrationById, type Illustration } from './illustrations';
 import { gameDate } from './calendar';
 import { COUNTRY_NAMES } from '../ui/format';
+import { CHAIN_BY_ID } from '../engine/chains';
 
-export interface Article { headline: string; subhead?: string; body: string[]; image: Illustration; companyId?: string; tone: NewsItem['tone'] }
+export interface Article { headline: string; subhead?: string; body: string[]; image: Illustration; companyId?: string; tone: NewsItem['tone']; chainId?: string }
 export interface FrontPage {
   masthead: string; city: string; date: string; price: string; weather: string;
+  /** Extra upplaga när en historisk kris är huvudnyhet. */
+  special?: { title: string; era: string };
   lead: Article; columns: Article[]; quote: string; market: { label: string; value: string; change?: number }[];
 }
 
@@ -59,13 +62,14 @@ function toArticle(n: NewsItem, view: WorldView): Article {
   const ctx = CONTEXT[n.tone];
   const body = [n.body, pick(ctx, n.title)];
   if (company) body.push(`${company.name} handlas till ${company.price.toFixed(2).replace('.', ',')} ${company.currency}, ${company.change1d >= 0 ? 'upp' : 'ned'} ${Math.abs(company.change1d * 100).toFixed(1).replace('.', ',')} procent idag.`);
-  return { headline: n.title.toUpperCase(), body, image, companyId: n.companyId, tone: n.tone };
+  return { headline: n.title.toUpperCase(), body, image, companyId: n.companyId, tone: n.tone, ...(n.chainId ? { chainId: n.chainId } : {}) };
 }
 
 /** Bygger Börspostens förstasida av de senaste nyheterna och marknadsläget. */
 export function buildFrontPage(view: WorldView): FrontPage {
   const recent = view.news.slice(0, 30);
-  const score = (x: NewsItem) => PRIORITY[x.tone] - (/rapport (över|under) förväntan/i.test(x.title) ? 1.5 : 0);
+  // Kedjornas nyheter (historiska kriser) toppar tidningen de första dagarna.
+  const score = (x: NewsItem) => PRIORITY[x.tone] - (/rapport (över|under) förväntan/i.test(x.title) ? 1.5 : 0) + (x.chainId && view.day - x.day <= 10 ? 3 : 0);
   const sorted = [...recent].sort((a, b) => score(b) - score(a) || b.day - a.day);
   const leadNews = sorted[0];
   const lead: Article = leadNews ? toArticle(leadNews, view) : {
@@ -87,8 +91,10 @@ export function buildFrontPage(view: WorldView): FrontPage {
   const cityCountry = view.companies.find((c) => c.id === lead.companyId)?.country ?? 'SE';
   const CAP = { SE: 'STOCKHOLM', FI: 'HELSINGFORS', DK: 'KÖPENHAMN', NO: 'OSLO', IS: 'REYKJAVIK' } as const;
   void COUNTRY_NAMES;
+  const chain = lead.chainId ? CHAIN_BY_ID.get(lead.chainId) : undefined;
   return {
-    masthead: 'Börsposten', city: CAP[cityCountry], date: gameDate(view.day).toUpperCase(), price: 'PRIS 5 KR', weather: weatherFor(view.macro.sentiment),
+    ...(chain ? { special: { title: chain.title, era: chain.era } } : {}),
+    masthead: 'Börsposten', city: CAP[cityCountry], date: gameDate(view.day).toUpperCase(), price: chain ? 'EXTRA UPPLAGA' : 'PRIS 5 KR', weather: weatherFor(view.macro.sentiment),
     lead, columns, quote: pick(QUOTES, `${Math.floor(view.day / 21)}`), market,
   };
 }

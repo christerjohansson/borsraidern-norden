@@ -1,12 +1,12 @@
 # Bildprompter för Börsposten
 
-Prompter för att ta fram tidningens bilder med NanoBanana. Filen fylls på efter hand. När en bild är klar läggs den i `public/img/` med filnamnet nedan, och kopplas in i `src/media/illustrations.ts`.
+Prompter för att ta fram tidningens bilder med NanoBanana. Filen fylls på efter hand. När en bild är klar läggs den i `src/assets/img/` med filnamnet nedan – mer behövs inte.
 
 ## Så används filen
 
 1. Kopiera **stilblocket** och klistra in det först.
 2. Lägg till **formatraden** och sedan bildens **motiv**.
-3. Spara som JPG, 1400 px bred, med filnamnet `public/img/<id>.jpg`.
+3. Spara som JPG, 1400 px bred, med filnamnet `src/assets/img/<id>.jpg`. Spelet hittar bilden automatiskt vid nästa bygge; saknas den visas en reservbild.
 
 Prompterna är skrivna på engelska eftersom bildmodeller följer stilinstruktioner säkrast på engelska. Rubriker och förklaringar är på svenska.
 
@@ -37,9 +37,9 @@ Subject: <vad som händer, vem, var>. Mood: <stämning>. Foreground: <detalj>. B
 
 | Id | Fil | Status |
 | --- | --- | --- |
-| teamet | `img/teamet.jpg` | Klar |
-| valvet | `img/valvet.jpg` | Klar |
-| taget | `img/taget.jpg` (banner) | Klar |
+| teamet | `teamet.jpg` | Klar |
+| valvet | `valvet.jpg` | Klar |
+| taget | `taget.jpg` (banner) | Klar |
 | borsgolv, fabrik, hamn, plattform, labb, stad | ritade i kod (SVG) | Ersätts av fotona i avsnitt A |
 | Övriga i filen | – | Ej påbörjade |
 
