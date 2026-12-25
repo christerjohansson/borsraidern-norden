@@ -19,7 +19,7 @@ const payFine = (w: World, id: string, amount: number): World => ({ ...w, accoun
 const capLocal = (c: CompanyState) => totalShares(c) * c.price;
 const patchCo = (w: World, id: string, f: (c: CompanyState) => CompanyState): World => ({ ...w, companies: w.companies.map((c) => (c.id === id ? f(c) : c)) });
 
-export type DilemmaKind = 'insider' | 'miljo' | 'nedlaggning' | 'muta' | 'prospekt';
+export type DilemmaKind = 'insider' | 'miljo' | 'nedlaggning' | 'muta' | 'prospekt' | 'publicera';
 interface Template { title: (n: string) => string; text: (n: string) => string; options: { id: string; label: string; legal: boolean }[]; needsOwn: boolean }
 const T: Record<DilemmaKind, Template> = {
   insider: { needsOwn: false, title: (n) => `Ett tips om ${n}`, text: (n) => `En bekant i styrelsen för ${n} berättar i förtroende att ett uppköpsbud kommer nästa vecka. Ingen vet om det ännu.`,
@@ -32,7 +32,19 @@ const T: Record<DilemmaKind, Template> = {
     options: [{ id: 'betala', label: 'Betala provisionen', legal: false }, { id: 'avboja', label: 'Tacka nej', legal: true }] },
   prospekt: { needsOwn: true, title: (n) => `Prospektet för ${n}`, text: (n) => `Investmentbanken vill tona ned riskerna i informationen till investerarna i ${n} för att få upp priset.`,
     options: [{ id: 'tona', label: 'Tona ned riskerna', legal: false }, { id: 'arlig', label: 'Var ärlig om riskerna', legal: true }] },
+  publicera: { needsOwn: false, title: (n) => `${n}: publicera nu eller vänta?`, text: (n) => `Som storägare i ${n} får du veta att journalister har uppgifter om misstänkt penningtvätt. Styrelsen vill vänta med ett pressmeddelande tills granskningen sänds.`,
+    options: [{ id: 'publicera', label: 'Kräv att banken offentliggör uppgifterna direkt', legal: true }, { id: 'vanta', label: 'Vänta och sälj dina aktier i tysthet först', legal: false }] },
 };
+
+/** Dilemma knutet till ett visst bolag i en händelsekedja; kräver att spelaren äger aktier i bolaget. */
+export function makeChainDilemma(w: World, kind: DilemmaKind, companyId: string): World {
+  const c = w.companies.find((x) => x.id === companyId);
+  const owns = w.accounts.some((a) => a.ownerId === HUMAN && a.positions.some((p) => p.companyId === companyId && p.qty > 0));
+  if (!c || c.status !== 'listed' || !owns || w.dilemmas.length) return w;
+  const t = T[kind];
+  const d: Dilemma = { id: `dil-${w.nextId}`, kind, title: t.title(c.name), text: t.text(c.name), companyId: c.id, options: t.options, createdDay: w.day };
+  return { ...w, nextId: w.nextId + 1, dilemmas: [...w.dilemmas, d] };
+}
 
 function ownCompany(w: World): CompanyState | undefined {
   return w.companies.find((c) => c.status !== 'bankrupt' && c.controllerId && ultimateOwner(w, c.controllerId) === HUMAN);
@@ -105,6 +117,8 @@ export function applyChoice(w0: World, id: string, choice: string, forceCaught?:
       return w;
     }
     case 'prospekt:arlig': return addKarma(w, HUMAN, 5);
+    case 'publicera:publicera': return c ? news(addKarma(crash(w, c.id, 0.92), HUMAN, 10), `${c.name} offentliggör misstankar om penningtvätt`, 'Banken går ut med uppgifterna innan granskningen sänds. Aktien faller men förtroendet för ledningen består.', 'negativ', c.id) : w;
+    case 'publicera:vanta': return addKarma(w, HUMAN, -20);
     default: return w0;
   }
 }

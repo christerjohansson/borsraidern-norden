@@ -8,6 +8,7 @@ import { newAccount, placeOrder, portfolioValueSEK, yearEndTax, schablonBase } f
 import { holdingsFromAccounts, voteShare, capitalShare, checkThresholds } from './ownership';
 import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptcy } from './takeover';
 import { rollEvents } from './events';
+import { stepChains } from './chains';
 import { decide } from './ai';
 import { applyCorp, autopilotDecisions } from './corporate';
 import { holdingActions, addTaxable } from './holding';
@@ -431,6 +432,7 @@ export function stepDay(w0: World): World {
     }
   }
   w = rollDilemmas(w);
+  w = stepChains(w);
 
   w = settleBonds(w).world;
   w = stepStartups(w);
