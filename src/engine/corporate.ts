@@ -2,6 +2,7 @@ import type { Account, CompanyState, MacroState, World } from './types';
 import { newCompanyBond } from './instruments/bonds';
 import { scheduleIpo } from './capital/ipo';
 import { rightsIssueWorld, directedIssueWorld } from './capital/emission';
+import { spinOff, liquidate } from './capital/restructure';
 import { restoreRng } from './rng';
 import { totalShares } from './company';
 import { toSEK, fromSEK } from './money';
@@ -29,6 +30,8 @@ export type CorpOp =
   | { kind: 'issueBond'; amountLocal: number; years: 3 | 5 | 7; convertible: boolean }
   | { kind: 'hedge'; share: number }
   | { kind: 'relist'; share: number }
+  | { kind: 'spinOff'; share: number; name: string }
+  | { kind: 'liquidate' }
   | { kind: 'rightsIssue'; amountLocal: number; discount: number }
   | { kind: 'directedIssue'; amountLocal: number; toAccountId: string }
   | { kind: 'bankPolicy'; allocation: import('./instruments/types').BankAllocation; lendingMargin: number }
@@ -177,6 +180,10 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       return set({}, { accounts: w.accounts.map((a) => (targets.includes(a) ? (op.action === 'vägra' ? { ...a, loanRefused: true } : { ...a, loanRefused: true, loanCallDeadline: w.day + 63 }) : a)) },
         { title: `${c.name} ${op.action === 'vägra' ? 'stoppar krediten till' : 'säger upp lånen för'} ${name}`, body: op.action === 'vägra' ? 'Inga nya lån beviljas.' : 'Lånen ska lösas inom tre månader.' });
     }
+    case 'spinOff':
+      return spinOff(w, c.id, op.share, op.name);
+    case 'liquidate':
+      return liquidate(w, c.id);
     case 'rightsIssue':
       return rightsIssueWorld(w, c.id, op.amountLocal, op.discount);
     case 'directedIssue': {
