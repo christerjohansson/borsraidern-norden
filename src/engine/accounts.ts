@@ -33,7 +33,7 @@ export function placeOrder(acc: Account, c: CompanyState, cls: string, qty: numb
   const pos = acc.positions.find((p) => p.companyId === c.id && p.cls === cls);
   const held = pos?.qty ?? 0;
   if (qty < 0 && held + qty < 0) {
-    if (acc.type === 'ISK') return none('Blankning är inte tillåten på ISK.');
+    if (acc.type === 'ISK' || acc.type === 'KF') return none(`Blankning är inte tillåten på ${acc.type}.`);
     if (!isShortable(c)) return none(`${c.name} går inte att blanka (inga aktielån på tillväxtlistor).`);
   }
   const shares = totalShares(c);
@@ -125,13 +125,11 @@ export function forceLiquidate(acc: Account, companies: CompanyState[], m: Macro
   return a;
 }
 
-/** Årsskatt i SEK. AF: 30 % på vinster och utdelningar. ISK: schablonskatt på genomsnittligt kapital. */
-export function yearEndTax(acc: Account, statslaneranta: number, corporateRate = 0.206): number {
+/** Genomsnittligt kapitalunderlag för ISK/KF. */
+export const schablonBase = (acc: Account) => { const s = acc.iskCapitalSamples; return s.length ? s.reduce((x, y) => x + y, 0) / s.length : 0; };
+/** Årsskatt i SEK. AF: 30 % på vinster och utdelningar. ISK och KF: schablonskatt på genomsnittligt kapital (freeLevel = kontots del av den skattefria nivån). */
+export function yearEndTax(acc: Account, statslaneranta: number, corporateRate = 0.206, freeLevel?: number): number {
   if (acc.type === 'HOLDING' || acc.type === 'BOLAG') return Math.max(0, acc.taxableYTD) * corporateRate;
-  if (acc.type === 'ISK') {
-    const s = acc.iskCapitalSamples;
-    const avg = s.length ? s.reduce((x, y) => x + y, 0) / s.length : 0;
-    return iskTax(avg, statslaneranta);
-  }
+  if (acc.type === 'ISK' || acc.type === 'KF') return iskTax(schablonBase(acc), statslaneranta, freeLevel);
   return Math.max(0, acc.realizedGainsYTD + acc.dividendsYTD) * SE_PERSONAL_TAX.capitalGains;
 }

@@ -32,6 +32,8 @@ export interface CompanySeed {
   netDebt: number;
   dividendPerShare: number;
   dataQuality: DataQuality;
+  /** Helt påhittat bolag (används av historiska händelsekedjor). */
+  fictional?: boolean;
 }
 
 export interface CountryMacro {
@@ -136,7 +138,9 @@ export interface QuarterlyReport {
 }
 
 /** ISK och AF är privata konton, HOLDING spelarens holdingbolag, BOLAG ett börsbolags investeringskonto. */
-export type AccountType = 'ISK' | 'AF' | 'HOLDING' | 'BOLAG';
+export type AccountType = 'ISK' | 'AF' | 'HOLDING' | 'BOLAG' | 'KF';
+/** ISK och KF beskattas med schablonskatt och får varken blankas eller belånas. */
+export const isSchablon = (a: { type: AccountType }) => a.type === 'ISK' || a.type === 'KF';
 
 export interface Position {
   companyId: string;
@@ -247,7 +251,13 @@ export type Action =
   | { type: 'dilemma'; id: string; choice: string }
   | { type: 'subscribe'; ipoId: string; accountId: string; qty: number }
   | { type: 'invest'; startupId: string; amountSEK: number; owner?: string }
-  | { type: 'fundTrade'; fundId: string; companyId: string; cls: string; qty: number; owner?: string };
+  | { type: 'fundTrade'; fundId: string; companyId: string; cls: string; qty: number; owner?: string }
+  | { type: 'reflect'; id: string; answers: string[] }
+  | { type: 'ackConcept'; id: string }
+  | { type: 'watch'; companyId: string; on: boolean }
+  | { type: 'alert'; companyId: string; kind: 'över' | 'under'; price: number }
+  | { type: 'removeAlert'; id: string }
+  | { type: 'startChallenge'; id: string };
 
 export interface NewsItem {
   day: number;
@@ -256,7 +266,22 @@ export interface NewsItem {
   companyId?: string;
   sector?: SectorId;
   tone: 'neutral' | 'positiv' | 'negativ' | 'regel';
+  /** Bild-id i illustrationstabellen. */
+  image?: string;
+  /** Händelsekedjan som nyheten hör till. */
+  chainId?: string;
 }
+
+/** Pågående eller avslutad historisk händelsekedja. */
+export interface ChainState { id: string; startDay: number; step: number; done: boolean; indexStart: number; worthStart: number }
+/** Tips från en kontakt. */
+export interface Tip { id: string; contactId: string; companyId: string; dir: 1 | -1; createdDay: number; horizon: number; insider: boolean; truth: boolean; resolved: boolean; acted?: boolean }
+/** Spelarens affär (för beteendemått). */
+export interface TradeLog { day: number; companyId: string; qty: number; price: number; avgCost: number }
+/** Reflektion efter en avslutad kedja. */
+export interface Reflection { id: string; chainId: string; title: string; startDay: number; endDay: number; me: number; index: number; trades: number; questions: string[]; lesson: string; answers?: string[] }
+export interface ChallengeState { id: string; startDay: number; deadline: number; status: 'pågår' | 'klar' | 'misslyckad'; ref?: number }
+export interface PriceAlert { id: string; companyId: string; kind: 'över' | 'under'; price: number }
 
 export interface GameConfig {
   mode: 'spel' | 'sandlåda';
@@ -268,6 +293,8 @@ export interface GameConfig {
   eventFrequency: number;
   antitrust: boolean;
   playerName: string;
+  /** Spelarens svårighetsgrad: startkapital, tillsyn och hur tydliga tipsen är. */
+  playerDifficulty?: 'lätt' | 'normal' | 'svår';
 }
 
 export interface PlayerInfo {
@@ -282,12 +309,18 @@ export interface PlayerInfo {
   banUntilDay?: number;
   /** Spelarens VD-skicklighet (−0,5…1). */
   ceoSkill?: number;
+  /** Tillsynsmätare 0–100 (Finansinspektionens intresse). */
+  heat?: number;
+  /** 0 ingen, 1 brev, 2 utredning, 3 handelsförbud. */
+  heatStage?: 0 | 1 | 2 | 3;
+  investigationUntil?: number;
+  tradingBanUntil?: number;
 }
 
 export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat';
 
 export interface World {
-  version: 1 | 2 | 3 | 4;
+  version: 1 | 2 | 3 | 4 | 5;
   day: number;
   config: GameConfig;
   rngState: number;
@@ -323,6 +356,18 @@ export interface World {
   indexBase?: number;
   /** Tioårsräntan vid senaste räntenyheten (hysteres så att nyheten inte upprepas). */
   lastRateNews?: number;
+  // v5: historia och tillsyn
+  chains?: ChainState[];
+  tips?: Tip[];
+  humanTrades?: TradeLog[];
+  /** Spelarens förmögenhet per dag (SEK), max 2520. */
+  humanHistory?: number[];
+  reflections?: Reflection[];
+  concepts?: { seen: string[]; pending: string[] };
+  achievements?: string[];
+  challenges?: ChallengeState[];
+  watchlist?: string[];
+  alerts?: PriceAlert[];
 }
 
 export const TRADING_DAYS_PER_YEAR = 252;

@@ -4,12 +4,29 @@ import { RD_DECAY, BRAND_DECAY } from '../engine/group';
 import { initBonds, initFunds, initBank } from '../engine/instruments/init';
 import { defaultLender } from '../engine/instruments/banks';
 import { initStartups } from '../engine/capital/init';
+import { emptyV5 } from '../engine/world';
+import { newAccount } from '../engine/accounts';
 
 /** Uppgraderar äldre sparfiler till aktuell version. */
 export function migrateWorld(w0: World): World {
   const w = w0.indexBase === undefined && w0.indexHistory?.length ? { ...w0, indexBase: w0.indexHistory[0] } : w0;
-  if (w.version === 4) return w;
-  return toV4(w.version === 3 ? w : toV3(w.version === 2 ? w : toV2(w)));
+  if (w.version === 5) return w;
+  return toV5(w.version === 4 ? w : toV4(w.version === 3 ? w : toV3(w.version === 2 ? w : toV2(w))));
+}
+
+/** v4 → v5: historia och tillsyn (kedjor, tips, lärande, bevakning) och kapitalförsäkring. */
+function toV5(w: World): World {
+  const e = emptyV5();
+  const human = w.players.find((p) => p.isHuman);
+  const needKf = human && !w.accounts.some((a) => a.ownerId === human.id && a.type === 'KF');
+  return {
+    ...w, version: 5,
+    chains: w.chains ?? e.chains, tips: w.tips ?? e.tips, humanTrades: w.humanTrades ?? e.humanTrades, humanHistory: w.humanHistory ?? e.humanHistory,
+    reflections: w.reflections ?? e.reflections, concepts: w.concepts ?? e.concepts, achievements: w.achievements ?? e.achievements,
+    challenges: w.challenges ?? e.challenges, watchlist: w.watchlist ?? e.watchlist, alerts: w.alerts ?? e.alerts,
+    players: w.players.map((p) => ({ ...p, heat: p.heat ?? 0, heatStage: p.heatStage ?? 0 })),
+    accounts: needKf ? [...w.accounts, newAccount(`${human!.id}-kf`, human!.id, 'KF', 0)] : w.accounts,
+  };
 }
 
 /** v3 → v4: startups, börsintroduktioner, konkurrensprövning, dilemman, karma och krypto. */

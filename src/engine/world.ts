@@ -4,7 +4,7 @@ import { createRng, restoreRng, hashStr } from './rng';
 import { initialMacro, stepMacro } from './macro';
 import { initCompany, stepFundamentals, applyQuarter, totalShares, marketCapLocal } from './company';
 import { fairValuePerShare, stepPrice } from './pricing';
-import { newAccount, placeOrder, portfolioValueSEK, yearEndTax } from './accounts';
+import { newAccount, placeOrder, portfolioValueSEK, yearEndTax, schablonBase } from './accounts';
 import { holdingsFromAccounts, voteShare, capitalShare, checkThresholds } from './ownership';
 import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptcy } from './takeover';
 import { rollEvents } from './events';
@@ -29,7 +29,7 @@ import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
 import { applyBankQuarter, paysDividend, defaultLender } from './instruments/banks';
 import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK } from './instruments/trading';
-import { RULES } from '../data/rules';
+import { RULES, SE_PERSONAL_TAX } from '../data/rules';
 
 export const HUMAN_ID = 'p';
 const MAX_HISTORY = 2520;
@@ -45,10 +45,15 @@ const DIFFICULTY = { lätt: { cap: 0.5, aggr: 0.3 }, normal: { cap: 1, aggr: 0.6
 
 const pushCap = <T>(arr: T[], items: T[], cap: number) => { const out = arr.concat(items); return out.length > cap ? out.slice(out.length - cap) : out; };
 
+/** Tomma fält som tillkom i världsversion 5. */
+export function emptyV5(): Pick<World, 'chains' | 'tips' | 'humanTrades' | 'humanHistory' | 'reflections' | 'concepts' | 'achievements' | 'challenges' | 'watchlist' | 'alerts'> {
+  return { chains: [], tips: [], humanTrades: [], humanHistory: [], reflections: [], concepts: { seen: [], pending: [] }, achievements: [], challenges: [], watchlist: [], alerts: [] };
+}
+
 export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIES): World {
   const rng = createRng(cfg.seed);
-  const players: PlayerInfo[] = [{ id: HUMAN_ID, name: cfg.playerName || 'Du', isHuman: true, color: '#f6ad55', karma: 0 }];
-  const accounts: Account[] = [newAccount('p-af', HUMAN_ID, 'AF', cfg.startCapitalSEK), newAccount('p-isk', HUMAN_ID, 'ISK', 0)];
+  const players: PlayerInfo[] = [{ id: HUMAN_ID, name: cfg.playerName || 'Du', isHuman: true, color: '#f6ad55', karma: 0, heat: 0, heatStage: 0 }];
+  const accounts: Account[] = [newAccount('p-af', HUMAN_ID, 'AF', cfg.startCapitalSEK), newAccount('p-isk', HUMAN_ID, 'ISK', 0), newAccount('p-kf', HUMAN_ID, 'KF', 0)];
   const d = DIFFICULTY[cfg.aiDifficulty];
   for (let i = 0; i < cfg.aiCount; i++) {
     const r = AI_ROSTER[i];
@@ -62,11 +67,12 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
   const lender = defaultLender({ companies });
   for (let i = 0; i < accounts.length; i++) if (accounts[i].type === 'AF' && lender) accounts[i] = { ...accounts[i], lenderId: lender };
   const w: World = {
-    version: 4, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
+    version: 5, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
     offers: [], news: [{ day: 0, title: 'Välkommen till Börsraidern Norden', body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
     status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
     bonds: initBonds(macro), funds: initFunds(companies, macro),
     startups: initStartups(cfg.seed), ipos: [], antitrustCases: [], dilemmas: [],
+    ...emptyV5(),
   };
   const iv = indexValue(w);
   return { ...w, indexHistory: [iv], indexBase: iv };
@@ -228,7 +234,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
     case 'borrow': {
       const acc = w.accounts.find((x) => x.id === a.accountId);
       if (!acc) return { world: w, error: 'Okänt konto.' };
-      if (acc.type === 'ISK') return { world: w, error: 'Belåning sker på AF-kontot i den här versionen.' };
+      if (acc.type === 'ISK' || acc.type === 'KF') return { world: w, error: 'Belåning sker på AF-kontot i den här versionen.' };
       if (acc.loanRefused) return { world: w, error: 'Banken vägrar låna ut till dig.' };
       if (karmaOf(w, ultimateOwner(w, acc.ownerId)) < -50) return { world: w, error: 'Banken vill inte låna ut till dig efter skandalerna.' };
       if (!(a.amountSEK > 0)) return { world: w, error: 'Ange ett positivt belopp.' };
@@ -295,7 +301,14 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       const group = w.accounts.filter((x) => x.id !== acc?.id && x.ownerId !== a.owner && ultimateOwner(w, x.ownerId) === a.owner).map((x) => x.id);
       return { world: squeezeOut(w, a.owner, c.id, c.price, acc?.id, group) };
     }
+    default:
+      return v5Action(w, a);
   }
+}
+
+/** Åtgärder från etapp 6 (lärande, bevakning, utmaningar). */
+function v5Action(w: World, a: Action): { world: World; error?: string } {
+  return { world: w, error: `Åtgärden ${a.type} stöds inte.` };
 }
 
 function settleMandatory(w: World): World {
@@ -305,7 +318,7 @@ function settleMandatory(w: World): World {
     ww = { ...ww, pendingMandatory: ww.pendingMandatory.filter((x) => x !== p) };
     if (c.status !== 'listed') continue;
     // Alla konton parten styr: egna konton och koncernbolagens investeringskonton.
-    const partyAccounts = ww.accounts.filter((a) => ultimateOwner(ww, a.ownerId) === p.owner && a.type !== 'ISK');
+    const partyAccounts = ww.accounts.filter((a) => ultimateOwner(ww, a.ownerId) === p.owner && a.type !== 'ISK' && a.type !== 'KF');
     const hp = c.highestPaid[p.owner];
     const price = Math.max(c.price, ...partyAccounts.map((a) => { const h = c.highestPaid[a.ownerId]; return h && ww.day - h.day <= 126 ? h.price : 0; }), hp && ww.day - hp.day <= 126 ? hp.price : 0);
     let done = false;
@@ -536,16 +549,21 @@ export function stepDay(w0: World): World {
   }
 
   // ISK-underlag per kvartal och årsskatt.
-  if (quarter) w = { ...w, accounts: w.accounts.map((a) => (a.type === 'ISK' ? { ...a, iskCapitalSamples: [...a.iskCapitalSamples, Math.max(0, portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a))] } : a)) };
+  if (quarter) w = { ...w, accounts: w.accounts.map((a) => (a.type === 'ISK' || a.type === 'KF' ? { ...a, iskCapitalSamples: [...a.iskCapitalSamples, Math.max(0, portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a))] } : a)) };
   w = payCeos(w);
   if (w.day % TRADING_DAYS_PER_YEAR === 0) {
     const slr = Math.max(0, w.macro.perCountry.SE.policyRate + 0.005);
     let humanTax = 0;
+    // Den skattefria nivån delas mellan ägarens ISK och KF i proportion till underlaget.
+    const schablonSum = new Map<string, number>();
+    for (const a of w.accounts) if (a.type === 'ISK' || a.type === 'KF') schablonSum.set(a.ownerId, (schablonSum.get(a.ownerId) ?? 0) + schablonBase(a));
     w = {
       ...w,
       accounts: w.accounts.map((a) => {
         const company = a.type === 'BOLAG' ? w.companies.find((c) => `company:${c.id}` === a.ownerId) : undefined;
-        const tax = yearEndTax(a, slr, company ? RULES[company.country].corporateTax : RULES.SE.corporateTax);
+        const sum = schablonSum.get(a.ownerId) ?? 0;
+        const free = a.type === 'ISK' || a.type === 'KF' ? (sum > 0 ? (SE_PERSONAL_TAX.iskFreeLevel * schablonBase(a)) / sum : SE_PERSONAL_TAX.iskFreeLevel) : undefined;
+        const tax = yearEndTax(a, slr, company ? RULES[company.country].corporateTax : RULES.SE.corporateTax, free);
         if (a.ownerId === HUMAN_ID) humanTax += tax;
         return { ...a, cashSEK: a.cashSEK - tax, realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0, ownerDividendYTD: 0 };
       }),

@@ -60,8 +60,8 @@ export const SE_PERSONAL_TAX = {
 };
 
 /** Årlig ISK-skatt i SEK givet genomsnittligt kapitalunderlag och statslåneräntan 30 nov året innan. */
-export function iskTax(avgCapital: number, statslaneranta: number): number {
-  const base = Math.max(0, avgCapital - SE_PERSONAL_TAX.iskFreeLevel);
+export function iskTax(avgCapital: number, statslaneranta: number, freeLevel: number = SE_PERSONAL_TAX.iskFreeLevel): number {
+  const base = Math.max(0, avgCapital - freeLevel);
   const rate = Math.max(statslaneranta + SE_PERSONAL_TAX.iskRateMarkup, SE_PERSONAL_TAX.iskMinRate);
   return base * rate * SE_PERSONAL_TAX.capitalGains;
 }
