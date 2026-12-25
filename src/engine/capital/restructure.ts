@@ -9,6 +9,7 @@ const scaleBy = (k: number) => (v: number) => v * k;
 export function spinOff(w: World, companyId: string, share: number, name: string): { world: World; error?: string } {
   const c = w.companies.find((x) => x.id === companyId)!;
   if (!(share >= 0.1 && share <= 0.5)) return { world: w, error: 'Knoppa av mellan 10 och 50 % av verksamheten.' };
+  if (w.ipos.some((i) => i.companyId === c.id && i.status === 'öppen')) return { world: w, error: 'En börsintroduktion pågår. Vänta tills den är klar.' };
   const nm = name.trim() || `${c.name} Spin`;
   if (w.companies.some((x) => x.name === nm)) return { world: w, error: 'Det finns redan ett bolag med det namnet.' };
   const N = totalShares(c);
@@ -48,11 +49,22 @@ export function spinOff(w: World, companyId: string, share: number, name: string
 export function liquidate(w: World, companyId: string): { world: World; error?: string } {
   const c = w.companies.find((x) => x.id === companyId)!;
   const invest = c.investAccountId ? w.accounts.find((a) => a.id === c.investAccountId) : undefined;
-  if (invest && invest.positions.length) return { world: w, error: 'Sälj innehaven på bolagets investeringskonto först.' };
+  if (invest && (invest.positions.length || (invest.derivs ?? []).length)) return { world: w, error: 'Sälj innehaven på bolagets investeringskonto först.' };
+  if (w.ipos.some((i) => i.companyId === c.id && i.status === 'öppen')) return { world: w, error: 'En börsintroduktion pågår. Vänta tills den är klar.' };
   const proceeds = 0.85 * Math.max(0, c.equity + c.debt) + (invest ? invest.cashSEK / toSEK(1, c.currency, w.macro) : 0);
   const perShare = Math.max(0, proceeds - c.debt) / totalShares(c);
   const pxSEK = toSEK(perShare, c.currency, w.macro);
-  const accounts = w.accounts.map((a) => {
+  // Obligationsägarna får nominellt belopp ur skuldbetalningen (i proportion om pengarna inte räcker).
+  const recovery = c.debt > 0 ? Math.min(1, proceeds / c.debt) : 1;
+  const bondIds = new Set(w.bonds.filter((b) => b.issuer === c.id).map((b) => `BND:${b.id}`));
+  const accounts = w.accounts.map((a0) => {
+    let a = a0;
+    const held = (a.derivs ?? []).filter((d) => bondIds.has(d.key));
+    if (held.length) {
+      const cash = held.reduce((s, d) => s + d.qty * 1000 * recovery, 0);
+      const gain = held.reduce((s, d) => s + d.qty * (1000 * recovery - d.avgCost), 0);
+      a = { ...a, derivs: a.derivs.filter((d) => !bondIds.has(d.key)), cashSEK: a.cashSEK + cash, realizedGainsYTD: a.realizedGainsYTD + gain };
+    }
     if (invest && a.id === invest.id) return { ...a, cashSEK: 0 };
     const mine = a.positions.filter((p) => p.companyId === c.id);
     if (!mine.length) return a;
@@ -62,7 +74,7 @@ export function liquidate(w: World, companyId: string): { world: World; error?: 
   });
   return {
     world: {
-      ...w, accounts,
+      ...w, accounts, bonds: w.bonds.filter((b) => b.issuer !== c.id),
       companies: w.companies.map((x) => (x.id === c.id ? { ...x, status: 'bankrupt' as const, liquidated: true, price: Math.max(0.01, perShare), cash: 0, debt: 0, equity: 0 } : x)),
       offers: w.offers.map((o) => (o.companyId === c.id && o.status === 'öppen' ? { ...o, status: 'återkallad' as const } : o)),
       news: [...w.news, { day: w.day, title: `${c.name} likvideras`, body: `Aktieägarna får ${perShare.toFixed(2).replace('.', ',')} ${c.currency} per aktie när tillgångarna sålts och skulderna betalats.`, companyId: c.id, tone: 'neutral' as const }].slice(-500),

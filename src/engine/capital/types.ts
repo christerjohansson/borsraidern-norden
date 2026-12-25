@@ -37,7 +37,9 @@ export interface IpoOffer {
   closeDay: number;
   /** Tecknat antal per konto. */
   subscriptions: Record<string, number>;
-  status: 'öppen' | 'klar';
+  /** Betalt (reserverat) belopp i SEK per konto. */
+  paidSEK?: Record<string, number>;
+  status: 'öppen' | 'klar' | 'avbruten';
 }
 
 export interface AntitrustCase {

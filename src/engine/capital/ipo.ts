@@ -39,7 +39,7 @@ export function subscribe(w: World, ipoId: string, accountId: string, qty: numbe
     world: {
       ...w,
       accounts: w.accounts.map((a) => (a.id === acc.id ? { ...a, cashSEK: a.cashSEK - cost } : a)),
-      ipos: w.ipos.map((x) => (x.id === ipoId ? { ...x, subscriptions: { ...x.subscriptions, [accountId]: (x.subscriptions[accountId] ?? 0) + qty } } : x)),
+      ipos: w.ipos.map((x) => (x.id === ipoId ? { ...x, subscriptions: { ...x.subscriptions, [accountId]: (x.subscriptions[accountId] ?? 0) + qty }, paidSEK: { ...(x.paidSEK ?? {}), [accountId]: (x.paidSEK?.[accountId] ?? 0) + cost } } : x)),
     },
   };
 }
@@ -54,10 +54,17 @@ function addShares(a: Account, companyId: string, cls: string, qty: number, pxSE
 /** Avsluta börsintroduktioner vars teckningstid gått ut. Egen slumpström för efterfrågan och första dagen. */
 export function settleIpos(w0: World): World {
   let w = w0;
-  for (const ipo of w0.ipos) {
+  for (let ipo of w0.ipos) {
     if (ipo.status !== 'öppen' || ipo.closeDay > w.day) continue;
     const c = w.companies.find((x) => x.id === ipo.companyId);
-    if (!c) { w = { ...w, ipos: w.ipos.map((x) => (x.id === ipo.id ? { ...x, status: 'klar' as const } : x)) }; continue; }
+    const sellerHeld = ipo.seller === 'nyemission' ? Infinity : (w.accounts.find((a) => a.id === ipo.seller)?.positions.filter((p) => p.companyId === ipo.companyId && p.qty > 0).reduce((s, p) => s + p.qty, 0) ?? 0);
+    if (!c || c.status !== 'delisted' || sellerHeld <= 0) {
+      // Avbruten: alla tecknare får tillbaka sina pengar.
+      const paid = ipo.paidSEK ?? {};
+      w = { ...w, accounts: w.accounts.map((a) => (paid[a.id] ? { ...a, cashSEK: a.cashSEK + paid[a.id] } : a)), ipos: w.ipos.map((x) => (x.id === ipo.id ? { ...x, status: 'avbruten' as const } : x)) };
+      continue;
+    }
+    if (sellerHeld < ipo.sharesOffered) ipo = { ...ipo, sharesOffered: sellerHeld };
     const rng = createRng((w.day * 131 + ipo.closeDay * 17 + c.id.length * 7919) >>> 0);
     const px = toSEK(ipo.priceLocal, c.currency, w.macro);
     const subs = Object.values(ipo.subscriptions).reduce((s, q) => s + q, 0);

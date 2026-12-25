@@ -154,6 +154,7 @@ export function tradeDeriv(w: World, accountId: string, key: string, qty: number
   if (kind === 'crypto' && acc.type !== 'AF') return fail('Krypto kan bara handlas på AF-konto.');
   const q = quoteFor(w, key);
   if (!kind || !q || q.expired) return fail('Serien finns inte.');
+  if (acc.derivs?.some((p) => p.key === key && p.locked)) return fail('Personaloptioner kan inte säljas.');
   const held = acc.derivs?.find((p) => p.key === key)?.qty ?? 0;
   const opensOrGrows = held === 0 || Math.sign(held) === Math.sign(qty) || Math.abs(qty) > Math.abs(held);
   if (opensOrGrows && !seriesExists(w, key)) return fail('Serien finns inte.');
@@ -232,7 +233,7 @@ export function settleExpiries(w: World): { world: World; touched: { owner: stri
  */
 export function forceLiquidateAll(w: World, acc0: Account): Account {
   let acc = acc0;
-  const sorted = [...(acc.derivs ?? [])].sort((a, b) => (a.qty < 0 ? -1 : 1) - (b.qty < 0 ? -1 : 1));
+  const sorted = [...(acc.derivs ?? [])].filter((p) => !p.locked).sort((a, b) => (a.qty < 0 ? -1 : 1) - (b.qty < 0 ? -1 : 1));
   for (const p of sorted) {
     const ww = { ...w, accounts: w.accounts.map((a) => (a.id === acc.id ? acc : a)) };
     if (!accountMargin(ww, acc).call) return acc;

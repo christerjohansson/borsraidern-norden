@@ -1,4 +1,5 @@
 import type { Account, CompanyState, Offer, World } from './types';
+import { shiftPrice } from './priceShock';
 import { toSEK } from './money';
 import { totalShares } from './company';
 import { voteShare, capitalShare, holdingsFromAccounts } from './ownership';
@@ -44,12 +45,12 @@ const fmt = (v: number) => Math.round(v).toLocaleString('sv-SE');
 /** Registrerar ett bud. Lägre öppna bud på samma bolag blir överbjudna. Kursen rör sig mot budpriset. */
 export function registerOffer(w: World, o: Offer): World {
   const offers = w.offers.map((x) => (x.companyId === o.companyId && x.status === 'öppen' && x.pricePerShare < o.pricePerShare ? { ...x, status: 'överbjuden' as const } : x));
-  const companies = w.companies.map((c) => (c.id === o.companyId ? { ...c, price: Math.max(c.price, o.pricePerShare * 0.98) } : c));
   const c = company(w, o.companyId)!;
+  const companies = shiftPrice(w, c.id, Math.max(c.price, o.pricePerShare * 0.98));
   const bidderName = w.players.find((p) => p.id === o.bidder)?.name ?? o.bidder;
   const premium = o.pricePerShare / c.price - 1;
   return {
-    ...w, offers: [...offers, o], companies,
+    ...companies, offers: [...offers, o],
     news: [...w.news, { day: w.day, title: `${bidderName} lägger bud på ${c.name}`, body: `${o.mandatory ? 'Budpliktsbud' : 'Offentligt uppköpserbjudande'}: ${o.pricePerShare.toFixed(2)} ${c.currency} per aktie (premie ${(premium * 100).toFixed(0)} %). Acceptfristen löper till dag ${o.closeDay}.`, companyId: c.id, tone: 'regel' }],
   };
 }

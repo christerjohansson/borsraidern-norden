@@ -557,7 +557,7 @@ export function stepDay(w0: World): World {
   w = { ...w, companies: w.companies.map((c) => {
     if (!c.investAccountId) return c;
     const acc = w.accounts.find((a) => a.id === c.investAccountId);
-    return acc ? { ...c, investValueLocal: fromSEK(portfolioValueSEK(acc, w.companies, w.macro), c.currency, w.macro) } : c;
+    return acc ? { ...c, investValueLocal: fromSEK(portfolioValueSEK(acc, w.companies, w.macro) + derivMarketValueSEK(w, acc), c.currency, w.macro) } : c;
   }) };
   w = { ...w, rngState: rng.state(), indexHistory: pushCap(w.indexHistory, [nextIndexValue(w, w.indexHistory[w.indexHistory.length - 1] ?? indexValue(w))], MAX_HISTORY) };
   w = stepFunds(w, w0.macro);

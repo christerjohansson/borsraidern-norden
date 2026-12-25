@@ -8,7 +8,7 @@ export type InstrumentKind = 'option' | 'future' | 'bond' | 'fund' | 'crypto' | 
  * Nycklar: OPT:<underlying>:<C|P>:<strike>:<expiryDay>, FUT:<underlying>:<expiryDay>, BND:<bondId>, FND:<fundId>.
  * avgCost är SEK per enhet (option: per aktie, termin: per kontraktsenhet, obligation/fond: per andel).
  */
-export interface DerivPosition { key: string; kind: InstrumentKind; qty: number; avgCost: number }
+export interface DerivPosition { key: string; kind: InstrumentKind; qty: number; avgCost: number; /** Personaloptioner: kan inte säljas, löses vid förfall. */ locked?: boolean }
 
 export interface BondIssue {
   id: string;

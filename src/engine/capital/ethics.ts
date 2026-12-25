@@ -6,6 +6,8 @@ import { portfolioValueSEK } from '../accounts';
 import { totalShares } from '../company';
 import { toSEK } from '../money';
 import { ultimateOwner } from '../group';
+import { shiftPrice } from '../priceShock';
+const crash = (w: World, id: string, k: number) => { const c = w.companies.find((x) => x.id === id); return c ? shiftPrice(w, id, c.price * k) : w; };
 
 const HUMAN = 'p';
 export const karmaOf = (w: World, id: string) => w.players.find((p) => p.id === id)?.karma ?? 0;
@@ -80,7 +82,7 @@ export function applyChoice(w0: World, id: string, choice: string, forceCaught?:
     case 'miljo:atgarda': return c ? news(addKarma(patchCo(w, c.id, (x) => ({ ...x, cash: x.cash - 0.01 * x.ttmRevenue })), HUMAN, 10), `${c.name} rapporterar och åtgärdar utsläpp`, 'Bolaget tar fullt ansvar och sanerar området.', 'neutral', c.id) : w;
     case 'miljo:tysta': {
       w = addKarma(w, HUMAN, -25);
-      if (c && caught(0.4)) { w = patchCo(w, c.id, (x) => ({ ...x, cash: x.cash - 0.05 * capLocal(x), price: x.price * 0.8 })); w = probe(`miljöbrott vid ${c.name}`, 'Ett mörkat utsläpp har avslöjats. Bolaget döms till höga böter och aktien rasar.'); }
+      if (c && caught(0.4)) { w = crash(patchCo(w, c.id, (x) => ({ ...x, cash: x.cash - 0.05 * capLocal(x) })), c.id, 0.8); w = probe(`miljöbrott vid ${c.name}`, 'Ett mörkat utsläpp har avslöjats. Bolaget döms till höga böter och aktien rasar.'); }
       return w;
     }
     case 'nedlaggning:flytta': return c ? news(addKarma(patchCo(w, c.id, (x) => ({ ...x, restructuring: x.restructuring ?? { marginGain: 0.01, startsDay: w.day + 126 } })), HUMAN, -10), `${c.name} lägger ned fabrik`, '600 anställda förlorar jobbet när produktionen flyttas utomlands.', 'negativ', c.id) : w;
@@ -89,7 +91,7 @@ export function applyChoice(w0: World, id: string, choice: string, forceCaught?:
       if (c) w = patchCo(w, c.id, (x) => ({ ...x, ttmRevenue: x.ttmRevenue * 1.03, revenue: x.revenue * 1.03 }));
       w = addKarma(w, HUMAN, -35);
       if (c && caught(0.6)) {
-        w = patchCo(w, c.id, (x) => ({ ...x, cash: x.cash - 0.1 * capLocal(x), price: x.price * 0.85 }));
+        w = crash(patchCo(w, c.id, (x) => ({ ...x, cash: x.cash - 0.1 * capLocal(x) })), c.id, 0.85);
         w = payFine(w, HUMAN, 0.05 * nw);
         w = { ...w, players: w.players.map((p) => (p.id === HUMAN ? { ...p, banUntilDay: w.day + 504 } : p)) };
         w = probe(`åtal för mutbrott i ${c.name}`, 'Huvudägaren döms för grovt mutbrott och får två års näringsförbud.');
@@ -111,7 +113,7 @@ export function applyChoice(w0: World, id: string, choice: string, forceCaught?:
 export function discoverReserves(w: World, companyId: string): World {
   const c = w.companies.find((x) => x.id === companyId);
   if (!c || !(c.hiddenReserves && c.hiddenReserves > 0)) return w;
-  let ww = patchCo(w, c.id, (x) => ({ ...x, price: x.price * 0.85, cash: x.cash - 0.02 * capLocal(x), hiddenReserves: 0, policy: { ...x.policy, hiddenPct: 0 } }));
+  let ww = crash(patchCo(w, c.id, (x) => ({ ...x, cash: x.cash - 0.02 * capLocal(x), hiddenReserves: 0, policy: { ...x.policy, hiddenPct: 0 } })), c.id, 0.85);
   const owner = c.controllerId ? ultimateOwner(w, c.controllerId) : null;
   if (owner) ww = addKarma(ww, owner, -15);
   return news(ww, `Revisorn slår larm i ${c.name}`, `Dolda reserver på ${Math.round(toSEK(c.hiddenReserves, c.currency, w.macro) / 1e6).toLocaleString('sv-SE')} miljoner kronor har upptäckts. Bolaget får böter och aktien faller kraftigt.`, 'negativ', c.id);

@@ -36,11 +36,15 @@ function bridge(id: string, day: number, from: number, to: number, vol: number, 
 /** Öppna en ny börsdag: räkna fram dagen och sätt kurserna till gårdagens stängning. */
 export function startDay(w0: World): World {
   const w = w0.intraday ? finishDay(w0) : w0;
-  const from = Object.fromEntries(w.companies.map((c) => [c.id, c.price]));
   const next = stepDay(w);
   if (next === w || next.day === w.day) return next;
-  const to: Record<string, number> = {}, vol: Record<string, number> = {};
-  for (const c of next.companies) { to[c.id] = c.price; vol[c.id] = dailyVol(c.history); }
+  const from: Record<string, number> = {}, to: Record<string, number> = {}, vol: Record<string, number> = {};
+  for (const c of next.companies) {
+    to[c.id] = c.price; vol[c.id] = dailyVol(c.history);
+    // Öppning = gårdagens stängning justerad för händelser vid öppningen (utdelning, emission).
+    const h = c.history;
+    from[c.id] = h.length >= 2 && h[h.length - 1] > 0 ? h[h.length - 2] * (c.price / h[h.length - 1]) : c.price;
+  }
   return {
     ...next,
     companies: next.companies.map((c) => (c.status === 'listed' && from[c.id] !== undefined ? { ...c, price: from[c.id] } : c)),

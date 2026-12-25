@@ -84,6 +84,24 @@ export function dateLabel(day: number): string {
 
 const downsample = (xs: number[], n: number) => (xs.length <= n ? xs : Array.from({ length: n }, (_, i) => xs[Math.floor((i * (xs.length - 1)) / (n - 1))]));
 
+/** Indexfält; under börsdagen skattas dagens index från aktuella kurser så att stängningen inte syns i förväg. */
+function indexFields(w: World): { index: number[]; indexLevel: number; indexChange1d: number } {
+  const h = w.indexHistory;
+  if (!w.intraday || h.length < 2) {
+    return { index: downsample(h, 400), indexLevel: indexLevelOf(w), indexChange1d: h.length >= 2 && h[h.length - 2] > 0 ? h[h.length - 1] / h[h.length - 2] - 1 : 0 };
+  }
+  let num = 0, den = 0;
+  for (const c of w.companies) {
+    if (c.status !== 'listed' || c.history.length < 2) continue;
+    const sh = totalShares(c), fx = toSEK(1, c.currency, w.macro);
+    num += sh * c.price * fx; den += sh * c.history[c.history.length - 2] * fx;
+  }
+  const ratio = den > 0 ? num / den : 1;
+  const now = h[h.length - 2] * ratio;
+  const hist = [...h.slice(0, -1), now];
+  return { index: downsample(hist, 400), indexLevel: indexLevelOf({ ...w, indexHistory: hist }), indexChange1d: ratio - 1 };
+}
+
 export function buildView(w: World, speed: Speed, chainFor: string | null = null): WorldView {
   const h = holdingsFromAccounts(w.accounts);
   const ctrlMap = controllersOf(w);
@@ -137,9 +155,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     }),
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
     news: w.news.slice(-50).reverse(),
-    index: downsample(w.indexHistory, 400),
-    indexLevel: indexLevelOf(w),
-    indexChange1d: w.indexHistory.length >= 2 && w.indexHistory[w.indexHistory.length - 2] > 0 ? w.indexHistory[w.indexHistory.length - 1] / w.indexHistory[w.indexHistory.length - 2] - 1 : 0,
+    ...indexFields(w),
     pendingMandatory: w.pendingMandatory.filter((p) => p.owner === HUMAN_ID).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
     instruments: buildInstrumentsView(w, chainFor),
     capital: buildCapitalView(w),
@@ -147,8 +163,10 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
 }
 
 export function companyDetail(w: World, id: string): CompanyDetail | null {
-  const c = w.companies.find((x) => x.id === id);
-  if (!c) return null;
+  const c0 = w.companies.find((x) => x.id === id);
+  if (!c0) return null;
+  // Under börsdagen visas aktuell kurs i stället för dagens (redan uträknade) stängning.
+  const c = w.intraday && c0.history.length >= 2 && w.intraday.to[c0.id] !== undefined ? { ...c0, history: [...c0.history.slice(0, -1), c0.price] } : c0;
   const h = holdingsFromAccounts(w.accounts);
   const owners = w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, capital: capitalShare(h, p.id, c), votes: voteShare(h, p.id, c, {}) })).filter((o) => o.capital > 0);
   const listedOwned = owners.reduce((s, o) => s + o.capital, 0);
