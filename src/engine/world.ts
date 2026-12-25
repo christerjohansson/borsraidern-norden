@@ -23,6 +23,7 @@ import { lboLoanFor, settleLboLoans } from './capital/lbo';
 import { openCaseIfNeeded, stepAntitrust } from './capital/antitrust';
 import { payCeos } from './capital/ceo';
 import { applyChoice, rollDilemmas, discoverReserves, karmaOf } from './capital/ethics';
+import { PHYSICAL, physicalSEK } from './instruments/crypto';
 import { settleBonds, creditSpread } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
@@ -514,7 +515,8 @@ export function stepDay(w0: World): World {
     ...w,
     accounts: w.accounts.map((a) => {
       const shortValue = a.positions.filter((p) => p.qty < 0).reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(-p.qty * c.price, c.currency, w.macro) : s; }, 0);
-      const cost = ((a.loanSEK + (a.acquisitionLoanSEK ?? 0)) * loanRate + shortValue * 0.02) / TRADING_DAYS_PER_YEAR;
+      const storage = (a.derivs ?? []).reduce((s, p) => (p.kind === 'physical' ? s + p.qty * physicalSEK(w.macro, p.key.slice(4)) * (PHYSICAL[p.key.slice(4) as keyof typeof PHYSICAL]?.storage ?? 0) : s), 0);
+      const cost = ((a.loanSEK + (a.acquisitionLoanSEK ?? 0)) * loanRate + shortValue * 0.02 + storage) / TRADING_DAYS_PER_YEAR;
       const interest = (Math.max(0, a.cashSEK) * Math.max(0, w.macro.perCountry.SE.policyRate - 0.01)) / TRADING_DAYS_PER_YEAR;
       return cost > 0 || interest > 0 ? { ...a, cashSEK: a.cashSEK - cost + interest } : a;
     }),

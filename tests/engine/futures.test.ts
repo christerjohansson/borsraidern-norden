@@ -28,7 +28,7 @@ describe('terminer', () => {
     for (const d of e) { const dt = gameDateObj(d); expect(dt.getUTCDay()).toBe(5); expect([2, 5, 8, 11]).toContain(dt.getUTCMonth()); }
   });
   it('terminspriset är spot gånger cost of carry', () => {
-    expect(FUTURE_UNDERLYINGS.map((u) => u.id)).toEqual(['IDX', 'OIL', 'GOLD', 'COPPER', 'EL', 'SALMON', 'EUR', 'NOK', 'DKK', 'USD']);
+    expect(FUTURE_UNDERLYINGS.map((u) => u.id)).toEqual(['IDX', 'OIL', 'GOLD', 'COPPER', 'EL', 'SALMON', 'EUR', 'NOK', 'DKK', 'USD', 'BTC', 'ETH']);
     expect(futurePriceSEK(base, oilKey)).toBeGreaterThan(spotSEK(base, 'OIL'));
   });
   it('ISK nekas, AF får köpa och marginal krävs', () => {
