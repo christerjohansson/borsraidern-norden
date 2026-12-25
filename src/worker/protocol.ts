@@ -1,4 +1,5 @@
 import type { Account, Action, CompanySeed, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
+import { startDay, advanceIntraday, finishDay, clockLabel } from '../engine/intraday';
 import { createWorld, stepDay, applyAction, netWorthSEK, controlledMarketCapShare, continueGame, HUMAN_ID } from '../engine/world';
 import { marketCapLocal, totalShares } from '../engine/company';
 import { fairValuePerShare } from '../engine/pricing';
@@ -10,6 +11,7 @@ import { controllersOf } from '../engine/group';
 import { COVENANT_DEBT_EBIT } from '../engine/corporate';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { buildInstrumentsView, bankView, type InstrumentsView, type BankView } from './instrumentsView';
+import { buildCapitalView, type CapitalView } from './capitalView';
 import { accountMargin, derivMarketValueSEK } from '../engine/instruments/trading';
 import { indexLevel as indexLevelOf } from '../engine/instruments/options';
 
@@ -18,9 +20,10 @@ export type ToWorker =
   | { t: 'new'; cfg: GameConfig }
   | { t: 'load'; world: World }
   | { t: 'action'; a: Action }
-  | { t: 'speed'; daysPerSecond: Speed }
+  | { t: 'speed'; daysPerMinute: Speed }
   | { t: 'skipQuarter' }
   | { t: 'tick'; days: number }
+  | { t: 'subtick'; dt: number }
   | { t: 'company'; id: string }
   | { t: 'continue' }
   | { t: 'chain'; underlying: string | null }
@@ -35,7 +38,7 @@ export interface CompanyRow {
   fxToSEK: number;
 }
 export interface WorldView {
-  day: number; dateLabel: string; status: WorldStatus; continuedAfterGoal: boolean; config: GameConfig; speed: Speed;
+  day: number; dateLabel: string; clock: string; status: WorldStatus; continuedAfterGoal: boolean; config: GameConfig; speed: Speed;
   macro: { rates: Record<Country, number>; gdp: Record<Country, number>; inflation: Record<Country, number>; sentiment: number; fx: Record<Currency, number>; oil: number; gold: number };
   companies: CompanyRow[];
   players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string }[];
@@ -49,6 +52,7 @@ export interface WorldView {
   indexChange1d: number;
   pendingMandatory: { companyId: string; companyName: string; deadline: number }[];
   instruments: InstrumentsView;
+  capital: CapitalView;
 }
 export interface BoardroomRow {
   companyId: string; name: string; currency: Currency; status: CompanyState['status'];
@@ -57,6 +61,7 @@ export interface BoardroomRow {
   baseRd: number; baseMarketing: number; covenantRoom: number; investValueLocal: number; investAccountId: string | null;
   restructuring: CompanyState['restructuring']; votes: number; price: number; shares: number;
   sector: SectorId; bank?: BankView;
+  ceoIsPlayer: boolean; ceoPay?: { salarySEK: number; bonusPct: number }; hiddenPct: number; hiddenReserves: number; canDirected: boolean; antitrustReview: boolean;
 }
 export interface CompanyDetail {
   company: CompanyState; history: number[]; fairValue: number; report?: QuarterlyReport;
@@ -78,6 +83,24 @@ export function dateLabel(day: number): string {
 }
 
 const downsample = (xs: number[], n: number) => (xs.length <= n ? xs : Array.from({ length: n }, (_, i) => xs[Math.floor((i * (xs.length - 1)) / (n - 1))]));
+
+/** Indexfält; under börsdagen skattas dagens index från aktuella kurser så att stängningen inte syns i förväg. */
+function indexFields(w: World): { index: number[]; indexLevel: number; indexChange1d: number } {
+  const h = w.indexHistory;
+  if (!w.intraday || h.length < 2) {
+    return { index: downsample(h, 400), indexLevel: indexLevelOf(w), indexChange1d: h.length >= 2 && h[h.length - 2] > 0 ? h[h.length - 1] / h[h.length - 2] - 1 : 0 };
+  }
+  let num = 0, den = 0;
+  for (const c of w.companies) {
+    if (c.status !== 'listed' || c.history.length < 2) continue;
+    const sh = totalShares(c), fx = toSEK(1, c.currency, w.macro);
+    num += sh * c.price * fx; den += sh * c.history[c.history.length - 2] * fx;
+  }
+  const ratio = den > 0 ? num / den : 1;
+  const now = h[h.length - 2] * ratio;
+  const hist = [...h.slice(0, -1), now];
+  return { index: downsample(hist, 400), indexLevel: indexLevelOf({ ...w, indexHistory: hist }), indexChange1d: ratio - 1 };
+}
 
 export function buildView(w: World, speed: Speed, chainFor: string | null = null): WorldView {
   const h = holdingsFromAccounts(w.accounts);
@@ -106,13 +129,13 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
   const pick = <K extends keyof (typeof m.perCountry)['SE']>(k: K) => Object.fromEntries(Object.entries(m.perCountry).map(([c, v]) => [c, v[k]])) as Record<Country, number>;
   const name = (id: string) => w.players.find((p) => p.id === id)?.name ?? id;
   return {
-    day: w.day, dateLabel: dateLabel(w.day), status: w.status, continuedAfterGoal: w.continuedAfterGoal, config: w.config, speed,
+    day: w.day, dateLabel: dateLabel(w.day), clock: w.intraday ? clockLabel(w.intraday.f) : '17:30', status: w.status, continuedAfterGoal: w.continuedAfterGoal, config: w.config, speed,
     macro: { rates: pick('policyRate'), gdp: pick('gdpGrowth'), inflation: pick('inflation'), sentiment: m.sentiment, fx: m.fx, oil: m.commodities.oil, gold: m.commodities.gold },
     companies,
     players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style })),
     myAccounts: w.accounts.filter((a) => a.ownerId === HUMAN_ID || (a.ownerId.startsWith('company:') && ctrlMap[a.ownerId.slice(8)] === HUMAN_ID)).map((a) => {
       const ms = accountMargin(w, a);
-      const value = derivMarketValueSEK(w, a) + a.cashSEK - a.loanSEK + a.positions.reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(p.qty * c.price, c.currency, w.macro) : s; }, 0);
+      const value = derivMarketValueSEK(w, a) + a.cashSEK - a.loanSEK - (a.acquisitionLoanSEK ?? 0) + a.positions.reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(p.qty * c.price, c.currency, w.macro) : s; }, 0);
       const owner = a.type === 'BOLAG' ? w.companies.find((c) => `company:${c.id}` === a.ownerId) : undefined;
       const label = a.type === 'AF' ? 'AF-konto' : a.type === 'ISK' ? 'ISK' : a.type === 'HOLDING' ? (a.name ?? 'Holdingbolag') : `${owner?.name ?? 'Bolag'} (investeringskonto)`;
       return { ...a, label, valueSEK: value, ltv: ms.ltv, maxLtv: ms.maxLtv, marginCall: ms.call, borrowRoom: Math.max(0, ms.allowed - ms.netDebt) };
@@ -125,21 +148,25 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
         baseRd: s.baseRd, baseMarketing: s.baseMarketing, covenantRoom: Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt), investValueLocal: c.investValueLocal,
         investAccountId: c.investAccountId, restructuring: c.restructuring, votes: voteShare(h, HUMAN_ID, c, ctrlMap), price: c.price, shares: totalShares(c),
         sector: c.sector, bank: bankView(w, c.id),
+        ceoIsPlayer: c.ceoIsPlayer === HUMAN_ID, ...(c.ceoPay ? { ceoPay: { salarySEK: c.ceoPay.salarySEK, bonusPct: c.ceoPay.bonusPct } } : {}),
+        hiddenPct: c.policy.hiddenPct ?? 0, hiddenReserves: c.hiddenReserves ?? 0, canDirected: voteShare(h, HUMAN_ID, c, ctrlMap) >= 2 / 3,
+        antitrustReview: (w.antitrustCases ?? []).some((x) => x.companyId === c.id && x.status === 'utreds'),
       };
     }),
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
     news: w.news.slice(-50).reverse(),
-    index: downsample(w.indexHistory, 400),
-    indexLevel: indexLevelOf(w),
-    indexChange1d: w.indexHistory.length >= 2 && w.indexHistory[w.indexHistory.length - 2] > 0 ? w.indexHistory[w.indexHistory.length - 1] / w.indexHistory[w.indexHistory.length - 2] - 1 : 0,
+    ...indexFields(w),
     pendingMandatory: w.pendingMandatory.filter((p) => p.owner === HUMAN_ID).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
     instruments: buildInstrumentsView(w, chainFor),
+    capital: buildCapitalView(w),
   };
 }
 
 export function companyDetail(w: World, id: string): CompanyDetail | null {
-  const c = w.companies.find((x) => x.id === id);
-  if (!c) return null;
+  const c0 = w.companies.find((x) => x.id === id);
+  if (!c0) return null;
+  // Under börsdagen visas aktuell kurs i stället för dagens (redan uträknade) stängning.
+  const c = w.intraday && c0.history.length >= 2 && w.intraday.to[c0.id] !== undefined ? { ...c0, history: [...c0.history.slice(0, -1), c0.price] } : c0;
   const h = holdingsFromAccounts(w.accounts);
   const owners = w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, capital: capitalShare(h, p.id, c), votes: voteShare(h, p.id, c, {}) })).filter((o) => o.capital > 0);
   const listedOwned = owners.reduce((s, o) => s + o.capital, 0);
@@ -159,14 +186,14 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
   const snap = (s: EngineState): FromWorker[] => (s.world ? [{ t: 'snapshot', view: buildView(s.world, s.speed, s.chainFor ?? null) }] : []);
   switch (msg.t) {
     case 'new': { const s = { ...state, world: createWorld(msg.cfg, state.seeds), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
-    case 'load': { const s = { ...state, world: validateWorld(msg.world), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
-    case 'speed': { const s = { ...state, speed: msg.daysPerSecond }; return { state: s, out: snap(s) }; }
+    case 'load': { const s = { ...state, world: finishDay(validateWorld(msg.world)), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
+    case 'speed': { const s = { ...state, speed: msg.daysPerMinute }; return { state: s, out: snap(s) }; }
     case 'continue': { if (!state.world) return { state, out: [] }; const s = { ...state, world: continueGame(state.world) }; return { state: s, out: snap(s) }; }
     case 'chain': { const s = { ...state, chainFor: msg.underlying }; return { state: s, out: snap(s) }; }
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
     case 'action': {
       if (!state.world) return { state, out: [{ t: 'error', message: 'Inget spel är igång.' }] };
-      const acctId = msg.a.type === 'order' || msg.a.type === 'deriv' ? msg.a.accountId : msg.a.type === 'offer' ? msg.a.offer.accountId : null;
+      const acctId = msg.a.type === 'order' || msg.a.type === 'deriv' || msg.a.type === 'subscribe' ? msg.a.accountId : msg.a.type === 'offer' ? msg.a.offer.accountId : null;
       const acct = acctId ? state.world.accounts.find((x) => x.id === acctId) : undefined;
       if (acct && acct.ownerId !== HUMAN_ID && controllersOf(state.world)[acct.ownerId.replace('company:', '')] !== HUMAN_ID)
         return { state, out: [{ t: 'error', message: 'Du kontrollerar inte längre bolaget som äger kontot.' }] };
@@ -175,10 +202,26 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       const s = { ...state, world: r.world };
       return { state: s, out: snap(s) };
     }
+    case 'subtick': {
+      // Hastighet = börsdagar per minut; en dag är 60 000 / hastighet ms.
+      if (!state.world || state.speed === 0 || state.world.status !== 'pågår') return { state, out: [] };
+      let w = state.world;
+      let df = (msg.dt * state.speed) / 60000;
+      for (let guard = 0; df > 1e-12 && guard < 100 && w.status === 'pågår'; guard++) {
+        if (!w.intraday) { w = startDay(w); if (!w.intraday) break; if (w.dilemmas.length) break; }
+        const step = Math.min(df, 1 - w.intraday!.f);
+        w = advanceIntraday(w, step);
+        df -= step;
+        if (w.intraday!.f >= 1 - 1e-12) w = finishDay(w);
+      }
+      // Ett etiskt dilemma pausar spelet tills spelaren valt.
+      const s = { ...state, world: w, speed: w.status === 'pågår' && !w.dilemmas.length ? state.speed : (0 as Speed) };
+      return { state: s, out: snap(s) };
+    }
     case 'tick':
     case 'skipQuarter': {
       if (!state.world) return { state, out: [] };
-      let w = state.world;
+      let w = finishDay(state.world);
       const days = msg.t === 'skipQuarter' ? 63 : msg.days;
       for (let i = 0; i < days && w.status === 'pågår'; i++) w = stepDay(w);
       const s = { ...state, world: w, speed: w.status === 'pågår' ? state.speed : (0 as Speed) };

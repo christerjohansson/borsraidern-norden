@@ -22,8 +22,14 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
 14. [Obligationer](#14-obligationer)
 15. [Fonder och ETF](#15-fonder-och-etf)
 16. [Banker och försäkringsbolag](#16-banker-och-försäkringsbolag)
-17. [Strategier att prova](#17-strategier-att-prova)
-18. [Vanliga frågor](#18-vanliga-frågor)
+17. [Startups och börsintroduktioner](#17-startups-och-börsintroduktioner)
+18. [Nyemission, LBO, avknoppning och likvidation](#18-nyemission-lbo-avknoppning-och-likvidation)
+19. [Konkurrensprövning](#19-konkurrensprövning)
+20. [Du som VD](#20-du-som-vd)
+21. [Etik och karma](#21-etik-och-karma)
+22. [Krypto och råvarulager](#22-krypto-och-råvarulager)
+23. [Strategier att prova](#23-strategier-att-prova)
+24. [Vanliga frågor](#24-vanliga-frågor)
 
 ---
 
@@ -57,7 +63,7 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
   - *Ordlista* – alla begrepp
 - **Nyhetsremsan** längst ned rullar de senaste nyheterna. Under den visar **kurstavlan** (*LIVE*) Nordenindex, de största bolagen, dagens största rörelser, valutor, räntor, olja och guld – allt direkt från simuleringen.
 
-**Tid:** *Paus* stoppar tiden. *1×*, *5×* och *20×* kör så många börsdagar per sekund. *Nästa kvartal* hoppar 63 börsdagar. Ett år har 252 börsdagar.
+**Tid:** *Paus* stoppar tiden. *1×*, *5×* och *20×* kör så många börsdagar **per minut** – på 1× tar ett spelår fyra timmar. Börsen är öppen 09:00–17:30; klockan står bredvid datumet. Dagens nyheter och AI-motspelarnas beslut kommer när börsen öppnar, och under dagen rör sig kurserna mot dagens stängningskurs. Order under dagen genomförs till aktuell kurs. *Nästa kvartal* hoppar 63 börsdagar. Ett år har 252 börsdagar.
 
 ## 3. Hur marknaden fungerar
 
@@ -259,7 +265,48 @@ När du kontrollerar en bank eller ett försäkringsbolag visar styrelserummet b
 
 Varje AF-konto lånar av den största banken i landet. Den som äger din bank har alltså makt över din belåning.
 
-## 17. Strategier att prova
+## 17. Startups och börsintroduktioner
+
+<img src="images/kapital.png" alt="Fliken Kapitalmarknad med en börsintroduktion och startups" width="100%">
+
+Under *Kapitalmarknad* finns ett tjugotal onoterade **startups**. När ett bolag tar in pengar i en **runda** kan du investera (minst 100 000 kr från AF-kontot) till rundans pris. Varje kvartal lyckas, står still eller går i konkurs bolagen. Lyckas ett bolag i serie C noteras det.
+
+En **börsintroduktion** har en teckningstid på tio börsdagar. Pengarna reserveras när du tecknar; vid överteckning får du en del och resten betalas tillbaka. Teckningskursen är 85 % av värdet, och första handelsdagen kan kursen hoppa uppåt – eller falla om stämningen är dålig. Äger du ett avnoterat bolag kan du **notera det igen** och sälja 10–50 % till marknaden.
+
+## 18. Nyemission, LBO, avknoppning och likvidation
+
+I styrelserummet för ett bolag du kontrollerar:
+
+- **Företrädesemission:** alla aktieägare tecknar sin andel med rabatt. Den som saknar pengar får teckningsrätternas värde kontant – ingen förlorar på emissionen, men andelen späds ut för den som inte tecknar.
+- **Riktad emission** till dig själv kräver två tredjedelar av rösterna.
+- **Avknoppning:** 10–50 % av verksamheten blir ett nytt noterat bolag; du får en aktie i det nya bolaget per aktie du äger.
+- **Likvidation:** tillgångarna säljs till 85 % av bokfört värde, skulderna betalas och resten delas ut.
+
+I budformuläret kan du kryssa i **förvärvslån (LBO)**. Du lånar upp till 5 × målbolagets rörelseresultat. Lånet räknas inte mot belåningsgraden medan budet pågår, och efter tvångsinlösen flyttas det ned i det köpta bolaget. Misslyckas budet blir det ett vanligt lån.
+
+Bolag i kris utan mänsklig huvudägare gör **räddningsemissioner** – men bara om hålet är högst halva börsvärdet.
+
+## 19. Konkurrensprövning
+
+Får en köpare efter ett uppköp mer än 40 % av omsättningen i en bransch i ett land utreder **Konkurrensverket** affären i 30 börsdagar. Under tiden kan bolaget inte styras. Beslutet kan bli godkänt, godkänt med villkor (20 % av verksamheten säljs) eller förbjudet – då måste köparen sälja ned under 30 % inom tre månader. Prövningen kan stängas av på startskärmen.
+
+## 20. Du som VD
+
+Utse dig själv till VD i styrelserummet. Du väljer lön, bonus (andel av resultatförbättringen, högst tre årslöner) och personaloptioner (köpoptioner på tre år med dagens kurs som lösen). Lön och bonus betalas vid årsskiftet efter skatt: 32 % upp till 643 100 kr och 52 % därutöver. Förbättras resultatet ökar din VD-skicklighet, som höjer bolagets marginal och tillväxt.
+
+## 21. Etik och karma
+
+Några gånger per år ställs du inför ett **etiskt dilemma** – ett insidertips, ett mörkat utsläpp, en fabrik som kan flyttas utomlands, en muta eller ett prospekt som kan friseras. Spelet pausas tills du valt. Olagliga val ger ofta en snabb vinst men kan upptäckas: böter, kursras och vid grova brott **näringsförbud** i två år.
+
+Valen påverkar din **karma** (±100). Låg karma gör aktieägare mindre villiga att sälja till dig i budstrider, banker slutar låna ut under −50 och granskningar blir troligare. **Dolda reserver** i ett bolag jämnar ut rapporterna men kan upptäckas av revisorn.
+
+## 22. Krypto och råvarulager
+
+Bitcoin och Ethereum finns under *Derivat* (0,01 BTC respektive 0,1 ETH per kontrakt, bara på AF-kontot) och som terminer. Kurserna svänger kraftigt och kan krascha 30–60 % på en dag.
+
+Bolag du kontrollerar (inte banker) kan lägga **råvarulager** av olja, guld och koppar via investeringskontot. Lagret värderas till spotpris men kostar att förvara: olja 6 %, koppar 3 % och guld 0,5 % per år.
+
+## 23. Strategier att prova
 
 - **Indexbyggaren.** Köp de 20 största bolagen jämnt fördelat på ISK och låt tiden gå. Bra referens för att se om dina andra idéer slår marknaden.
 - **Värdejägaren.** Sortera på *Uppsida*, köp bolag med hög uppsida och låg skuld, sälj när kursen nått verkligt värde.
@@ -271,9 +318,11 @@ Varje AF-konto lånar av den största banken i landet. Den som äger din bank ha
 - **Blankaren.** Blanka bolag med negativ uppsida i en sektor som drabbats av dåliga nyheter. Håll koll på säkerheten.
 - **Optionsraidern.** Köp köpoptioner i målbolaget, lägg sedan budet. Kurshoppet gör optionerna värda många gånger premien.
 - **Ränteväxlaren.** Köp långa statsobligationer när centralbankerna börjar sänka räntan; priset stiger mest på lång löptid.
+- **Ängelinvesteraren.** Sprid små belopp på många startups i såddfas. De flesta går förlorade, men ett bolag som noteras kan betala för alla.
+- **Private equity.** Köp ett kassastarkt bolag med LBO, låt bolaget betala lånet, knoppa av en del och notera sedan om bolaget.
 - **Bankbaronen.** Ta över en bank, höj marginalen och säg upp raiderns lån när hen är högt belånad.
 
-## 18. Vanliga frågor
+## 24. Vanliga frågor
 
 **Varför kan jag inte köpa fler aktier i ett bolag idag?**
 Dagsvolymen är slut. I illikvida bolag kan du bara köpa en liten del av aktierna per dag. Vänta en börsdag eller lägg ett bud.

@@ -3,21 +3,20 @@ import { handleMessage, initialState, type EngineState, type ToWorker, type From
 
 let state: EngineState = initialState();
 let timer: ReturnType<typeof setInterval> | null = null;
+const TICK_MS = 250;
 const post = (out: FromWorker[]) => out.forEach((o) => (self as unknown as Worker).postMessage(o));
 
 function schedule() {
   if (timer) clearInterval(timer);
   timer = null;
   if (state.speed > 0) {
-    // Upp till 10 uppdateringar per sekund; fler dagar per uppdatering vid högre hastighet.
-    const ticksPerSecond = Math.min(10, state.speed);
-    const daysPerTick = state.speed / ticksPerSecond;
+    // Fyra uppdateringar per sekund; hastigheten är börsdagar per minut.
     timer = setInterval(() => {
-      const r = handleMessage(state, { t: 'tick', days: daysPerTick });
+      const r = handleMessage(state, { t: 'subtick', dt: TICK_MS });
       state = r.state;
       post(r.out);
       if (state.speed === 0) schedule();
-    }, 1000 / ticksPerSecond);
+    }, TICK_MS);
   }
 }
 

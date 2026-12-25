@@ -67,7 +67,7 @@ const byId = (companies: CompanyState[]) => new Map(companies.map((c) => [c.id, 
 
 export function portfolioValueSEK(acc: Account, companies: CompanyState[], m: MacroState): number {
   const map = byId(companies);
-  let v = acc.cashSEK - acc.loanSEK;
+  let v = acc.cashSEK - acc.loanSEK - (acc.acquisitionLoanSEK ?? 0);
   for (const p of acc.positions) {
     const c = map.get(p.companyId);
     if (c) v += toSEK(p.qty * c.price, c.currency, m);

@@ -148,7 +148,16 @@ export function Derivat({ view, onAction, onChain, error }: { view: WorldView; o
           ))}
         </tbody>
       </table>
-      <InstrumentPositions rows={ins.myDerivs.filter((d) => d.kind === 'option' || d.kind === 'future')} onAction={onAction} />
+      <h3><Explain term="krypto">Krypto</Explain></h3>
+      <table class="grid">
+        <thead><tr><th class="txt">Valuta</th><th class="num">Pris per kontrakt</th><th></th></tr></thead>
+        <tbody>{view.capital.crypto.map((c) => (
+          <tr><td class="txt">{c.name} <small>({String(c.unit).replace('.', ',')} per kontrakt)</small></td><td class="num">{kr(c.priceSEK)}</td>
+            <td class="nowrap"><button type="button" onClick={() => onAction({ type: 'deriv', accountId: 'p-af', key: c.key, qty })}>Köp</button> <button type="button" onClick={() => onAction({ type: 'deriv', accountId: 'p-af', key: c.key, qty: -qty })}>Sälj</button></td></tr>
+        ))}</tbody>
+      </table>
+      <p class="hint">Krypto handlas bara på AF-kontot, kan inte blankas och svänger kraftigt. Vinster beskattas med 30 %.</p>
+      <InstrumentPositions rows={ins.myDerivs.filter((d) => d.kind === 'option' || d.kind === 'future' || d.kind === 'crypto')} onAction={onAction} />
       <p class="hint">Terminer avräknas dagligen mot AF-kontot. <span class={trend(view.macro.sentiment)}>Stämning {pct(view.macro.sentiment, 0)}</span>.</p>
     </section>
   );
