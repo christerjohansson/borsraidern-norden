@@ -202,6 +202,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
     case 'load': { const s = { ...state, world: finishDay(validateWorld(msg.world)), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
     case 'speed': {
       if (msg.daysPerMinute > 0 && state.world?.dilemmas?.length) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
+      if (msg.daysPerMinute > 0 && (state.world?.reflections ?? []).some((r) => r.answers === undefined)) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Besvara eller hoppa över reflektionen efter krisen först.' }] };
       const s = { ...state, speed: msg.daysPerMinute }; return { state: s, out: snap(s) };
     }
     case 'continue': { if (!state.world) return { state, out: [] }; const s = { ...state, world: continueGame(state.world) }; return { state: s, out: snap(s) }; }
@@ -245,7 +246,8 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       if (state.world.dilemmas?.length) return { state, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
       let w = finishDay(state.world);
       const days = msg.t === 'skipQuarter' ? 63 : msg.days;
-      for (let i = 0; i < days && w.status === 'pågår'; i++) w = stepDay(w);
+      // Kurslarm prövas mot stängningen efter varje dag (inte i förväg när dagen börjar).
+      for (let i = 0; i < days && w.status === 'pågår'; i++) w = checkAlerts(stepDay(w));
       const s = { ...state, world: w, speed: w.status === 'pågår' ? state.speed : (0 as Speed) };
       return { state: s, out: snap(s) };
     }

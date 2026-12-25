@@ -6,6 +6,8 @@ import { defaultLender } from '../engine/instruments/banks';
 import { initStartups } from '../engine/capital/init';
 import { emptyV5 } from '../engine/world';
 import { newAccount } from '../engine/accounts';
+import { initCompany } from '../engine/company';
+import { ALL_COMPANIES } from '../data/companies';
 
 /** Uppgraderar äldre sparfiler till aktuell version. */
 export function migrateWorld(w0: World): World {
@@ -26,6 +28,8 @@ function toV5(w: World): World {
     challenges: w.challenges ?? e.challenges, watchlist: w.watchlist ?? e.watchlist, alerts: w.alerts ?? e.alerts,
     players: w.players.map((p) => ({ ...p, heat: p.heat ?? 0, heatStage: p.heatStage ?? 0 })),
     accounts: needKf ? [...w.accounts, newAccount(`${human!.id}-kf`, human!.id, 'KF', 0)] : w.accounts,
+    // De påhittade bolagen som kriserna kretsar kring noteras även i äldre spel.
+    companies: [...w.companies, ...ALL_COMPANIES.filter((s) => s.fictional && !w.companies.some((c) => c.id === s.id)).map((s) => { const c = initCompany(s); const bank = initBank(c); return bank ? { ...c, bank } : c; })],
   };
 }
 

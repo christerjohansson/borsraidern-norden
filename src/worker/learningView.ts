@@ -63,8 +63,9 @@ export function learningView(w: World): LearningView {
   const have = new Set(w.achievements ?? []);
   const active = (w.chains ?? []).find((x) => !x.done);
   const def = active ? CHAIN_BY_ID.get(active.id) : undefined;
-  const hh = w.humanHistory ?? [];
-  const ih = w.indexHistory.slice(-hh.length);
+  // Under börsdagen finns dagens stängning redan i historiken; den visas först när dagen är slut.
+  const hh = w.intraday ? (w.humanHistory ?? []).slice(0, -1) : (w.humanHistory ?? []);
+  const ih = (w.intraday ? w.indexHistory.slice(0, -1) : w.indexHistory).slice(-hh.length);
   const byId = new Map(w.companies.map((x) => [x.id, x]));
   return {
     ...(refl.find((r) => r.answers === undefined) ? { pendingReflection: refl.find((r) => r.answers === undefined) } : {}),

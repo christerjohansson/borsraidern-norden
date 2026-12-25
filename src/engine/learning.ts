@@ -65,7 +65,8 @@ export function behaviour(w: World): Behaviour {
       if (p.qty <= 0) continue;
       const c = w.companies.find((x) => x.id === p.companyId);
       if (!c || c.status === 'bankrupt') continue;
-      if (c.price > p.avgCost) pg++; else if (c.price < p.avgCost) pl++;
+      const pxSEK = toSEK(c.price, c.currency, w.macro);
+      if (pxSEK > p.avgCost) pg++; else if (pxSEK < p.avgCost) pl++;
     }
   }
   const withChg = buys.filter((t) => t.chg20 !== undefined);
@@ -179,7 +180,7 @@ function challengeDone(w: World, id: string, startDay: number, ref?: number): bo
   if (id === 'first-north') return w.startups.some((s) => s.status === 'noterad' && (s.investors[HUMAN] ?? 0) > 0 && s.companyId !== undefined && (w.companies.find((c) => c.id === s.companyId)?.history.length ?? 9999) <= w.day - startDay + 1);
   if (id === 'kontroll-a') {
     return humanControlled(w).some((c) => {
-      const cost = w.accounts.filter((a) => ultimateOwner(w, a.ownerId) === HUMAN).flatMap((a) => a.positions.filter((p) => p.companyId === c.id && p.qty > 0)).reduce((s, p) => s + toSEK(p.qty * p.avgCost, c.currency, w.macro), 0);
+      const cost = w.accounts.filter((a) => ultimateOwner(w, a.ownerId) === HUMAN).flatMap((a) => a.positions.filter((p) => p.companyId === c.id && p.qty > 0)).reduce((s, p) => s + p.qty * p.avgCost, 0);
       return cost > 0 && cost < 100e6;
     });
   }

@@ -11,7 +11,8 @@ import { rollEvents } from './events';
 import { stepChains } from './chains';
 import { stepTips, onHumanTrade } from './contacts';
 import { logTrade, seeConcept, ackConcept, reflect, startChallenge, stepChallenges, checkAchievements } from './learning';
-import { toggleWatch, addAlert, removeAlert, checkAlerts } from './watch';
+import { toggleWatch, addAlert, removeAlert } from './watch';
+import { parseOptionKey } from './instruments/options';
 import { addHeat, inClosedPeriod, isInsiderOf, stepSupervision, tradingBanned } from './supervision';
 import { decide } from './ai';
 import { applyCorp, autopilotDecisions } from './corporate';
@@ -209,7 +210,8 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
         ww = news(ww, { title: `Blankningsrapport: ${name} i ${c.name}`, body: `Nettoblankning ${(shortShare * 100).toFixed(2)} % av aktiekapitalet rapporteras till tillsynsmyndigheten.`, companyId: c.id, tone: 'regel' });
       }
       ww = markNaring(ww, acc.id, c);
-      if (ultimateOwner(ww, acc.ownerId) === HUMAN_ID && result.filledQty !== 0) ww = onHumanOrder(ww, c.id, Math.sign(a.qty) * Math.abs(result.filledQty), result.avgPrice, oldPos?.avgCost ?? result.avgPrice, newQty);
+      // Anskaffningsvärdet lagras i SEK; affärsloggen jämför i bolagets valuta.
+      if (ultimateOwner(ww, acc.ownerId) === HUMAN_ID && result.filledQty !== 0) ww = onHumanOrder(ww, c.id, Math.sign(a.qty) * Math.abs(result.filledQty), result.avgPrice, oldPos ? fromSEK(oldPos.avgCost, c.currency, w.macro) : result.avgPrice, newQty);
       return { world: afterTrade(ww, acc.ownerId, c.id, before) };
     }
     case 'offer': {
@@ -279,8 +281,16 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       for (const o of owners) ww = afterTrade(ww, o, c.id, before.get(o)!);
       return { world: ww };
     }
-    case 'deriv':
-      return tradeDeriv(w, a.accountId, a.key, a.qty);
+    case 'deriv': {
+      const acc = w.accounts.find((x) => x.id === a.accountId);
+      const owner = acc ? ultimateOwner(w, acc.ownerId) : '';
+      if (acc && tradingBanned(w, owner)) return { world: w, error: 'Du har handelsförbud från Finansinspektionen och kan inte handla just nu.' };
+      const r = tradeDeriv(w, a.accountId, a.key, a.qty);
+      const opt = parseOptionKey(a.key);
+      // Optioner på ett bolag i ett insidertips riktning räknas som insiderhandel.
+      if (!r.error && owner === HUMAN_ID && opt) return { world: humanTipCheck(r.world, opt.underlying, (opt.call ? 1 : -1) * Math.sign(a.qty)) };
+      return r;
+    }
     case 'startFund':
       return startFund(w, a.owner ?? HUMAN_ID, a.name, a.seedSEK);
     case 'dilemma': {
@@ -289,12 +299,19 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       if (!d.options.some((o) => o.id === a.choice)) return { world: w, error: 'Okänt val.' };
       return { world: applyChoice(w, a.id, a.choice) };
     }
-    case 'subscribe':
+    case 'subscribe': {
+      const acc = w.accounts.find((x) => x.id === a.accountId);
+      if (acc && tradingBanned(w, ultimateOwner(w, acc.ownerId))) return { world: w, error: 'Du har handelsförbud från Finansinspektionen och kan inte teckna aktier just nu.' };
       return subscribe(w, a.ipoId, a.accountId, a.qty);
+    }
     case 'invest':
       return invest(w, a.owner ?? HUMAN_ID, a.startupId, a.amountSEK);
-    case 'fundTrade':
-      return fundTrade(w, a.owner ?? HUMAN_ID, a.fundId, a.companyId, a.cls, a.qty);
+    case 'fundTrade': {
+      const owner = a.owner ?? HUMAN_ID;
+      if (tradingBanned(w, owner)) return { world: w, error: 'Du har handelsförbud från Finansinspektionen och kan inte handla i fonden just nu.' };
+      const r = fundTrade(w, owner, a.fundId, a.companyId, a.cls, a.qty);
+      return !r.error && owner === HUMAN_ID ? { world: humanTipCheck(r.world, a.companyId, Math.sign(a.qty)) } : r;
+    }
     case 'foundHolding':
     case 'holdingContribution':
     case 'holdingDividend':
@@ -321,11 +338,16 @@ function onHumanOrder(w0: World, companyId: string, qty: number, price: number, 
   let w = w0;
   const c = w.companies.find((x) => x.id === companyId)!;
   if (inClosedPeriod(w.day) && isInsiderOf(w, HUMAN_ID, c)) w = seeConcept(addHeat(w, HUMAN_ID, 8, `handel i ${c.name} under stängd period före rapporten`), 'stangd-period');
-  const heatBefore = w.players.find((p) => p.id === HUMAN_ID)?.heat ?? 0;
-  w = onHumanTrade(w, companyId, qty);
-  if ((w.players.find((p) => p.id === HUMAN_ID)?.heat ?? 0) > heatBefore) w = seeConcept(w, 'insider');
+  w = humanTipCheck(w, companyId, qty);
   if (newQty < 0) w = seeConcept(w, 'blankning');
   return logTrade(w, companyId, qty, price, avgCost);
+}
+
+/** Insidertips: handel i tipsets riktning höjer tillsynsmätaren och visar begreppet. */
+function humanTipCheck(w0: World, companyId: string, dir: number): World {
+  const heatBefore = w0.players.find((p) => p.id === HUMAN_ID)?.heat ?? 0;
+  const w = onHumanTrade(w0, companyId, dir);
+  return (w.players.find((p) => p.id === HUMAN_ID)?.heat ?? 0) > heatBefore ? seeConcept(w, 'insider') : w;
 }
 
 /** Åtgärder från etapp 6 (lärande, bevakning, utmaningar). */
@@ -614,7 +636,7 @@ export function stepDay(w0: World): World {
   w = { ...w, rngState: rng.state(), indexHistory: pushCap(w.indexHistory, [nextIndexValue(w, w.indexHistory[w.indexHistory.length - 1] ?? indexValue(w))], MAX_HISTORY) };
   w = stepFunds(w, w0.macro);
   if (w.players.some((p) => p.id === HUMAN_ID)) w = { ...w, humanHistory: pushCap(w.humanHistory ?? [], [netWorthSEK(w, HUMAN_ID)], MAX_HISTORY) };
-  w = checkAchievements(stepChallenges(checkAlerts(w)));
+  w = checkAchievements(stepChallenges(w));
   return checkGoal(w);
 }
 

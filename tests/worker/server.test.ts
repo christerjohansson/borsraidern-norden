@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { request } from 'node:http';
 import { startServer } from '../../src/server/http';
 import type { FromWorker } from '../../src/worker/protocol';
 
@@ -50,7 +51,7 @@ describe('lokal server', () => {
   it('nekar ogiltiga meddelanden och okända adresser', async () => {
     const s = await startServer(0);
     close = s.close;
-    expect((await fetch(`http://127.0.0.1:${s.port}/msg`, { method: 'POST', body: 'inte json' })).status).toBe(400);
+    expect((await fetch(`http://127.0.0.1:${s.port}/msg`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'inte json' })).status).toBe(400);
     expect((await post(s.port, { hej: 1 })).status).toBe(400);
     expect((await fetch(`http://127.0.0.1:${s.port}/okand`)).status).toBe(404);
   });
@@ -63,4 +64,27 @@ describe('lokal server', () => {
     const bad = await fetch(`http://127.0.0.1:${s.port}/`, { headers: { Origin: 'https://exempel.se' } });
     expect(bad.headers.get('access-control-allow-origin')).toBeNull();
   });
+
+  it('kräver JSON, lokal Origin och lokal Host (skydd mot CSRF och DNS-rebinding)', async () => {
+    const s = await startServer(0);
+    close = s.close;
+    const url = `http://127.0.0.1:${s.port}/msg`;
+    const text = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ t: 'new', cfg }) });
+    expect(text.status).toBe(415);
+    const foreign = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://ond.example' }, body: JSON.stringify({ t: 'new', cfg }) });
+    expect(foreign.status).toBe(403);
+    const status = await new Promise<number>((res) => { const r = request({ host: '127.0.0.1', port: s.port, path: '/', headers: { Host: 'ond.example' } }, (x) => { res(x.statusCode ?? 0); x.resume(); }); r.end(); });
+    expect(status).toBe(403);
+  });
+
+  it('begränsar hur många dagar ett meddelande får köra', async () => {
+    const s = await startServer(0);
+    close = s.close;
+    const got = collect(`http://127.0.0.1:${s.port}/events`, 2);
+    await new Promise((r) => setTimeout(r, 100));
+    await post(s.port, { t: 'new', cfg });
+    await post(s.port, { t: 'tick', days: 1e9 });
+    const msgs = await got;
+    expect(msgs[1].t === 'snapshot' ? msgs[1].view.day : -1).toBe(63);
+  }, 60000);
 });

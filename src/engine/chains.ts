@@ -46,14 +46,14 @@ function applyEffect(w0: World, e: ChainEffect | undefined): World {
     if (fx.price) w = shiftPrice(w, id, Math.max(0.01, c.price * fx.price));
     if (fx.drift || fx.revenue || fx.debt) {
       w = patch(w, id, (x) => {
-        const dDebt = (fx.debt ?? 0) * totalShares(x) * x.price;
+        const debt = Math.max(0, x.debt + (fx.debt ?? 0) * totalShares(x) * x.price);
         return {
           ...x,
           newsDrift: x.newsDrift + (fx.drift ?? 0),
           ttmRevenue: x.ttmRevenue * (1 + (fx.revenue ?? 0)),
           ttmEbit: x.ttmEbit + x.ttmRevenue * (fx.revenue ?? 0) * 0.4,
-          debt: Math.max(0, x.debt + dDebt),
-          equity: x.equity - dDebt,
+          // Eget kapital ändras lika mycket som skulden faktiskt ändras.
+          debt, equity: x.equity - (debt - x.debt),
         };
       });
     }
