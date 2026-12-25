@@ -10,11 +10,13 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "data": "node scripts/build-companies.mjs"
+    "data": "node scripts/build-companies.mjs",
+    "server": "vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
     "@testing-library/preact": "^3.2.6",
+    "@types/node": "^24.19.5",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",
     "typescript": "^7.1.2",
