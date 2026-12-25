@@ -168,7 +168,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
     case 'action': {
       if (!state.world) return { state, out: [{ t: 'error', message: 'Inget spel är igång.' }] };
-      const acctId = msg.a.type === 'order' || msg.a.type === 'deriv' ? msg.a.accountId : msg.a.type === 'offer' ? msg.a.offer.accountId : null;
+      const acctId = msg.a.type === 'order' || msg.a.type === 'deriv' || msg.a.type === 'subscribe' ? msg.a.accountId : msg.a.type === 'offer' ? msg.a.offer.accountId : null;
       const acct = acctId ? state.world.accounts.find((x) => x.id === acctId) : undefined;
       if (acct && acct.ownerId !== HUMAN_ID && controllersOf(state.world)[acct.ownerId.replace('company:', '')] !== HUMAN_ID)
         return { state, out: [{ t: 'error', message: 'Du kontrollerar inte längre bolaget som äger kontot.' }] };

@@ -6,6 +6,7 @@ import { createRng } from '../rng';
 import { newStartup } from './init';
 import { initCompany } from '../company';
 import { fromSEK } from '../money';
+import { scheduleIpo } from './ipo';
 
 export const MIN_INVEST = 100_000;
 const NEXT: Record<StartupStage, StartupStage> = { seed: 'A', A: 'B', B: 'C', C: 'redo', redo: 'redo' };
@@ -61,7 +62,7 @@ function closeRound(w: World, s: Startup): World {
   return upd(w, s.id, (x) => ({ ...x, stage: r.stage, round: undefined, sharesOutstanding: x.sharesOutstanding + shares, valuationSEK: x.valuationSEK + rest, investors: { ...x.investors, vc: (x.investors.vc ?? 0) + shares } }));
 }
 
-/** Notera en färdig startup på First North; investerarnas aktier blir positioner på deras AF-konton. */
+/** Förbered notering av en färdig startup: bolaget skapas (ännu inte handlat), investerarnas aktier blir positioner och en börsintroduktion med 20 % nya aktier öppnas. */
 export function listStartup(w: World, id: string): World {
   const s = w.startups.find((x) => x.id === id)!;
   const currency = CUR[s.country];
@@ -72,15 +73,15 @@ export function listStartup(w: World, id: string): World {
     id: `ny-${s.id}`, name: s.name, ticker: s.name.split(' ').map((p) => p.slice(0, 3)).join('').toUpperCase().slice(0, 6), country: s.country, list: 'FirstNorth', sector: s.sector, currency,
     shareClasses: [{ cls: 'B', shares, votesPerShare: 1, listed: true }], marketCap: capLocal, revenue, ebit: revenue * (0.02 + 0.1 * s.quality), netDebt: -revenue * 0.2, dividendPerShare: 0, dataQuality: 'fiktiv',
   };
-  const company = initCompany(seed);
+  const company = { ...initCompany(seed), status: 'delisted' as const };
   const accounts = w.accounts.map((a) => {
     const owner = a.type === 'AF' ? a.ownerId : null;
     const qty = owner ? Math.round(s.investors[owner] ?? 0) : 0;
     if (!qty) return a;
     return { ...a, positions: [...a.positions, { companyId: company.id, cls: 'B', qty, avgCost: (s.costSEK[owner!] ?? 0) / qty }] };
   });
-  return news({ ...upd({ ...w, accounts }, id, (x) => ({ ...x, status: 'noterad' as const, stage: 'redo' as const, companyId: company.id, round: undefined })), companies: [...w.companies, company] },
-    `${s.name} noteras på First North`, `Bolaget värderas till ${Math.round(s.valuationSEK / 1e6).toLocaleString('sv-SE')} miljoner kronor vid noteringen.`, 'positiv');
+  const ww = { ...upd({ ...w, accounts }, id, (x) => ({ ...x, status: 'noterad' as const, stage: 'redo' as const, companyId: company.id, round: undefined })), companies: [...w.companies, company] };
+  return scheduleIpo(ww, company.id, shares * 0.2, 'nyemission');
 }
 
 /** Utfall för en startup (används varje kvartal och i tester). */

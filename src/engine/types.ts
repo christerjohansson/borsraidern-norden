@@ -232,6 +232,7 @@ export type Action =
   | { type: 'holdingDividend'; amountSEK: number }
   | { type: 'deriv'; accountId: string; key: string; qty: number }
   | { type: 'startFund'; name: string; seedSEK: number; owner?: string }
+  | { type: 'subscribe'; ipoId: string; accountId: string; qty: number }
   | { type: 'invest'; startupId: string; amountSEK: number; owner?: string }
   | { type: 'fundTrade'; fundId: string; companyId: string; cls: string; qty: number; owner?: string };
 

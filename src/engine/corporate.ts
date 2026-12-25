@@ -1,5 +1,6 @@
 import type { Account, CompanyState, MacroState, World } from './types';
 import { newCompanyBond } from './instruments/bonds';
+import { scheduleIpo } from './capital/ipo';
 import { restoreRng } from './rng';
 import { totalShares } from './company';
 import { toSEK, fromSEK } from './money';
@@ -26,6 +27,7 @@ export type CorpOp =
   | { kind: 'withdrawInvest'; amountLocal: number }
   | { kind: 'issueBond'; amountLocal: number; years: 3 | 5 | 7; convertible: boolean }
   | { kind: 'hedge'; share: number }
+  | { kind: 'relist'; share: number }
   | { kind: 'bankPolicy'; allocation: import('./instruments/types').BankAllocation; lendingMargin: number }
   | { kind: 'bankLoanPolicy'; ownerId: string; action: 'vägra' | 'säg_upp' };
 
@@ -171,6 +173,16 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       const name = w.players.find((p) => p.id === op.ownerId)?.name ?? op.ownerId;
       return set({}, { accounts: w.accounts.map((a) => (targets.includes(a) ? (op.action === 'vägra' ? { ...a, loanRefused: true } : { ...a, loanRefused: true, loanCallDeadline: w.day + 63 }) : a)) },
         { title: `${c.name} ${op.action === 'vägra' ? 'stoppar krediten till' : 'säger upp lånen för'} ${name}`, body: op.action === 'vägra' ? 'Inga nya lån beviljas.' : 'Lånen ska lösas inom tre månader.' });
+    }
+    case 'relist': {
+      if (c.status !== 'delisted') return fail('Bara avnoterade bolag kan återintroduceras på börsen.');
+      if (!(op.share >= 0.1 && op.share <= 0.5)) return fail('Sälj mellan 10 och 50 % av aktierna vid noteringen.');
+      if (w.ipos.some((x) => x.companyId === c.id && x.status === 'öppen')) return fail('En börsintroduktion pågår redan.');
+      const holder = w.accounts.filter((a) => a.positions.some((p) => p.companyId === c.id && p.qty > 0))
+        .sort((x, y) => y.positions.filter((p) => p.companyId === c.id).reduce((s, p) => s + p.qty, 0) - x.positions.filter((p) => p.companyId === c.id).reduce((s, p) => s + p.qty, 0))[0];
+      if (!holder) return fail('Inga aktier att sälja.');
+      const held = holder.positions.filter((p) => p.companyId === c.id).reduce((s, p) => s + p.qty, 0);
+      return { world: scheduleIpo(w, c.id, Math.min(held, Math.round(shares * op.share)), holder.id) };
     }
     case 'hedge': {
       if (!(op.share >= 0 && op.share <= 1)) return fail('Säkringsandelen ska vara mellan 0 och 100 %.');

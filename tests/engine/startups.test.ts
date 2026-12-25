@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createWorld, applyAction, stepDay, netWorthSEK } from '../../src/engine/world';
 import { ALL_COMPANIES } from '../../src/data/companies';
 import { applyOutcome, openRound, startupValueSEK } from '../../src/engine/capital/startups';
+import { settleIpos } from '../../src/engine/capital/ipo';
 import type { World } from '../../src/engine/types';
 
 const cfg = { mode: 'sandlåda' as const, seed: 51, startCapitalSEK: 1e8, aiCount: 0 as const, aiDifficulty: 'normal' as const, eventFrequency: 0, antitrust: true, playerName: 'T' };
@@ -39,10 +40,11 @@ describe('startups', () => {
     expect(startupValueSEK(w, 'p')).toBeGreaterThan(v0);
     expect(netWorthSEK(w, 'p')).toBeGreaterThan(nw0);
   });
-  it('en färdig startup noteras på First North och investerarnas aktier blir positioner', () => {
+  it('en färdig startup noteras på First North efter börsintroduktionen och investerarnas aktier blir positioner', () => {
     const c = base.startups.find((s) => s.stage === 'C')!;
     let w: World = { ...base, startups: base.startups.map((s) => (s.id === c.id ? { ...s, investors: { ...s.investors, p: 100_000 }, costSEK: { p: 1e6 } } : s)) };
     w = applyOutcome(w, c.id, 'framgång');
+    w = settleIpos({ ...w, day: w.ipos[0].closeDay });
     const s = w.startups.find((x) => x.id === c.id)!;
     expect(s.status).toBe('noterad');
     const co = w.companies.find((x) => x.id === s.companyId)!;

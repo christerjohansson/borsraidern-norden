@@ -17,6 +17,7 @@ import { ALL_COMPANIES } from '../data/companies';
 import { initBonds, initFunds, initBank } from './instruments/init';
 import { initStartups } from './capital/init';
 import { stepStartups, invest, startupValueSEK } from './capital/startups';
+import { settleIpos, subscribe } from './capital/ipo';
 import { settleBonds, creditSpread } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
@@ -250,6 +251,8 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       return tradeDeriv(w, a.accountId, a.key, a.qty);
     case 'startFund':
       return startFund(w, a.owner ?? HUMAN_ID, a.name, a.seedSEK);
+    case 'subscribe':
+      return subscribe(w, a.ipoId, a.accountId, a.qty);
     case 'invest':
       return invest(w, a.owner ?? HUMAN_ID, a.startupId, a.amountSEK);
     case 'fundTrade':
@@ -367,6 +370,7 @@ export function stepDay(w0: World): World {
 
   w = settleBonds(w).world;
   w = stepStartups(w);
+  w = settleIpos(w);
   {
     const y0 = w.lastRateNews ?? w0.macro.perCountry.SE.policyRate + 0.01, y1 = w.macro.perCountry.SE.policyRate + 0.01;
     if (w.lastRateNews === undefined) w = { ...w, lastRateNews: y0 };
