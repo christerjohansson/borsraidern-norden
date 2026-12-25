@@ -183,13 +183,14 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       let w = state.world;
       let df = (msg.dt * state.speed) / 60000;
       for (let guard = 0; df > 1e-12 && guard < 100 && w.status === 'pågår'; guard++) {
-        if (!w.intraday) { w = startDay(w); if (!w.intraday) break; }
+        if (!w.intraday) { w = startDay(w); if (!w.intraday) break; if (w.dilemmas.length) break; }
         const step = Math.min(df, 1 - w.intraday!.f);
         w = advanceIntraday(w, step);
         df -= step;
         if (w.intraday!.f >= 1 - 1e-12) w = finishDay(w);
       }
-      const s = { ...state, world: w, speed: w.status === 'pågår' ? state.speed : (0 as Speed) };
+      // Ett etiskt dilemma pausar spelet tills spelaren valt.
+      const s = { ...state, world: w, speed: w.status === 'pågår' && !w.dilemmas.length ? state.speed : (0 as Speed) };
       return { state: s, out: snap(s) };
     }
     case 'tick':

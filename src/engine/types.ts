@@ -68,6 +68,8 @@ export interface CompanyPolicy {
   /** Marknadsföringsbudget som andel av omsättningen. */
   marketingPct: number;
   autopilot: boolean;
+  /** Dolda reserver som andel av omsättningen per år (0–0,05). */
+  hiddenPct?: number;
   /** Andel av råvaru- och valutaexponeringen som säkras med terminer (0–1). */
   hedge?: number;
 }
@@ -242,6 +244,7 @@ export type Action =
   | { type: 'holdingDividend'; amountSEK: number }
   | { type: 'deriv'; accountId: string; key: string; qty: number }
   | { type: 'startFund'; name: string; seedSEK: number; owner?: string }
+  | { type: 'dilemma'; id: string; choice: string }
   | { type: 'subscribe'; ipoId: string; accountId: string; qty: number }
   | { type: 'invest'; startupId: string; amountSEK: number; owner?: string }
   | { type: 'fundTrade'; fundId: string; companyId: string; cls: string; qty: number; owner?: string };

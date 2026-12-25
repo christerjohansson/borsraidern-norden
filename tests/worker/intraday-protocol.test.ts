@@ -45,3 +45,12 @@ describe('tid i workern', () => {
     expect(s.world!.intraday!.f).toBe(f);
   });
 });
+
+describe('etiska dilemman pausar', () => {
+  it('ett öppet dilemma sätter hastigheten till paus', () => {
+    const s = fresh();
+    const w = { ...s.world!, dilemmas: [{ id: 'd1', kind: 'insider', title: 'T', text: 'X', options: [{ id: 'a', label: 'A', legal: true }], createdDay: 0 }] };
+    const r = handleMessage({ ...s, world: w }, { t: 'subtick', dt: 250 });
+    expect(r.state.speed).toBe(0);
+  });
+});

@@ -22,6 +22,7 @@ import { rightsIssueWorld } from './capital/emission';
 import { lboLoanFor, settleLboLoans } from './capital/lbo';
 import { openCaseIfNeeded, stepAntitrust } from './capital/antitrust';
 import { payCeos } from './capital/ceo';
+import { applyChoice, rollDilemmas, discoverReserves, karmaOf } from './capital/ethics';
 import { settleBonds, creditSpread } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
@@ -228,6 +229,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       if (!acc) return { world: w, error: 'Okänt konto.' };
       if (acc.type === 'ISK') return { world: w, error: 'Belåning sker på AF-kontot i den här versionen.' };
       if (acc.loanRefused) return { world: w, error: 'Banken vägrar låna ut till dig.' };
+      if (karmaOf(w, ultimateOwner(w, acc.ownerId)) < -50) return { world: w, error: 'Banken vill inte låna ut till dig efter skandalerna.' };
       if (!(a.amountSEK > 0)) return { world: w, error: 'Ange ett positivt belopp.' };
       const ms = accountMargin(w, acc);
       const room = ms.allowed - ms.netDebt;
@@ -264,6 +266,12 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       return tradeDeriv(w, a.accountId, a.key, a.qty);
     case 'startFund':
       return startFund(w, a.owner ?? HUMAN_ID, a.name, a.seedSEK);
+    case 'dilemma': {
+      const d = w.dilemmas.find((x) => x.id === a.id);
+      if (!d) return { world: w, error: 'Dilemmat finns inte längre.' };
+      if (!d.options.some((o) => o.id === a.choice)) return { world: w, error: 'Okänt val.' };
+      return { world: applyChoice(w, a.id, a.choice) };
+    }
     case 'subscribe':
       return subscribe(w, a.ipoId, a.accountId, a.qty);
     case 'invest':
@@ -382,6 +390,13 @@ export function stepDay(w0: World): World {
       if (c.bank) c = applyBankQuarter(c, w.macro, catastrophe);
       const q = applyQuarter(c, w.macro, w.day);
       c = q.company;
+      const hp = c.policy.hiddenPct ?? 0;
+      if (hp > 0 && c.status !== 'bankrupt') {
+        // Dolda reserver: goda kvartal byggs reserven upp, dåliga släpps den; kursreaktionen dämpas.
+        const slice = (hp * c.ttmRevenue) / 4;
+        const reserve = Math.max(0, (c.hiddenReserves ?? 0) + (q.report.surprise > 0 ? slice : -slice));
+        c = { ...c, hiddenReserves: reserve, newsDrift: c.newsDrift - q.report.surprise * 0.05 * 0.6 };
+      }
       if (c.status !== 'bankrupt' && spread0 <= 0.04 && creditSpread(c) > 0.04 && (c.list === 'Large' || c.list === 'Mid'))
         reports.push({ day: w.day, title: `Kreditbetyget sänks för ${c.name}`, body: 'Skuldsättningen har ökat och bolagets obligationer räknas nu som högavkastande.', companyId: c.id, tone: 'negativ' });
       if (c.status === 'bankrupt') bankrupt.push(c.id);
@@ -392,6 +407,16 @@ export function stepDay(w0: World): World {
   });
   w = { ...w, companies, news: pushCap(w.news, reports.slice(0, 5), MAX_NEWS), filledToday: {}, flowToday: {} };
   for (const id of bankrupt) w = settleBankruptcy(w, id);
+  if (quarter) {
+    // Revisorn kan upptäcka dolda reserver (egen slumpström); låg karma ökar risken.
+    for (const c of w.companies) {
+      if (!(c.hiddenReserves && c.hiddenReserves > 0)) continue;
+      const owner = c.controllerId ? ultimateOwner(w, c.controllerId) : '';
+      const p = 0.03 + 0.5 * (c.policy.hiddenPct ?? 0) + Math.max(0, -karmaOf(w, owner)) / 1000;
+      if (createRng((w.day * 613 + c.id.length * 97) >>> 0).next() < p) w = discoverReserves(w, c.id);
+    }
+  }
+  w = rollDilemmas(w);
 
   w = settleBonds(w).world;
   w = stepStartups(w);
@@ -461,7 +486,8 @@ export function stepDay(w0: World): World {
     const votesBefore = target ? partyVotes(w, o.bidder, target) : 0;
     w = resolveOffer(w, o, (prem, comp) => {
       const base = 1 / (1 + Math.exp(-(prem - 0.2) * 12)) + (prem > 0.3 ? 0.15 : 0) - (comp ? 0.25 : 0);
-      return Math.min(0.98, Math.max(0, base + 0.1 * rng.normal()));
+      // Budgivarens rykte (karma) påverkar aktieägarnas vilja att sälja.
+      return Math.min(0.98, Math.max(0, (base + 0.1 * rng.normal()) * (1 + karmaOf(w, ultimateOwner(w, o.bidder)) / 400)));
     });
     if (w !== before) {
       // Vinster för bolagskonton som säljer in eller löses in: skattepliktiga om innehavet inte var näringsbetingat.

@@ -35,6 +35,7 @@ export type CorpOp =
   | { kind: 'spinOff'; share: number; name: string }
   | { kind: 'liquidate' }
   | { kind: 'appointSelf'; salarySEK: number; bonusPct: number; optionsPct: number }
+  | { kind: 'hiddenReserves'; pct: number }
   | { kind: 'rightsIssue'; amountLocal: number; discount: number }
   | { kind: 'directedIssue'; amountLocal: number; toAccountId: string }
   | { kind: 'bankPolicy'; allocation: import('./instruments/types').BankAllocation; lendingMargin: number }
@@ -186,6 +187,9 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       return set({}, { accounts: w.accounts.map((a) => (targets.includes(a) ? (op.action === 'vägra' ? { ...a, loanRefused: true } : { ...a, loanRefused: true, loanCallDeadline: w.day + 63 }) : a)) },
         { title: `${c.name} ${op.action === 'vägra' ? 'stoppar krediten till' : 'säger upp lånen för'} ${name}`, body: op.action === 'vägra' ? 'Inga nya lån beviljas.' : 'Lånen ska lösas inom tre månader.' });
     }
+    case 'hiddenReserves':
+      if (!(op.pct >= 0 && op.pct <= 0.05)) return fail('Andelen ska vara mellan 0 och 5 % av omsättningen.');
+      return set({ policy: { ...c.policy, hiddenPct: op.pct } });
     case 'appointSelf':
       return appointSelf(w, ultimateOwner(w, actor), c.id, op.salarySEK, op.bonusPct, op.optionsPct);
     case 'spinOff':
