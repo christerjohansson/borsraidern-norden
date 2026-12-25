@@ -2,6 +2,28 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.6.0] – 2026-12-25
+
+Historia och tillsyn.
+
+### Tillagt
+- Sju historiska kriser som kan slå till i fritt spel (Tändsticksimperiet, Räntan 500 procent, IT-bubblan, Finanskrisen, Tvättade miljarder, Räntechocken, Noteringsboomen), med extra upplaga av Börsposten.
+- Åtta påhittade bolag som kriserna drabbar; märkta i gränssnittet.
+- Tillsynsmätare med brev, utredning, sanktionsavgift och handelsförbud från Finansinspektionen; stängd period före rapporter.
+- Sju kontakter som ger tips, varav vissa är insiderinformation.
+- Reflektion efter varje kris, beteendemått (dispositionseffekt och flockbeteende) och avkastning mot NORDENINDEX.
+- Begreppskort första gången spelaren stöter på budplikt, flaggning, blankning, marginalkrav, stängd period, insiderinformation och ISK/KF.
+- Kapitalförsäkring (KF) med gemensam skattefri nivå med ISK; KF-innehav ger inga röster.
+- Bevakningslista, kurslarm och färdiga filter i Marknad.
+- Svårighetsgrad för spelaren, tolv prestationer och tre utmaningar.
+- Nytt modernt tema med sidomeny, toppfält och översikt; det klassiska tidningsutseendet finns kvar som val.
+- Bildtabell med 86 illustrationer för NanoBanana-bilder i `src/assets/img/` och bildprompter i `docs/bildprompter.md`.
+- Lokal server: `npm run server` och `?server=` i gränssnittet.
+
+### Ändrat
+- Sparfiler uppgraderas till version 5.
+- Bilderna flyttade från `public/img/` till `src/assets/img/`.
+
 ## [0.5.1] – 2026-12-25
 
 ### Rättat

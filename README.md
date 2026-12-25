@@ -4,11 +4,11 @@
 
 **Bli Nordens mest fruktade raider – eller dess klokaste investerare.**
 
-Börsraidern Norden är en realistisk börs- och uppköpssimulator som körs direkt i webbläsaren. Du får ett startkapital och 435 riktiga börsbolag från Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik. Köp aktier, blanka övervärderade bolag, belåna portföljen och lägg uppköpsbud. Följ marknaden i spelets egen tidning *Börsposten*, på kartor över fem huvudstäder och i en tickande nyhetsremsa – och lär dig samtidigt hur marknaden, skatterna och de nordiska uppköpsreglerna fungerar på riktigt.
+Börsraidern Norden är en realistisk börs- och uppköpssimulator som körs direkt i webbläsaren. Du får ett startkapital, 435 riktiga börsbolag från Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik och åtta påhittade bolag som spelar huvudrollen i historiska kriser. Köp aktier, blanka övervärderade bolag, belåna portföljen och lägg uppköpsbud. Följ marknaden i spelets egen tidning *Börsposten*, på kartor över fem huvudstäder och i en tickande nyhetsremsa – och lär dig samtidigt hur marknaden, skatterna och de nordiska uppköpsreglerna fungerar på riktigt.
 
 Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, men byggt från grunden för den nordiska marknaden.
 
-<p align="center"><img src="docs/images/oversikt.png" alt="Spelvyn: Börsposten till vänster, handelsterminalen till höger och nyhetsremsan längst ned" width="100%"></p>
+<p align="center"><img src="docs/images/oversikt.png" alt="Översikten i det moderna temat: sidomeny, nyckeltal, förmögenhet mot index, kontokort och nyhetsremsa" width="100%"></p>
 
 ## Varför spela?
 
@@ -25,6 +25,11 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 - **Bli VD – och välj din moral.** Utse dig själv till VD med lön, bonus och personaloptioner. Etiska dilemman ger snabba vinster eller ett gott rykte; insiderhandel och mutor kan ge böter och näringsförbud.
 - **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 199 begrepp.
 - **En levande nyhetsvärld.** Tidningen *Börsposten* trycker förstasidan efter det som händer i spelet, med illustrationer i gammal gravyrstil. Kartorna över Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik visar var bolagen har sina huvudkontor – klicka på ett för att se aktien. Längst ned rullar nyheter och kurser i realtid.
+- **Historiska kriser i fritt spel.** Sju kriser ur nordisk börshistoria kan slå till: Tändsticksimperiet, Räntan 500 procent, IT-bubblan, Finanskrisen, Tvättade miljarder, Räntechocken och Noteringsboomen. De spelas ut i flera steg med påhittade bolag och får en egen extra upplaga av *Börsposten*.
+- **Finansinspektionen ser dig.** Handlar du på ett tips från en kontakt, i ditt eget bolag under stängd period eller väntar med dåliga nyheter stiger tillsynsmätaren: först ett brev, sedan utredning, sanktionsavgift och handelsförbud.
+- **Lär dig av dina beslut.** Efter varje kris jämförs din avkastning med NORDENINDEX och du får tre frågor att reflektera över. Spelet mäter ditt beteende – säljer du vinnare för tidigt och köper du efter uppgångar? – och förklarar begrepp första gången du stöter på dem. Tolv prestationer och tre utmaningar.
+- **Kapitalförsäkring, bevakning och larm.** ISK och KF delar den skattefria nivån på 300 000 kr. Stjärnmärk bolag, sätt kurslarm och använd färdiga filter som *hög belåning och fallande kurs*.
+- **Modernt eller klassiskt utseende.** Ny instrumentpanel med sidomeny och översikt, eller det klassiska tidningsutseendet – välj under Inställningar.
 - **Spel eller sandlåda.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – eller låt marknaden rulla i evighet.
 
 ## Så spelar du
@@ -54,6 +59,12 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 8. **Kapitalmarknaden.** Under *Kapitalmarknad* tecknar du aktier i börsintroduktioner och investerar i startups.
 
 <p align="center"><img src="docs/images/kapital.png" alt="Fliken Kapitalmarknad med en börsintroduktion och startups" width="100%"></p>
+
+9. **Håll koll på tillsynen och lär dig.** Under *Tillsyn* ser du Finansinspektionens intresse och tipsen från dina kontakter. Under *Lärande* finns din avkastning mot index, ditt beteende som investerare, utmaningar, prestationer och reflektioner efter kriser.
+
+<p align="center"><img src="docs/images/tillsyn.png" alt="Sidan Tillsyn med tillsynsmätaren och tips från kontakter" width="49%"> <img src="docs/images/larande.png" alt="Sidan Lärande med avkastning mot index, utmaningar och prestationer" width="49%"></p>
+
+<p align="center"><img src="docs/images/borsposten-modern.png" alt="Börsposten och nyhetslistan i det moderna temat" width="100%"></p>
 
 Den fullständiga guiden för nya spelare finns i **[Handboken](docs/HANDBOK.md)**.
 
@@ -99,6 +110,21 @@ npm run preview    # förhandsgranska byggd version
 npm run data       # bygg om bolagsdatan från data-src/
 ```
 
+### Lokal server
+
+Motorn kan också köras som en lokal server, så att flera gränssnitt kan kopplas mot samma spel:
+
+```bash
+npm run server     # startar motorn på http://localhost:8787
+npm run dev        # öppna sedan http://localhost:5173/?server=http://localhost:8787
+```
+
+Utan `?server=` körs motorn i webbläsaren som vanligt. Servern tar bara emot anslutningar från den egna datorn.
+
+### Egna bilder
+
+Tidningens bilder tas fram med NanoBanana enligt [`docs/bildprompter.md`](docs/bildprompter.md). Lägg en färdig bild i `src/assets/img/<id>.jpg` så används den automatiskt; saknas den visas en reservbild.
+
 Den byggda versionen i `dist/` är helt statisk och fungerar offline. Lägg den på valfri webbserver. Spel sparas lokalt i webbläsaren och kan exporteras som fil.
 
 ## Om bolagsdatan
@@ -108,24 +134,27 @@ Bolagen är riktiga noterade bolag, men siffrorna är ungefärliga ögonblicksv�
 - **uppskattad** – ungefärliga verkliga siffror
 - **fiktiv** – realistiska men påhittade siffror för bolag där fakta saknades
 
-Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp – är simulerat. Händelser som nämner riktiga bolag är neutrala; skandaler drabbar bara bolag som du själv kontrollerar. Datan uppdateras i `data-src/*.txt` (se [`data-src/README.md`](data-src/README.md)).
+Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp – är simulerat. Händelser som nämner riktiga bolag är neutrala; skandaler drabbar bara bolag som du själv kontrollerar eller de åtta påhittade bolagen (märkta *påhittat bolag*) som används i de historiska kriserna. Datan uppdateras i `data-src/*.txt` (se [`data-src/README.md`](data-src/README.md)).
 
 ## Teknik
 
-- **Motor:** deterministisk simulering i ren TypeScript som körs i en Web Worker. Samma startfrö ger samma marknad.
-- **Gränssnitt:** Preact, med typsnitten Newsreader och IBM Plex Sans inbäddade.
+- **Motor:** deterministisk simulering i ren TypeScript som körs i en Web Worker eller som lokal server (Node, HTTP och Server-Sent Events). Samma startfrö ger samma marknad.
+- **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten, bildvy och stadskartor ritade i SVG, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 339 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 398 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
 src/engine/instruments/  optioner, terminer, obligationer, fonder, banker, krypto och råvarulager
 src/engine/capital/      startups, börsintroduktioner, emissioner, LBO, avknoppning, konkurrensprövning, VD och etik
 src/data/     bolag, branscher, regler, händelser och ordlista
-src/worker/   Web Worker och protokoll mot gränssnittet
-src/ui/       handelsterminalen
+src/engine/chains.ts, supervision.ts, contacts.ts, learning.ts, watch.ts  historiska kriser, tillsyn, kontakter, lärande och bevakning
+src/worker/   Web Worker, motorvärd och protokoll mot gränssnittet
+src/server/   lokal server (HTTP + Server-Sent Events); startas från server/main.ts
+src/ui/       handelsterminalen (modern/ = det moderna temat)
 src/media/    Börsposten, illustrationer, kalender, stadskartor och huvudkontor
+src/assets/img/  bilder till Börsposten (NanoBanana)
 src/save/     sparning
 data-src/     källdata för bolagen
 docs/         handbok, design, plan och bilder
@@ -142,6 +171,9 @@ Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-gre
 - **Börsposten (v0.3):** tidning, bildvy och stadskartor ersätter 3D-staden; nyhetsremsa och kurstavla. ✅
 - **Instrument och banker (v0.4):** optioner och optionsterminal, terminer, obligationer och konvertibler, fonder/ETF och egen fond, banker och försäkringsbolag. ✅
 - **Kapitalmarknad, etik och ny tid (v0.5):** en börsdag per minut med kurser under dagen, startups och börsintroduktioner, nyemissioner, LBO, avknoppning, likvidation, konkurrensprövning, spelaren som VD, dolda reserver, karma och etiska dilemman, krypto och råvarulager. ✅
+- **Historia och tillsyn (v0.6):** sju historiska kriser med påhittade bolag, tillsynsmätare och Finansinspektionen, kontakter och tips, reflektion efter kriser, beteendefinans, begrepp när de behövs, kapitalförsäkring, bevakningslista och kurslarm, svårighetsgrad, prestationer och utmaningar, bildtabell för NanoBanana-bilder, nytt modernt utseende och lokal server. ✅
+- **Fastigheter och räntor (v0.7):** fastighetsbolag och bolån, räntesvappar, konvertibler, optionsstrategier, smutsiga knep, Riksbanken som aktör, rapportdagar och sammanläggning av aktier.
+- **Klassrum och moddar (v0.8):** klassrumsläge med lärarvy och topplista, flera spelare och moddar.
 
 ## Ansvarsfriskrivning
 
