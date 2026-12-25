@@ -14,6 +14,8 @@ import { buildInstrumentsView, bankView, type InstrumentsView, type BankView } f
 import { buildCapitalView, type CapitalView } from './capitalView';
 import { accountMargin, derivMarketValueSEK } from '../engine/instruments/trading';
 import { indexLevel as indexLevelOf } from '../engine/instruments/options';
+import { supervisionView, contactsView, learningView, watchView, type SupervisionView, type ContactsView, type LearningView, type WatchView } from './learningView';
+import { checkAlerts } from '../engine/watch';
 
 export type Speed = 0 | 1 | 5 | 20;
 export type ToWorker =
@@ -36,6 +38,10 @@ export interface CompanyRow {
   myQty: number; myVotes: number; upside: number;
   /** SEK per enhet av bolagets valuta. */
   fxToSEK: number;
+  fictional: boolean;
+  watched: boolean;
+  /** Nettoskuld / rörelseresultat (null om resultatet är noll eller negativt). */
+  leverage: number | null;
 }
 export interface WorldView {
   day: number; dateLabel: string; clock: string; status: WorldStatus; continuedAfterGoal: boolean; config: GameConfig; speed: Speed;
@@ -53,6 +59,10 @@ export interface WorldView {
   pendingMandatory: { companyId: string; companyName: string; deadline: number }[];
   instruments: InstrumentsView;
   capital: CapitalView;
+  supervision: SupervisionView;
+  contacts: ContactsView;
+  learning: LearningView;
+  watch: WatchView;
 }
 export interface BoardroomRow {
   companyId: string; name: string; currency: Currency; status: CompanyState['status'];
@@ -107,6 +117,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
   const ctrlMap = controllersOf(w);
   const mine = new Map<string, number>();
   for (const a of w.accounts) if (a.ownerId === HUMAN_ID) for (const p of a.positions) mine.set(p.companyId, (mine.get(p.companyId) ?? 0) + p.qty);
+  const watched = new Set(w.watchlist ?? []);
   const companies: CompanyRow[] = w.companies.map((c) => {
     const hist = c.history;
     const prev = hist.length > 1 ? hist[hist.length - 2] : c.price;
@@ -123,6 +134,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
       myQty: mine.get(c.id) ?? 0, myVotes: mine.has(c.id) ? voteShare(h, HUMAN_ID, c, {}) : 0,
       upside: c.status === 'listed' ? fairValuePerShare(c, w.macro) / c.price - 1 : 0,
       fxToSEK: toSEK(1, c.currency, w.macro),
+      fictional: !!c.fictional, watched: watched.has(c.id), leverage: c.ttmEbit > 0 ? (c.debt - c.cash) / c.ttmEbit : null,
     };
   });
   const m = w.macro;
@@ -137,7 +149,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
       const ms = accountMargin(w, a);
       const value = derivMarketValueSEK(w, a) + a.cashSEK - a.loanSEK - (a.acquisitionLoanSEK ?? 0) + a.positions.reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(p.qty * c.price, c.currency, w.macro) : s; }, 0);
       const owner = a.type === 'BOLAG' ? w.companies.find((c) => `company:${c.id}` === a.ownerId) : undefined;
-      const label = a.type === 'AF' ? 'AF-konto' : a.type === 'ISK' ? 'ISK' : a.type === 'HOLDING' ? (a.name ?? 'Holdingbolag') : `${owner?.name ?? 'Bolag'} (investeringskonto)`;
+      const label = a.type === 'AF' ? 'AF-konto' : a.type === 'ISK' ? 'ISK' : a.type === 'KF' ? 'Kapitalförsäkring' : a.type === 'HOLDING' ? (a.name ?? 'Holdingbolag') : `${owner?.name ?? 'Bolag'} (investeringskonto)`;
       return { ...a, label, valueSEK: value, ltv: ms.ltv, maxLtv: ms.maxLtv, marginCall: ms.call, borrowRoom: Math.max(0, ms.allowed - ms.netDebt) };
     }),
     boardroom: w.companies.filter((c) => c.status !== 'bankrupt' && ctrlMap[c.id] === HUMAN_ID).map((c) => {
@@ -159,6 +171,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     pendingMandatory: w.pendingMandatory.filter((p) => p.owner === HUMAN_ID).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
     instruments: buildInstrumentsView(w, chainFor),
     capital: buildCapitalView(w),
+    supervision: supervisionView(w), contacts: contactsView(w), learning: learningView(w), watch: watchView(w),
   };
 }
 
@@ -202,6 +215,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
         return { state, out: [{ t: 'error', message: 'Du kontrollerar inte längre bolaget som äger kontot.' }] };
       // Åtgärder från gränssnittet gäller alltid den mänskliga spelaren.
       const a = msg.a.type === 'startFund' || msg.a.type === 'fundTrade' || msg.a.type === 'invest' ? { ...msg.a, owner: HUMAN_ID } : msg.a;
+      if (a.type === 'reflect' && state.world.dilemmas.length) return { state, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
       const r = applyAction(state.world, a);
       if (r.error) return { state, out: [{ t: 'error', message: r.error }] };
       const s = { ...state, world: r.world };
@@ -215,7 +229,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       for (let guard = 0; df > 1e-12 && guard < 100 && w.status === 'pågår'; guard++) {
         if (!w.intraday) { w = startDay(w); if (!w.intraday) break; if (w.dilemmas.length) break; }
         const step = Math.min(df, 1 - w.intraday!.f);
-        w = advanceIntraday(w, step);
+        w = checkAlerts(advanceIntraday(w, step));
         df -= step;
         if (w.intraday!.f >= 1 - 1e-12) w = finishDay(w);
       }
