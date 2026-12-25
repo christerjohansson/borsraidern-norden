@@ -7,6 +7,7 @@ import { totalShares } from '../company';
 import { toSEK } from '../money';
 import { ultimateOwner } from '../group';
 import { shiftPrice } from '../priceShock';
+import { addHeat } from '../supervision';
 const crash = (w: World, id: string, k: number) => { const c = w.companies.find((x) => x.id === id); return c ? shiftPrice(w, id, c.price * k) : w; };
 
 const HUMAN = 'p';
@@ -86,6 +87,7 @@ export function applyChoice(w0: World, id: string, choice: string, forceCaught?:
   switch (`${d.kind}:${choice}`) {
     case 'insider:kop': {
       w = addKarma({ ...w, accounts: w.accounts.map((a) => (a.id === `${HUMAN}-af` ? { ...a, cashSEK: a.cashSEK + 0.02 * nw, realizedGainsYTD: a.realizedGainsYTD + 0.02 * nw } : a)) }, HUMAN, -30);
+      w = addHeat(w, HUMAN, 30, 'misstänkt insiderhandel inför ett uppköpsbud');
       if (caught(0.5)) { w = payFine(w, HUMAN, 0.15 * nw); w = probe('förundersökning om insiderhandel', 'Finansinspektionen har anmält misstänkt insiderhandel. Vinsten förverkas och böter döms ut.'); }
       return w;
     }
@@ -118,7 +120,7 @@ export function applyChoice(w0: World, id: string, choice: string, forceCaught?:
     }
     case 'prospekt:arlig': return addKarma(w, HUMAN, 5);
     case 'publicera:publicera': return c ? news(addKarma(crash(w, c.id, 0.92), HUMAN, 10), `${c.name} offentliggör misstankar om penningtvätt`, 'Banken går ut med uppgifterna innan granskningen sänds. Aktien faller men förtroendet för ledningen består.', 'negativ', c.id) : w;
-    case 'publicera:vanta': return addKarma(w, HUMAN, -20);
+    case 'publicera:vanta': return addHeat(addKarma(w, HUMAN, -20), HUMAN, 25, 'insiderinformation offentliggjordes inte utan dröjsmål');
     default: return w0;
   }
 }

@@ -9,6 +9,7 @@ import { holdingsFromAccounts, voteShare, capitalShare, checkThresholds } from '
 import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptcy } from './takeover';
 import { rollEvents } from './events';
 import { stepChains } from './chains';
+import { addHeat, inClosedPeriod, isInsiderOf, stepSupervision, tradingBanned } from './supervision';
 import { decide } from './ai';
 import { applyCorp, autopilotDecisions } from './corporate';
 import { holdingActions, addTaxable } from './holding';
@@ -174,6 +175,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
           cur = parent;
         }
       }
+      if (tradingBanned(w, ultimateOwner(w, acc.ownerId))) return { world: w, error: 'Du har handelsförbud från Finansinspektionen och kan inte lägga nya order just nu.' };
       const before = partyVotes(w, acc.ownerId, c);
       const { acc: acc2, result, flow } = placeOrder(acc, c, a.cls, a.qty, w.macro, w.filledToday[c.id] ?? 0);
       if (!result.ok) return { world: w, error: result.error };
@@ -202,6 +204,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
         ww = news(ww, { title: `Blankningsrapport: ${name} i ${c.name}`, body: `Nettoblankning ${(shortShare * 100).toFixed(2)} % av aktiekapitalet rapporteras till tillsynsmyndigheten.`, companyId: c.id, tone: 'regel' });
       }
       ww = markNaring(ww, acc.id, c);
+      if (ultimateOwner(ww, acc.ownerId) === HUMAN_ID && result.filledQty !== 0) ww = onHumanOrder(ww, c.id, Math.sign(a.qty) * Math.abs(result.filledQty), result.avgPrice, oldPos?.avgCost ?? result.avgPrice, newQty);
       return { world: afterTrade(ww, acc.ownerId, c.id, before) };
     }
     case 'offer': {
@@ -307,6 +310,15 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
   }
 }
 
+/** Efter en mänsklig order: stängd period, tips, affärslogg och begrepp. */
+function onHumanOrder(w0: World, companyId: string, qty: number, price: number, avgCost: number, newQty: number): World {
+  let w = w0;
+  const c = w.companies.find((x) => x.id === companyId)!;
+  if (inClosedPeriod(w.day) && isInsiderOf(w, HUMAN_ID, c)) w = addHeat(w, HUMAN_ID, 8, `handel i ${c.name} under stängd period före rapporten`);
+  void price; void avgCost; void newQty;
+  return w;
+}
+
 /** Åtgärder från etapp 6 (lärande, bevakning, utmaningar). */
 function v5Action(w: World, a: Action): { world: World; error?: string } {
   return { world: w, error: `Åtgärden ${a.type} stöds inte.` };
@@ -345,6 +357,7 @@ function settleMandatory(w: World): World {
     const payer = ww.accounts.find((a) => a.ownerId === p.owner && a.type === 'AF') ?? ww.accounts.find((a) => partyAccounts.some((x) => x.id === a.id));
     if (payer) ww = { ...ww, accounts: ww.accounts.map((a) => (a.id === payer.id ? { ...a, cashSEK: a.cashSEK - 1_000_000 } : a)) };
     ww = news(ww, { title: `Vite för brott mot budplikt i ${c.name}`, body: `${RULES[c.country].tillsyn} dömer ut vite på 1 000 000 kr och aktier har tvångssålts under gränsen.`, companyId: c.id, tone: 'regel' });
+    ww = addHeat(ww, p.owner, 15, `brott mot budplikten i ${c.name}`);
   }
   return ww;
 }
@@ -433,6 +446,7 @@ export function stepDay(w0: World): World {
   }
   w = rollDilemmas(w);
   w = stepChains(w);
+  w = stepSupervision(w);
 
   w = settleBonds(w).world;
   w = stepStartups(w);
