@@ -1,6 +1,7 @@
 import type { Account, CompanyState, MacroState, World } from './types';
 import { newCompanyBond } from './instruments/bonds';
 import { scheduleIpo } from './capital/ipo';
+import { rightsIssueWorld, directedIssueWorld } from './capital/emission';
 import { restoreRng } from './rng';
 import { totalShares } from './company';
 import { toSEK, fromSEK } from './money';
@@ -28,6 +29,8 @@ export type CorpOp =
   | { kind: 'issueBond'; amountLocal: number; years: 3 | 5 | 7; convertible: boolean }
   | { kind: 'hedge'; share: number }
   | { kind: 'relist'; share: number }
+  | { kind: 'rightsIssue'; amountLocal: number; discount: number }
+  | { kind: 'directedIssue'; amountLocal: number; toAccountId: string }
   | { kind: 'bankPolicy'; allocation: import('./instruments/types').BankAllocation; lendingMargin: number }
   | { kind: 'bankLoanPolicy'; ownerId: string; action: 'vägra' | 'säg_upp' };
 
@@ -173,6 +176,13 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       const name = w.players.find((p) => p.id === op.ownerId)?.name ?? op.ownerId;
       return set({}, { accounts: w.accounts.map((a) => (targets.includes(a) ? (op.action === 'vägra' ? { ...a, loanRefused: true } : { ...a, loanRefused: true, loanCallDeadline: w.day + 63 }) : a)) },
         { title: `${c.name} ${op.action === 'vägra' ? 'stoppar krediten till' : 'säger upp lånen för'} ${name}`, body: op.action === 'vägra' ? 'Inga nya lån beviljas.' : 'Lånen ska lösas inom tre månader.' });
+    }
+    case 'rightsIssue':
+      return rightsIssueWorld(w, c.id, op.amountLocal, op.discount);
+    case 'directedIssue': {
+      if (voteShare(holdingsFromAccounts(w.accounts), actor, c, controllersOf(w)) < 2 / 3) return fail('En riktad emission kräver att stämman beslutar med minst två tredjedelar av rösterna.');
+      if (c.status !== 'listed') return fail('Bara noterade bolag kan göra riktad emission i spelet.');
+      return directedIssueWorld(w, c.id, op.amountLocal, op.toAccountId);
     }
     case 'relist': {
       if (c.status !== 'delisted') return fail('Bara avnoterade bolag kan återintroduceras på börsen.');

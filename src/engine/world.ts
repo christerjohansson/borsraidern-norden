@@ -18,6 +18,7 @@ import { initBonds, initFunds, initBank } from './instruments/init';
 import { initStartups } from './capital/init';
 import { stepStartups, invest, startupValueSEK } from './capital/startups';
 import { settleIpos, subscribe } from './capital/ipo';
+import { rightsIssueWorld } from './capital/emission';
 import { settleBonds, creditSpread } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
@@ -331,6 +332,15 @@ export function stepDay(w0: World): World {
   }
 
   const quarter = w.day % DAYS_PER_QUARTER === 0;
+  // Räddningsemission: bolag i kris utan mänsklig kontrollägare tar in pengar innan konkurs.
+  if (quarter) {
+    for (const c of w.companies) {
+      if (c.status !== 'listed' || c.distressQuarters < 1 || c.equity >= 0 || c.cash >= 0) continue;
+      if (c.controllerId && ultimateOwner(w, c.controllerId) === HUMAN_ID) continue;
+      const r = rightsIssueWorld(w, c.id, -Math.min(c.equity, c.cash) + 0.1 * c.ttmRevenue, 0.4, 'Räddningsemission');
+      if (!r.error) w = r.world;
+    }
+  }
   // Skadehändelser för försäkringsbolag (egen slumpström, ändrar inte huvudströmmen).
   const catRoll = quarter ? createRng((w.day * 2246822519) >>> 0).next() : 1;
   const catastrophe = catRoll < 0.12 ? 0.6 + catRoll * 3 : 0;
