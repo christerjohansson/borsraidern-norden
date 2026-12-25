@@ -123,7 +123,7 @@ En svensk, webbläsarbaserad finanssimulator i 3D med samma djup och typ av simu
 2. **v0.2 – Koncerner och bolagsstyrning** (se §12): styrelserum för bolag spelaren kontrollerar, eget holdingbolag, bolag som köper aktier och lägger bud (koncerner), autopilot, plus rättning av mindre fel från granskningen av v0.1.
 3. **v0.3 – Börsposten (klar):** tidning, bildvy och stadskartor ersätter 3D-staden; nyhetsremsa och kurstavla.
 4. **v0.4 – Instrument och banker (klar)** (se §13): optioner och optionsterminal, obligationer och konvertibler, index-, råvaru- och valutaterminer, fonder/ETF och kontroll över banker och försäkringsbolag.
-5. **v0.5 – Kapitalmarknad och etik:** börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, likvidation, konkurrensprövning, spelaren som VD (lön, optioner, bonus), dolda reserver och karma/etiska dilemman, krypto och fysiska råvaror.
+5. **v0.5 – Kapitalmarknad, etik och ny tid** (se §14): börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, likvidation, konkurrensprövning, spelaren som VD (lön, optioner, bonus), dolda reserver och karma/etiska dilemman, krypto och fysiska råvaror.
 
 ## 10. Lämnat till byggaren
 Exakta formler för kursbildning och efterfrågan, UI-ramverk, visuell stil i detalj, balansering av svårighetsgrad.
@@ -215,3 +215,59 @@ Säkerhetskontroll vid blankningsorder, golv 1,25 % för ISK-schablonintäkt, be
 1. Optioner och obligationer nu, resten senare: mindre release.
 2. **Alla instrument på en gång (vald av användaren):** en stor release; byggs i delsteg med commits per instrument (optioner → obligationer → terminer → fonder → banker → UI → dokumentation) så att arbetet går att återuppta.
 3. Bara optioner: snabbast men tunt.
+
+## 14. Etapp 5 – Kapitalmarknad, etik och ny tid (v0.5)
+
+**Syfte:** spelaren ska kunna bygga bolag från start till börs, finansiera och strukturera om dem som på riktigt, möta etiska val med konsekvenser – och hinna läsa marknaden i lugn takt.
+
+Beslut från användaren: allt i en release; tidsändringen ingår i v0.5; hastigheter 1×/5×/20× börsdagar per minut; kurser rör sig under dagen.
+
+### 14.1 Tid och intradag
+- 1× = 1 börsdag per minut, 5× = 5, 20× = 20 börsdagar per minut. Ett spelår tar 4 timmar på 1×. *Nästa kvartal* hoppar som förut.
+- Börsdagen visas som en klocka 09:00–17:30. Dagens nyheter, AI-beslut och stängningskurs räknas fram när dagen öppnar; under dagen rör sig kurserna längs en deterministisk Brownsk brygga från gårdagens stängning till dagens stängning (små rörelser fyra gånger per sekund).
+- Order under dagen genomförs till aktuell intradagskurs. Paus stoppar klockan mitt i dagen.
+- Sparning mitt på dagen: vid laddning börjar dagen om från stängningskursen.
+
+### 14.2 Startups och börsintroduktioner
+- En pool av fiktiva onoterade tillväxtbolag (cirka 20 vid start, nya varje år) med finansieringsrundor (seed, serie A, B, C). Spelaren kan investera i en runda; andelen är illikvid och värderas till senaste rundans pris.
+- Varje kvartal: framgång (ny runda till högre värdering), stillastående eller misslyckande (nedskrivning till noll). Lyckade bolag noteras på First North eller Small Cap efter två till sex år.
+- Börsintroduktion (IPO): teckningskurs ≈ 85 % av verkligt värde, tilldelning om intresset överstiger erbjudandet, första handelsdagens kursrörelse slumpas efter stämning. Spelaren kan teckna i alla IPO:er och kan notera om ett avnoterat bolag hen kontrollerar (sälja en andel till marknaden).
+
+### 14.3 Nyemission
+- Företrädesemission: alla aktieägare får teckningsrätter i proportion till innehavet; teckningskurs med rabatt. Spelaren tecknar eller säljer rätterna (automatiskt teoretiskt värde). Antalet aktier ökar, kassan stärks.
+- Riktad emission: kräver två tredjedelar av rösterna (stämmobeslut, förenklat) och nyemitterade aktier till en vald köpare; spädning för övriga.
+- Bolag i kris (AI-ägda) gör räddningsemissioner innan konkurs.
+
+### 14.4 LBO
+- Ett bud kan finansieras med förvärvslån upp till 5 × målbolagets rörelseresultat. Efter tvångsinlösen flyttas lånet ned i målbolaget (målbolagets skuld ökar, köparens lån minskar). Lyckas inte inlösen ligger lånet kvar hos köparen.
+
+### 14.5 Avknoppning och likvidation
+- Avknoppning: ett kontrollerat bolag delar ut en verksamhetsandel som ett nytt noterat bolag; aktierna delas ut till aktieägarna i proportion till innehavet.
+- Likvidation: tillgångarna säljs till 85 % av bokfört värde, skulder betalas och resten delas ut till aktieägarna; bolaget upphör.
+
+### 14.6 Konkurrensprövning
+- Uppköp där köparens koncern redan kontrollerar bolag i samma bransch och land prövas av Konkurrensverket (sammanlagd omsättningsandel i branschen > 40 %): utredning 30 börsdagar, därefter godkänt, godkänt med villkor (avyttring) eller förbjudet. Kan stängas av på startskärmen.
+
+### 14.7 Spelaren som VD
+- I ett kontrollerat bolag kan spelaren utse sig själv till VD: lön (skattas som tjänst, förenklat 52 % över 643 100 kr), bonus kopplad till resultatförbättring och personaloptioner (köpoptioner på tre år). Spelarens VD-skicklighet stiger av goda år och sjunker av dåliga.
+
+### 14.8 Dolda reserver, karma och etiska dilemman
+- Dolda reserver: kontrollerade bolag kan jämna ut rapporterat resultat. Ökar risken för revisionsanmärkning; upptäckt ger böter, kursras och sämre karma.
+- Karma −100…100 påverkar: sannolikhet för granskningar, aktieägares vilja att acceptera bud, bankers kreditvilja och Börspostens ton.
+- Etiska dilemman dyker upp några gånger per år som val med konsekvenser (insiderinformation, miljöutsläpp, nedläggning av fabrik, mutor i export, vilseledande prospekt). Olagliga val leder till utredning av Ekobrottsmyndigheten och Finansinspektionen med böter och i värsta fall näringsförbud (spelaren kan inte vara VD eller styra bolag under en period). Spelet pausas medan spelaren väljer.
+
+### 14.9 Krypto och fysiska råvaror
+- Bitcoin och Ethereum: spot (bara AF-konto) och terminer. Hög volatilitet och krascher. Skatt 30 % på vinst.
+- Fysiska råvaror (olja, guld, koppar) för icke-finansiella kontrollerade bolag och holdingbolag: lager värderas till spot, lagringskostnad per år (olja 6 %, koppar 3 %, guld 0,5 %).
+
+### 14.10 Gränssnitt och lärande
+- Klocka i tidningshuvudet. Ny flik *Kapitalmarknad*: IPO-kalender, startups och rundor. Styrelserummet: nyemission, LBO-finansiering i budformuläret, avknoppning, likvidation, VD-roll, dolda reserver, råvarulager. Krypto i *Derivat*. Dilemman i en dialog. Karma visas i portföljen.
+- Ordlistan utökas med minst 40 begrepp; handboken med kapitlen *Tid*, *Startups och börsintroduktioner*, *Nyemission, LBO, avknoppning och likvidation*, *Konkurrensprövning*, *Spelaren som VD*, *Etik och karma*, *Krypto och råvaror*.
+
+### 14.11 Icke-mål
+- Riktiga personer, riktiga brott hos riktiga bolag (skandaler drabbar bara spelarens egna bolag eller fiktiva startups), exakt prospektlagstiftning, intradagshandel för AI.
+
+### 14.12 Approaches
+1. Intradag som visuell interpolation utan påverkan på order: enklast men order till "fel" pris.
+2. **Brygga mot förberäknad stängning, order till intradagskurs (vald):** konsekvent, deterministiskt, liten motorändring.
+3. Full intradagssimulering med orderbok: realistiskt men tungt för 435 bolag i webbläsaren.
