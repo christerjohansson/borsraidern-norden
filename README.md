@@ -21,7 +21,9 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 - **Bygg koncerner.** Låt dina bolag köpa aktier och lägga bud på andra bolag, eller äg allt via ett eget holdingbolag med skattefria näringsbetingade andelar och 3:12-beskattning när du tar ut pengar.
 - **Optioner, terminer, obligationer och fonder.** Optionskedja med Black–Scholes, greker och färdiga strategier; index-, råvaru- och valutaterminer med daglig avräkning; stats-, bostads- och företagsobligationer, konvertibler och hävstångs-ETF:er. Starta din egen fond och ta prestationsarvode.
 - **Styr banker.** Kontrollerar du en bank bestämmer du allokering, utlåningsmarginal och vem som får låna – du kan säga upp raiderns lån. Håll kärnprimärkapitalet över 10 % eller förlora utdelningen.
-- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 154 begrepp.
+- **Från startup till börs.** Investera i startuprundor, teckna aktier i börsintroduktioner, gör nyemissioner, LBO:er, avknoppningar och likvidationer – och möt Konkurrensverket när du blir för stor.
+- **Bli VD – och välj din moral.** Utse dig själv till VD med lön, bonus och personaloptioner. Etiska dilemman ger snabba vinster eller ett gott rykte; insiderhandel och mutor kan ge böter och näringsförbud.
+- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 199 begrepp.
 - **En levande nyhetsvärld.** Tidningen *Börsposten* trycker förstasidan efter det som händer i spelet, med illustrationer i gammal gravyrstil. Kartorna över Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik visar var bolagen har sina huvudkontor – klicka på ett för att se aktien. Längst ned rullar nyheter och kurser i realtid.
 - **Spel eller sandlåda.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – eller låt marknaden rulla i evighet.
 
@@ -30,7 +32,7 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 1. **Starta ett nytt spel.** Välj spelläge eller sandlåda, startkapital (10 miljoner, 100 miljoner eller 1 miljard kronor), antal motspelare och hur dramatiskt det ska vara.
 2. **Läs marknaden.** I *Marknad* filtrerar du på land, lista och bransch. Kolumnen *Uppsida* visar skillnaden mellan kursen och bolagets beräknade verkliga värde.
 3. **Handla.** Öppna ett bolag (i listan eller genom att klicka på huvudkontoret på kartan), välj konto och aktieslag och köp. I småbolag rör sig kursen när du köper – och du kan bara köpa en del av dagsvolymen.
-4. **Låt tiden gå.** Pausa, kör 1×, 5× eller 20× börsdagar per sekund, eller hoppa ett kvartal i taget. Rapporter kommer varje kvartal och utdelningar varje vår.
+4. **Låt tiden gå.** Pausa, kör 1×, 5× eller 20× börsdagar per minut – kurserna rör sig under börsdagen 09:00–17:30 – eller hoppa ett kvartal i taget. Rapporter kommer varje kvartal och utdelningar varje vår.
 5. **Ta över.** Bygg en post, lägg ett bud med premie och ett acceptansvillkor. Klarar du 90 % tvångsinlöses resten, bolaget avnoteras – och huvudkontoret på kartan får din färg.
 
 <p align="center"><img src="docs/images/bolag.png" alt="Bolagssidan med kursgraf, nyckeltal, ägarlista och orderformulär" width="49%"> <img src="docs/images/karta.png" alt="Stadskartan över Stockholm med huvudkontor och ett öppet infokort för AB Volvo" width="49%"></p>
@@ -48,6 +50,10 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 <p align="center"><img src="docs/images/derivat.png" alt="Optionskedjan med köp- och säljoptioner, greker och knappar för köp och sälj" width="100%"></p>
 
 <p align="center"><img src="docs/images/rantor.png" alt="Räntefliken med avkastningskurvor för fem länder" width="49%"> <img src="docs/images/fonder.png" alt="Fondfliken med hävstångs-ETF och egen fond" width="49%"></p>
+
+8. **Kapitalmarknaden.** Under *Kapitalmarknad* tecknar du aktier i börsintroduktioner och investerar i startups.
+
+<p align="center"><img src="docs/images/kapital.png" alt="Fliken Kapitalmarknad med en börsintroduktion och startups" width="100%"></p>
 
 Den fullständiga guiden för nya spelare finns i **[Handboken](docs/HANDBOK.md)**.
 
@@ -110,11 +116,12 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact, med typsnitten Newsreader och IBM Plex Sans inbäddade.
 - **Media:** Börsposten, bildvy och stadskartor ritade i SVG, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 258 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 321 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
-src/engine/instruments/  optioner, terminer, obligationer, fonder och banker
+src/engine/instruments/  optioner, terminer, obligationer, fonder, banker, krypto och råvarulager
+src/engine/capital/      startups, börsintroduktioner, emissioner, LBO, avknoppning, konkurrensprövning, VD och etik
 src/data/     bolag, branscher, regler, händelser och ordlista
 src/worker/   Web Worker och protokoll mot gränssnittet
 src/ui/       handelsterminalen
@@ -134,7 +141,7 @@ Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-gre
 - **Etapp 2 (v0.2):** styrelserum för kontrollerade bolag, autopilot, koncerner där bolag köper aktier och lägger bud, eget holdingbolag med 3:12-beskattning. ✅
 - **Börsposten (v0.3):** tidning, bildvy och stadskartor ersätter 3D-staden; nyhetsremsa och kurstavla. ✅
 - **Instrument och banker (v0.4):** optioner och optionsterminal, terminer, obligationer och konvertibler, fonder/ETF och egen fond, banker och försäkringsbolag. ✅
-- **Kapitalmarknad och etik (v0.5):** börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, konkurrensprövning, spelaren som VD, dolda reserver och etiska dilemman, krypto och råvaror.
+- **Kapitalmarknad, etik och ny tid (v0.5):** en börsdag per minut med kurser under dagen, startups och börsintroduktioner, nyemissioner, LBO, avknoppning, likvidation, konkurrensprövning, spelaren som VD, dolda reserver, karma och etiska dilemman, krypto och råvarulager. ✅
 
 ## Ansvarsfriskrivning
 

@@ -123,7 +123,7 @@ En svensk, webbläsarbaserad finanssimulator i 3D med samma djup och typ av simu
 2. **v0.2 – Koncerner och bolagsstyrning** (se §12): styrelserum för bolag spelaren kontrollerar, eget holdingbolag, bolag som köper aktier och lägger bud (koncerner), autopilot, plus rättning av mindre fel från granskningen av v0.1.
 3. **v0.3 – Börsposten (klar):** tidning, bildvy och stadskartor ersätter 3D-staden; nyhetsremsa och kurstavla.
 4. **v0.4 – Instrument och banker (klar)** (se §13): optioner och optionsterminal, obligationer och konvertibler, index-, råvaru- och valutaterminer, fonder/ETF och kontroll över banker och försäkringsbolag.
-5. **v0.5 – Kapitalmarknad, etik och ny tid** (se §14): börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, likvidation, konkurrensprövning, spelaren som VD (lön, optioner, bonus), dolda reserver och karma/etiska dilemman, krypto och fysiska råvaror.
+5. **v0.5 – Kapitalmarknad, etik och ny tid (klar)** (se §14): börsintroduktioner och startups, nyemissioner, LBO, avknoppningar, likvidation, konkurrensprövning, spelaren som VD (lön, optioner, bonus), dolda reserver och karma/etiska dilemman, krypto och fysiska råvaror.
 
 ## 10. Lämnat till byggaren
 Exakta formler för kursbildning och efterfrågan, UI-ramverk, visuell stil i detalj, balansering av svårighetsgrad.
