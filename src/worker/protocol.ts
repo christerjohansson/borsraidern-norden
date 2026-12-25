@@ -1,4 +1,5 @@
 import type { Account, Action, CompanySeed, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
+import { startDay, advanceIntraday, finishDay, clockLabel } from '../engine/intraday';
 import { createWorld, stepDay, applyAction, netWorthSEK, controlledMarketCapShare, continueGame, HUMAN_ID } from '../engine/world';
 import { marketCapLocal, totalShares } from '../engine/company';
 import { fairValuePerShare } from '../engine/pricing';
@@ -18,9 +19,10 @@ export type ToWorker =
   | { t: 'new'; cfg: GameConfig }
   | { t: 'load'; world: World }
   | { t: 'action'; a: Action }
-  | { t: 'speed'; daysPerSecond: Speed }
+  | { t: 'speed'; daysPerMinute: Speed }
   | { t: 'skipQuarter' }
   | { t: 'tick'; days: number }
+  | { t: 'subtick'; dt: number }
   | { t: 'company'; id: string }
   | { t: 'continue' }
   | { t: 'chain'; underlying: string | null }
@@ -35,7 +37,7 @@ export interface CompanyRow {
   fxToSEK: number;
 }
 export interface WorldView {
-  day: number; dateLabel: string; status: WorldStatus; continuedAfterGoal: boolean; config: GameConfig; speed: Speed;
+  day: number; dateLabel: string; clock: string; status: WorldStatus; continuedAfterGoal: boolean; config: GameConfig; speed: Speed;
   macro: { rates: Record<Country, number>; gdp: Record<Country, number>; inflation: Record<Country, number>; sentiment: number; fx: Record<Currency, number>; oil: number; gold: number };
   companies: CompanyRow[];
   players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string }[];
@@ -106,7 +108,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
   const pick = <K extends keyof (typeof m.perCountry)['SE']>(k: K) => Object.fromEntries(Object.entries(m.perCountry).map(([c, v]) => [c, v[k]])) as Record<Country, number>;
   const name = (id: string) => w.players.find((p) => p.id === id)?.name ?? id;
   return {
-    day: w.day, dateLabel: dateLabel(w.day), status: w.status, continuedAfterGoal: w.continuedAfterGoal, config: w.config, speed,
+    day: w.day, dateLabel: dateLabel(w.day), clock: w.intraday ? clockLabel(w.intraday.f) : '17:30', status: w.status, continuedAfterGoal: w.continuedAfterGoal, config: w.config, speed,
     macro: { rates: pick('policyRate'), gdp: pick('gdpGrowth'), inflation: pick('inflation'), sentiment: m.sentiment, fx: m.fx, oil: m.commodities.oil, gold: m.commodities.gold },
     companies,
     players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style })),
@@ -159,8 +161,8 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
   const snap = (s: EngineState): FromWorker[] => (s.world ? [{ t: 'snapshot', view: buildView(s.world, s.speed, s.chainFor ?? null) }] : []);
   switch (msg.t) {
     case 'new': { const s = { ...state, world: createWorld(msg.cfg, state.seeds), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
-    case 'load': { const s = { ...state, world: validateWorld(msg.world), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
-    case 'speed': { const s = { ...state, speed: msg.daysPerSecond }; return { state: s, out: snap(s) }; }
+    case 'load': { const s = { ...state, world: finishDay(validateWorld(msg.world)), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
+    case 'speed': { const s = { ...state, speed: msg.daysPerMinute }; return { state: s, out: snap(s) }; }
     case 'continue': { if (!state.world) return { state, out: [] }; const s = { ...state, world: continueGame(state.world) }; return { state: s, out: snap(s) }; }
     case 'chain': { const s = { ...state, chainFor: msg.underlying }; return { state: s, out: snap(s) }; }
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
@@ -175,10 +177,25 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       const s = { ...state, world: r.world };
       return { state: s, out: snap(s) };
     }
+    case 'subtick': {
+      // Hastighet = börsdagar per minut; en dag är 60 000 / hastighet ms.
+      if (!state.world || state.speed === 0 || state.world.status !== 'pågår') return { state, out: [] };
+      let w = state.world;
+      let df = (msg.dt * state.speed) / 60000;
+      for (let guard = 0; df > 1e-12 && guard < 100 && w.status === 'pågår'; guard++) {
+        if (!w.intraday) { w = startDay(w); if (!w.intraday) break; }
+        const step = Math.min(df, 1 - w.intraday!.f);
+        w = advanceIntraday(w, step);
+        df -= step;
+        if (w.intraday!.f >= 1 - 1e-12) w = finishDay(w);
+      }
+      const s = { ...state, world: w, speed: w.status === 'pågår' ? state.speed : (0 as Speed) };
+      return { state: s, out: snap(s) };
+    }
     case 'tick':
     case 'skipQuarter': {
       if (!state.world) return { state, out: [] };
-      let w = state.world;
+      let w = finishDay(state.world);
       const days = msg.t === 'skipQuarter' ? 63 : msg.days;
       for (let i = 0; i < days && w.status === 'pågår'; i++) w = stepDay(w);
       const s = { ...state, world: w, speed: w.status === 'pågår' ? state.speed : (0 as Speed) };

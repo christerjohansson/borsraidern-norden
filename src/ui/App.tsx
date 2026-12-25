@@ -69,15 +69,15 @@ export function App() {
   return (
     <div class="app">
       <header class="masthead">
-        <div class="brand"><h1>Börsraidern <span>Norden</span></h1><p>{view.dateLabel}</p></div>
-        <TimeControls speed={view.speed} disabled={over} onSpeed={(s: Speed) => client.send({ t: 'speed', daysPerSecond: s })} onSkip={() => client.send({ t: 'skipQuarter' })} />
+        <div class="brand"><h1>Börsraidern <span>Norden</span></h1><p>{view.dateLabel} · <span class="clock" aria-label="Klockan på börsen">kl. {view.clock}</span></p></div>
+        <TimeControls speed={view.speed} disabled={over} onSpeed={(s: Speed) => client.send({ t: 'speed', daysPerMinute: s })} onSkip={() => client.send({ t: 'skipQuarter' })} />
         <div class="wealth">
           <p class="wealth-label">{me.name}</p>
           <p class="wealth-value">{kr(me.netWorthSEK)}</p>
           <p class="wealth-sub">{(() => { const n = view.companies.filter((c) => c.controllerId === me.id).length; return n ? `kontrollerar ${n} bolag (${smallShare(me.controlShare)} av börsvärdet)` : 'kontrollerar inga bolag än'; })()}{view.config.mode === 'spel' ? ` · mål: ${view.config.goal === 'kontroll50' ? '50 % av börsvärdet' : 'rikast efter 10 år'}` : ' · sandlåda'}</p>
         </div>
         <div class="menu">
-          <button type="button" onClick={() => { client.send({ t: 'speed', daysPerSecond: 0 }); setShowSaves(true); }}>Spara / ladda</button>
+          <button type="button" onClick={() => { client.send({ t: 'speed', daysPerMinute: 0 }); setShowSaves(true); }}>Spara / ladda</button>
           <button type="button" onClick={() => { if (confirm('Avsluta och starta ett nytt spel? Osparade framsteg försvinner.')) location.reload(); }}>Nytt spel</button>
         </div>
       </header>
