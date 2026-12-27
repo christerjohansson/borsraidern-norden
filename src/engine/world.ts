@@ -1,6 +1,7 @@
 import type { Account, Action, CompanyState, AiPlayer, AiStyle, CompanySeed, GameConfig, MacroState, NewsItem, Offer, PlayerInfo, World } from './types';
 import { initCentralBanks, stepCentralBanks } from './centralBank';
 import { deferReport, publishReports, reportForDividend } from './reports';
+import { checkReverseSplits } from './split';
 import { DAYS_PER_QUARTER, TRADING_DAYS_PER_YEAR } from './types';
 import { createRng, restoreRng, hashStr } from './rng';
 import { initialMacro, stepMacro } from './macro';
@@ -485,7 +486,7 @@ export function stepDay(w0: World): World {
   });
   w = { ...w, companies, news: pushCap(w.news, reports.slice(0, 5), MAX_NEWS), filledToday: {}, flowToday: {} };
   for (const id of bankrupt) w = settleBankruptcy(w, id);
-  if (v6) w = publishReports(w);
+  if (v6) w = checkReverseSplits(publishReports(w));
   if (quarter) {
     // Revisorn kan upptäcka dolda reserver (egen slumpström); låg karma ökar risken.
     for (const c of w.companies) {
