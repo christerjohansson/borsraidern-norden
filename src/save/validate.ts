@@ -11,7 +11,7 @@ export function validateWorld(x: unknown): World {
   for (const f of arrays) if (!Array.isArray(w[f])) throw bad(`fältet "${f}" saknas eller är fel.`);
   for (const f of ['day', 'rngState', 'nextId'] as const) if (typeof w[f] !== 'number' || !Number.isFinite(w[f])) throw bad(`fältet "${f}" saknas eller är fel.`);
   for (const f of ['config', 'macro', 'filledToday', 'flowToday'] as const) if (!w[f] || typeof w[f] !== 'object') throw bad(`fältet "${f}" saknas eller är fel.`);
-  if (!['pågår', 'mål_uppnått', 'förlorat'].includes(w.status)) throw bad('spelets status är okänd.');
+  if (!['pågår', 'mål_uppnått', 'förlorat', 'slut'].includes(w.status)) throw bad('spelets status är okänd.');
   if (!w.companies.length) throw bad('inga bolag i sparfilen.');
   for (const c of w.companies) {
     if (!c || typeof c.id !== 'string' || typeof c.price !== 'number' || !Array.isArray(c.shareClasses) || !Array.isArray(c.history) || !c.highestPaid)

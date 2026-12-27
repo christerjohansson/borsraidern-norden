@@ -71,6 +71,18 @@ export function advanceIntraday(w: World, df: number): World {
   };
 }
 
+/** Flytta klockan till exakt klockslag f (används vid omspelning). */
+export function seekIntraday(w: World, f: number): World {
+  const it = w.intraday;
+  if (!it) return w;
+  const g = Math.min(1, Math.max(it.f, f));
+  return {
+    ...w,
+    companies: w.companies.map((c) => (c.status !== 'listed' || it.to[c.id] === undefined || it.from[c.id] === undefined ? c : { ...c, price: bridge(c.id, w.day, it.from[c.id], it.to[c.id], it.vol[c.id] ?? 0.015, g) })),
+    intraday: { ...it, f: g },
+  };
+}
+
 /** Avsluta dagen: stängningskurser och ingen pågående dag. */
 export function finishDay(w: World): World {
   const it = w.intraday;

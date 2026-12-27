@@ -1,0 +1,34 @@
+{
+  "format": "borsraidern-modd",
+  "version": 1,
+  "name": "Västkustens bolag",
+  "author": "Börsraidern",
+  "description": "Fem påhittade bolag att öva med: en verkstad, en rederi, en fastighetsägare, en spelstudio och en laxodlare.",
+  "companies": [
+    {
+      "id": "mod-hav-verkstad", "name": "Havsbris Verkstad", "ticker": "HAVB", "country": "SE", "list": "Mid", "sector": "verkstad", "currency": "SEK",
+      "shareClasses": [{ "cls": "A", "shares": 10000000, "votesPerShare": 10, "listed": true }, { "cls": "B", "shares": 90000000, "votesPerShare": 1, "listed": true }],
+      "marketCap": 12000000000, "revenue": 9000000000, "ebit": 1100000000, "netDebt": 2000000000, "dividendPerShare": 3
+    },
+    {
+      "id": "mod-fjord-rederi", "name": "Fjordlinjen Rederi", "ticker": "FJRD", "country": "NO", "list": "Small", "sector": "sjofart", "currency": "NOK",
+      "shareClasses": [{ "cls": "Aksje", "shares": 50000000, "votesPerShare": 1, "listed": true }],
+      "marketCap": 4000000000, "revenue": 3500000000, "ebit": 500000000, "netDebt": 2500000000, "dividendPerShare": 2
+    },
+    {
+      "id": "mod-kust-fastighet", "name": "Kustgatan Fastigheter", "ticker": "KUST", "country": "SE", "list": "Mid", "sector": "fastighet", "currency": "SEK",
+      "shareClasses": [{ "cls": "B", "shares": 120000000, "votesPerShare": 1, "listed": true }],
+      "marketCap": 9000000000, "revenue": 1500000000, "ebit": 1000000000, "netDebt": 14000000000, "dividendPerShare": 1.5
+    },
+    {
+      "id": "mod-pixel-spel", "name": "Pixelhamn Studios", "ticker": "PIXL", "country": "FI", "list": "FirstNorth", "sector": "spel", "currency": "EUR",
+      "shareClasses": [{ "cls": "Osake", "shares": 30000000, "votesPerShare": 1, "listed": true }],
+      "marketCap": 150000000, "revenue": 40000000, "ebit": -5000000, "netDebt": -20000000, "dividendPerShare": 0
+    },
+    {
+      "id": "mod-lax-odling", "name": "Silverlax Odling", "ticker": "SLAX", "country": "DK", "list": "Small", "sector": "livsmedel", "currency": "DKK",
+      "shareClasses": [{ "cls": "A", "shares": 40000000, "votesPerShare": 1, "listed": true }],
+      "marketCap": 3000000000, "revenue": 2200000000, "ebit": 300000000, "netDebt": 800000000, "dividendPerShare": 2.5
+    }
+  ]
+}

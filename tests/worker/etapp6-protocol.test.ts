@@ -54,13 +54,17 @@ describe('etapp 6 – protokoll', () => {
     expect(s.speed).toBe(0);
   });
 
-  it('kurslarm utlöses även under börsdagen', () => {
+  it('kurslarm prövas mot stängningskursen (samma regel vid omspelning av klassrumsspel)', () => {
     let s: EngineState = handleMessage(initialState(), { t: 'new', cfg }).state;
     const p = s.world!.companies.find((c) => c.id === 'fx-pol')!.price;
     s = handleMessage(s, { t: 'action', a: { type: 'alert', companyId: 'fx-pol', kind: 'över', price: p * 0.5 } }).state;
     s = handleMessage(s, { t: 'speed', daysPerMinute: 20 }).state;
     s = handleMessage(s, { t: 'subtick', dt: 250 }).state;
     expect(s.world!.intraday).toBeDefined();
+    expect(s.world!.alerts).toHaveLength(1);
+    const day = s.world!.day;
+    for (let i = 0; i < 20 && s.world!.day === day; i++) s = handleMessage(s, { t: 'subtick', dt: 1000 }).state;
+    expect(s.world!.day).toBe(day + 1);
     expect(s.world!.alerts).toHaveLength(0);
   });
 });

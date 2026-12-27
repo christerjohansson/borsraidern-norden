@@ -361,7 +361,14 @@ export interface GameConfig {
   playerName: string;
   /** Spelarens svårighetsgrad: startkapital, tillsyn och hur tydliga tipsen är. */
   playerDifficulty?: 'lätt' | 'normal' | 'svår';
+  /** Modd med egna bolag (namn, kontrollsumma och om bara moddens bolag används). */
+  mod?: { name: string; hash: string; only: boolean };
+  /** Klassrumsspel: startkod och längd i år. Alla beslut loggas. */
+  classroom?: { code: string; years: number };
 }
+
+/** Ett beslut i ett klassrumsspel: börsdag, klockslag (0–1, 1 = efter stängning) och åtgärd. */
+export interface LogEntry { day: number; f: number; a: Action | { type: 'continue' } }
 
 export interface PlayerInfo {
   id: string;
@@ -385,7 +392,7 @@ export interface PlayerInfo {
   tradingBanUntil?: number;
 }
 
-export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat';
+export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat' | 'slut';
 
 export interface World {
   version: 1 | 2 | 3 | 4 | 5 | 6;
@@ -443,6 +450,10 @@ export interface World {
   shortReports?: ShortReport[];
   /** Rapporter som publicerats idag och kursgapet vid öppning. */
   reportsToday?: { companyId: string; gap: number }[];
+  /** Modden spelet startades med (behövs för resultatfiler och omspelning). */
+  modFile?: import('../mods/schema').ModFile;
+  /** Logg över beslut i klassrumsspel. */
+  log?: LogEntry[];
 }
 
 export const TRADING_DAYS_PER_YEAR = 252;

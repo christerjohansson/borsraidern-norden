@@ -221,3 +221,7 @@
 :where(.theme-modern) .notice.warn { background: var(--mx-red-soft); border-left-color: var(--mx-red); }
 :where(.theme-modern) .ladder-bar { background: var(--mx-green); border-radius: 3px; }
 :where(.theme-modern) .riksbank .big-price { font-size: 2rem; font-weight: 600; }
+
+/* v0.8 */
+:where(.theme-modern) .classroom-bar { background: var(--mx-green-soft); border-color: transparent; border-radius: 10px; }
+:where(.theme-modern) .teacher-card { border-radius: 14px; background: #fff; }
