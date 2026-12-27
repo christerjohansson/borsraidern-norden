@@ -37,8 +37,13 @@ export function initialHousing(): Record<Country, { index: number; peak: number 
   return Object.fromEntries(COUNTRIES.map((c) => [c, { index: 100, peak: 100 }])) as Record<Country, { index: number; peak: number }>;
 }
 
-/** Ett börsdagssteg för makroekonomin. */
-export function stepMacro(m: MacroState, rng: Rng): MacroState {
+/** Räntan som Taylorregeln pekar mot för ett land. */
+export function taylorRate(c: Country, p: Pick<CountryMacro, 'inflation' | 'gdpGrowth'>): number {
+  return NEUTRAL_RATE[c] + 1.5 * (p.inflation - INFL_TARGET[c]) + 0.5 * (p.gdpGrowth - 0.018);
+}
+
+/** Ett börsdagssteg för makroekonomin. Med frozen ligger styrräntan still (centralbankerna beslutar). */
+export function stepMacro(m: MacroState, rng: Rng, frozen = false): MacroState {
   const global = rng.normal();
   const perCountry = {} as Record<Country, CountryMacro>;
   for (const c of COUNTRIES) {
@@ -52,8 +57,8 @@ export function stepMacro(m: MacroState, rng: Rng): MacroState {
     const inflTarget = INFL_TARGET[c] + 0.5 * (gdpGrowth - 0.018) + 0.00002 * (m.commodities.oil - 70);
     const inflation = clamp(p.inflation + (inflTarget - p.inflation) * 0.01 + 0.0006 * rng.normal(), -0.03, 0.15);
     // Centralbanken följer Taylorregel, i små steg.
-    const taylor = NEUTRAL_RATE[c] + 1.5 * (inflation - INFL_TARGET[c]) + 0.5 * (gdpGrowth - 0.018);
-    const policyRate = clamp(p.policyRate + (taylor - p.policyRate) * 0.01, -0.01, 0.12);
+    const taylor = taylorRate(c, { inflation, gdpGrowth });
+    const policyRate = frozen ? p.policyRate : clamp(p.policyRate + (taylor - p.policyRate) * 0.01, -0.01, 0.12);
     perCountry[c] = { gdpGrowth, inflation, policyRate, cyclePhase };
   }
   // Finland följer ECB: samma ränta som euroområdet, här approximerat med FI självt.
