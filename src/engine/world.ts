@@ -1,5 +1,6 @@
 import type { Account, Action, CompanyState, AiPlayer, AiStyle, CompanySeed, GameConfig, MacroState, NewsItem, Offer, PlayerInfo, World } from './types';
 import { initCentralBanks, stepCentralBanks } from './centralBank';
+import { deferReport, publishReports, reportForDividend } from './reports';
 import { DAYS_PER_QUARTER, TRADING_DAYS_PER_YEAR } from './types';
 import { createRng, restoreRng, hashStr } from './rng';
 import { initialMacro, stepMacro } from './macro';
@@ -426,6 +427,7 @@ export function stepDay(w0: World): World {
   }
 
   const quarter = w.day % DAYS_PER_QUARTER === 0;
+  const v6 = w.version >= 6;
   // Räddningsemission: bolag i kris utan mänsklig kontrollägare tar in pengar innan konkurs.
   if (quarter) {
     for (const c of w.companies) {
@@ -462,25 +464,28 @@ export function stepDay(w0: World): World {
     }
     if (quarter) {
       if (c.bank) c = applyBankQuarter(c, w.macro, catastrophe);
+      const pre = c;
       const q = applyQuarter(c, w.macro, w.day);
-      c = q.company;
+      // v6: bokslutet publiceras först på rapportdagen.
+      c = v6 ? deferReport(pre, q.company, q.report, w.macro, w.day) : q.company;
       const hp = c.policy.hiddenPct ?? 0;
       if (hp > 0 && c.status !== 'bankrupt') {
         // Dolda reserver: goda kvartal byggs reserven upp, dåliga släpps den; kursreaktionen dämpas.
         const slice = (hp * c.ttmRevenue) / 4;
         const reserve = Math.max(0, (c.hiddenReserves ?? 0) + (q.report.surprise > 0 ? slice : -slice));
-        c = { ...c, hiddenReserves: reserve, newsDrift: c.newsDrift - q.report.surprise * 0.05 * 0.6 };
+        c = { ...c, hiddenReserves: reserve, newsDrift: v6 ? c.newsDrift : c.newsDrift - q.report.surprise * 0.05 * 0.6 };
       }
       if (c.status !== 'bankrupt' && spread0 <= 0.04 && creditSpread(c) > 0.04 && (c.list === 'Large' || c.list === 'Mid'))
         reports.push({ day: w.day, title: `Kreditbetyget sänks för ${c.name}`, body: 'Skuldsättningen har ökat och bolagets obligationer räknas nu som högavkastande.', companyId: c.id, tone: 'negativ' });
       if (c.status === 'bankrupt') bankrupt.push(c.id);
-      else if (Math.abs(q.report.surprise) > 0.25 && c.list !== 'FirstNorth' && c.list !== 'Growth')
+      else if (!v6 && Math.abs(q.report.surprise) > 0.25 && c.list !== 'FirstNorth' && c.list !== 'Growth')
         reports.push({ day: w.day, title: `${c.name}: rapport ${q.report.surprise > 0 ? 'över' : 'under'} förväntan`, body: `Rörelseresultatet blev ${(q.report.ebit / 1e6).toFixed(0)} M${c.currency}, ${Math.abs(q.report.surprise * 100).toFixed(0)} % ${q.report.surprise > 0 ? 'bättre' : 'sämre'} än förra kvartalet.`, companyId: c.id, tone: q.report.surprise > 0 ? 'positiv' : 'negativ' });
     }
     return c;
   });
   w = { ...w, companies, news: pushCap(w.news, reports.slice(0, 5), MAX_NEWS), filledToday: {}, flowToday: {} };
   for (const id of bankrupt) w = settleBankruptcy(w, id);
+  if (v6) w = publishReports(w);
   if (quarter) {
     // Revisorn kan upptäcka dolda reserver (egen slumpström); låg karma ökar risken.
     for (const c of w.companies) {
@@ -539,7 +544,7 @@ export function stepDay(w0: World): World {
           const c = byId.get(p.companyId);
           if (!c || c.status === 'bankrupt') continue;
           if (!paysDividend(c)) continue;
-          const dps = c.lastReport ? c.lastReport.dividendPerShare : c.dividendPerShare;
+          const dps = reportForDividend(c);
           const amt = toSEK(p.qty * dps, c.currency, w.macro);
           cash += amt;
           if (!p.naring) taxable += amt;
@@ -548,7 +553,7 @@ export function stepDay(w0: World): World {
         return cash === 0 ? a : { ...a, cashSEK: a.cashSEK + cash, dividendsYTD: a.dividendsYTD + Math.max(0, cash), taxableYTD: isCorp ? a.taxableYTD + taxable : a.taxableYTD };
       }),
       companies: w.companies.map((c) => {
-        const dps = paysDividend(c) ? (c.lastReport ? c.lastReport.dividendPerShare : c.dividendPerShare) : 0;
+        const dps = paysDividend(c) ? reportForDividend(c) : 0;
         const paid = dps * totalShares(c);
         divCash.set(c.id, paid);
         return c.status === 'bankrupt' || paid <= 0 ? c : { ...c, cash: c.cash - paid, equity: c.equity - paid, price: Math.max(0.01, c.price - dps) };
