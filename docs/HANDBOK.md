@@ -34,6 +34,11 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
 26. [Tillsyn och kontakter](#26-tillsyn-och-kontakter)
 27. [Lärande, prestationer och utmaningar](#27-lärande-prestationer-och-utmaningar)
 28. [Modernt och klassiskt tema](#28-modernt-och-klassiskt-tema)
+29. [Riksbanken och räntan](#29-riksbanken-och-räntan)
+30. [Fastighetsbolag](#30-fastighetsbolag)
+31. [Swappar och konvertibler](#31-swappar-och-konvertibler)
+32. [Optionsstrategier](#32-optionsstrategier)
+33. [Smutsiga knep](#33-smutsiga-knep)
 
 ---
 
@@ -53,6 +58,8 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
 Spelet startar i det **moderna temat** med en sidomeny till vänster och sidor i stället för flikar – se [kapitel 28](#28-modernt-och-klassiskt-tema). Beskrivningen nedan gäller det **klassiska temat**, som du väljer under *Inställningar → Klassiskt tema*. Innehållet i flikarna är detsamma i båda.
 
 <img src="images/oversikt-klassisk.png" alt="Spelvyn i det klassiska temat" width="100%">
+
+Kvartalsrapporterna publiceras under **rapportsäsongen**, de första 15 börsdagarna i varje kvartal. *Rapportkalendern* under *Marknad* och på *Översikten* visar vilka bolag som rapporterar och vad marknaden väntar sig. Ett bolag vars kurs legat under en krona i 21 börsdagar **lägger samman** sina aktier, till exempel tio till en; värdet på ditt innehav är detsamma.
 
 - **Tidningshuvudet** visar datum (år, kvartal, börsdag), tidskontrollerna och din förmögenhet.
 - **Vänstervyn** växlar var 15:e sekund mellan tre lägen (bocka ur *Växla automatiskt* för att låsa ett läge):
@@ -410,3 +417,68 @@ Det **moderna temat** är standard. Sidomenyn till vänster har en sökruta för
 *Översikten* visar fyra nyckeltal (förmögenhet, NORDENINDEX, kassa och tillsyn), ett diagram över din förmögenhet mot index, ditt AF-konto med belåningsutrymme och dina senaste affärer.
 
 Vill du hellre ha det gamla tidningsutseendet med Börsposten bredvid terminalen väljer du *Klassiskt tema* i sidomenyn. Tillbaka kommer du med knappen *Modernt tema* i tidningshuvudet. Valet sparas i webbläsaren.
+
+## 29. Riksbanken och räntan
+
+<img src="images/riksbanken.png" alt="Räntor med Riksbankens styrränta, räntebana och övriga centralbanker" width="100%">
+
+Styrräntan ändras bara på **beslutsdagar**, åtta gånger per år. Riksbanken, ECB (Finland), Nationalbanken, Norges Bank och Seðlabanki beslutar var sin dag. Inför varje beslut finns en **räntebana**, bankens prognos för de fyra kommande besluten. Marknaden räknar med banan, så kurserna rör sig främst när beslutet **överraskar**:
+
+- En högre ränta än väntat pressar fastighets- och byggbolag hårdast, och övriga bolag lite.
+- Bankerna gynnas ofta, eftersom de tjänar mer på utlåningen.
+- Ett räntebesked från Riksbanken som ändrar räntan eller överraskar pausar spelet.
+
+Under *Räntor* ser du nästa besked, räntebanan, senaste beslut och **bostadspriserna** i varje land (index 100 vid start). Bostadspriserna faller när räntan ligger över den neutrala nivån. Faller de mer än 10 % från toppen ökar bankernas kreditförluster på bolån och räntan på bostadsobligationer stiger.
+
+Historiska kriser som höjer räntan räknas som extra räntebesked och slår igenom direkt.
+
+## 30. Fastighetsbolag
+
+<img src="images/fastigheter.png" alt="Fastighetspanelen på bolagssidan" width="100%">
+
+Fastighetsbolagen har en egen panel på bolagssidan:
+
+- **Fastighetsvärde** = driftnettot delat med **avkastningskravet**. Avkastningskravet följer räntan med eftersläpning; när räntan stiger faller värdet, och förändringen går rakt in i det egna kapitalet.
+- **Belåningsgrad** (skulder delat med fastighetsvärdet) får vara högst 65 %.
+- **Räntetäckningsgrad** (rörelseresultat delat med räntekostnader) ska vara minst 1,5.
+- **Bunden ränta**: en del av skulden har bunden ränta. Varje kvartal räntesätts en tolftedel om till dagens nivå.
+- **Lån som förfaller** måste förlängas till dagens ränta. Om obligationsmarknaden är stängd för bolaget (dålig stämning och hög kreditspread) betalas lånet med kassan – räcker den inte säljs fastigheter med 20 % rabatt.
+
+Bryter bolaget mot lånevillkoren får du en nyhet och kreditspreaden stiger. Två kvartal i rad tvingar långivarna fram en försäljning av 10 % av beståndet med 15 % rabatt. Aktien värderas till hälften mot **substansvärdet** (fastigheter minus skulder).
+
+Kontrollerar du ett fastighetsbolag kan du i *Styrelserummet* **sälja fastigheter** (5 % rabatt, pengarna amorterar skulden), **köpa fastigheter** (hälften med lån) och **binda räntan**.
+
+## 31. Swappar och konvertibler
+
+En **ränteswap** byter rörlig ränta (Stibor, styrräntan plus 0,2 procentenheter) mot fast. Den som *betalar fast* tjänar på att räntorna stiger. Ett kontrakt gäller 1 miljon kronor, kostar inget att ingå och kräver 30 000 kronor i säkerhet. Nettobetalningen sker varje kvartal, och swappen marknadsvärderas varje dag. Swappar handlas under *Räntor*, bara på AF-kontot, och ingås till dagens swapränta.
+
+I *Styrelserummet* kan alla bolag du kontrollerar **binda räntan** med swap på 2, 5 eller 10 år.
+
+**Konvertibler** kan bytas mot aktier med knappen *Konvertera* under *Dina obligationer*. Det lönar sig när aktiekursen är högre än konverteringskursen. Vid förfall konverteras de automatiskt om aktierna är värda mer än det nominella beloppet, annars betalas lånet tillbaka. Bolagets skuld minskar men aktierna späds ut.
+
+## 32. Optionsstrategier
+
+<img src="images/strategier.png" alt="Strategibyggaren under Derivat" width="100%">
+
+Under *Derivat*, nedanför optionskedjan, väljer du en av åtta strategier:
+
+| Strategi | Tror du att … |
+|---|---|
+| Köpspread | kursen stiger, med begränsad risk |
+| Säljspread | kursen faller, med begränsad risk |
+| Straddle och strangle | kursen rör sig mycket, åt något håll |
+| Butterfly och condor | kursen står still |
+| Täckt köpoption | kursen står still och du äger aktien (kräver 100 aktier per kontrakt) |
+| Skyddande säljoption | du vill försäkra ett innehav mot fall |
+
+Diagrammet visar vinst och förlust vid förfall efter premien. Alla ben läggs i samma affär: går något ben inte igenom (till exempel för att säkerheten inte räcker) genomförs ingen del, och felet säger vilket ben det gällde.
+
+## 33. Smutsiga knep
+
+Längst ned på bolagssidan finns tre knep. De kan löna sig, men de är olagliga eller oetiska:
+
+- **Sprida rykten.** Kursen påverkas en tid och tillsynsmätaren stiger 15. Handlar du i aktien tio dagar före eller efter ryktet räknas det som **marknadsmanipulation** och mätaren stiger 30 till.
+- **Trakasserande stämning.** Kostar 2 miljoner kronor och sänker målbolagets kurs 3 %. Efter ett halvår kommer domen: i tre fall av fyra ogillas stämningen och du betalar 5 miljoner kronor och förlorar karma; annars blir det förlikning och du får 3 miljoner kronor.
+- **Blankningsrapport.** Kräver att du blankar aktien. Har bolaget verkliga svagheter (hög skuldsättning, förlust, brutna lånevillkor eller dolda reserver) faller kursen 20 % och det är lagligt. Är rapporten vilseledande faller kursen 8 %, men efter 21 dagar visar bolaget att den saknar grund, kursen återhämtar sig och tillsynsmätaren stiger 35.
+
+Knepen går inte att använda mot bolag du själv kontrollerar eller när du har handelsförbud.

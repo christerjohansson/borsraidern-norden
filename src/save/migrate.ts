@@ -4,7 +4,9 @@ import { RD_DECAY, BRAND_DECAY } from '../engine/group';
 import { initBonds, initFunds, initBank } from '../engine/instruments/init';
 import { defaultLender } from '../engine/instruments/banks';
 import { initStartups } from '../engine/capital/init';
-import { emptyV5 } from '../engine/world';
+import { emptyV5, emptyV6 } from '../engine/world';
+import { initialHousing } from '../engine/macro';
+import { initPropertyBook } from '../engine/property';
 import { newAccount } from '../engine/accounts';
 import { initCompany } from '../engine/company';
 import { ALL_COMPANIES } from '../data/companies';
@@ -12,8 +14,24 @@ import { ALL_COMPANIES } from '../data/companies';
 /** Uppgraderar äldre sparfiler till aktuell version. */
 export function migrateWorld(w0: World): World {
   const w = w0.indexBase === undefined && w0.indexHistory?.length ? { ...w0, indexBase: w0.indexHistory[0] } : w0;
-  if (w.version === 5) return w;
-  return toV5(w.version === 4 ? w : toV4(w.version === 3 ? w : toV3(w.version === 2 ? w : toV2(w))));
+  if (w.version === 6) return w;
+  if (w.version === 5) return toV6(w);
+  return toV6(toV5(w.version === 4 ? w : toV4(w.version === 3 ? w : toV3(w.version === 2 ? w : toV2(w)))));
+}
+
+/** v5 → v6: centralbanker, bostadspriser och smutsiga knep. Fastighetsböcker läggs till i Task 5. */
+export function toV6(w: World): World {
+  const e = emptyV6(w.macro, w.day);
+  return {
+    ...w, version: 6,
+    macro: { ...w.macro, housing: w.macro.housing ?? initialHousing() },
+    companies: w.companies.map((c) => {
+      if (c.property || c.status === 'bankrupt') return c;
+      const property = initPropertyBook(c, w.macro, w.day);
+      return property ? { ...c, property } : c;
+    }),
+    centralBanks: w.centralBanks ?? e.centralBanks, rumours: w.rumours ?? e.rumours, lawsuits: w.lawsuits ?? e.lawsuits, shortReports: w.shortReports ?? e.shortReports,
+  };
 }
 
 /** v4 → v5: historia och tillsyn (kedjor, tips, lärande, bevakning) och kapitalförsäkring. */

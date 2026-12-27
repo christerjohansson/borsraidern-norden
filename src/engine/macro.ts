@@ -16,7 +16,7 @@ const START: Record<Country, CountryMacro> = {
   IS: { gdpGrowth: 0.02, inflation: 0.04, policyRate: 0.075, cyclePhase: 0.7 },
 };
 const INFL_TARGET: Record<Country, number> = { SE: 0.02, FI: 0.02, DK: 0.02, NO: 0.02, IS: 0.025 };
-const NEUTRAL_RATE: Record<Country, number> = { SE: 0.0225, FI: 0.02, DK: 0.02, NO: 0.03, IS: 0.05 };
+export const NEUTRAL_RATE: Record<Country, number> = { SE: 0.0225, FI: 0.02, DK: 0.02, NO: 0.03, IS: 0.05 };
 const FX0: Record<Currency, number> = { SEK: 1, EUR: 11.0, DKK: 1.475, NOK: 0.95, ISK: 0.078 };
 
 export function initialMacro(): MacroState {
@@ -29,11 +29,21 @@ export function initialMacro(): MacroState {
     crypto: { btc: 95_000, eth: 3_500 },
     sentiment: 0.1,
     sectorDemand: Object.fromEntries(SECTORS.map((s) => [s.id, 1])) as Record<SectorId, number>,
+    housing: initialHousing(),
   };
 }
 
-/** Ett börsdagssteg för makroekonomin. */
-export function stepMacro(m: MacroState, rng: Rng): MacroState {
+export function initialHousing(): Record<Country, { index: number; peak: number }> {
+  return Object.fromEntries(COUNTRIES.map((c) => [c, { index: 100, peak: 100 }])) as Record<Country, { index: number; peak: number }>;
+}
+
+/** Räntan som Taylorregeln pekar mot för ett land. */
+export function taylorRate(c: Country, p: Pick<CountryMacro, 'inflation' | 'gdpGrowth'>): number {
+  return NEUTRAL_RATE[c] + 1.5 * (p.inflation - INFL_TARGET[c]) + 0.5 * (p.gdpGrowth - 0.018);
+}
+
+/** Ett börsdagssteg för makroekonomin. Med frozen ligger styrräntan still (centralbankerna beslutar). */
+export function stepMacro(m: MacroState, rng: Rng, frozen = false): MacroState {
   const global = rng.normal();
   const perCountry = {} as Record<Country, CountryMacro>;
   for (const c of COUNTRIES) {
@@ -47,8 +57,8 @@ export function stepMacro(m: MacroState, rng: Rng): MacroState {
     const inflTarget = INFL_TARGET[c] + 0.5 * (gdpGrowth - 0.018) + 0.00002 * (m.commodities.oil - 70);
     const inflation = clamp(p.inflation + (inflTarget - p.inflation) * 0.01 + 0.0006 * rng.normal(), -0.03, 0.15);
     // Centralbanken följer Taylorregel, i små steg.
-    const taylor = NEUTRAL_RATE[c] + 1.5 * (inflation - INFL_TARGET[c]) + 0.5 * (gdpGrowth - 0.018);
-    const policyRate = clamp(p.policyRate + (taylor - p.policyRate) * 0.01, -0.01, 0.12);
+    const taylor = taylorRate(c, { inflation, gdpGrowth });
+    const policyRate = frozen ? p.policyRate : clamp(p.policyRate + (taylor - p.policyRate) * 0.01, -0.01, 0.12);
     perCountry[c] = { gdpGrowth, inflation, policyRate, cyclePhase };
   }
   // Finland följer ECB: samma ränta som euroområdet, här approximerat med FI självt.
@@ -75,5 +85,5 @@ export function stepMacro(m: MacroState, rng: Rng): MacroState {
   const sentiment = clamp(m.sentiment + (avgGrowth * 12 - m.sentiment) * 0.02 + 0.04 * global, -1, 1);
   const sectorDemand = { ...m.sectorDemand };
   for (const s of SECTORS) sectorDemand[s.id] = clamp(sectorDemand[s.id] + (1 - sectorDemand[s.id]) * 0.01 + 0.004 * rng.normal(), 0.5, 1.6);
-  return { day: m.day + 1, perCountry, fx, commodities, usdSEK, crypto: stepCrypto(m), sentiment, sectorDemand };
+  return { day: m.day + 1, perCountry, fx, commodities, usdSEK, crypto: stepCrypto(m), sentiment, sectorDemand, ...(m.housing ? { housing: m.housing } : {}) };
 }

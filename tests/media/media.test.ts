@@ -33,7 +33,7 @@ describe('illustrationer', () => {
     expect(resolveIllustration(illustrationById('olja')).id).toBe('plattform');
   });
   it('har alla bilder ur bildprompterna, varav tre foton', () => {
-    expect(ILLUSTRATIONS.length).toBe(86);
+    expect(ILLUSTRATIONS.length).toBe(94);
     expect(ILLUSTRATIONS.filter((i) => i.src).length).toBe(3);
   });
 });

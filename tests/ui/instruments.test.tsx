@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent, screen, cleanup } from '@testing-library/preact';
-import { Derivat, strategyLegs, payoffAt } from '../../src/ui/Derivat';
+import { Derivat } from '../../src/ui/Derivat';
+import { legsFor, payoffAtExpiry } from '../../src/engine/instruments/strategies';
 import { Rantor } from '../../src/ui/Rantor';
 import { Fonder } from '../../src/ui/Fonder';
 import { BankPanel } from '../../src/ui/BankPanel';
@@ -17,14 +18,14 @@ const view = buildView(w, 0, 'IDX');
 describe('strategier', () => {
   const ks = [80, 85, 90, 95, 100, 105, 110, 115, 120];
   it('straddle är en köp- och en säljoption med samma lösen och förfall', () => {
-    const legs = strategyLegs('straddle', 'X', 100, [10, 50], ks);
+    const legs = legsFor('X', 'straddle', ks, 10, 1);
     expect(legs).toHaveLength(2);
     const [a, b] = legs.map((l) => l.key.split(':'));
     expect(a[2]).toBe('C'); expect(b[2]).toBe('P'); expect(a[3]).toBe(b[3]); expect(a[4]).toBe(b[4]);
   });
-  it('bull spread har begränsad vinst och förlust', () => {
-    const legs = strategyLegs('bull_spread', 'X', 100, [10, 50], ks);
-    const p = payoffAt(legs, [0, 50, 200, 400], () => 1, 100);
+  it('köpspread har begränsad vinst och förlust', () => {
+    const legs = legsFor('X', 'kopspread', ks, 10, 1);
+    const p = [0, 50, 200, 400].map((S) => payoffAtExpiry(legs, S, 100));
     expect(p[0]).toBeCloseTo(p[1], 6);
     expect(p[2]).toBeCloseTo(p[3], 6);
     expect(p[2]).toBeGreaterThan(p[0]);

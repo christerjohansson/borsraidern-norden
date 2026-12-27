@@ -57,7 +57,60 @@ export interface MacroState {
   sentiment: number;
   /** Efterfrågechock per bransch (multiplikativ, ~1). */
   sectorDemand: Record<SectorId, number>;
+  /** Bostadsprisindex per land (v6). */
+  housing?: Record<Country, HousingState>;
 }
+
+/** Bostadsprisindex (start 100) och högsta nivå hittills. */
+export interface HousingState { index: number; peak: number }
+
+/** En centralbanks läge: styrräntan ligger i macro, här finns skuggränta, nästa beslut och räntebana. */
+export interface CentralBankState {
+  country: Country;
+  name: string;
+  /** Räntan som Taylorregeln pekar mot; styrräntan rör sig mot den på beslutsdagar. */
+  shadowRate: number;
+  nextDecisionDay: number;
+  /** Prognos för de fyra kommande besluten. */
+  path: number[];
+  lastDecision?: { day: number; rate: number; expected: number; surprise: number };
+}
+
+/** Fastighetsbolagets fastighetsbok, belopp i bolagets valuta. */
+export interface PropertyBook {
+  valueLocal: number;
+  /** Driftnetto per år. */
+  noi: number;
+  /** Avkastningskrav (direktavkastning) som värderingen bygger på. */
+  yieldReq: number;
+  /** Bolagets påslag på avkastningskravet (läge och kvalitet), fast från start. */
+  yieldPremium: number;
+  /** Substansvärde vid start, för värdering mot substans. */
+  nav0: number;
+  /** Genomsnittlig kreditmarginal över styrräntan på den rörliga skulden. */
+  margin: number;
+  /** Bolagets rabatt mot marknadens bundna ränta (indexerade eller äldre lån), fast från start. */
+  rateDiscount?: number;
+  /** Genomsnittlig bindningstid i år (styr hur snabbt den bundna räntan rullas om); 3 om den saknas. */
+  fixedYears?: number;
+  /** Andel av skulden med bunden ränta och den bundna räntan. */
+  fixedShare: number;
+  fixedRate: number;
+  /** Förfallostege: skuld som förfaller per dag. */
+  ladder: { day: number; amount: number }[];
+  /** Kvartal i rad med kovenantbrott. */
+  breachQuarters: number;
+}
+
+/** Räntebindning via ränteswap för ett vanligt bolag. */
+export interface RateFix { share: number; rate: number; untilDay: number }
+
+/** Kvartalsbokslut som ännu inte har publicerats. */
+export interface PendingReport { report: QuarterlyReport; consensus: number; publishDay: number }
+
+export interface Rumour { day: number; companyId: string; dir: 1 | -1; /** Handel kopplad till ryktet har redan flaggats. */ flagged?: boolean }
+export interface Lawsuit { id: string; companyId: string; startDay: number; rulingDay: number }
+export interface ShortReport { day: number; companyId: string; truthful: boolean }
 
 export type CompanyStatus = 'listed' | 'delisted' | 'bankrupt';
 
@@ -125,6 +178,16 @@ export interface CompanyState extends CompanySeed {
   liquidated?: boolean;
   /** Balansräkning för banker och försäkringsbolag. */
   bank?: import('./instruments/types').BankBook;
+  /** Fastighetsbok (bara fastighetsbolag, v6). */
+  property?: PropertyBook;
+  /** Räntebindning via swap (v6). */
+  rateFix?: RateFix;
+  /** Bokslut som väntar på rapportdagen (v6). */
+  pendingReport?: PendingReport;
+  /** Marknadens förväntan på kvartalets nettoresultat (v6). */
+  consensus?: number;
+  /** Börsdagar i rad med kurs under 1 kr (v6). */
+  belowOneDays?: number;
 }
 
 export interface QuarterlyReport {
@@ -257,7 +320,10 @@ export type Action =
   | { type: 'watch'; companyId: string; on: boolean }
   | { type: 'alert'; companyId: string; kind: 'över' | 'under'; price: number }
   | { type: 'removeAlert'; id: string }
-  | { type: 'startChallenge'; id: string };
+  | { type: 'startChallenge'; id: string }
+  | { type: 'convert'; accountId: string; bondId: string; qty: number }
+  | { type: 'dirty'; kind: 'rykte' | 'stamning' | 'blankningsrapport'; companyId: string; dir?: 1 | -1 }
+  | { type: 'strategy'; accountId: string; underlying: string; kind: import('./instruments/strategies').StrategyKind; expiryDay: number; qty: number };
 
 export interface NewsItem {
   day: number;
@@ -322,7 +388,7 @@ export interface PlayerInfo {
 export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat';
 
 export interface World {
-  version: 1 | 2 | 3 | 4 | 5;
+  version: 1 | 2 | 3 | 4 | 5 | 6;
   day: number;
   config: GameConfig;
   rngState: number;
@@ -370,6 +436,13 @@ export interface World {
   challenges?: ChallengeState[];
   watchlist?: string[];
   alerts?: PriceAlert[];
+  // v6: fastigheter och räntor
+  centralBanks?: CentralBankState[];
+  rumours?: Rumour[];
+  lawsuits?: Lawsuit[];
+  shortReports?: ShortReport[];
+  /** Rapporter som publicerats idag och kursgapet vid öppning. */
+  reportsToday?: { companyId: string; gap: number }[];
 }
 
 export const TRADING_DAYS_PER_YEAR = 252;

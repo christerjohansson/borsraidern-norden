@@ -4,6 +4,8 @@ import type { WorldView } from '../worker/protocol';
 import { COUNTRY_NAMES, price } from './format';
 import { Explain } from './Explain';
 import { InstrumentPositions } from './InstrumentPositions';
+import { Riksbank } from './Riksbank';
+import { SwapPanel } from './SwapPanel';
 
 const COLORS: Record<Country, string> = { SE: '#2b6cb0', FI: '#2f855a', DK: '#c53030', NO: '#b7791f', IS: '#6b46c1' };
 const p2 = (v: number) => `${(v * 100).toFixed(2).replace('.', ',')} %`;
@@ -31,9 +33,11 @@ export function Rantor({ view, onAction, error }: { view: WorldView; onAction: (
   const [acc, setAcc] = useState('p-af');
   const bonds = ins.bonds.filter((b) => type === 'alla' || b.type === type).sort((a, b) => a.type.localeCompare(b.type) || a.issuerName.localeCompare(b.issuerName, 'sv') || a.yearsLeft - b.yearsLeft);
   const accounts = view.myAccounts.filter((a) => a.type === 'AF' || a.type === 'ISK');
+  const convertible = new Set(ins.bonds.filter((b) => b.convertible).map((b) => b.key));
   return (
     <section class="rantor">
       <h2><Explain term="obligation">Obligationer</Explain> och räntor</h2>
+      <Riksbank view={view} />
       <Curve curves={ins.yieldCurves} />
       <p class="hint">En <Explain term="avkastningskurva">avkastningskurva</Explain> visar räntan för olika löptider. När räntan stiger faller obligationernas pris – mer ju längre <Explain term="duration">duration</Explain>.</p>
       <div class="field-row">
@@ -54,7 +58,9 @@ export function Rantor({ view, onAction, error }: { view: WorldView; onAction: (
           ))}
         </tbody>
       </table>
-      <InstrumentPositions rows={ins.myDerivs.filter((d) => d.kind === 'bond')} onAction={onAction} title="Dina obligationer" />
+      <InstrumentPositions rows={ins.myDerivs.filter((d) => d.kind === 'bond')} onAction={onAction} title="Dina obligationer"
+        extra={(d) => (convertible.has(d.key) && d.qty > 0 ? <button type="button" onClick={() => onAction({ type: 'convert', accountId: d.accountId, bondId: d.key.slice(4), qty: d.qty })}>Konvertera</button> : null)} />
+      <SwapPanel view={view} onAction={onAction} />
     </section>
   );
 }

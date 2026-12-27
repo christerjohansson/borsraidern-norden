@@ -18,7 +18,7 @@ function v1(): World {
 describe('etapp 2 – protokoll och sparversion', () => {
   it('migrerar v1-värld till v2 med standardpolicy', () => {
     const m = migrateWorld(v1());
-    expect(m.version).toBe(5);
+    expect(m.version).toBe(6);
     expect(m.companies[0].policy.rdPct).toBeGreaterThanOrEqual(0);
     expect(m.companies[0].ceo.name).toBeTruthy();
     expect(m.accounts[0].taxableYTD).toBe(0);
@@ -26,7 +26,7 @@ describe('etapp 2 – protokoll och sparversion', () => {
   it('load av v1-värld fungerar', () => {
     const r = handleMessage(initialState(seeds), { t: 'load', world: v1() });
     expect(r.out[0].t).toBe('snapshot');
-    expect(r.state.world?.version).toBe(5);
+    expect(r.state.world?.version).toBe(6);
   });
   it('styrelserummet visar bara kontrollerade bolag och koncernkonton listas', () => {
     let w = createWorld(cfg, seeds);

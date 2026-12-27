@@ -11,6 +11,7 @@ import { bondPriceSEK } from './bonds';
 import { futureExpiries, futurePriceSEK, parseFutureKey, underlyingInfo } from './futures';
 import { navPerUnitSEK } from './funds';
 import { CRYPTO, PHYSICAL, cryptoSEK, physicalSEK } from './crypto';
+import { parseSwapKey, swapValueSEK, maturityDay, currentSwapKey, SWAP_MARGIN, SWAP_NOTIONAL, SWAP_YEARS } from './swaps';
 
 export const OPTION_CONTRACT = 100;
 /** Säkerhet för utfärdad option: andel av underliggande värde utöver optionens marknadsvärde. */
@@ -73,9 +74,17 @@ function physicalPricer(w: World, key: string): Quote | null {
   if (!(id in PHYSICAL)) return null;
   return { kind: 'physical', mid: physicalSEK(w.macro, id), spread: 0.01, minSpread: 0, shortMargin: 0, longMargin: 0, expired: false };
 }
-export const PRICERS: Record<string, Pricer> = { OPT: optionPricer, BND: bondPricer, FUT: futurePricer, FND: fundPricer, CRY: cryptoPricer, PHY: physicalPricer };
+function swapPricer(w: World, key: string): Quote | null {
+  const s = parseSwapKey(key);
+  if (!s) return null;
+  const mid = swapValueSEK(w, key);
+  const base = SWAP_MARGIN * SWAP_NOTIONAL;
+  // Säkerheten täcker även ett negativt marknadsvärde för den sida som förlorar.
+  return { kind: 'swap', mid, spread: 0, minSpread: 0, shortMargin: base + Math.max(0, mid), longMargin: base + Math.max(0, -mid), expired: w.day >= maturityDay(s) };
+}
+export const PRICERS: Record<string, Pricer> = { OPT: optionPricer, BND: bondPricer, FUT: futurePricer, FND: fundPricer, CRY: cryptoPricer, PHY: physicalPricer, SWP: swapPricer };
 export const quoteFor = (w: World, key: string): Quote | null => PRICERS[key.split(':')[0]]?.(w, key) ?? null;
-const kindOf = (key: string): InstrumentKind | null => ({ OPT: 'option', FUT: 'future', BND: 'bond', FND: 'fund', CRY: 'crypto', PHY: 'physical' } as const)[key.split(':')[0] as 'OPT'] ?? null;
+const kindOf = (key: string): InstrumentKind | null => ({ OPT: 'option', FUT: 'future', BND: 'bond', FND: 'fund', CRY: 'crypto', PHY: 'physical', SWP: 'swap' } as const)[key.split(':')[0] as 'OPT'] ?? null;
 
 /** Marknadsvärde av instrumentpositioner i SEK (korta positioner negativa). Terminer värderas via daglig avräkning (0). */
 export function derivMarketValueSEK(w: World, acc: Account): number {
@@ -127,13 +136,16 @@ function applyFill(acc: Account, key: string, kind: InstrumentKind, qty: number,
   }
   const rest = derivs.filter((p) => p.key !== key);
   if (newQty !== 0) rest.push({ key, kind, qty: newQty, avgCost });
-  const cashDelta = kind === 'future' ? realized : -qty * pricePerContract;
+  // Terminer och swappar kostar inget att ingå; bara realiserat resultat går till kassan.
+  const cashDelta = kind === 'future' || kind === 'swap' ? realized : -qty * pricePerContract;
   return { ...acc, derivs: rest, cashSEK: acc.cashSEK + cashDelta, realizedGainsYTD: acc.realizedGainsYTD + realized };
 }
 
 function seriesExists(w: World, key: string): boolean {
   const f = parseFutureKey(key);
   if (f) return futureExpiries(w.day).includes(f.expiryDay);
+  const s = parseSwapKey(key);
+  if (s) return SWAP_YEARS.includes(s.years as 2) && ['SE', 'FI', 'DK', 'NO', 'IS'].includes(s.country) && currentSwapKey(w, s.country, s.years) === key;
   const o = parseOptionKey(key);
   if (!o) return true;
   if (!optionUnderlyings(w).includes(o.underlying)) return false;
@@ -161,13 +173,15 @@ export function tradeDeriv(w: World, accountId: string, key: string, qty: number
   const opensOrGrows = held === 0 || Math.sign(held) === Math.sign(qty) || Math.abs(qty) > Math.abs(held);
   if (opensOrGrows && !seriesExists(w, key)) return fail('Serien finns inte.');
   if (kind === 'future' && acc.type !== 'AF') return fail('Terminer kan bara handlas på AF-konto.');
+  if (kind === 'swap' && acc.type !== 'AF') return fail('Swappar kan bara handlas på AF-konto.');
   const newQty = held + qty;
   if (newQty < 0 && (kind === 'bond' || kind === 'fund')) return fail('Obligationer och fonder kan inte blankas.');
   if (newQty < 0 && kind === 'crypto') return fail('Krypto kan inte blankas.');
   if (newQty < 0 && kind === 'physical') return fail('Fysiska råvaror kan inte blankas.');
   if (newQty < 0 && newQty < held && acc.type !== 'AF') return fail(kind === 'option' ? 'Optioner kan bara utfärdas på AF-konto.' : 'Korta positioner kräver AF-konto.');
   const half = Math.max(q.mid * q.spread, q.minSpread) / 2;
-  const px = Math.max(0, q.mid + Math.sign(qty) * half);
+  // Swappens värde kan vara negativt.
+  const px = kind === 'swap' ? q.mid : Math.max(0, q.mid + Math.sign(qty) * half);
   const next = applyFill(acc, key, kind, qty, px);
   if (qty > 0 && next.cashSEK < 0 && acc.type !== 'AF') return fail(`Otillräcklig täckning: ordern kostar ${Math.round(qty * px).toLocaleString('sv-SE')} kr.`);
   const riskUp = Math.abs(newQty) > Math.abs(held) || Math.sign(newQty) !== Math.sign(held);
@@ -242,7 +256,7 @@ export function forceLiquidateAll(w: World, acc0: Account): Account {
     const q = quoteFor(ww, p.key);
     if (!q || q.expired) continue;
     const half = Math.max(q.mid * q.spread, q.minSpread) / 2;
-    acc = applyFill(acc, p.key, p.kind, -p.qty, Math.max(0, q.mid - Math.sign(p.qty) * half));
+    acc = applyFill(acc, p.key, p.kind, -p.qty, p.kind === 'swap' ? q.mid : Math.max(0, q.mid - Math.sign(p.qty) * half));
     if (acc.cashSEK < 0) acc = { ...acc, loanSEK: acc.loanSEK - acc.cashSEK, cashSEK: 0 };
   }
   const ww = { ...w, accounts: w.accounts.map((a) => (a.id === acc.id ? acc : a)) };

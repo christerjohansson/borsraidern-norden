@@ -39,11 +39,15 @@ export function startDay(w0: World): World {
   const next = stepDay(w);
   if (next === w || next.day === w.day) return next;
   const from: Record<string, number> = {}, to: Record<string, number> = {}, vol: Record<string, number> = {};
+  const gaps = new Map((next.reportsToday ?? []).map((r) => [r.companyId, r.gap]));
   for (const c of next.companies) {
     to[c.id] = c.price; vol[c.id] = dailyVol(c.history);
     // Öppning = gårdagens stängning justerad för händelser vid öppningen (utdelning, emission).
     const h = c.history;
     from[c.id] = h.length >= 2 && h[h.length - 1] > 0 ? h[h.length - 2] * (c.price / h[h.length - 1]) : c.price;
+    // Rapport före öppning: aktien öppnar med ett kursgap.
+    const gap = gaps.get(c.id);
+    if (gap !== undefined) from[c.id] *= 1 + gap;
   }
   return {
     ...next,
