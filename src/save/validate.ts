@@ -6,7 +6,7 @@ export function validateWorld(x: unknown): World {
   const w = x as World;
   const bad = (why: string) => new Error(`Sparfilen kunde inte läsas: ${why}`);
   if (!w || typeof w !== 'object') throw bad('filen innehåller inget spel.');
-  if (w.version !== 1 && w.version !== 2 && w.version !== 3 && w.version !== 4 && w.version !== 5) throw bad(`versionen (${String(w.version)}) stöds inte av den här versionen av spelet.`);
+  if (w.version !== 1 && w.version !== 2 && w.version !== 3 && w.version !== 4 && w.version !== 5 && w.version !== 6) throw bad(`versionen (${String(w.version)}) stöds inte av den här versionen av spelet.`);
   const arrays = ['companies', 'accounts', 'players', 'offers', 'news', 'holdings', 'pendingMandatory', 'indexHistory'] as const;
   for (const f of arrays) if (!Array.isArray(w[f])) throw bad(`fältet "${f}" saknas eller är fel.`);
   for (const f of ['day', 'rngState', 'nextId'] as const) if (typeof w[f] !== 'number' || !Number.isFinite(w[f])) throw bad(`fältet "${f}" saknas eller är fel.`);

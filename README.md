@@ -23,12 +23,17 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 - **Styr banker.** Kontrollerar du en bank bestämmer du allokering, utlåningsmarginal och vem som får låna – du kan säga upp raiderns lån. Håll kärnprimärkapitalet över 10 % eller förlora utdelningen.
 - **Från startup till börs.** Investera i startuprundor, teckna aktier i börsintroduktioner, gör nyemissioner, LBO:er, avknoppningar och likvidationer – och möt Konkurrensverket när du blir för stor.
 - **Bli VD – och välj din moral.** Utse dig själv till VD med lön, bonus och personaloptioner. Etiska dilemman ger snabba vinster eller ett gott rykte; insiderhandel och mutor kan ge böter och näringsförbud.
-- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 199 begrepp.
+- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 214 begrepp.
 - **En levande nyhetsvärld.** Tidningen *Börsposten* trycker förstasidan efter det som händer i spelet, med illustrationer i gammal gravyrstil. Kartorna över Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik visar var bolagen har sina huvudkontor – klicka på ett för att se aktien. Längst ned rullar nyheter och kurser i realtid.
 - **Historiska kriser i fritt spel.** Sju kriser ur nordisk börshistoria kan slå till: Tändsticksimperiet, Räntan 500 procent, IT-bubblan, Finanskrisen, Tvättade miljarder, Räntechocken och Noteringsboomen. De spelas ut i flera steg med påhittade bolag och får en egen extra upplaga av *Börsposten*.
 - **Finansinspektionen ser dig.** Handlar du på ett tips från en kontakt, i ditt eget bolag under stängd period eller väntar med dåliga nyheter stiger tillsynsmätaren: först ett brev, sedan utredning, sanktionsavgift och handelsförbud.
 - **Lär dig av dina beslut.** Efter varje kris jämförs din avkastning med NORDENINDEX och du får tre frågor att reflektera över. Spelet mäter ditt beteende – säljer du vinnare för tidigt och köper du efter uppgångar? – och förklarar begrepp första gången du stöter på dem. Tolv prestationer och tre utmaningar.
 - **Kapitalförsäkring, bevakning och larm.** ISK och KF delar den skattefria nivån på 300 000 kr. Stjärnmärk bolag, sätt kurslarm och använd färdiga filter som *hög belåning och fallande kurs*.
+- **Riksbanken och räntan.** Fem centralbanker fattar räntebeslut åtta gånger per år och publicerar en räntebana. Marknaden prisar in banan – det är överraskningarna som flyttar kurserna. Bostadspriserna följer räntan och slår mot bankernas bolån.
+- **Fastighetsbolag på riktigt.** Fastighetsvärde, belåningsgrad, räntetäckningsgrad, lånevillkor och lån som förfaller. Stiger räntan faller värdena; stängs obligationsmarknaden måste bolagen sälja fastigheter med rabatt.
+- **Swappar, konvertibler och strategier.** Bind räntan med ränteswappar, konvertera konvertibler till aktier och lägg optionsstrategier som butterfly och condor med ett klick – alla ben i samma affär.
+- **Smutsiga knep.** Sprid rykten, stäm konkurrenter eller publicera en blankningsrapport. Det kan löna sig – tills Finansinspektionen eller domstolen fäller dig.
+- **Rapportdagar.** Rapporterna kommer under rapportsäsongen, mot marknadens förväntan, och aktien öppnar med ett kursgap. Pennyaktier läggs samman automatiskt.
 - **Modernt eller klassiskt utseende.** Ny instrumentpanel med sidomeny och översikt, eller det klassiska tidningsutseendet – välj under Inställningar.
 - **Spel eller sandlåda.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – eller låt marknaden rulla i evighet.
 
@@ -37,7 +42,7 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 1. **Starta ett nytt spel.** Välj spelläge eller sandlåda, startkapital (10 miljoner, 100 miljoner eller 1 miljard kronor), antal motspelare och hur dramatiskt det ska vara.
 2. **Läs marknaden.** I *Marknad* filtrerar du på land, lista och bransch. Kolumnen *Uppsida* visar skillnaden mellan kursen och bolagets beräknade verkliga värde.
 3. **Handla.** Öppna ett bolag (i listan eller genom att klicka på huvudkontoret på kartan), välj konto och aktieslag och köp. I småbolag rör sig kursen när du köper – och du kan bara köpa en del av dagsvolymen.
-4. **Låt tiden gå.** Pausa, kör 1×, 5× eller 20× börsdagar per minut – kurserna rör sig under börsdagen 09:00–17:30 – eller hoppa ett kvartal i taget. Rapporter kommer varje kvartal och utdelningar varje vår.
+4. **Låt tiden gå.** Pausa, kör 1×, 5× eller 20× börsdagar per minut – kurserna rör sig under börsdagen 09:00–17:30 – eller hoppa ett kvartal i taget. Rapporterna kommer under rapportsäsongen i början av varje kvartal och utdelningar varje vår.
 5. **Ta över.** Bygg en post, lägg ett bud med premie och ett acceptansvillkor. Klarar du 90 % tvångsinlöses resten, bolaget avnoteras – och huvudkontoret på kartan får din färg.
 
 <p align="center"><img src="docs/images/bolag.png" alt="Bolagssidan med kursgraf, nyckeltal, ägarlista och orderformulär" width="49%"> <img src="docs/images/karta.png" alt="Stadskartan över Stockholm med huvudkontor och ett öppet infokort för AB Volvo" width="49%"></p>
@@ -65,6 +70,12 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 <p align="center"><img src="docs/images/tillsyn.png" alt="Sidan Tillsyn med tillsynsmätaren och tips från kontakter" width="49%"> <img src="docs/images/larande.png" alt="Sidan Lärande med avkastning mot index, utmaningar och prestationer" width="49%"></p>
 
 <p align="center"><img src="docs/images/borsposten-modern.png" alt="Börsposten och nyhetslistan i det moderna temat" width="100%"></p>
+
+10. **Följ räntan.** Under *Räntor* ser du Riksbankens nästa besked, räntebanan och bostadspriserna, och du kan handla ränteswappar. Fastighetsbolagens belåning och lån som förfaller visas på bolagssidan. Under *Derivat* lägger du optionsstrategier med ett klick.
+
+<p align="center"><img src="docs/images/riksbanken.png" alt="Räntor med Riksbankens styrränta, räntebana, övriga centralbanker och bostadspriser" width="100%"></p>
+
+<p align="center"><img src="docs/images/fastigheter.png" alt="Fastighetspanelen med belåningsgrad, räntetäckningsgrad och lån som förfaller" width="49%"> <img src="docs/images/strategier.png" alt="Strategibyggaren med diagram över vinst och förlust vid förfall" width="49%"></p>
 
 Den fullständiga guiden för nya spelare finns i **[Handboken](docs/HANDBOK.md)**.
 
@@ -142,7 +153,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten, bildvy och stadskartor ritade i SVG, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 415 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 504 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
@@ -172,7 +183,7 @@ Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-gre
 - **Instrument och banker (v0.4):** optioner och optionsterminal, terminer, obligationer och konvertibler, fonder/ETF och egen fond, banker och försäkringsbolag. ✅
 - **Kapitalmarknad, etik och ny tid (v0.5):** en börsdag per minut med kurser under dagen, startups och börsintroduktioner, nyemissioner, LBO, avknoppning, likvidation, konkurrensprövning, spelaren som VD, dolda reserver, karma och etiska dilemman, krypto och råvarulager. ✅
 - **Historia och tillsyn (v0.6):** sju historiska kriser med påhittade bolag, tillsynsmätare och Finansinspektionen, kontakter och tips, reflektion efter kriser, beteendefinans, begrepp när de behövs, kapitalförsäkring, bevakningslista och kurslarm, svårighetsgrad, prestationer och utmaningar, bildtabell för NanoBanana-bilder, nytt modernt utseende och lokal server. ✅
-- **Fastigheter och räntor (v0.7):** fastighetsbolag och bolån, räntesvappar, konvertibler, optionsstrategier, smutsiga knep, Riksbanken som aktör, rapportdagar och sammanläggning av aktier.
+- **Fastigheter och räntor (v0.7):** centralbanker med räntebesked och räntebana, fastighetsbolag med belåningsgrad, räntetäckning och refinansiering, bostadspriser och bankernas bolån, ränteswappar, konvertering av konvertibler, optionsstrategier med ett klick, smutsiga knep, rapportdagar med konsensus och sammanläggning av aktier. ✅
 - **Klassrum och moddar (v0.8):** klassrumsläge med lärarvy och topplista, flera spelare och moddar.
 
 ## Ansvarsfriskrivning

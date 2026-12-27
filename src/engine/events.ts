@@ -3,6 +3,7 @@ import type { Rng } from './rng';
 import raw from '../data/events.json';
 import { RULES } from '../data/rules';
 import { SECTOR_BY_ID } from '../data/sectors';
+import { ratePath } from './centralBank';
 
 type Commodity = 'oil' | 'gold' | 'copper' | 'electricity';
 export interface EventTemplate {
@@ -41,6 +42,7 @@ export function rollEvents(w: World, rng: Rng): { world: World; news: NewsItem[]
   let macro = w.macro;
   let companies = w.companies;
   let companyId: string | undefined;
+  let centralBanks: World['centralBanks'];
   let text = { title: t.titleSv, body: t.bodySv };
 
   if (t.scope === 'bolag') {
@@ -59,9 +61,18 @@ export function rollEvents(w: World, rng: Rng): { world: World; news: NewsItem[]
   } else {
     macro = structuredClone(w.macro);
     const countries = (t.country ? [t.country] : (Object.keys(macro.perCountry) as Country[]));
+    // v6: styrräntan ändras bara på beslutsdagar; händelsen blir en signal som flyttar skuggräntan och räntebanan.
+    const signal = !!e.rate && !!w.centralBanks;
     for (const cc of countries) {
       if (e.gdp) macro.perCountry[cc].gdpGrowth = clamp(macro.perCountry[cc].gdpGrowth + e.gdp, -0.08, 0.08);
-      if (e.rate) macro.perCountry[cc].policyRate = clamp(macro.perCountry[cc].policyRate + e.rate, -0.01, 0.12);
+      if (e.rate && !signal) macro.perCountry[cc].policyRate = clamp(macro.perCountry[cc].policyRate + e.rate, -0.01, 0.12);
+    }
+    if (signal) {
+      centralBanks = w.centralBanks!.map((b) => {
+        if (!countries.includes(b.country)) return b;
+        const shadowRate = clamp(b.shadowRate + e.rate!, -0.01, 0.12);
+        return { ...b, shadowRate, path: ratePath({ shadowRate }, macro.perCountry[b.country].policyRate) };
+      });
     }
     if (e.sentiment) macro.sentiment = clamp(macro.sentiment + e.sentiment, -1, 1);
     if (e.commodity) for (const [k, v] of Object.entries(e.commodity)) macro.commodities[k as Commodity] *= 1 + (v as number);
@@ -69,7 +80,11 @@ export function rollEvents(w: World, rng: Rng): { world: World; news: NewsItem[]
     const cb = t.country ? RULES[t.country].centralbank : '';
     const br = t.sectors ? t.sectors.map((s) => SECTOR_BY_ID[s].namn).join(', ') : '';
     text = { title: t.titleSv.replaceAll('{centralbank}', cb).replaceAll('{bransch}', br), body: t.bodySv.replaceAll('{centralbank}', cb).replaceAll('{bransch}', br) };
+    if (signal) {
+      const dir = e.rate! > 0 ? 'högre' : 'lägre';
+      text = { title: text.title.replace(/(höjer|sänker) styrräntan/, `signalerar en ${dir} styrränta`), body: `Centralbanken antyder en ${dir} styrränta vid kommande beslut. Räntebanan har justerats och marknaden prisar in förändringen.` };
+    }
   }
   const item: NewsItem = { day: w.day, title: text.title, body: text.body, companyId, sector: t.sectors?.[0], tone };
-  return { world: { ...w, macro, companies }, news: [item] };
+  return { world: { ...w, macro, companies, ...(centralBanks ? { centralBanks } : {}) }, news: [item] };
 }

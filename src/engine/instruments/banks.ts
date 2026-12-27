@@ -1,4 +1,5 @@
 /** Banker och försäkringsbolag: balansräkning, kapitalkrav, kreditförluster och skador. */
+import { mortgageLossMult } from '../housing';
 import type { CompanyState, MacroState, World } from '../types';
 import type { BankAllocation, BankBook } from './types';
 
@@ -35,7 +36,7 @@ export function bankQuarter(c: CompanyState, m: MacroState, catastrophe: number)
   for (const k of CATS) {
     const rate = k === 'govBonds' ? r + 0.005 : r + b0.lendingMargin * MARGIN_MULT[k] + (k === 'highYield' ? 0.03 : 0);
     income += book[k] * rate;
-    losses += book[k] * LOSS_RATE[k] * cycle;
+    losses += book[k] * LOSS_RATE[k] * cycle * (k === 'mortgages' ? mortgageLossMult(m, c.country) : 1);
   }
   let result: number;
   if (c.sector === 'forsakring') {

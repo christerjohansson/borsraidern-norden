@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { ReportCalendar } from '../ReportCalendar';
 import type { WorldView } from '../../worker/protocol';
 import { kr, share } from '../format';
 import { Icon } from './icons';
@@ -86,6 +87,8 @@ export function Overview({ view, onSelect, onGo }: { view: WorldView; onSelect: 
           <button type="button" class="mx-btn-ghost" onClick={() => onGo('portfolj')}>Visa portföljen</button>
         </article>
       </section>
+
+      <article class="mx-card"><ReportCalendar rows={view.reportCalendar} day={view.day} onSelect={onSelect} /></article>
 
       <article class="mx-card">
         <header class="mx-cardhead"><h2>Senaste affärer</h2><button type="button" class="mx-btn-ghost" onClick={() => onGo('marknad')}>Till marknaden</button></header>

@@ -2,6 +2,27 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.7.0] – 2026-12-27
+
+Fastigheter och räntor.
+
+### Tillagt
+- Fem centralbanker fattar räntebeslut åtta gånger per år och publicerar en räntebana; överraskande besked flyttar börsen och Riksbankens besked pausar spelet.
+- Fastighetsbolag med fastighetsvärde, avkastningskrav, belåningsgrad, räntetäckningsgrad, lånevillkor, förfallostege och refinansiering; tvångsförsäljning vid brutna villkor och stängd obligationsmarknad.
+- Bostadsprisindex per land som påverkar bankernas kreditförluster på bolån och räntan på bostadsobligationer.
+- Ränteswappar med daglig marknadsvärdering och kvartalsvis nettobetalning; räntebindning för bolag i styrelserummet.
+- Konvertering av konvertibler, manuellt och automatiskt vid förfall.
+- Åtta optionsstrategier med ett klick, där alla ben läggs i samma affär.
+- Smutsiga knep: rykten, trakasserande stämningar och blankningsrapporter, med tillsyn, domstol och karma.
+- Rapportsäsong med marknadens förväntan (konsensus), kursgap vid öppning och rapportkalender.
+- Automatisk sammanläggning av pennyaktier.
+- Ny världsversion 6 med migrering av äldre sparfiler, åtta nya bilder i bildtabellen, 15 nya ordlisteord och tre nya begreppskort.
+
+### Ändrat
+- Styrräntan ändras bara på beslutsdagar i stället för varje dag.
+- Fastighetsbolagens kreditspread bygger på belåningsgraden.
+- Strategibyggaren under Derivat använder motorns strategier; kalenderspreaden har ersatts av condor.
+
 ## [0.6.1] – 2026-12-27
 
 Mindre rättningar.

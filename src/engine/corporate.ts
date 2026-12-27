@@ -14,6 +14,7 @@ import { controllersOf } from './group';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { RULES } from '../data/rules';
 import { fairValuePerShare } from './pricing';
+import { sellProperties, buyProperties, fixedAllIn } from './property';
 
 export type CorpOp =
   | { kind: 'dividendPolicy'; payoutRatio: number }
@@ -39,7 +40,10 @@ export type CorpOp =
   | { kind: 'rightsIssue'; amountLocal: number; discount: number }
   | { kind: 'directedIssue'; amountLocal: number; toAccountId: string }
   | { kind: 'bankPolicy'; allocation: import('./instruments/types').BankAllocation; lendingMargin: number }
-  | { kind: 'bankLoanPolicy'; ownerId: string; action: 'vägra' | 'säg_upp' };
+  | { kind: 'bankLoanPolicy'; ownerId: string; action: 'vägra' | 'säg_upp' }
+  | { kind: 'sellProperty'; share: number }
+  | { kind: 'buyProperty'; amountLocal: number }
+  | { kind: 'rateHedge'; share: number; years: 2 | 5 | 10 };
 
 export const MAX_BUDGET = 0.3;
 /** Kovenant: räntebärande skuld högst 4 × rörelseresultatet. */
@@ -226,6 +230,33 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       const issue = newCompanyBond(w, c, op.amountLocal, op.years, op.convertible);
       return set({ debt: c.debt + op.amountLocal, cash: c.cash + op.amountLocal }, { bonds: [...w.bonds, issue], nextId: w.nextId + 1 },
         { title: `${c.name} ger ut ${op.convertible ? 'konvertibler' : 'obligationer'}`, body: `${fmt(op.amountLocal / 1e6)} M${c.currency} på ${op.years} år med ${(issue.coupon * 100).toFixed(2).replace('.', ',')} % kupong.` });
+    }
+    case 'sellProperty': {
+      if (!c.property) return fail(`${c.name} äger inga förvaltningsfastigheter.`);
+      if (!(op.share > 0 && op.share <= 0.5)) return fail('Du kan sälja mellan 1 och 50 % av fastigheterna åt gången.');
+      const n = sellProperties(c, op.share, 0.05);
+      return set(n, {}, { title: `${c.name} säljer fastigheter`, body: `${Math.round(op.share * 100)} % av beståndet säljs för ${fmt((c.property.valueLocal * op.share * 0.95) / 1e6)} M${c.currency}. Skulden amorteras.` });
+    }
+    case 'buyProperty': {
+      if (!c.property) return fail(`${c.name} äger inga förvaltningsfastigheter.`);
+      if (!(op.amountLocal > 0)) return fail('Ange ett positivt belopp.');
+      if (c.cash < op.amountLocal * 1.03 * 0.5) return fail(`Kassan räcker inte: hälften av köpeskillingen måste betalas kontant (${fmt((op.amountLocal * 1.03 * 0.5) / 1e6)} M${c.currency}).`);
+      const n = buyProperties(c, op.amountLocal, w.day);
+      return set(n, {}, { title: `${c.name} köper fastigheter`, body: `Fastigheter för ${fmt(op.amountLocal / 1e6)} M${c.currency} köps, hälften med lån.` });
+    }
+    case 'rateHedge': {
+      if (!(op.share >= 0 && op.share <= 1)) return fail('Andelen bunden ränta måste vara mellan 0 och 100 %.');
+      if (![2, 5, 10].includes(op.years)) return fail('Löptiden måste vara 2, 5 eller 10 år.');
+      if (c.property) {
+        // Bara den nya delen binds till dagens ränta; den befintliga bindningen ligger kvar.
+        const pb = c.property, market = Math.max(0.005, fixedAllIn(w, c, op.years, pb.margin) - (pb.rateDiscount ?? 0));
+        const more = op.share > pb.fixedShare;
+        const rate = more ? (pb.fixedShare * pb.fixedRate + (op.share - pb.fixedShare) * market) / op.share : pb.fixedRate;
+        const fixedYears = more ? Math.max(pb.fixedYears ?? 3, op.years) : (pb.fixedYears ?? 3);
+        return set({ property: { ...pb, fixedShare: op.share, fixedRate: rate, fixedYears } }, {}, { title: `${c.name} ${more ? 'binder mer av räntan' : 'ändrar räntebindningen'}`, body: `${Math.round(op.share * 100)} % av skulden har nu bunden ränta, i snitt ${(rate * 100).toFixed(2).replace('.', ',')} %.` });
+      }
+      const rate = fixedAllIn(w, c, op.years);
+      return set({ rateFix: { share: op.share, rate, untilDay: w.day + op.years * 252 } }, {}, { title: `${c.name} binder räntan`, body: `${Math.round(op.share * 100)} % av skulden binds med ränteswap på ${op.years} år till ${(rate * 100).toFixed(2).replace('.', ',')} %.` });
     }
     case 'repay': {
       const amt = Math.min(op.amountLocal, c.debt, c.cash);

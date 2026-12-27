@@ -33,7 +33,15 @@ function applyEffect(w0: World, e: ChainEffect | undefined): World {
       if (e.rate) macro.perCountry[cc].policyRate = clamp(macro.perCountry[cc].policyRate + e.rate, -0.01, 0.12);
     }
     if (e.sentiment) macro.sentiment = clamp(macro.sentiment + e.sentiment, -1, 1);
-    w = { ...w, macro };
+    // Ett räntelyft i en kedja räknas som ett extra räntebesked: skuggräntan följer med.
+    const cbs = e.rate && w.centralBanks
+      ? w.centralBanks.map((b) => {
+        const old = w.macro.perCountry[b.country].policyRate, now = macro.perCountry[b.country].policyRate;
+        // Banan flyttas med, annars räknas lyftet som en överraskning igen vid nästa beslut.
+        return { ...b, shadowRate: clamp(b.shadowRate + (now - old), -0.01, 0.12), path: b.path.map((p) => clamp(p + (now - old), -0.01, 0.12)), lastDecision: { day: w.day, rate: now, expected: old, surprise: now - old } };
+      })
+      : w.centralBanks;
+    w = { ...w, macro, ...(cbs ? { centralBanks: cbs } : {}) };
   }
   for (const [sector, fx] of Object.entries(e.sectors ?? {})) {
     if (!fx?.price) continue;

@@ -1,3 +1,4 @@
+import { interestRate } from './rates';
 import type { CompanySeed, CompanyState, ListName, MacroState, QuarterlyReport } from './types';
 import type { Rng } from './rng';
 import { SECTOR_BY_ID } from '../data/sectors';
@@ -96,7 +97,7 @@ export function stepFundamentals(c: CompanyState, m: MacroState, rng: Rng): Comp
   const curMargin = c.ttmRevenue > 0 ? c.ttmEbit / c.ttmRevenue + excess : 0; // rörelsemarginal före extra budgetar
   const margin = curMargin + (targetMargin(c, m) - curMargin) * 0.01 + 0.0008 * rng.normal();
   const ttmEbit = ttmRevenue * (margin - excess);
-  const interest = c.debt * (m.perCountry[c.country].policyRate + 0.02);
+  const interest = c.debt * interestRate(c, m);
   const pretax = ttmEbit - interest;
   const ttmNetIncome = pretax > 0 ? pretax * (1 - RULES[c.country].corporateTax) : pretax;
   const daily = ttmNetIncome / 252;
@@ -106,7 +107,7 @@ export function stepFundamentals(c: CompanyState, m: MacroState, rng: Rng): Comp
 
 /** Kvartalsrapport baserad på rullande siffror (ren funktion). */
 export function quarterlyReport(c: CompanyState, m: MacroState, day = 0): QuarterlyReport {
-  const interest = c.debt * (m.perCountry[c.country].policyRate + 0.02) / 4;
+  const interest = c.debt * interestRate(c, m) / 4;
   const ebit = c.ttmEbit / 4;
   const pretax = ebit - interest;
   const netIncome = pretax > 0 ? pretax * (1 - RULES[c.country].corporateTax) : pretax;

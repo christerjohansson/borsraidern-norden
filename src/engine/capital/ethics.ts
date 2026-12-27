@@ -13,7 +13,7 @@ const crash = (w: World, id: string, k: number) => { const c = w.companies.find(
 const HUMAN = 'p';
 export const karmaOf = (w: World, id: string) => w.players.find((p) => p.id === id)?.karma ?? 0;
 const clampK = (v: number) => Math.max(-100, Math.min(100, v));
-const addKarma = (w: World, id: string, d: number): World => ({ ...w, players: w.players.map((p) => (p.id === id ? { ...p, karma: clampK((p.karma ?? 0) + d) } : p)) });
+export const addKarma = (w: World, id: string, d: number): World => ({ ...w, players: w.players.map((p) => (p.id === id ? { ...p, karma: clampK((p.karma ?? 0) + d) } : p)) });
 const news = (w: World, title: string, body: string, tone: 'positiv' | 'negativ' | 'neutral' | 'regel', companyId?: string): World => ({ ...w, news: [...w.news, { day: w.day, title, body, tone, ...(companyId ? { companyId } : {}) }].slice(-500) });
 const netWorth = (w: World, id: string) => w.accounts.filter((a) => a.ownerId === id).reduce((s, a) => s + portfolioValueSEK(a, w.companies, w.macro), 0);
 const payFine = (w: World, id: string, amount: number): World => ({ ...w, accounts: w.accounts.map((a) => (a.id === `${id}-af` ? { ...a, cashSEK: a.cashSEK - amount } : a)) });

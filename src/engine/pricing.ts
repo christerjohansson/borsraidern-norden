@@ -23,7 +23,10 @@ export function fairValuePerShare(c: CompanyState, m: MacroState): number {
     ev = c.ttmRevenue * ps * rateAdj * sentAdj;
   }
   const netDebtNow = c.debt - c.cash;
-  const equityValue = Math.max(ev - netDebtNow, c.ttmRevenue * 0.01, 1);
+  let equityValue = Math.max(ev - netDebtNow, c.ttmRevenue * 0.01, 1);
+  // Fastighetsbolag värderas till hälften mot substansvärdet (fastigheter minus skulder).
+  const p = c.property;
+  if (p && p.nav0 > 0) equityValue *= 0.5 + 0.5 * Math.max(0, p.valueLocal - c.debt + c.cash) / p.nav0;
   const invest = c.investValueLocal ?? 0;
   return Math.max(MIN_PRICE, (Math.max(equityValue + invest, 1) / totalShares(c)) * (1 + clamp(c.newsDrift, -0.5, 0.5)));
 }

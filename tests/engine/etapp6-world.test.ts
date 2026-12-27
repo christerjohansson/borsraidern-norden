@@ -10,7 +10,7 @@ const cfg: GameConfig = { mode: 'sandlåda', seed: 7, startCapitalSEK: 1e8, aiCo
 describe('world v5', () => {
   it('createWorld ger version 5, KF-konto och tomma listor', () => {
     const w = createWorld(cfg);
-    expect(w.version).toBe(5);
+    expect(w.version).toBe(6);
     const kf = w.accounts.find((a) => a.id === 'p-kf');
     expect(kf?.type).toBe('KF');
     expect(kf?.cashSEK).toBe(0);
@@ -26,7 +26,7 @@ describe('world v5', () => {
     v4.accounts = v4.accounts.filter((a) => a.type !== 'KF');
     v4.players = v4.players.map(({ heat: _h, ...p }) => p);
     const m = migrateWorld(v4);
-    expect(m.version).toBe(5);
+    expect(m.version).toBe(6);
     expect(m.accounts.some((a) => a.id === 'p-kf' && a.type === 'KF')).toBe(true);
     expect(m.chains).toEqual([]);
     expect(m.concepts).toEqual({ seen: [], pending: [] });

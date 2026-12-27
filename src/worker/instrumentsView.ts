@@ -9,6 +9,7 @@ import { navPerUnitSEK } from '../engine/instruments/funds';
 import { quoteFor, OPTION_CONTRACT } from '../engine/instruments/trading';
 import { coreTier1, riskWeighted, CT1_MIN } from '../engine/instruments/banks';
 import { toSEK } from '../engine/money';
+import { parseSwapKey, maturityDay } from '../engine/instruments/swaps';
 import { gameDate, gameDateObj } from '../media/calendar';
 
 export interface Greeks { key: string; priceSEK: number; delta: number; gamma: number; theta: number; vega: number }
@@ -49,6 +50,8 @@ export function instrumentLabel(w: World, key: string): string {
   if (f) return `${underlyingInfo(f.underlying)?.namn ?? f.underlying}-termin · ${shortDate(f.expiryDay)}`;
   if (key.startsWith('BND:')) { const b = w.bonds.find((x) => x.id === key.slice(4)); return b ? `${issuerName(w, b.issuer)} ${(b.coupon * 100).toFixed(2).replace('.', ',')} % ${gameDateObj(b.maturityDay).getUTCFullYear()}` : key; }
   if (key.startsWith('FND:')) return w.funds.find((x) => x.id === key.slice(4))?.name ?? key;
+  const s = parseSwapKey(key);
+  if (s) return `Swap ${s.country} ${s.years} år, fast ${(s.fixed * 100).toFixed(2).replace('.', ',')} % · till ${shortDate(maturityDay(s))}`;
   return key;
 }
 function issuerName(w: World, issuer: string): string {

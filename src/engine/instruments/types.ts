@@ -1,7 +1,7 @@
 /** Typer för instrument: optioner, terminer, obligationer, fonder och bankböcker. */
 import type { Country, Currency, SectorId } from '../types';
 
-export type InstrumentKind = 'option' | 'future' | 'bond' | 'fund' | 'crypto' | 'physical';
+export type InstrumentKind = 'option' | 'future' | 'bond' | 'fund' | 'crypto' | 'physical' | 'swap';
 
 /**
  * Position i ett instrument. Negativ qty = utfärdad/kort.
