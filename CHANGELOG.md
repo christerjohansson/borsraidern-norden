@@ -2,6 +2,19 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.6.1] – 2026-12-27
+
+Mindre rättningar.
+
+### Rättat
+- Prestationen Slog index kräver nu ett helt års historik, så den låses inte upp för tidigt i gamla sparfiler.
+- Prestationen Rent spel kräver nu två år utan att tillsynsmätaren har stigit, inte bara att mätaren står på noll.
+- Utmaningen Kontroll för under 100 Mkr räknar bara bolag du tar kontroll över efter att utmaningen startat.
+- Kurslarm på bolag som avnoterats eller gått i konkurs tas bort med en nyhet.
+
+### Kontrollerat
+- Aktier i kapitalförsäkring hanteras rätt vid tvångsinlösen (likviden hamnar på KF-kontot) och vid konkurs (påverkar inte schablonskatten).
+
 ## [0.6.0] – 2026-12-25
 
 Historia och tillsyn.
