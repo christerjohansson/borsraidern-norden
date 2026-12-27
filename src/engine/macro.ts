@@ -16,7 +16,7 @@ const START: Record<Country, CountryMacro> = {
   IS: { gdpGrowth: 0.02, inflation: 0.04, policyRate: 0.075, cyclePhase: 0.7 },
 };
 const INFL_TARGET: Record<Country, number> = { SE: 0.02, FI: 0.02, DK: 0.02, NO: 0.02, IS: 0.025 };
-const NEUTRAL_RATE: Record<Country, number> = { SE: 0.0225, FI: 0.02, DK: 0.02, NO: 0.03, IS: 0.05 };
+export const NEUTRAL_RATE: Record<Country, number> = { SE: 0.0225, FI: 0.02, DK: 0.02, NO: 0.03, IS: 0.05 };
 const FX0: Record<Currency, number> = { SEK: 1, EUR: 11.0, DKK: 1.475, NOK: 0.95, ISK: 0.078 };
 
 export function initialMacro(): MacroState {

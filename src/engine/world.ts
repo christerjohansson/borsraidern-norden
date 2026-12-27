@@ -2,6 +2,7 @@ import type { Account, Action, CompanyState, AiPlayer, AiStyle, CompanySeed, Gam
 import { initCentralBanks, stepCentralBanks } from './centralBank';
 import { deferReport, publishReports, reportForDividend } from './reports';
 import { checkReverseSplits } from './split';
+import { stepHousing } from './housing';
 import { initPropertyBook, stepProperty, propertyQuarter } from './property';
 import { DAYS_PER_QUARTER, TRADING_DAYS_PER_YEAR } from './types';
 import { createRng, restoreRng, hashStr } from './rng';
@@ -415,7 +416,8 @@ function settleMandatory(w: World): World {
 export function stepDay(w0: World): World {
   if (w0.status !== 'pågår') return w0;
   const rng = restoreRng(w0.rngState);
-  let w: World = { ...w0, day: w0.day + 1, macro: stepMacro(w0.macro, rng, !!w0.centralBanks) };
+  const m1 = stepMacro(w0.macro, rng, !!w0.centralBanks);
+  let w: World = { ...w0, day: w0.day + 1, macro: w0.version >= 6 ? stepHousing(m1, w0.day + 1) : m1 };
   w = stepCentralBanks(w);
   const ev = rollEvents(w, rng);
   w = { ...ev.world, news: pushCap(ev.world.news, ev.news, MAX_NEWS) };

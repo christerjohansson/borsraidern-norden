@@ -5,6 +5,7 @@ import type { BondIssue } from './types';
 import { termPremium } from './init';
 import { blackScholes, historicalVol } from './options';
 import { toSEK, fromSEK } from '../money';
+import { coveredSpread } from '../housing';
 
 /** Återvinning per nominellt belopp vid konkurs. */
 export const RECOVERY = 0.4;
@@ -31,7 +32,7 @@ const countryOf = (w: World, b: BondIssue): Country => (b.issuer.startsWith('GOV
 export function bondYield(w: World, b: BondIssue): number {
   const base = w.macro.perCountry[countryOf(w, b)].policyRate + termPremium(yearsLeft(w, b));
   if (b.issuer.startsWith('GOV-')) return base;
-  if (b.issuer === 'BOST-SE') return base + 0.004;
+  if (b.issuer === 'BOST-SE') return base + coveredSpread(w.macro);
   const c = issuerCompany(w, b);
   return base + (c ? creditSpread(c) : 0.1);
 }
@@ -126,7 +127,7 @@ export function settleBonds(w: World): { world: World } {
     if (b.issuer.startsWith('GOV-') || b.issuer === 'BOST-SE') {
       const years = Math.round((b.maturityDay - b.issueDay) / TRADING_DAYS_PER_YEAR);
       const country = countryOf(w, b);
-      bonds.push({ ...b, id: `${b.issuer.toLowerCase()}-${years}-d${w.day}`, coupon: Math.max(0.0025, w.macro.perCountry[country].policyRate + termPremium(years) + (b.issuer === 'BOST-SE' ? 0.004 : 0)), issueDay: w.day, maturityDay: w.day + years * TRADING_DAYS_PER_YEAR });
+      bonds.push({ ...b, id: `${b.issuer.toLowerCase()}-${years}-d${w.day}`, coupon: Math.max(0.0025, w.macro.perCountry[country].policyRate + termPremium(years) + (b.issuer === 'BOST-SE' ? coveredSpread(w.macro) : 0)), issueDay: w.day, maturityDay: w.day + years * TRADING_DAYS_PER_YEAR });
     }
   }
   return { world: { ...w, accounts, bonds, companies } };
