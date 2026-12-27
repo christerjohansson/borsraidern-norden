@@ -39,6 +39,8 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
 31. [Swappar och konvertibler](#31-swappar-och-konvertibler)
 32. [Optionsstrategier](#32-optionsstrategier)
 33. [Smutsiga knep](#33-smutsiga-knep)
+34. [Klassrumsspel](#34-klassrumsspel)
+35. [Egna bolag (moddar)](#35-egna-bolag-moddar)
 
 ---
 
@@ -482,3 +484,17 @@ Längst ned på bolagssidan finns tre knep. De kan löna sig, men de är olaglig
 - **Blankningsrapport.** Kräver att du blankar aktien. Har bolaget verkliga svagheter (hög skuldsättning, förlust, brutna lånevillkor eller dolda reserver) faller kursen 20 % och det är lagligt. Är rapporten vilseledande faller kursen 8 %, men efter 21 dagar visar bolaget att den saknar grund, kursen återhämtar sig och tillsynsmätaren stiger 35.
 
 Knepen går inte att använda mot bolag du själv kontrollerar eller när du har handelsförbud.
+
+## 34. Klassrumsspel
+
+<img src="images/nytt-spel-klassrum.png" alt="Startsidan med fältet Startkod under Klassrumsspel" width="60%">
+
+Har du fått en **startkod** av din lärare (den ser ut som `BR8-XXXX-XXXX-XXXX`) skriver du in den på startsidan under *Klassrumsspel* och klickar *Gå med*. Du får samma marknad som resten av klassen: samma bolag, kurser, händelser och motspelare. Kräver koden en modd importerar du moddfilen först.
+
+Under spelet visar raden *Klassrumsspel · slutar år N* hur länge det pågår. Alla dina beslut sparas i en logg. När tiden är slut stannar spelet. Klicka *Ladda ner resultat* och lämna in filen. Du kan också ladda ner den tidigare.
+
+Läraren läser in filerna i *Lärarvyn* och spelar om dina beslut. Därför går det inte att ändra resultatet i filen: ett ändrat resultat märks som *avviker*. Mer finns i [lärarhandledningen](LARARHANDLEDNING.md).
+
+## 35. Egna bolag (moddar)
+
+En **modd** är en JSON-fil med egna bolag. Välj filen under *Egna bolag (modd)* på startsidan. Spelet kontrollerar alla värden och visar namn, antal bolag och eventuella fel. Kryssa i *Spela bara med moddens bolag* om du vill spela med enbart dem. Moddens bolag märks som *påhittade*. Formatet och ett exempel finns i [moddguiden](MODDAR.md).

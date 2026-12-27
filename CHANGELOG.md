@@ -2,6 +2,17 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.8.0] – 2026-12-27
+
+Klassrum och moddar.
+
+### Tillagt
+- Moddar med egna bolag: importera en JSON-fil vid nytt spel, med kontroll av alla värden, förhandsgranskning och valet att bara spela med moddens bolag. Modden följer med sparfilen.
+- Startkod för klassrumsspel som ger hela klassen samma marknad, med längd 1–10 år och eventuell modd.
+- Logg över alla beslut i klassrumsspel och resultatfil som eleven laddar ner.
+- Lärarvy: skapa startkoder, läs in resultatfiler, verifiering genom omspelning, topplista och CSV-export.
+- Lärarhandledning med lektionsupplägg för gymnasiet och högskolan, och moddguide med exempelmodd.
+
 ## [0.7.0] – 2026-12-27
 
 Fastigheter och räntor.
