@@ -138,8 +138,8 @@ export function checkAchievements(w0: World): World {
   test('helagt', () => ctrl.some((c) => c.status === 'delisted'));
   test('holding', () => w0.accounts.some((a) => a.ownerId === HUMAN && a.type === 'HOLDING'));
   test('kris-overlevd', () => (w0.reflections ?? []).some((r) => r.me > 0));
-  test('slog-index', () => { if (w0.day < 252) return false; const r = returnsVsIndex(w0, 252); return r.me > r.index; });
-  test('rent-spel', () => w0.day >= 504 && (w0.humanTrades ?? []).length >= 10 && (w0.players.find((p) => p.id === HUMAN)?.heat ?? 0) === 0);
+  test('slog-index', () => { if ((w0.humanHistory ?? []).length <= 252 || w0.indexHistory.length <= 252) return false; const r = returnsVsIndex(w0, 252); return r.me > r.index; });
+  test('rent-spel', () => { const p = w0.players.find((x) => x.id === HUMAN); return w0.day >= 504 && (w0.humanTrades ?? []).length >= 10 && (p?.heat ?? 0) === 0 && w0.day - (p?.lastHeatDay ?? -Infinity) >= 504; });
   test('miljardar', () => ((w0.humanHistory ?? []).at(-1) ?? 0) >= 1e9);
   test('notering', () => w0.startups.some((s) => s.status === 'noterad' && (s.investors[HUMAN] ?? 0) > 0));
   test('eftertanke', () => (w0.reflections ?? []).some((r) => r.answers?.some((x) => x.trim().length > 0)));
@@ -171,15 +171,16 @@ export function startChallenge(w: World, id: string): { world: World; error?: st
     ref = pol.price;
     ww = chNews(ww, 'Blankningsrapport: hedgefond blankar Polstjärnan Gruv', 'En utländsk hedgefond har blankat 8 % av aktierna och tror att gruvprojektet är övervärderat.', 'regel', pol.id);
   }
-  const st = { id, startDay: w.day, deadline: w.day + def.days, status: 'pågår' as const, ...(ref !== undefined ? { ref } : {}) };
+  const pre = id === 'kontroll-a' ? humanControlled(w).map((c) => c.id) : undefined;
+  const st = { id, startDay: w.day, deadline: w.day + def.days, status: 'pågår' as const, ...(ref !== undefined ? { ref } : {}), ...(pre ? { pre } : {}) };
   return { world: { ...ww, challenges: [...(ww.challenges ?? []).filter((c) => c.id !== id), st] } };
 }
 
-function challengeDone(w: World, id: string, startDay: number, ref?: number): boolean {
+function challengeDone(w: World, id: string, startDay: number, ref?: number, pre: string[] = []): boolean {
   if (id === 'blankaren') { const p = w.companies.find((c) => c.id === 'fx-pol'); return !!p && !!ref && p.status === 'listed' && p.price >= ref * 1.4; }
   if (id === 'first-north') return w.startups.some((s) => s.status === 'noterad' && (s.investors[HUMAN] ?? 0) > 0 && s.companyId !== undefined && (w.companies.find((c) => c.id === s.companyId)?.history.length ?? 9999) <= w.day - startDay + 1);
   if (id === 'kontroll-a') {
-    return humanControlled(w).some((c) => {
+    return humanControlled(w).filter((c) => !pre.includes(c.id)).some((c) => {
       const cost = w.accounts.filter((a) => ultimateOwner(w, a.ownerId) === HUMAN).flatMap((a) => a.positions.filter((p) => p.companyId === c.id && p.qty > 0)).reduce((s, p) => s + p.qty * p.avgCost, 0);
       return cost > 0 && cost < 100e6;
     });
@@ -194,7 +195,7 @@ export function stepChallenges(w0: World): World {
     if (ch.status !== 'pågår') continue;
     const def = CH_BY_ID.get(ch.id)!;
     let status: 'pågår' | 'klar' | 'misslyckad' = 'pågår';
-    if (challengeDone(w, ch.id, ch.startDay, ch.ref)) {
+    if (challengeDone(w, ch.id, ch.startDay, ch.ref, ch.pre)) {
       status = 'klar';
       if (ch.id === 'blankaren') { const p = w.companies.find((c) => c.id === 'fx-pol')!; w = shiftPrice(w, p.id, p.price * 1.1); w = chNews(w, 'Blankaren ger upp i Polstjärnan Gruv', 'Hedgefonden köper tillbaka sina aktier och kursen skjuter i höjden.', 'positiv', p.id); }
       w = chNews(w, `Utmaning klar: ${def.title}`, 'Bra jobbat!', 'positiv');

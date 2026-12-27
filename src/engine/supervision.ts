@@ -41,7 +41,7 @@ function escalate(w0: World, owner: string, reason: string): World {
 export function addHeat(w: World, owner: string, amount: number, reason: string): World {
   const p = w.players.find((x) => x.id === owner);
   if (!p || !p.isHuman || amount <= 0) return w;
-  const ww = { ...w, players: w.players.map((x) => (x.id === owner ? { ...x, heat: clamp((x.heat ?? 0) + amount * factor(w)) } : x)) };
+  const ww = { ...w, players: w.players.map((x) => (x.id === owner ? { ...x, heat: clamp((x.heat ?? 0) + amount * factor(w)), lastHeatDay: w.day } : x)) };
   return escalate(ww, owner, reason);
 }
 
