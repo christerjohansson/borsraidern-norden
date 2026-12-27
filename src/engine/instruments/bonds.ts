@@ -85,7 +85,8 @@ export function newCompanyBond(w: World, c: CompanyState, amountLocal: number, y
  * Kuponger (årsdagen av emissionen), förfall (nominellt belopp) och konkurs (återvinning).
  * Förfallna statsobligationer ersätts med en ny emission med samma löptid.
  */
-export function settleBonds(w: World): { world: World } {
+export function settleBonds(w0: World): { world: World } {
+  const w = autoConvert(w0);
   const byId = new Map(w.bonds.map((b) => [b.id, b]));
   const done = new Set<string>();
   const accounts = w.accounts.map((acc0) => {
@@ -131,4 +132,60 @@ export function settleBonds(w: World): { world: World } {
     }
   }
   return { world: { ...w, accounts, bonds, companies } };
+}
+
+/** Byter konvertibler mot nya aktier. Bolagets skuld minskar och aktierna späds ut. */
+export function convertBond(w: World, accountId: string, bondId: string, qty: number): { world: World; error?: string } {
+  const fail = (error: string) => ({ world: w, error });
+  const acc = w.accounts.find((a) => a.id === accountId);
+  const b = w.bonds.find((x) => x.id === bondId);
+  if (!acc || !b) return fail('Okänt konto eller obligation.');
+  if (!b.convertPrice) return fail('Obligationen är inte konvertibel.');
+  const c = issuerCompany(w, b);
+  if (!c || c.status !== 'listed') return fail('Bolaget är inte noterat; konvertering är inte möjlig.');
+  const key = `BND:${b.id}`;
+  const pos = acc.derivs?.find((p) => p.key === key);
+  const held = pos?.qty ?? 0;
+  if (!Number.isInteger(qty) || qty <= 0) return fail('Ange ett helt antal obligationer.');
+  if (qty > held) return fail(`Du äger bara ${held} obligationer i lånet.`);
+  const fx = toSEK(1, c.currency, w.macro);
+  const exact = (qty * b.faceSEK) / (b.convertPrice * fx);
+  const n = Math.floor(exact);
+  const pxSEK = c.price * fx;
+  const fraction = (exact - n) * pxSEK;
+  const cost = qty * pos!.avgCost - fraction;
+  const cls = (c.shareClasses.find((s) => s.listed) ?? c.shareClasses[0]).cls;
+  const old = acc.positions.find((p) => p.companyId === c.id && p.cls === cls && p.qty > 0);
+  const positions = n > 0
+    ? [...acc.positions.filter((p) => p !== old), { companyId: c.id, cls, qty: (old?.qty ?? 0) + n, avgCost: ((old ? old.qty * old.avgCost : 0) + cost) / ((old?.qty ?? 0) + n), ...(old?.naring ? { naring: true } : {}) }]
+    : acc.positions;
+  const derivs = acc.derivs.flatMap((p) => (p.key !== key ? [p] : p.qty - qty > 0 ? [{ ...p, qty: p.qty - qty }] : []));
+  const debtLocal = fromSEK(qty * b.faceSEK, c.currency, w.macro);
+  return {
+    world: {
+      ...w,
+      accounts: w.accounts.map((a) => (a.id === acc.id ? { ...acc, positions, derivs, cashSEK: acc.cashSEK + fraction } : a)),
+      bonds: w.bonds.map((x) => (x.id === b.id ? { ...x, outstanding: x.outstanding - qty } : x)),
+      companies: w.companies.map((x) => (x.id === c.id
+        ? { ...x, debt: Math.max(0, x.debt - debtLocal), equity: x.equity + debtLocal, shareClasses: x.shareClasses.map((s) => (s.cls === cls ? { ...s, shares: s.shares + n } : s)) }
+        : x)),
+    },
+  };
+}
+
+/** Vid förfall konverteras konvertibler automatiskt när aktierna är värda mer än det nominella beloppet. */
+export function autoConvert(w0: World): World {
+  let w = w0;
+  for (const b of w0.bonds) {
+    if (!b.convertPrice || w0.day < b.maturityDay) continue;
+    const c = issuerCompany(w0, b);
+    if (!c || c.status !== 'listed') continue;
+    const fx = toSEK(1, c.currency, w0.macro);
+    if ((b.faceSEK / (b.convertPrice * fx)) * c.price * fx <= b.faceSEK) continue;
+    for (const a of w0.accounts) {
+      const p = a.derivs?.find((x) => x.key === `BND:${b.id}`);
+      if (p && p.qty > 0) w = convertBond(w, a.id, b.id, p.qty).world;
+    }
+  }
+  return w;
 }

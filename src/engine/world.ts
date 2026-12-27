@@ -35,7 +35,7 @@ import { openCaseIfNeeded, stepAntitrust } from './capital/antitrust';
 import { payCeos } from './capital/ceo';
 import { applyChoice, rollDilemmas, discoverReserves, karmaOf } from './capital/ethics';
 import { PHYSICAL, physicalSEK } from './instruments/crypto';
-import { settleBonds, creditSpread } from './instruments/bonds';
+import { settleBonds, creditSpread, convertBond } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { settleSwaps } from './instruments/swaps';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
@@ -371,6 +371,7 @@ function v5Action(w: World, a: Action): { world: World; error?: string } {
     case 'watch': return toggleWatch(w, a.companyId, a.on);
     case 'alert': return addAlert(w, a.companyId, a.kind, a.price);
     case 'removeAlert': return removeAlert(w, a.id);
+    case 'convert': return convertBond(w, a.accountId, a.bondId, a.qty);
     default: return { world: w, error: `Åtgärden ${a.type} stöds inte.` };
   }
 }

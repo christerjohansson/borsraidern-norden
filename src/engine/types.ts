@@ -316,7 +316,8 @@ export type Action =
   | { type: 'watch'; companyId: string; on: boolean }
   | { type: 'alert'; companyId: string; kind: 'över' | 'under'; price: number }
   | { type: 'removeAlert'; id: string }
-  | { type: 'startChallenge'; id: string };
+  | { type: 'startChallenge'; id: string }
+  | { type: 'convert'; accountId: string; bondId: string; qty: number };
 
 export interface NewsItem {
   day: number;
