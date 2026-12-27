@@ -4,6 +4,7 @@ import type { CompanyDetail, Speed, WorldView } from '../worker/protocol';
 import { EngineClient } from '../worker/client';
 import { NewGame, DISCLAIMER } from './NewGame';
 import { Market } from './Market';
+import { ReportCalendar } from './ReportCalendar';
 import { CompanyView } from './CompanyView';
 import { Portfolio } from './Portfolio';
 import { Takeover } from './Takeover';
@@ -109,7 +110,7 @@ export function App() {
   const panel = (id: string) => {
     switch (id) {
       case 'oversikt': return <Overview view={view} onSelect={select} onGo={go} />;
-      case 'marknad': return <Market companies={view.companies} onSelect={select} selectedId={selected} onWatch={(id, on) => act({ type: 'watch', companyId: id, on })} />;
+      case 'marknad': return <><Market companies={view.companies} onSelect={select} selectedId={selected} onWatch={(id, on) => act({ type: 'watch', companyId: id, on })} /><ReportCalendar rows={view.reportCalendar} day={view.day} onSelect={select} /></>;
       case 'bolag': return row ? <CompanyView key={row.id} row={row} detail={detail && detail.company.id === row.id ? detail : null} view={view} onAction={act} error={error} /> : <p class="empty">Välj ett bolag i Marknad, sök i menyn eller klicka på ett huvudkontor på kartan.</p>;
       case 'portfolj': return <Portfolio view={view} onAction={act} onSelect={select} error={error} />;
       case 'derivat': return <Derivat view={view} onAction={act} onChain={(u) => client.send({ t: 'chain', underlying: u })} error={error} />;

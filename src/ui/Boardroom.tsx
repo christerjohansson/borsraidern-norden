@@ -16,6 +16,7 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
   const [payout, setPayout] = useState(50), [rd, setRd] = useState(0), [mk, setMk] = useState(0);
   const [amount, setAmount] = useState(0), [perShare, setPerShare] = useState(1), [divest, setDivest] = useState(0.2);
   const [hedge, setHedge] = useState(0), [years, setYears] = useState<3 | 5 | 7>(5), [conv, setConv] = useState(false);
+  const [fixShare, setFixShare] = useState(50), [fixYears, setFixYears] = useState<2 | 5 | 10>(5), [sellShare, setSellShare] = useState(0.1);
   useEffect(() => {
     if (!b) return;
     setAmount(Math.round(b.revenue * 0.02)); setPerShare(Math.max(0.5, Math.round((b.cash * 0.1) / b.shares * 100) / 100));
@@ -98,6 +99,25 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
           <label class="field"><span><Explain term="sakring">Säkring</Explain> av råvarupris: {hedge} %</span><input type="range" min={0} max={100} step={10} value={hedge} aria-label="Säkringsandel (%)" onInput={(e) => setHedge(Number((e.target as HTMLInputElement).value))} /></label>
           <button type="button" onClick={() => op({ kind: 'hedge', share: hedge / 100 })}>Spara säkring</button>
         </div>
+      )}
+      <h3><Explain term="ranteswap">Räntebindning</Explain></h3>
+      <div class="field-row">
+        <label class="field"><span>Bunden andel av skulden: {fixShare} %</span><input type="range" min={0} max={100} step={10} value={fixShare} aria-label="Bunden andel (%)" onInput={(e) => setFixShare(Number((e.target as HTMLInputElement).value))} /></label>
+        <label class="field"><span>Löptid</span><select value={fixYears} onChange={(e) => setFixYears(Number((e.target as HTMLSelectElement).value) as 2 | 5 | 10)}>{[2, 5, 10].map((y) => <option value={y}>{y} år</option>)}</select></label>
+        <button type="button" onClick={() => op({ kind: 'rateHedge', share: fixShare / 100, years: fixYears })}>Bind räntan</button>
+      </div>
+      {b.sector === 'fastighet' && (
+        <>
+          <h3>Fastigheter</h3>
+          <div class="field-row">
+            <label class="field"><span>Andel att sälja</span>
+              <select value={sellShare} onChange={(e) => setSellShare(Number((e.target as HTMLSelectElement).value))}>{[0.05, 0.1, 0.2, 0.3, 0.5].map((v) => <option value={v}>{v * 100} %</option>)}</select>
+            </label>
+            <button type="button" onClick={() => op({ kind: 'sellProperty', share: sellShare })}>Sälj fastigheter</button>
+            <button type="button" onClick={() => op({ kind: 'buyProperty', amountLocal: amount })}>Köp fastigheter för beloppet</button>
+          </div>
+          <p class="hint">Fastigheter säljs med 5 % rabatt och pengarna amorterar skulden. Köp betalas till hälften med lån.</p>
+        </>
       )}
       {b.bank && <BankPanel bank={b.bank} currency={cur} op={op} />}
       <CeoPanel key={b.companyId} b={b} view={view} op={op} onAction={onAction} />

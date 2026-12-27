@@ -3,7 +3,7 @@ import type { DerivRow } from '../worker/instrumentsView';
 import { kr, num, trend } from './format';
 
 /** Lista över egna instrumentpositioner med knapp för att stänga. */
-export function InstrumentPositions({ rows, onAction, title = 'Dina positioner' }: { rows: DerivRow[]; onAction: (a: Action) => void; title?: string }) {
+export function InstrumentPositions({ rows, onAction, title = 'Dina positioner', extra }: { rows: DerivRow[]; onAction: (a: Action) => void; title?: string; extra?: (d: DerivRow) => preact.ComponentChildren }) {
   if (!rows.length) return null;
   return (
     <>
@@ -15,7 +15,7 @@ export function InstrumentPositions({ rows, onAction, title = 'Dina positioner' 
             <tr>
               <td class="txt">{d.label}</td><td class="txt">{d.accountLabel}</td><td class="num">{num(d.qty)}</td>
               <td class="num">{d.kind === 'future' ? '–' : kr(d.valueSEK)}</td><td class={`num ${trend(d.pnlSEK)}`}>{kr(d.pnlSEK)}</td>
-              <td><button type="button" onClick={() => onAction({ type: 'deriv', accountId: d.accountId, key: d.key, qty: -d.qty })}>Stäng</button></td>
+              <td class="nowrap"><button type="button" onClick={() => onAction({ type: 'deriv', accountId: d.accountId, key: d.key, qty: -d.qty })}>Stäng</button>{extra && <> {extra(d)}</>}</td>
             </tr>
           ))}
         </tbody>

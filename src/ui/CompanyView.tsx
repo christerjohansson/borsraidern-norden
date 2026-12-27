@@ -7,6 +7,8 @@ import { COUNTRY_NAMES, LIST_NAMES, big, pct, price, share, trend } from './form
 import { PriceChart } from './PriceChart';
 import { OrderForm } from './OrderForm';
 import { Explain } from './Explain';
+import { PropertyPanel } from './PropertyPanel';
+import { DirtyTricks } from './DirtyTricks';
 
 export function CompanyView({ row, detail, view, onAction, error }: { row: CompanyRow; detail: CompanyDetail | null; view: WorldView; onAction: (a: Action) => void; error?: string }) {
   const c = detail?.company;
@@ -43,6 +45,7 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
         <p class="quote"><span class="big-price">{price(row.price)}</span> {row.currency} <span class={trend(row.change1d)}>{pct(row.change1d)}</span> idag · <span class={trend(row.change1y)}>{pct(row.change1y, 0)}</span> på ett år</p>
         {row.status !== 'listed' && <p class="notice">{row.status === 'delisted' ? 'Bolaget är avnoterat och handlas inte längre.' : 'Bolaget har gått i konkurs.'}</p>}
         {row.controllerId && <p class="notice">Kontrolleras av {view.players.find((p) => p.id === row.controllerId)?.name ?? row.controllerId}.</p>}
+        {row.pendingReportDay !== undefined && <p class="hint">Kvartalsrapporten publiceras om {row.pendingReportDay - view.day} börsdagar.</p>}
       </header>
 
       {detail && <PriceChart data={detail.history} label={`Kursutveckling för ${row.name}`} />}
@@ -59,6 +62,8 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
           <div><dt><Explain term="verkligt-varde">Verkligt värde</Explain></dt><dd>{price(detail!.fairValue)} {row.currency}</dd></div>
         </dl>
       )}
+
+      {detail?.property && <PropertyPanel p={detail.property} currency={row.currency} />}
 
       {detail && (
         <section>
@@ -114,6 +119,8 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
           </div>
         </section>
       )}
+
+      {row.status === 'listed' && row.controllerId !== 'p' && <DirtyTricks row={row} onAction={onAction} />}
     </article>
   );
 }

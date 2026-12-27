@@ -25,6 +25,11 @@ export function strategyLegs(w: World, underlying: string, kind: StrategyKind, e
   const u = underlyingData(w, underlying);
   const k = u ? strikes(u.S) : [];
   if (k.length < 9) return { error: 'Lösenpriser saknas för det underliggande.' };
+  return legsFor(underlying, kind, k, expiryDay, qty);
+}
+
+/** Benen givet nio lösenpriser (index 4 = vid kursen). Ren funktion som även gränssnittet använder. */
+export function legsFor(underlying: string, kind: StrategyKind, k: number[], expiryDay: number, qty: number): Leg[] {
   const C = (i: number, n: number): Leg => ({ key: optionKey(underlying, true, k[i], expiryDay), qty: n * qty });
   const P = (i: number, n: number): Leg => ({ key: optionKey(underlying, false, k[i], expiryDay), qty: n * qty });
   const legs: Record<StrategyKind, Leg[]> = {
