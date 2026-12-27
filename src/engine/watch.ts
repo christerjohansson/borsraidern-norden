@@ -25,16 +25,23 @@ export function checkAlerts(w: World): World {
   const alerts = w.alerts ?? [];
   if (!alerts.length) return w;
   const hit: PriceAlert[] = [];
+  const gone: PriceAlert[] = [];
   for (const a of alerts) {
     const c = w.companies.find((x) => x.id === a.companyId);
-    if (!c || c.status !== 'listed') continue;
+    if (!c || c.status !== 'listed') { gone.push(a); continue; }
     if ((a.kind === 'över' && c.price >= a.price) || (a.kind === 'under' && c.price <= a.price)) hit.push(a);
   }
-  if (!hit.length) return w;
-  const news = hit.map((a) => {
-    const c = w.companies.find((x) => x.id === a.companyId)!;
-    return { day: w.day, title: `Kurslarm: ${c.name} ${a.kind} ${a.price.toFixed(2).replace('.', ',')} ${c.currency}`, body: `Kursen är nu ${c.price.toFixed(2).replace('.', ',')} ${c.currency}.`, tone: 'neutral' as const, companyId: c.id };
-  });
-  const ids = new Set(hit.map((a) => a.id));
+  if (!hit.length && !gone.length) return w;
+  const news = [
+    ...hit.map((a) => {
+      const c = w.companies.find((x) => x.id === a.companyId)!;
+      return { day: w.day, title: `Kurslarm: ${c.name} ${a.kind} ${a.price.toFixed(2).replace('.', ',')} ${c.currency}`, body: `Kursen är nu ${c.price.toFixed(2).replace('.', ',')} ${c.currency}.`, tone: 'neutral' as const, companyId: c.id };
+    }),
+    ...gone.map((a) => {
+      const c = w.companies.find((x) => x.id === a.companyId);
+      return { day: w.day, title: `Kurslarmet för ${c?.name ?? a.companyId} har tagits bort`, body: 'Bolaget handlas inte längre på börsen.', tone: 'neutral' as const, companyId: a.companyId };
+    }),
+  ];
+  const ids = new Set([...hit, ...gone].map((a) => a.id));
   return { ...w, alerts: alerts.filter((a) => !ids.has(a.id)), news: [...w.news, ...news].slice(-500) };
 }

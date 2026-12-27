@@ -280,7 +280,7 @@ export interface Tip { id: string; contactId: string; companyId: string; dir: 1 
 export interface TradeLog { day: number; companyId: string; qty: number; price: number; avgCost: number; /** Kursutveckling 20 dagar före affären. */ chg20?: number }
 /** Reflektion efter en avslutad kedja. */
 export interface Reflection { id: string; chainId: string; title: string; startDay: number; endDay: number; me: number; index: number; trades: number; questions: string[]; lesson: string; answers?: string[] }
-export interface ChallengeState { id: string; startDay: number; deadline: number; status: 'pågår' | 'klar' | 'misslyckad'; ref?: number }
+export interface ChallengeState { id: string; startDay: number; deadline: number; status: 'pågår' | 'klar' | 'misslyckad'; ref?: number; /** Bolag spelaren redan kontrollerade vid start. */ pre?: string[] }
 export interface PriceAlert { id: string; companyId: string; kind: 'över' | 'under'; price: number }
 
 export interface GameConfig {
@@ -313,6 +313,8 @@ export interface PlayerInfo {
   heat?: number;
   /** 0 ingen, 1 brev, 2 utredning, 3 handelsförbud. */
   heatStage?: 0 | 1 | 2 | 3;
+  /** Senaste dag då tillsynsmätaren steg. */
+  lastHeatDay?: number;
   investigationUntil?: number;
   tradingBanUntil?: number;
 }
