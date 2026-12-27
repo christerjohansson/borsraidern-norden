@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Action, GameConfig, World } from '../engine/types';
+import type { ModFile } from '../mods/schema';
 import type { CompanyDetail, Speed, WorldView } from '../worker/protocol';
 import { EngineClient } from '../worker/client';
 import { NewGame, DISCLAIMER } from './NewGame';
@@ -89,7 +90,7 @@ export function App() {
   useEffect(() => { if (!error) return; const t = setTimeout(() => setError(undefined), 8000); return () => clearTimeout(t); }, [error]);
   const go = (p: string) => { if (p === page) return; setBack([...back.slice(-30), page]); setFwd([]); setPage(p); setError(undefined); };
   const select = (id: string) => { setSelected(id); setTab('bolag'); go('bolag'); setError(undefined); client.send({ t: 'company', id }); };
-  const start = (cfg: GameConfig) => client.send({ t: 'new', cfg });
+  const start = (cfg: GameConfig, mod?: ModFile) => client.send(mod ? { t: 'new', cfg, mod } : { t: 'new', cfg });
   const load = (w: World) => client.send({ t: 'load', world: w });
   const newGame = () => { if (confirm('Avsluta och starta ett nytt spel? Osparade framsteg försvinner.')) location.reload(); };
   const openSaves = () => { client.send({ t: 'speed', daysPerMinute: 0 }); setShowSaves(true); };

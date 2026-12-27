@@ -16,11 +16,12 @@ import { accountMargin, derivMarketValueSEK } from '../engine/instruments/tradin
 import { indexLevel as indexLevelOf } from '../engine/instruments/options';
 import { supervisionView, contactsView, learningView, watchView, type SupervisionView, type ContactsView, type LearningView, type WatchView } from './learningView';
 import { checkAlerts } from '../engine/watch';
+import { validateMod, modHash, MAX_MOD_BYTES } from '../mods/schema';
 import { ratesView, reportCalendar, propertyView, type RatesView, type ReportRow, type PropertyView } from './ratesView';
 
 export type Speed = 0 | 1 | 5 | 20;
 export type ToWorker =
-  | { t: 'new'; cfg: GameConfig }
+  | { t: 'new'; cfg: GameConfig; mod?: unknown }
   | { t: 'load'; world: World }
   | { t: 'action'; a: Action }
   | { t: 'speed'; daysPerMinute: Speed }
@@ -199,6 +200,19 @@ export function companyDetail(w: World, id: string): CompanyDetail | null {
   return { company: c, history: c.history, fairValue: fairValuePerShare(c, w.macro), report: c.lastReport, owners, ...(property ? { property } : {}) };
 }
 
+/** Nytt spel, eventuellt med modd. Modden kontrolleras här oavsett vad klienten har gjort. */
+export function newWorld(cfg0: GameConfig, mod: unknown, seeds: CompanySeed[]): { world: World } | { error: string } {
+  const { mod: wanted, ...cfg } = cfg0;
+  if (mod === undefined || mod === null) return { world: createWorld(cfg, seeds) };
+  if (JSON.stringify(mod).length > MAX_MOD_BYTES) return { error: 'Modden är för stor (högst 1 MB).' };
+  const v = validateMod(mod);
+  if ('errors' in v) return { error: `Modden kan inte användas: ${v.errors.slice(0, 3).join(' ')}${v.errors.length > 3 ? ` (och ${v.errors.length - 3} fel till)` : ''}` };
+  const only = !!wanted?.only;
+  const full: GameConfig = { ...cfg, mod: { name: v.mod.name, hash: modHash(v.mod), only } };
+  const world = createWorld(full, only ? v.mod.companies : [...seeds, ...v.mod.companies]);
+  return { world: { ...world, modFile: v.mod } };
+}
+
 export function handleMessage(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
   try {
     return handleUnsafe(state, msg);
@@ -210,7 +224,11 @@ export function handleMessage(state: EngineState, msg: ToWorker): { state: Engin
 function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
   const snap = (s: EngineState): FromWorker[] => (s.world ? [{ t: 'snapshot', view: buildView(s.world, s.speed, s.chainFor ?? null) }] : []);
   switch (msg.t) {
-    case 'new': { const s = { ...state, world: createWorld(msg.cfg, state.seeds), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
+    case 'new': {
+      const r = newWorld(msg.cfg, msg.mod, state.seeds);
+      if ('error' in r) return { state, out: [{ t: 'error', message: r.error }] };
+      const s = { ...state, world: r.world, speed: 0 as Speed }; return { state: s, out: snap(s) };
+    }
     case 'load': { const s = { ...state, world: finishDay(validateWorld(msg.world)), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
     case 'speed': {
       if (msg.daysPerMinute > 0 && state.world?.dilemmas?.length) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };

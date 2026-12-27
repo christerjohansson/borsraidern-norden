@@ -361,6 +361,8 @@ export interface GameConfig {
   playerName: string;
   /** Spelarens svårighetsgrad: startkapital, tillsyn och hur tydliga tipsen är. */
   playerDifficulty?: 'lätt' | 'normal' | 'svår';
+  /** Modd med egna bolag (namn, kontrollsumma och om bara moddens bolag används). */
+  mod?: { name: string; hash: string; only: boolean };
 }
 
 export interface PlayerInfo {
@@ -443,6 +445,8 @@ export interface World {
   shortReports?: ShortReport[];
   /** Rapporter som publicerats idag och kursgapet vid öppning. */
   reportsToday?: { companyId: string; gap: number }[];
+  /** Modden spelet startades med (behövs för resultatfiler och omspelning). */
+  modFile?: import('../mods/schema').ModFile;
 }
 
 export const TRADING_DAYS_PER_YEAR = 252;

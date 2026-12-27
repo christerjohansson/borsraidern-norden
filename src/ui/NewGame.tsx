@@ -1,10 +1,26 @@
 import { useState } from 'preact/hooks';
 import type { GameConfig } from '../engine/types';
 import { Explain } from './Explain';
+import { validateMod, MAX_MOD_BYTES, type ModFile } from '../mods/schema';
 
 export const DISCLAIMER = 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.';
 
-export function NewGame({ onStart, onOpenSaves }: { onStart: (cfg: GameConfig) => void; onOpenSaves?: () => void }) {
+export function NewGame({ onStart, onOpenSaves }: { onStart: (cfg: GameConfig, mod?: ModFile) => void; onOpenSaves?: () => void }) {
+  const [mod, setMod] = useState<ModFile | null>(null);
+  const [modErrors, setModErrors] = useState<string[]>([]);
+  const [modWarnings, setModWarnings] = useState<string[]>([]);
+  const [modOnly, setModOnly] = useState(false);
+  const readMod = async (input: HTMLInputElement) => {
+    const f = input.files?.[0];
+    setMod(null); setModErrors([]); setModWarnings([]);
+    if (!f) return;
+    if (f.size > MAX_MOD_BYTES) { setModErrors(['Filen är för stor. En modd får vara högst 1 MB.']); return; }
+    let data: unknown;
+    try { data = JSON.parse(await f.text()); } catch { setModErrors(['Filen kunde inte läsas som JSON. Kontrollera kommatecken och citattecken.']); return; }
+    const v = validateMod(data);
+    if ('errors' in v) { setModErrors(v.errors); return; }
+    setMod(v.mod); setModWarnings(v.warnings);
+  };
   const [name, setName] = useState('');
   const [mode, setMode] = useState<GameConfig['mode']>('spel');
   const [goal, setGoal] = useState<NonNullable<GameConfig['goal']>>('rikast10ar');
@@ -17,7 +33,9 @@ export function NewGame({ onStart, onOpenSaves }: { onStart: (cfg: GameConfig) =
 
   const start = (e: Event) => {
     e.preventDefault();
-    onStart({ mode, goal: mode === 'spel' ? goal : undefined, seed, startCapitalSEK: capital, aiCount: ai, aiDifficulty: diff, eventFrequency: freq, antitrust: true, playerName: name.trim() || 'Du', playerDifficulty: level });
+    const cfg: GameConfig = { mode, goal: mode === 'spel' ? goal : undefined, seed, startCapitalSEK: capital, aiCount: ai, aiDifficulty: diff, eventFrequency: freq, antitrust: true, playerName: name.trim() || 'Du', playerDifficulty: level };
+    if (mod) onStart({ ...cfg, mod: { name: mod.name, hash: '', only: modOnly } }, mod);
+    else onStart(cfg);
   };
 
   return (
@@ -85,6 +103,28 @@ export function NewGame({ onStart, onOpenSaves }: { onStart: (cfg: GameConfig) =
           <span>Startfrö (samma frö ger samma marknad)</span>
           <input type="number" value={seed} onInput={(e) => setSeed(Number((e.target as HTMLInputElement).value) || 0)} />
         </label>
+        <fieldset class="field mod-import">
+          <legend>Egna bolag (modd)</legend>
+          <label class="field"><span>Importera modd</span>
+            <input type="file" accept=".json,application/json" aria-label="Importera modd" onChange={(e) => void readMod(e.target as HTMLInputElement)} />
+          </label>
+          {modErrors.length > 0 && (
+            <div class="error" role="alert">
+              <p>Modden kan inte användas:</p>
+              <ul>{modErrors.slice(0, 8).map((m) => <li>{m}</li>)}</ul>
+              {modErrors.length > 8 && <p>… och {modErrors.length - 8} fel till.</p>}
+            </div>
+          )}
+          {mod && (
+            <div class="mod-preview">
+              <p><strong>{mod.name}</strong> – {mod.companies.length} bolag{mod.author ? `, av ${mod.author}` : ''}.</p>
+              <p class="hint">{mod.companies.slice(0, 6).map((c) => c.name).join(', ')}{mod.companies.length > 6 ? ' …' : ''}</p>
+              {modWarnings.length > 0 && <ul class="hint">{modWarnings.slice(0, 5).map((m) => <li>{m}</li>)}</ul>}
+              <label class="check"><input type="checkbox" checked={modOnly} aria-label="Bara moddens bolag" onChange={() => setModOnly(!modOnly)} /> Spela bara med moddens bolag</label>
+            </div>
+          )}
+          <p class="hint">En modd är en JSON-fil med egna bolag. Se <code>docs/MODDAR.md</code> för formatet.</p>
+        </fieldset>
         <div class="actions">
           <button type="submit" class="primary">Starta spelet</button>
           {onOpenSaves && <button type="button" onClick={onOpenSaves}>Ladda sparat spel</button>}
