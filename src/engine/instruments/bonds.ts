@@ -12,6 +12,12 @@ const SECTOR_PREMIUM: Partial<Record<CompanyState['sector'], number>> = { fastig
 
 /** Kreditspread efter skuldsättning (räntebärande nettoskuld / rörelseresultat) och bransch. */
 export function creditSpread(c: CompanyState): number {
+  const p = c.property;
+  if (p && p.valueLocal > 0) {
+    // Fastighetsbolag bedöms på belåningsgrad; brutna lånevillkor ger ett kraftigt påslag.
+    const ltv = c.debt / p.valueLocal;
+    return Math.min(0.25, 0.012 + 0.08 * Math.max(0, ltv - 0.45) + (p.breachQuarters > 0 ? 0.03 : 0));
+  }
   if (c.ttmEbit <= 0) return 0.1;
   const lev = Math.max(0, c.debt - c.cash) / c.ttmEbit;
   return Math.min(0.25, 0.005 + 0.02 * Math.max(0, lev - 1) + (SECTOR_PREMIUM[c.sector] ?? 0));

@@ -1,5 +1,5 @@
 /** Sammanläggning av aktier (omvänd split) för pennyaktier. */
-import type { CompanyState, World } from './types';
+import type { CompanyState, Currency, World } from './types';
 import { toSEK } from './money';
 import { parseOptionKey, optionValueSEK } from './instruments/options';
 import { OPTION_CONTRACT } from './instruments/trading';
@@ -7,9 +7,12 @@ import { OPTION_CONTRACT } from './instruments/trading';
 /** Börsdagar under 1 kr innan bolaget lägger samman aktierna. */
 export const BELOW_ONE_DAYS = 21;
 
-/** 1:10 från 0,10 kr, 1:100 från 0,01 kr, annars 1:1000. */
-export function reverseSplitFactor(priceSEK: number): 10 | 100 | 1000 {
-  return priceSEK >= 0.1 ? 10 : priceSEK >= 0.01 ? 100 : 1000;
+/** Pennyaktiegräns i bolagets valuta: en krona, tio eurocent, en isländsk krona. */
+export const PENNY_LIMIT: Record<Currency, number> = { SEK: 1, NOK: 1, DKK: 1, EUR: 0.1, ISK: 1 };
+
+/** Faktor efter kursen i förhållande till gränsen: 1:10 från en tiondel, 1:100 från en hundradel, annars 1:1000. */
+export function reverseSplitFactor(priceVsLimit: number): 10 | 100 | 1000 {
+  return priceVsLimit >= 0.1 ? 10 : priceVsLimit >= 0.01 ? 100 : 1000;
 }
 
 const scaleReport = <T extends { eps: number; dividendPerShare: number }>(r: T | undefined, f: number): T | undefined =>
@@ -76,7 +79,7 @@ export function applyReverseSplit(w: World, companyId: string, f: number): World
     intraday: it && it.to[companyId] !== undefined ? { ...it, from: { ...it.from, [companyId]: it.from[companyId] * f }, to: { ...it.to, [companyId]: it.to[companyId] * f } } : it,
     news: [...w.news, {
       day: w.day, title: `${c0.name} lägger samman aktierna 1:${f}`,
-      body: `Kursen har legat under en krona i ${BELOW_ONE_DAYS} börsdagar. Var ${f}:e aktie blir en, och kursen multipliceras med ${f}. Värdet på innehaven är detsamma.`,
+      body: `Kursen har legat under pennyaktiegränsen i ${BELOW_ONE_DAYS} börsdagar. Var ${f}:e aktie blir en, och kursen multipliceras med ${f}. Värdet på innehaven är detsamma.`,
       companyId, tone: 'regel' as const, image: 'sammanlaggning',
     }].slice(-500),
   };
@@ -88,7 +91,7 @@ export function checkReverseSplits(w0: World): World {
   const due: { id: string; f: number }[] = [];
   const companies = w0.companies.map((c) => {
     if (c.status !== 'listed') return c;
-    const px = toSEK(c.price, c.currency, w0.macro);
+    const px = c.price / PENNY_LIMIT[c.currency];
     const days = px < 1 ? (c.belowOneDays ?? 0) + 1 : 0;
     if (days >= BELOW_ONE_DAYS) due.push({ id: c.id, f: reverseSplitFactor(px) });
     return days === (c.belowOneDays ?? 0) ? c : { ...c, belowOneDays: days };

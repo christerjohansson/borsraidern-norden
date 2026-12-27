@@ -6,6 +6,7 @@ import { defaultLender } from '../engine/instruments/banks';
 import { initStartups } from '../engine/capital/init';
 import { emptyV5, emptyV6 } from '../engine/world';
 import { initialHousing } from '../engine/macro';
+import { initPropertyBook } from '../engine/property';
 import { newAccount } from '../engine/accounts';
 import { initCompany } from '../engine/company';
 import { ALL_COMPANIES } from '../data/companies';
@@ -24,6 +25,11 @@ export function toV6(w: World): World {
   return {
     ...w, version: 6,
     macro: { ...w.macro, housing: w.macro.housing ?? initialHousing() },
+    companies: w.companies.map((c) => {
+      if (c.property || c.status === 'bankrupt') return c;
+      const property = initPropertyBook(c, w.macro, w.day);
+      return property ? { ...c, property } : c;
+    }),
     centralBanks: w.centralBanks ?? e.centralBanks, rumours: w.rumours ?? e.rumours, lawsuits: w.lawsuits ?? e.lawsuits, shortReports: w.shortReports ?? e.shortReports,
   };
 }

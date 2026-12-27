@@ -2,6 +2,7 @@ import type { Account, Action, CompanyState, AiPlayer, AiStyle, CompanySeed, Gam
 import { initCentralBanks, stepCentralBanks } from './centralBank';
 import { deferReport, publishReports, reportForDividend } from './reports';
 import { checkReverseSplits } from './split';
+import { initPropertyBook, stepProperty, propertyQuarter } from './property';
 import { DAYS_PER_QUARTER, TRADING_DAYS_PER_YEAR } from './types';
 import { createRng, restoreRng, hashStr } from './rng';
 import { initialMacro, stepMacro } from './macro';
@@ -76,7 +77,8 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
     accounts.push(newAccount(ai.accountId, id, 'AF', cfg.startCapitalSEK * d.cap * (0.8 + 0.4 * rng.next())));
   }
   const macro = initialMacro();
-  const companies = seeds.map(initCompany).map((c) => { const bank = initBank(c); return bank ? { ...c, bank } : c; });
+  const companies = seeds.map(initCompany).map((c) => { const bank = initBank(c); return bank ? { ...c, bank } : c; })
+    .map((c) => { const property = initPropertyBook(c, macro, 0); return property ? { ...c, property } : c; });
   const lender = defaultLender({ companies });
   for (let i = 0; i < accounts.length; i++) if (accounts[i].type === 'AF' && lender) accounts[i] = { ...accounts[i], lenderId: lender };
   const w: World = {
@@ -451,6 +453,7 @@ export function stepDay(w0: World): World {
     if (c0.status === 'bankrupt') return c0;
     const spread0 = quarter ? creditSpread(c0) : 0;
     let c = stepFundamentals(c0, w.macro, rng);
+    if (c.property) c = stepProperty(c, w.macro);
     if (c.status === 'delisted') {
       // Avnoterade (helägda) bolag värderas löpande mot verkligt värde, utan marknadsbrus.
       const fair = fairValuePerShare(c, w.macro);
@@ -487,6 +490,16 @@ export function stepDay(w0: World): World {
   w = { ...w, companies, news: pushCap(w.news, reports.slice(0, 5), MAX_NEWS), filledToday: {}, flowToday: {} };
   for (const id of bankrupt) w = settleBankruptcy(w, id);
   if (v6) w = checkReverseSplits(publishReports(w));
+  if (quarter && v6) {
+    const pnews: NewsItem[] = [];
+    for (const c of w.companies) {
+      if (!c.property || c.status === 'bankrupt') continue;
+      const r = propertyQuarter(w, c);
+      w = r.world;
+      pnews.push(...r.news);
+    }
+    if (pnews.length) w = { ...w, news: pushCap(w.news, pnews.slice(0, 6), MAX_NEWS) };
+  }
   if (quarter) {
     // Revisorn kan upptäcka dolda reserver (egen slumpström); låg karma ökar risken.
     for (const c of w.companies) {

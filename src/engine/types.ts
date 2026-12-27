@@ -83,6 +83,12 @@ export interface PropertyBook {
   noi: number;
   /** Avkastningskrav (direktavkastning) som värderingen bygger på. */
   yieldReq: number;
+  /** Bolagets påslag på avkastningskravet (läge och kvalitet), fast från start. */
+  yieldPremium: number;
+  /** Substansvärde vid start, för värdering mot substans. */
+  nav0: number;
+  /** Genomsnittlig kreditmarginal över styrräntan på den rörliga skulden. */
+  margin: number;
   /** Andel av skulden med bunden ränta och den bundna räntan. */
   fixedShare: number;
   fixedRate: number;

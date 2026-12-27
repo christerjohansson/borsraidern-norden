@@ -1,6 +1,7 @@
 /** Centralbanker: räntebesked på fasta beslutsdagar, räntebana och marknadens förväntan. */
 import type { CentralBankState, Country, MacroState, SectorId, World } from './types';
 import { taylorRate } from './macro';
+import { termPremium } from './instruments/init';
 import { TRADING_DAYS_PER_YEAR } from './types';
 
 /** Beslutsdagar (dag i året) för Riksbanken. Övriga banker är förskjutna några dagar. */
@@ -79,4 +80,15 @@ export function stepCentralBanks(w0: World): World {
     banks.push(b);
   }
   return { ...w, centralBanks: banks };
+}
+
+/** Stibor: rörlig referensränta = styrränta + 0,2 procentenheter. */
+export const STIBOR_SPREAD = 0.002;
+
+/** Swapränta: genomsnittet av räntebanan plus Stiborpåslag och löptidspremie. */
+export function swapRate(w: Pick<World, 'macro' | 'centralBanks'>, country: Country, years: number): number {
+  const cb = w.centralBanks?.find((b) => b.country === country);
+  const path = cb?.path?.length ? cb.path : [w.macro.perCountry[country].policyRate];
+  const avg = path.reduce((s, r) => s + r, 0) / path.length;
+  return avg + STIBOR_SPREAD + termPremium(years);
 }
