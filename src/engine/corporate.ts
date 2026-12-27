@@ -248,8 +248,12 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       if (!(op.share >= 0 && op.share <= 1)) return fail('Andelen bunden ränta måste vara mellan 0 och 100 %.');
       if (![2, 5, 10].includes(op.years)) return fail('Löptiden måste vara 2, 5 eller 10 år.');
       if (c.property) {
-        const rate = Math.max(0.005, fixedAllIn(w, c, op.years, c.property.margin) - (c.property.rateDiscount ?? 0));
-        return set({ property: { ...c.property, fixedShare: op.share, fixedRate: rate } }, {}, { title: `${c.name} binder räntan`, body: `${Math.round(op.share * 100)} % av skulden binds med ränteswap på ${op.years} år till ${(rate * 100).toFixed(2).replace('.', ',')} %.` });
+        // Bara den nya delen binds till dagens ränta; den befintliga bindningen ligger kvar.
+        const pb = c.property, market = Math.max(0.005, fixedAllIn(w, c, op.years, pb.margin) - (pb.rateDiscount ?? 0));
+        const more = op.share > pb.fixedShare;
+        const rate = more ? (pb.fixedShare * pb.fixedRate + (op.share - pb.fixedShare) * market) / op.share : pb.fixedRate;
+        const fixedYears = more ? Math.max(pb.fixedYears ?? 3, op.years) : (pb.fixedYears ?? 3);
+        return set({ property: { ...pb, fixedShare: op.share, fixedRate: rate, fixedYears } }, {}, { title: `${c.name} ${more ? 'binder mer av räntan' : 'ändrar räntebindningen'}`, body: `${Math.round(op.share * 100)} % av skulden har nu bunden ränta, i snitt ${(rate * 100).toFixed(2).replace('.', ',')} %.` });
       }
       const rate = fixedAllIn(w, c, op.years);
       return set({ rateFix: { share: op.share, rate, untilDay: w.day + op.years * 252 } }, {}, { title: `${c.name} binder räntan`, body: `${Math.round(op.share * 100)} % av skulden binds med ränteswap på ${op.years} år till ${(rate * 100).toFixed(2).replace('.', ',')} %.` });

@@ -37,7 +37,8 @@ function applyEffect(w0: World, e: ChainEffect | undefined): World {
     const cbs = e.rate && w.centralBanks
       ? w.centralBanks.map((b) => {
         const old = w.macro.perCountry[b.country].policyRate, now = macro.perCountry[b.country].policyRate;
-        return { ...b, shadowRate: clamp(b.shadowRate + (now - old), -0.01, 0.12), lastDecision: { day: w.day, rate: now, expected: old, surprise: now - old } };
+        // Banan flyttas med, annars räknas lyftet som en överraskning igen vid nästa beslut.
+        return { ...b, shadowRate: clamp(b.shadowRate + (now - old), -0.01, 0.12), path: b.path.map((p) => clamp(p + (now - old), -0.01, 0.12)), lastDecision: { day: w.day, rate: now, expected: old, surprise: now - old } };
       })
       : w.centralBanks;
     w = { ...w, macro, ...(cbs ? { centralBanks: cbs } : {}) };

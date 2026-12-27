@@ -392,7 +392,11 @@ function v5Action(w: World, a: Action): { world: World; error?: string } {
     case 'watch': return toggleWatch(w, a.companyId, a.on);
     case 'alert': return addAlert(w, a.companyId, a.kind, a.price);
     case 'removeAlert': return removeAlert(w, a.id);
-    case 'convert': return convertBond(w, a.accountId, a.bondId, a.qty);
+    case 'convert': {
+      const acc = w.accounts.find((x) => x.id === a.accountId);
+      if (acc && tradingBanned(w, ultimateOwner(w, acc.ownerId))) return { world: w, error: 'Du har handelsförbud från Finansinspektionen och kan inte konvertera just nu.' };
+      return convertBond(w, a.accountId, a.bondId, a.qty);
+    }
     case 'dirty': return dirtyTrick(w, a);
     default: return { world: w, error: `Åtgärden ${a.type} stöds inte.` };
   }

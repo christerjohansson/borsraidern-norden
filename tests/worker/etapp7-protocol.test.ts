@@ -46,6 +46,14 @@ describe('vyer för räntor och fastigheter', () => {
     expect(companyDetail(w, w.companies.find((c) => !c.property)!.id)!.property).toBeUndefined();
   });
 
+  it('styrelserummet får bolagets nuvarande bundna andel', () => {
+    const w0 = createWorld(cfg);
+    const c = w0.companies.find((x) => x.property)!;
+    const w = { ...w0, companies: w0.companies.map((x) => (x.id === c.id ? { ...x, controllerId: HUMAN_ID } : x)), accounts: w0.accounts.map((a) => (a.id === 'p-af' ? { ...a, positions: c.shareClasses.map((s) => ({ companyId: c.id, cls: s.cls, qty: s.shares, avgCost: c.price })) } : a)) };
+    const row = buildView(w, 0).boardroom.find((b) => b.companyId === c.id)!;
+    expect(row.fixedShare).toBe(c.property!.fixedShare);
+  });
+
   it('swappar får en läsbar etikett', () => {
     const w = createWorld(cfg);
     expect(instrumentLabel(w, swapKey('SE', 5, 0.0285, 0))).toMatch(/^Swap SE 5 år, fast 2,85 %/);

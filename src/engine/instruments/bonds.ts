@@ -155,16 +155,23 @@ export function convertBond(w: World, accountId: string, bondId: string, qty: nu
   const fraction = (exact - n) * pxSEK;
   const cost = qty * pos!.avgCost - fraction;
   const cls = (c.shareClasses.find((s) => s.listed) ?? c.shareClasses[0]).cls;
-  const old = acc.positions.find((p) => p.companyId === c.id && p.cls === cls && p.qty > 0);
-  const positions = n > 0
-    ? [...acc.positions.filter((p) => p !== old), { companyId: c.id, cls, qty: (old?.qty ?? 0) + n, avgCost: ((old ? old.qty * old.avgCost : 0) + cost) / ((old?.qty ?? 0) + n), ...(old?.naring ? { naring: true } : {}) }]
-    : acc.positions;
+  // En position per bolag och aktieslag: nya aktier läggs till ett långt innehav eller täcker en blankning.
+  const old = acc.positions.find((p) => p.companyId === c.id && p.cls === cls);
+  const have = old?.qty ?? 0, newQty = have + n, per = n > 0 ? cost / n : 0;
+  let avg = old?.avgCost ?? per, realized = 0;
+  if (have >= 0) avg = newQty > 0 ? (have * (old?.avgCost ?? 0) + cost) / newQty : avg;
+  else {
+    realized = (old!.avgCost - per) * Math.min(-have, n);
+    if (n > -have) avg = per;
+  }
+  const rest = acc.positions.filter((p) => p !== old);
+  const positions = n === 0 ? acc.positions : newQty === 0 ? rest : [...rest, { companyId: c.id, cls, qty: newQty, avgCost: avg, ...(old?.naring ? { naring: true } : {}) }];
   const derivs = acc.derivs.flatMap((p) => (p.key !== key ? [p] : p.qty - qty > 0 ? [{ ...p, qty: p.qty - qty }] : []));
   const debtLocal = fromSEK(qty * b.faceSEK, c.currency, w.macro);
   return {
     world: {
       ...w,
-      accounts: w.accounts.map((a) => (a.id === acc.id ? { ...acc, positions, derivs, cashSEK: acc.cashSEK + fraction } : a)),
+      accounts: w.accounts.map((a) => (a.id === acc.id ? { ...acc, positions, derivs, cashSEK: acc.cashSEK + fraction, realizedGainsYTD: acc.realizedGainsYTD + realized } : a)),
       bonds: w.bonds.map((x) => (x.id === b.id ? { ...x, outstanding: x.outstanding - qty } : x)),
       companies: w.companies.map((x) => (x.id === c.id
         ? { ...x, debt: Math.max(0, x.debt - debtLocal), equity: x.equity + debtLocal, shareClasses: x.shareClasses.map((s) => (s.cls === cls ? { ...s, shares: s.shares + n } : s)) }

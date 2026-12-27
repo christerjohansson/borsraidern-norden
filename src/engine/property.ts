@@ -108,7 +108,9 @@ export function propertyQuarter(w: World, c0: CompanyState): { world: World; new
   let c = c0;
   let b = c.property!;
   // 1/12 av den bundna skulden räntesätts om varje kvartal (snittbindning tre år).
-  b = { ...b, fixedRate: b.fixedRate * (11 / 12) + Math.max(0.005, fixedAllIn(w, c, 3, b.margin) - (b.rateDiscount ?? 0)) / 12 };
+  // En del av den bundna skulden räntesätts om varje kvartal: 1/(4 × bindningstiden).
+  const fy = b.fixedYears ?? 3, roll = 1 / (4 * fy);
+  b = { ...b, fixedRate: b.fixedRate * (1 - roll) + Math.max(0.005, fixedAllIn(w, c, Math.min(10, fy), b.margin) - (b.rateDiscount ?? 0)) * roll };
   // Stegen följer skulden (lån kan ha tagits eller amorterats sedan förra kvartalet).
   const sum = b.ladder.reduce((s, l) => s + l.amount, 0);
   let ladder = sum > 0 ? b.ladder.map((l) => ({ ...l, amount: (l.amount * c.debt) / sum })) : c.debt > 0 ? [{ day: w.day + REFI_DAYS, amount: c.debt }] : [];

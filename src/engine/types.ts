@@ -91,6 +91,8 @@ export interface PropertyBook {
   margin: number;
   /** Bolagets rabatt mot marknadens bundna ränta (indexerade eller äldre lån), fast från start. */
   rateDiscount?: number;
+  /** Genomsnittlig bindningstid i år (styr hur snabbt den bundna räntan rullas om); 3 om den saknas. */
+  fixedYears?: number;
   /** Andel av skulden med bunden ränta och den bundna räntan. */
   fixedShare: number;
   fixedRate: number;

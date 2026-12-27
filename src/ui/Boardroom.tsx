@@ -26,7 +26,8 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
     if (!b) return;
     setPayout(Math.round(b.policy.payoutRatio * 100)); setRd(+(b.policy.rdPct * 100).toFixed(1)); setMk(+(b.policy.marketingPct * 100).toFixed(1));
     setHedge(Math.round((b.policy.hedge ?? 0) * 100));
-  }, [b?.companyId, b?.policy.payoutRatio, b?.policy.rdPct, b?.policy.marketingPct, b?.policy.hedge]);
+    setFixShare(Math.round(b.fixedShare * 100));
+  }, [b?.companyId, b?.policy.payoutRatio, b?.policy.rdPct, b?.policy.marketingPct, b?.policy.hedge, b?.fixedShare]);
   if (!b) return <p class="empty">Du kontrollerar inga bolag. Ta över ett bolag med mer än 50 % av rösterna för att öppna styrelserummet.</p>;
   const op = (o: CorpOp) => onAction({ type: 'corp', actor: 'p', companyId: b.companyId, op: o });
   const cur = b.currency;

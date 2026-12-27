@@ -51,7 +51,9 @@ export function settleSwaps(w: World): World {
       if (!s) return false;
       if (quarter && w.day > s.startDay && w.day <= maturityDay(s)) {
         const floating = w.macro.perCountry[s.country].policyRate + STIBOR_SPREAD;
-        const pay = p.qty * (floating - s.fixed) * SWAP_NOTIONAL / 4;
+        // Första perioden betalas i proportion till hur länge swappen har funnits.
+        const held = Math.min(DAYS_PER_QUARTER, w.day - s.startDay) / DAYS_PER_QUARTER;
+        const pay = p.qty * (floating - s.fixed) * SWAP_NOTIONAL / 4 * held;
         cash += pay;
         gains += pay;
       }
