@@ -39,6 +39,7 @@ import { settleBonds, creditSpread, convertBond } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { settleSwaps } from './instruments/swaps';
 import { strategyLegs } from './instruments/strategies';
+import { dirtyTrick, rumourTradeCheck, stepDirty } from './dirty';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
 import { applyBankQuarter, paysDividend, defaultLender } from './instruments/banks';
 import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK, OPTION_CONTRACT } from './instruments/trading';
@@ -370,6 +371,7 @@ function onHumanOrder(w0: World, companyId: string, qty: number, price: number, 
   const c = w.companies.find((x) => x.id === companyId)!;
   if (inClosedPeriod(w.day) && isInsiderOf(w, HUMAN_ID, c)) w = seeConcept(addHeat(w, HUMAN_ID, 8, `handel i ${c.name} under stängd period före rapporten`), 'stangd-period');
   w = humanTipCheck(w, companyId, qty);
+  w = rumourTradeCheck(w, companyId);
   if (newQty < 0) w = seeConcept(w, 'blankning');
   return logTrade(w, companyId, qty, price, avgCost);
 }
@@ -391,6 +393,7 @@ function v5Action(w: World, a: Action): { world: World; error?: string } {
     case 'alert': return addAlert(w, a.companyId, a.kind, a.price);
     case 'removeAlert': return removeAlert(w, a.id);
     case 'convert': return convertBond(w, a.accountId, a.bondId, a.qty);
+    case 'dirty': return dirtyTrick(w, a);
     default: return { world: w, error: `Åtgärden ${a.type} stöds inte.` };
   }
 }
@@ -536,6 +539,7 @@ export function stepDay(w0: World): World {
   w = stepChains(w);
   w = stepSupervision(w);
   w = stepTips(w);
+  w = stepDirty(w);
 
   w = settleBonds(w).world;
   w = stepStartups(w);

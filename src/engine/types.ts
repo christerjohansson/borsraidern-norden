@@ -104,7 +104,7 @@ export interface RateFix { share: number; rate: number; untilDay: number }
 /** Kvartalsbokslut som ännu inte har publicerats. */
 export interface PendingReport { report: QuarterlyReport; consensus: number; publishDay: number }
 
-export interface Rumour { day: number; companyId: string; dir: 1 | -1 }
+export interface Rumour { day: number; companyId: string; dir: 1 | -1; /** Handel kopplad till ryktet har redan flaggats. */ flagged?: boolean }
 export interface Lawsuit { id: string; companyId: string; startDay: number; rulingDay: number }
 export interface ShortReport { day: number; companyId: string; truthful: boolean }
 
@@ -318,6 +318,7 @@ export type Action =
   | { type: 'removeAlert'; id: string }
   | { type: 'startChallenge'; id: string }
   | { type: 'convert'; accountId: string; bondId: string; qty: number }
+  | { type: 'dirty'; kind: 'rykte' | 'stamning' | 'blankningsrapport'; companyId: string; dir?: 1 | -1 }
   | { type: 'strategy'; accountId: string; underlying: string; kind: import('./instruments/strategies').StrategyKind; expiryDay: number; qty: number };
 
 export interface NewsItem {
