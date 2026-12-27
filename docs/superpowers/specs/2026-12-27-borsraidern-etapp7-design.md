@@ -32,7 +32,7 @@ v0.6 gav spelet historia och tillsyn. v0.7 ger det räntor som spelaren kan läs
 
    Alla tre knepen påverkar karman och tillsynsmätaren.
 8. **Rapportdagar.** Kvartalsrapporterna sprids ut över rapportsäsongens första 15 börsdagar. Marknadens förväntan (konsensus) publiceras när kvartalet börjar. På rapportdagen öppnar aktien med ett kursgap som beror på utfallet mot konsensus. En rapportkalender visar de kommande rapporterna.
-9. **Sammanläggning av aktier.** Ett bolag vars kurs legat under 1 kr (räknat i SEK) i 21 börsdagar lägger samman sina aktier, 1:10 eller 1:100. Kursen hamnar då över 1 kr. Innehav, snittkurser, historik, kurslarm och bud räknas om. Optioner på aktien löses in kontant till sitt marknadsvärde innan sammanläggningen.
+9. **Sammanläggning av aktier.** Ett bolag vars kurs legat under pennyaktiegränsen (1 kr, 1 NOK, 1 DKK, 0,10 EUR eller 1 ISK) i 21 börsdagar lägger samman sina aktier, 1:10 eller 1:100. Kursen hamnar då över 1 kr. Innehav, snittkurser, historik, kurslarm och bud räknas om. Optioner på aktien löses in kontant till sitt marknadsvärde innan sammanläggningen.
 
 ## Utanför v0.7 (icke-mål)
 
@@ -56,7 +56,7 @@ v0.6 gav spelet historia och tillsyn. v0.7 ger det räntor som spelaren kan läs
 | Räntesteg | 0,25 procentenheter. Steget blir 0,50 om skuggräntan avviker mer än 0,75 procentenheter. |
 | Räntebana | Prognos för de fyra kommande besluten, avrundad till 0,25. |
 | Marknadsreaktion på överraskning s (beslut minus förväntan) | Fastighet och bygg: kursdrift −3·s. Bank: +1·s. Övriga: −1,5·s. Sentiment: −2·s. |
-| Avkastningskrav | Tioårig statsränta + 2,5 procentenheter. Rör sig 2 % per dag mot målet. |
+| Avkastningskrav | Hälften av styrräntan + löptidspremie + 2,5 procentenheter + bolagets påslag. Rör sig 2 % per dag mot målet. |
 | Kovenanter | LTV ≤ 65 %, ICR ≥ 1,5. Brott ger en nyhet och högre kreditspread. Efter två kvartal tvingas bolaget sälja 10 % av fastigheterna till 15 % rabatt. |
 | Refinansiering | Den förfallande tranchen refinansieras till statsränta + kreditspread. Stängd marknad (sentiment < −0,4 och spread > 6 %) betyder att tranchen betalas med kassan. Räcker inte kassan säljs fastigheter till 20 % rabatt. |
 | Bostadsprisindex | Drift: tillväxt + inflation − 8·(styrränta − neutral ränta), plus brus. Förlusterna på bolån multipliceras med 1 + 10·max(0, fall från toppen − 10 %). |
@@ -65,7 +65,7 @@ v0.6 gav spelet historia och tillsyn. v0.7 ger det räntor som spelaren kan läs
 | Stämning | Kostar 2 MSEK. Målbolagets kurs −3 %. Dom efter 126 dagar: 75 % ogillas (spelaren betalar 5 MSEK och karman −15), 25 % förlikning (spelaren får 3 MSEK). |
 | Blankningsrapport | Kräver blankad position. Svagt bolag: −20 % drift. Starkt bolag: −8 %, återhämtning efter 21 dagar, tillsynsmätaren +35 och karman −10. |
 | Rapportsäsong | Dag 1–15 i kvartalet, bestämd av en hash av bolagets id. Konsensus = prognos × (1 + brus på ±10 %). |
-| Sammanläggning | Kurs i SEK under 1 kr i 21 dagar. Faktor 10 från 0,10 kr, 100 från 0,01 kr, annars 1 000. |
+| Sammanläggning | Kurs under pennyaktiegränsen i bolagets valuta i 21 dagar. Faktor 10 från 0,10 kr, 100 från 0,01 kr, annars 1 000. |
 
 "Svagt bolag" betyder minst ett av följande:
 - kreditspread över 4 %
