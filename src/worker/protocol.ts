@@ -1,4 +1,4 @@
-import type { Account, Action, CompanySeed, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
+import type { Account, Action, CompanySeed, LogEntry, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
 import { startDay, advanceIntraday, finishDay, clockLabel } from '../engine/intraday';
 import { createWorld, stepDay, applyAction, netWorthSEK, controlledMarketCapShare, continueGame, HUMAN_ID } from '../engine/world';
 import { marketCapLocal, totalShares } from '../engine/company';
@@ -200,17 +200,24 @@ export function companyDetail(w: World, id: string): CompanyDetail | null {
   return { company: c, history: c.history, fairValue: fairValuePerShare(c, w.macro), report: c.lastReport, owners, ...(property ? { property } : {}) };
 }
 
+/** I klassrumsspel loggas varje genomfört beslut med dag och klockslag. */
+function logged(before: World, after: World, a: LogEntry['a']): World {
+  if (!before.config.classroom) return after;
+  return { ...after, log: [...(before.log ?? []), { day: before.day, f: before.intraday?.f ?? 1, a }] };
+}
+
 /** Nytt spel, eventuellt med modd. Modden kontrolleras här oavsett vad klienten har gjort. */
 export function newWorld(cfg0: GameConfig, mod: unknown, seeds: CompanySeed[]): { world: World } | { error: string } {
   const { mod: wanted, ...cfg } = cfg0;
-  if (mod === undefined || mod === null) return { world: createWorld(cfg, seeds) };
+  const withLog = (w: World): World => (cfg.classroom ? { ...w, log: [] } : w);
+  if (mod === undefined || mod === null) return { world: withLog(createWorld(cfg, seeds)) };
   if (JSON.stringify(mod).length > MAX_MOD_BYTES) return { error: 'Modden är för stor (högst 1 MB).' };
   const v = validateMod(mod);
   if ('errors' in v) return { error: `Modden kan inte användas: ${v.errors.slice(0, 3).join(' ')}${v.errors.length > 3 ? ` (och ${v.errors.length - 3} fel till)` : ''}` };
   const only = !!wanted?.only;
   const full: GameConfig = { ...cfg, mod: { name: v.mod.name, hash: modHash(v.mod), only } };
   const world = createWorld(full, only ? v.mod.companies : [...seeds, ...v.mod.companies]);
-  return { world: { ...world, modFile: v.mod } };
+  return { world: withLog({ ...world, modFile: v.mod }) };
 }
 
 export function handleMessage(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
@@ -235,7 +242,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       if (msg.daysPerMinute > 0 && (state.world?.reflections ?? []).some((r) => r.answers === undefined)) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Besvara eller hoppa över reflektionen efter krisen först.' }] };
       const s = { ...state, speed: msg.daysPerMinute }; return { state: s, out: snap(s) };
     }
-    case 'continue': { if (!state.world) return { state, out: [] }; const s = { ...state, world: continueGame(state.world) }; return { state: s, out: snap(s) }; }
+    case 'continue': { if (!state.world) return { state, out: [] }; const s = { ...state, world: logged(state.world, continueGame(state.world), { type: 'continue' }) }; return { state: s, out: snap(s) }; }
     case 'chain': { const s = { ...state, chainFor: msg.underlying }; return { state: s, out: snap(s) }; }
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
     case 'action': {
@@ -249,7 +256,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       if (a.type === 'reflect' && state.world.dilemmas.length) return { state, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
       const r = applyAction(state.world, a);
       if (r.error) return { state, out: [{ t: 'error', message: r.error }] };
-      const s = { ...state, world: r.world };
+      const s = { ...state, world: logged(state.world, r.world, a) };
       return { state: s, out: snap(s) };
     }
     case 'subtick': {
