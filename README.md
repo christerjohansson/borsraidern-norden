@@ -34,6 +34,8 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 - **Swappar, konvertibler och strategier.** Bind räntan med ränteswappar, konvertera konvertibler till aktier och lägg optionsstrategier som butterfly och condor med ett klick – alla ben i samma affär.
 - **Smutsiga knep.** Sprid rykten, stäm konkurrenter eller publicera en blankningsrapport. Det kan löna sig – tills Finansinspektionen eller domstolen fäller dig.
 - **Rapportdagar.** Rapporterna kommer under rapportsäsongen, mot marknadens förväntan, och aktien öppnar med ett kursgap. Pennyaktier läggs samman automatiskt.
+- **Klassrumsläge.** Läraren skapar en startkod, hela klassen spelar samma marknad och lämnar in en resultatfil. Lärarvyn spelar om varje elevs beslut för att kontrollera resultatet och visar en topplista som kan exporteras till Excel. Se [lärarhandledningen](docs/LARARHANDLEDNING.md).
+- **Egna bolag.** Importera en modd – en JSON-fil med egna bolag – och spela med dem bland de riktiga eller ensamma. Se [moddguiden](docs/MODDAR.md).
 - **Modernt eller klassiskt utseende.** Ny instrumentpanel med sidomeny och översikt, eller det klassiska tidningsutseendet – välj under Inställningar.
 - **Spel eller sandlåda.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – eller låt marknaden rulla i evighet.
 
@@ -77,7 +79,11 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 
 <p align="center"><img src="docs/images/fastigheter.png" alt="Fastighetspanelen med belåningsgrad, räntetäckningsgrad och lån som förfaller" width="49%"> <img src="docs/images/strategier.png" alt="Strategibyggaren med diagram över vinst och förlust vid förfall" width="49%"></p>
 
-Den fullständiga guiden för nya spelare finns i **[Handboken](docs/HANDBOK.md)**.
+11. **Spela i klassrummet.** Har du fått en startkod av läraren skriver du in den på startsidan under *Klassrumsspel*. När tiden är slut laddar du ner resultatet och lämnar in det. Läraren öppnar *Lärarvy* på startsidan, skapar koder och läser in resultatfilerna.
+
+<p align="center"><img src="docs/images/larare.png" alt="Lärarvyn med en ny startkod och en topplista där elevens resultat är verifierat" width="100%"></p>
+
+Den fullständiga guiden för nya spelare finns i **[Handboken](docs/HANDBOK.md)**. Lärare hittar lektionsupplägg i **[Lärarhandledningen](docs/LARARHANDLEDNING.md)**.
 
 ## Spellägen
 
@@ -153,7 +159,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten, bildvy och stadskartor ritade i SVG, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 504 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 558 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
@@ -184,7 +190,8 @@ Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-gre
 - **Kapitalmarknad, etik och ny tid (v0.5):** en börsdag per minut med kurser under dagen, startups och börsintroduktioner, nyemissioner, LBO, avknoppning, likvidation, konkurrensprövning, spelaren som VD, dolda reserver, karma och etiska dilemman, krypto och råvarulager. ✅
 - **Historia och tillsyn (v0.6):** sju historiska kriser med påhittade bolag, tillsynsmätare och Finansinspektionen, kontakter och tips, reflektion efter kriser, beteendefinans, begrepp när de behövs, kapitalförsäkring, bevakningslista och kurslarm, svårighetsgrad, prestationer och utmaningar, bildtabell för NanoBanana-bilder, nytt modernt utseende och lokal server. ✅
 - **Fastigheter och räntor (v0.7):** centralbanker med räntebesked och räntebana, fastighetsbolag med belåningsgrad, räntetäckning och refinansiering, bostadspriser och bankernas bolån, ränteswappar, konvertering av konvertibler, optionsstrategier med ett klick, smutsiga knep, rapportdagar med konsensus och sammanläggning av aktier. ✅
-- **Klassrum och moddar (v0.8):** klassrumsläge med lärarvy och topplista, flera spelare och moddar.
+- **Klassrum och moddar (v0.8):** moddar med egna bolag, startkod för klassrumsspel, resultatfil som verifieras genom omspelning, lärarvy med topplista och CSV, lärarhandledning och moddguide. ✅
+- **Flerspelare och live-klassrum (v0.9):** flera elever i samma marknad samtidigt via en server i skolans nät, med lärarens livevy.
 
 ## Ansvarsfriskrivning
 

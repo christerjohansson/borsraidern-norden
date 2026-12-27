@@ -1,4 +1,4 @@
-import type { Account, Action, CompanySeed, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
+import type { Account, Action, CompanySeed, LogEntry, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
 import { startDay, advanceIntraday, finishDay, clockLabel } from '../engine/intraday';
 import { createWorld, stepDay, applyAction, netWorthSEK, controlledMarketCapShare, continueGame, HUMAN_ID } from '../engine/world';
 import { marketCapLocal, totalShares } from '../engine/company';
@@ -16,11 +16,13 @@ import { accountMargin, derivMarketValueSEK } from '../engine/instruments/tradin
 import { indexLevel as indexLevelOf } from '../engine/instruments/options';
 import { supervisionView, contactsView, learningView, watchView, type SupervisionView, type ContactsView, type LearningView, type WatchView } from './learningView';
 import { checkAlerts } from '../engine/watch';
+import { validateMod, modHash, MAX_MOD_BYTES } from '../mods/schema';
+import { buildResult, verifyResult, type ResultFile, type VerifyResult } from '../classroom/result';
 import { ratesView, reportCalendar, propertyView, type RatesView, type ReportRow, type PropertyView } from './ratesView';
 
 export type Speed = 0 | 1 | 5 | 20;
 export type ToWorker =
-  | { t: 'new'; cfg: GameConfig }
+  | { t: 'new'; cfg: GameConfig; mod?: unknown }
   | { t: 'load'; world: World }
   | { t: 'action'; a: Action }
   | { t: 'speed'; daysPerMinute: Speed }
@@ -30,7 +32,9 @@ export type ToWorker =
   | { t: 'company'; id: string }
   | { t: 'continue' }
   | { t: 'chain'; underlying: string | null }
-  | { t: 'getWorld' };
+  | { t: 'getWorld' }
+  | { t: 'result' }
+  | { t: 'verify'; file: unknown; code?: string; modHash?: string; index: number };
 
 export interface CompanyRow {
   id: string; name: string; ticker: string; country: Country; list: ListName; sector: SectorId; currency: Currency;
@@ -89,7 +93,9 @@ export type FromWorker =
   | { t: 'snapshot'; view: WorldView }
   | { t: 'error'; message: string }
   | { t: 'companyDetail'; detail: CompanyDetail }
-  | { t: 'world'; world: World };
+  | { t: 'world'; world: World }
+  | { t: 'result'; file: ResultFile }
+  | { t: 'verified'; index: number; result: VerifyResult };
 
 export interface EngineState { world: World | null; speed: Speed; seeds: CompanySeed[]; chainFor?: string | null }
 export const initialState = (seeds: CompanySeed[] = ALL_COMPANIES): EngineState => ({ world: null, speed: 0, seeds, chainFor: null });
@@ -199,6 +205,46 @@ export function companyDetail(w: World, id: string): CompanyDetail | null {
   return { company: c, history: c.history, fairValue: fairValuePerShare(c, w.macro), report: c.lastReport, owners, ...(property ? { property } : {}) };
 }
 
+/**
+ * Kontroller och normalisering av en åtgärd från gränssnittet. Samma regler gäller vid omspelning av klassrumsspel.
+ * Åtgärder från gränssnittet gäller alltid den mänskliga spelaren.
+ */
+export function authorize(w: World, a0: Action): { a: Action } | { error: string } {
+  if (w.status === 'slut') return { error: 'Klassrumsspelet är slut. Ladda ner resultatet och lämna in det.' };
+  const acctId = a0.type === 'order' || a0.type === 'deriv' || a0.type === 'subscribe' || a0.type === 'strategy' || a0.type === 'convert' ? a0.accountId
+    : a0.type === 'offer' ? a0.offer.accountId : a0.type === 'repayLoan' || a0.type === 'borrow' ? a0.accountId : a0.type === 'transfer' ? a0.fromAccountId : null;
+  const acct = acctId ? w.accounts.find((x) => x.id === acctId) : undefined;
+  if (acct && acct.ownerId !== HUMAN_ID && controllersOf(w)[acct.ownerId.replace('company:', '')] !== HUMAN_ID)
+    return { error: 'Du kontrollerar inte längre bolaget som äger kontot.' };
+  if (a0.type === 'offer' && a0.offer.bidder !== HUMAN_ID && controllersOf(w)[a0.offer.bidder.replace('company:', '')] !== HUMAN_ID)
+    return { error: 'Du kan bara lägga bud i eget namn eller för bolag du kontrollerar.' };
+  if ((a0.type === 'corp' && a0.actor !== HUMAN_ID) || (a0.type === 'squeezeOut' && a0.owner !== HUMAN_ID))
+    return { error: 'Åtgärden gäller en annan spelare.' };
+  const a = a0.type === 'startFund' || a0.type === 'fundTrade' || a0.type === 'invest' ? { ...a0, owner: HUMAN_ID } : a0;
+  if (a.type === 'reflect' && w.dilemmas.length) return { error: 'Gör ditt val i dilemmat först.' };
+  return { a };
+}
+
+/** I klassrumsspel loggas varje genomfört beslut med dag och klockslag. */
+function logged(before: World, after: World, a: LogEntry['a']): World {
+  if (!before.config.classroom) return after;
+  return { ...after, log: [...(before.log ?? []), { day: before.day, f: before.intraday?.f ?? 1, a }] };
+}
+
+/** Nytt spel, eventuellt med modd. Modden kontrolleras här oavsett vad klienten har gjort. */
+export function newWorld(cfg0: GameConfig, mod: unknown, seeds: CompanySeed[]): { world: World } | { error: string } {
+  const { mod: wanted, ...cfg } = cfg0;
+  const withLog = (w: World): World => (cfg.classroom ? { ...w, log: [] } : w);
+  if (mod === undefined || mod === null) return { world: withLog(createWorld(cfg, seeds)) };
+  if (JSON.stringify(mod).length > MAX_MOD_BYTES) return { error: 'Modden är för stor (högst 1 MB).' };
+  const v = validateMod(mod);
+  if ('errors' in v) return { error: `Modden kan inte användas: ${v.errors.slice(0, 3).join(' ')}${v.errors.length > 3 ? ` (och ${v.errors.length - 3} fel till)` : ''}` };
+  const only = !!wanted?.only;
+  const full: GameConfig = { ...cfg, mod: { name: v.mod.name, hash: modHash(v.mod), only } };
+  const world = createWorld(full, only ? v.mod.companies : [...seeds, ...v.mod.companies]);
+  return { world: withLog({ ...world, modFile: v.mod }) };
+}
+
 export function handleMessage(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
   try {
     return handleUnsafe(state, msg);
@@ -210,28 +256,40 @@ export function handleMessage(state: EngineState, msg: ToWorker): { state: Engin
 function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
   const snap = (s: EngineState): FromWorker[] => (s.world ? [{ t: 'snapshot', view: buildView(s.world, s.speed, s.chainFor ?? null) }] : []);
   switch (msg.t) {
-    case 'new': { const s = { ...state, world: createWorld(msg.cfg, state.seeds), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
+    case 'new': {
+      const r = newWorld(msg.cfg, msg.mod, state.seeds);
+      if ('error' in r) return { state, out: [{ t: 'error', message: r.error }] };
+      const s = { ...state, world: r.world, speed: 0 as Speed }; return { state: s, out: snap(s) };
+    }
     case 'load': { const s = { ...state, world: finishDay(validateWorld(msg.world)), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
     case 'speed': {
       if (msg.daysPerMinute > 0 && state.world?.dilemmas?.length) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
       if (msg.daysPerMinute > 0 && (state.world?.reflections ?? []).some((r) => r.answers === undefined)) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Besvara eller hoppa över reflektionen efter krisen först.' }] };
       const s = { ...state, speed: msg.daysPerMinute }; return { state: s, out: snap(s) };
     }
-    case 'continue': { if (!state.world) return { state, out: [] }; const s = { ...state, world: continueGame(state.world) }; return { state: s, out: snap(s) }; }
+    case 'continue': { if (!state.world) return { state, out: [] }; if (state.world.status === 'slut') return { state, out: [{ t: 'error', message: 'Klassrumsspelet är slut och kan inte fortsätta. Ladda ner resultatet och lämna in det.' }] }; const s = { ...state, world: logged(state.world, continueGame(state.world), { type: 'continue' }) }; return { state: s, out: snap(s) }; }
     case 'chain': { const s = { ...state, chainFor: msg.underlying }; return { state: s, out: snap(s) }; }
+    case 'result': {
+      if (!state.world?.config.classroom) return { state, out: [{ t: 'error', message: 'Resultatfiler finns bara i klassrumsspel.' }] };
+      return { state, out: [{ t: 'result', file: buildResult(state.world) }] };
+    }
+    case 'verify': {
+      const f = msg.file as ResultFile;
+      let result: VerifyResult;
+      try { result = verifyResult(f, msg.code, state.seeds, msg.modHash); } catch (e) {
+        result = { status: 'ogiltig', player: '?', wealthSEK: 0, vsIndex: 0, karma: 0, heatStage: 0, trades: 0, reason: `Filen kunde inte kontrolleras: ${e instanceof Error ? e.message : String(e)}` };
+      }
+      return { state, out: [{ t: 'verified', index: msg.index, result }] };
+    }
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
     case 'action': {
       if (!state.world) return { state, out: [{ t: 'error', message: 'Inget spel är igång.' }] };
-      const acctId = msg.a.type === 'order' || msg.a.type === 'deriv' || msg.a.type === 'subscribe' || msg.a.type === 'strategy' || msg.a.type === 'convert' ? msg.a.accountId : msg.a.type === 'offer' ? msg.a.offer.accountId : null;
-      const acct = acctId ? state.world.accounts.find((x) => x.id === acctId) : undefined;
-      if (acct && acct.ownerId !== HUMAN_ID && controllersOf(state.world)[acct.ownerId.replace('company:', '')] !== HUMAN_ID)
-        return { state, out: [{ t: 'error', message: 'Du kontrollerar inte längre bolaget som äger kontot.' }] };
-      // Åtgärder från gränssnittet gäller alltid den mänskliga spelaren.
-      const a = msg.a.type === 'startFund' || msg.a.type === 'fundTrade' || msg.a.type === 'invest' ? { ...msg.a, owner: HUMAN_ID } : msg.a;
-      if (a.type === 'reflect' && state.world.dilemmas.length) return { state, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
+      const auth = authorize(state.world, msg.a);
+      if ('error' in auth) return { state, out: [{ t: 'error', message: auth.error }] };
+      const a = auth.a;
       const r = applyAction(state.world, a);
       if (r.error) return { state, out: [{ t: 'error', message: r.error }] };
-      const s = { ...state, world: r.world };
+      const s = { ...state, world: logged(state.world, r.world, a) };
       return { state: s, out: snap(s) };
     }
     case 'subtick': {
@@ -242,10 +300,13 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       for (let guard = 0; df > 1e-12 && guard < 100 && w.status === 'pågår'; guard++) {
         if (!w.intraday) { w = startDay(w); if (!w.intraday) break; if (w.dilemmas.length) break; }
         const step = Math.min(df, 1 - w.intraday!.f);
-        w = checkAlerts(advanceIntraday(w, step));
+        w = advanceIntraday(w, step);
         df -= step;
-        if (w.intraday!.f >= 1 - 1e-12) w = finishDay(w);
+        // Kurslarm prövas mot stängningskursen (samma vid omspelning av klassrumsspel).
+        if (w.intraday!.f >= 1 - 1e-12) w = checkAlerts(finishDay(w));
       }
+      // Ett avslutat klassrumsspel stannar efter stängning, oavsett hastighet.
+      if (w.status === 'slut' && w.intraday) w = checkAlerts(finishDay(w));
       // Ett etiskt dilemma eller en ny reflektion efter en kris pausar spelet.
       const openRefl = (x: World) => (x.reflections ?? []).filter((r) => r.answers === undefined).length;
       // Ett räntebesked från Riksbanken som ändrar räntan eller överraskar pausar också.
@@ -260,7 +321,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
     case 'skipQuarter': {
       if (!state.world) return { state, out: [] };
       if (state.world.dilemmas?.length) return { state, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
-      let w = finishDay(state.world);
+      let w = checkAlerts(finishDay(state.world));
       const days = msg.t === 'skipQuarter' ? 63 : msg.days;
       // Kurslarm prövas mot stängningen efter varje dag (inte i förväg när dagen börjar).
       for (let i = 0; i < days && w.status === 'pågår'; i++) w = checkAlerts(stepDay(w));
