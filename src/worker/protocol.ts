@@ -16,6 +16,7 @@ import { accountMargin, derivMarketValueSEK } from '../engine/instruments/tradin
 import { indexLevel as indexLevelOf } from '../engine/instruments/options';
 import { supervisionView, contactsView, learningView, watchView, type SupervisionView, type ContactsView, type LearningView, type WatchView } from './learningView';
 import { checkAlerts } from '../engine/watch';
+import { ratesView, reportCalendar, propertyView, type RatesView, type ReportRow, type PropertyView } from './ratesView';
 
 export type Speed = 0 | 1 | 5 | 20;
 export type ToWorker =
@@ -42,6 +43,8 @@ export interface CompanyRow {
   watched: boolean;
   /** Nettoskuld / rörelseresultat (null om resultatet är noll eller negativt). */
   leverage: number | null;
+  /** Rapportdag för väntande kvartalsrapport. */
+  pendingReportDay?: number;
 }
 export interface WorldView {
   day: number; dateLabel: string; clock: string; status: WorldStatus; continuedAfterGoal: boolean; config: GameConfig; speed: Speed;
@@ -63,6 +66,8 @@ export interface WorldView {
   contacts: ContactsView;
   learning: LearningView;
   watch: WatchView;
+  rates: RatesView;
+  reportCalendar: ReportRow[];
 }
 export interface BoardroomRow {
   companyId: string; name: string; currency: Currency; status: CompanyState['status'];
@@ -75,6 +80,7 @@ export interface BoardroomRow {
 }
 export interface CompanyDetail {
   company: CompanyState; history: number[]; fairValue: number; report?: QuarterlyReport;
+  property?: PropertyView;
   owners: { id: string; name: string; capital: number; votes: number; color: string }[];
 }
 export type FromWorker =
@@ -135,6 +141,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
       upside: c.status === 'listed' ? fairValuePerShare(c, w.macro) / c.price - 1 : 0,
       fxToSEK: toSEK(1, c.currency, w.macro),
       fictional: !!c.fictional, watched: watched.has(c.id), leverage: c.ttmEbit > 0 ? (c.debt - c.cash) / c.ttmEbit : null,
+      ...(c.pendingReport && c.pendingReport.publishDay > w.day ? { pendingReportDay: c.pendingReport.publishDay } : {}),
     };
   });
   const m = w.macro;
@@ -172,6 +179,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     instruments: buildInstrumentsView(w, chainFor),
     capital: buildCapitalView(w),
     supervision: supervisionView(w), contacts: contactsView(w), learning: learningView(w), watch: watchView(w),
+    rates: ratesView(w), reportCalendar: reportCalendar(w, 15, new Set(mine.keys())),
   };
 }
 
@@ -184,7 +192,8 @@ export function companyDetail(w: World, id: string): CompanyDetail | null {
   const owners = w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, capital: capitalShare(h, p.id, c), votes: voteShare(h, p.id, c, {}) })).filter((o) => o.capital > 0);
   const listedOwned = owners.reduce((s, o) => s + o.capital, 0);
   owners.push({ id: 'ovriga', name: 'Övriga ägare (fondbolag, institutioner, privatpersoner)', color: '#718096', capital: Math.max(0, 1 - listedOwned), votes: Math.max(0, 1 - owners.reduce((s, o) => s + o.votes, 0)) });
-  return { company: c, history: c.history, fairValue: fairValuePerShare(c, w.macro), report: c.lastReport, owners };
+  const property = propertyView(c, w.macro);
+  return { company: c, history: c.history, fairValue: fairValuePerShare(c, w.macro), report: c.lastReport, owners, ...(property ? { property } : {}) };
 }
 
 export function handleMessage(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
@@ -210,7 +219,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
     case 'action': {
       if (!state.world) return { state, out: [{ t: 'error', message: 'Inget spel är igång.' }] };
-      const acctId = msg.a.type === 'order' || msg.a.type === 'deriv' || msg.a.type === 'subscribe' ? msg.a.accountId : msg.a.type === 'offer' ? msg.a.offer.accountId : null;
+      const acctId = msg.a.type === 'order' || msg.a.type === 'deriv' || msg.a.type === 'subscribe' || msg.a.type === 'strategy' || msg.a.type === 'convert' ? msg.a.accountId : msg.a.type === 'offer' ? msg.a.offer.accountId : null;
       const acct = acctId ? state.world.accounts.find((x) => x.id === acctId) : undefined;
       if (acct && acct.ownerId !== HUMAN_ID && controllersOf(state.world)[acct.ownerId.replace('company:', '')] !== HUMAN_ID)
         return { state, out: [{ t: 'error', message: 'Du kontrollerar inte längre bolaget som äger kontot.' }] };
@@ -236,7 +245,11 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       }
       // Ett etiskt dilemma eller en ny reflektion efter en kris pausar spelet.
       const openRefl = (x: World) => (x.reflections ?? []).filter((r) => r.answers === undefined).length;
-      const pause = w.status !== 'pågår' || w.dilemmas.length > 0 || openRefl(w) > openRefl(state.world);
+      // Ett räntebesked från Riksbanken som ändrar räntan eller överraskar pausar också.
+      const seDecision = (x: World) => x.centralBanks?.find((b) => b.country === 'SE')?.lastDecision;
+      const d1 = seDecision(w);
+      const rateNews = !!d1 && d1.day !== seDecision(state.world)?.day && (d1.surprise !== 0 || d1.rate !== state.world.macro.perCountry.SE.policyRate);
+      const pause = w.status !== 'pågår' || w.dilemmas.length > 0 || openRefl(w) > openRefl(state.world) || rateNews;
       const s = { ...state, world: w, speed: pause ? (0 as Speed) : state.speed };
       return { state: s, out: snap(s) };
     }
