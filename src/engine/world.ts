@@ -37,6 +37,7 @@ import { applyChoice, rollDilemmas, discoverReserves, karmaOf } from './capital/
 import { PHYSICAL, physicalSEK } from './instruments/crypto';
 import { settleBonds, creditSpread } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
+import { settleSwaps } from './instruments/swaps';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
 import { applyBankQuarter, paysDividend, defaultLender } from './instruments/banks';
 import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK } from './instruments/trading';
@@ -525,6 +526,7 @@ export function stepDay(w0: World): World {
     else if (Math.abs(y1 - y0) >= 0.0025) w = { ...news(w, { title: `Räntan på tioåringen ${y1 > y0 ? 'stiger' : 'faller'} till ${(y1 * 100).toFixed(2).replace('.', ',')} %`, body: 'Den svenska tioåriga statsobligationen följer förväntningarna på Riksbankens styrränta.', tone: y1 > y0 ? 'negativ' : 'positiv' }), lastRateNews: y1 };
   }
   w = markToMarket(w);
+  w = settleSwaps(w);
 
   // Optioner som förfaller avräknas; fysisk leverans kan ändra ägarandelar.
   if (w.accounts.some((a) => a.derivs?.length)) {
