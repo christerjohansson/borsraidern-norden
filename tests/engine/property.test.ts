@@ -32,6 +32,23 @@ describe('fastighetsbok', () => {
     expect(initPropertyBook(other, w.macro, 0)).toBeUndefined();
   });
 
+  it('inget fastighetsbolag bryter mot lånevillkoren vid start, inte heller med hög ränta (Island, Norge)', () => {
+    const w = createWorld(cfg);
+    for (const c of props(w)) {
+      expect(inBreach(c, w.macro)).toBe(false);
+      expect(icr(c, w.macro)).toBeGreaterThanOrEqual(2 - 1e-9);
+    }
+  });
+
+  it('bunden ränta rullar mot marknaden men behåller bolagets rabatt', () => {
+    const w = createWorld(cfg);
+    const c = props(w).find((x) => x.country === 'IS')!;
+    const r0 = c.property!.fixedRate;
+    let ww = { ...w, day: 63 };
+    for (let q = 1; q <= 4; q++) ww = propertyQuarter({ ...ww, day: 63 * q }, get(ww, c.id)).world;
+    expect(Math.abs(get(ww, c.id).property!.fixedRate - r0)).toBeLessThan(0.002);
+  });
+
   it('migrering till v6 ger fastighetsbolagen en bok', () => {
     const w = createWorld(cfg);
     const v5 = { ...w, version: 5, companies: w.companies.map(({ property: _p, ...c }) => c) } as World;

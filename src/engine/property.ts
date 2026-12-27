@@ -7,6 +7,8 @@ import { swapRate, STIBOR_SPREAD } from './centralBank';
 import { interestRate, LOAN_MARGIN } from './rates';
 
 export const LTV_MAX = 0.65;
+/** Lägsta räntetäckningsgrad vid start. */
+const ICR_START = 2;
 export const ICR_MIN = 1.5;
 /** Riskpremie över tioårsräntan i avkastningskravet. */
 const YIELD_SPREAD = 0.025;
@@ -31,9 +33,16 @@ export function initPropertyBook(c: CompanyState, m: MacroState, day: number): P
   if (c.debt > 0) value = Math.min(c.debt / 0.4, Math.max(c.debt / 0.55, value));
   const yieldReq = noi / value;
   const r = m.perCountry[c.country].policyRate;
+  // Startläge med räntetäckningsgrad minst 2: bolag med hög belåning eller hög ränta (Island, Norge)
+  // har mer bunden, billigare skuld. Rabatten mot marknaden ligger kvar när räntan rullas.
+  const floating = r + LOAN_MARGIN;
+  const target = c.debt > 0 ? Math.min(floating, noi / (ICR_START * c.debt)) : floating;
+  const fixedShare = target < floating ? 0.9 : 0.5;
+  const fixedRate = Math.max(0.005, (target - (1 - fixedShare) * floating) / fixedShare);
+  const marketFixed = r + termPremium(3) + LOAN_MARGIN;
   return {
     valueLocal: value, noi, yieldReq, yieldPremium: yieldReq - baseYield(c, m), nav0: Math.max(1, value - c.debt + c.cash),
-    fixedShare: 0.5, fixedRate: r + LOAN_MARGIN, margin: LOAN_MARGIN,
+    fixedShare, fixedRate, margin: LOAN_MARGIN, rateDiscount: Math.max(0, marketFixed - fixedRate),
     ladder: Array.from({ length: LADDER_TRANCHES }, (_, i) => ({ day: day + DAYS_PER_QUARTER * (i + 1), amount: c.debt / LADDER_TRANCHES })),
     breachQuarters: 0,
   };
@@ -99,7 +108,7 @@ export function propertyQuarter(w: World, c0: CompanyState): { world: World; new
   let c = c0;
   let b = c.property!;
   // 1/12 av den bundna skulden räntesätts om varje kvartal (snittbindning tre år).
-  b = { ...b, fixedRate: b.fixedRate * (11 / 12) + fixedAllIn(w, c, 3, b.margin) / 12 };
+  b = { ...b, fixedRate: b.fixedRate * (11 / 12) + Math.max(0.005, fixedAllIn(w, c, 3, b.margin) - (b.rateDiscount ?? 0)) / 12 };
   // Stegen följer skulden (lån kan ha tagits eller amorterats sedan förra kvartalet).
   const sum = b.ladder.reduce((s, l) => s + l.amount, 0);
   let ladder = sum > 0 ? b.ladder.map((l) => ({ ...l, amount: (l.amount * c.debt) / sum })) : c.debt > 0 ? [{ day: w.day + REFI_DAYS, amount: c.debt }] : [];

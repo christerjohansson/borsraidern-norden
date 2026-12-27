@@ -248,7 +248,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       if (!(op.share >= 0 && op.share <= 1)) return fail('Andelen bunden ränta måste vara mellan 0 och 100 %.');
       if (![2, 5, 10].includes(op.years)) return fail('Löptiden måste vara 2, 5 eller 10 år.');
       if (c.property) {
-        const rate = fixedAllIn(w, c, op.years, c.property.margin);
+        const rate = Math.max(0.005, fixedAllIn(w, c, op.years, c.property.margin) - (c.property.rateDiscount ?? 0));
         return set({ property: { ...c.property, fixedShare: op.share, fixedRate: rate } }, {}, { title: `${c.name} binder räntan`, body: `${Math.round(op.share * 100)} % av skulden binds med ränteswap på ${op.years} år till ${(rate * 100).toFixed(2).replace('.', ',')} %.` });
       }
       const rate = fixedAllIn(w, c, op.years);

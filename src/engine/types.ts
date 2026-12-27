@@ -89,6 +89,8 @@ export interface PropertyBook {
   nav0: number;
   /** Genomsnittlig kreditmarginal över styrräntan på den rörliga skulden. */
   margin: number;
+  /** Bolagets rabatt mot marknadens bundna ränta (indexerade eller äldre lån), fast från start. */
+  rateDiscount?: number;
   /** Andel av skulden med bunden ränta och den bundna räntan. */
   fixedShare: number;
   fixedRate: number;
