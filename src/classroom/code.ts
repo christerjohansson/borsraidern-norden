@@ -25,7 +25,8 @@ export const MAX_SEED = 2 ** 19 - 1;
 const FIELDS: [keyof Packed, number][] = [['version', 2], ['seed', 19], ['capital', 2], ['ai', 3], ['aiDiff', 2], ['playerDiff', 2], ['years', 4], ['events', 2], ['hasMod', 1], ['modOnly', 1], ['mod', 15], ['pad', 2]];
 interface Packed { version: number; seed: number; capital: number; ai: number; aiDiff: number; playerDiff: number; years: number; events: number; hasMod: number; modOnly: number; mod: number; pad: number }
 
-const check = (chars: number[]) => chars.reduce((s, v, i) => s + v * (i + 1), 0) % 32;
+/** Viktad kontrollsumma modulo 31 (primtal): alla enkla felskrivningar upptäcks utom 0↔Z. */
+const check = (chars: number[]) => chars.reduce((s, v, i) => s + v * (i + 1), 0) % 31;
 
 export function encodeCode(p: CodeParams): string {
   if (!Number.isInteger(p.seed) || p.seed < 0 || p.seed > MAX_SEED) throw new Error(`Startfröet måste vara ett heltal mellan 0 och ${MAX_SEED}.`);

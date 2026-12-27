@@ -44,7 +44,7 @@ const validLog = (log: unknown): log is LogEntry[] =>
     && !!(e as LogEntry).a && typeof (e as LogEntry).a === 'object' && typeof (e as LogEntry).a.type === 'string');
 
 /** Spelar om resultatfilen och jämför med elevens resultat. Nyckeltalen kommer alltid från omspelningen. */
-export function verifyResult(r: ResultFile, expectedCode?: string, seeds: CompanySeed[] = ALL_COMPANIES): VerifyResult {
+export function verifyResult(r: ResultFile, expectedCode?: string, seeds: CompanySeed[] = ALL_COMPANIES, expectedModHash?: string): VerifyResult {
   const player = typeof r?.player === 'string' ? r.player.slice(0, 40) : '?';
   const out = (status: VerifyStatus, reason?: string, w?: World): VerifyResult => {
     const me = w?.players.find((p) => p.id === 'p');
@@ -62,12 +62,15 @@ export function verifyResult(r: ResultFile, expectedCode?: string, seeds: Compan
     const v = r.mod ? validateMod(r.mod) : { errors: ['modden saknas'] };
     if ('errors' in v) return out('ogiltig', 'Modden i filen saknas eller är ogiltig.');
     if (!modHash(v.mod).startsWith(p.modHash)) return out('ogiltig', 'Modden i filen är inte den som startkoden gäller.');
+    // Läraren jämför hela kontrollsumman; de tre tecknen i koden räcker inte mot en avsiktligt ändrad modd.
+    if (expectedModHash && modHash(v.mod) !== expectedModHash.trim().toUpperCase()) return out('ogiltig', 'Modden i filen är inte lärarens modd.');
     mod = v.mod;
   }
   const cfg = codeToConfig(p, r.code, player);
   let w: World;
   const f = typeof r.finalF === 'number' && r.finalF >= 0 && r.finalF <= 1 ? r.finalF : 1;
   try { w = replay(cfg, seeds, mod, r.log, r.finalDay, f); } catch (e) { return out('avviker', e instanceof Error ? e.message : 'Omspelningen misslyckades.'); }
-  const ok = worldHash(w) === r.claimed.hash && Math.round(netWorthSEK(w, 'p')) === r.claimed.wealthSEK;
+  const sameEnd = w.day === r.finalDay && Math.abs((w.intraday?.f ?? 1) - f) < 1e-12;
+  const ok = sameEnd && worldHash(w) === r.claimed.hash && Math.round(netWorthSEK(w, 'p')) === r.claimed.wealthSEK;
   return out(ok ? 'verifierad' : 'avviker', ok ? undefined : 'Resultatet stämmer inte med omspelningen av elevens beslut.', w);
 }

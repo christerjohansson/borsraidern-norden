@@ -62,8 +62,8 @@ export class EngineClient {
   /** Resultatfilen för det pågående klassrumsspelet. */
   result(): Promise<ResultFile> { return new Promise((res) => { this.resultWaiters.push(res); this.send({ t: 'result' }); }); }
   /** Verifierar en resultatfil i motorn (omspelning). */
-  verify(file: unknown, code: string): Promise<VerifyResult> {
+  verify(file: unknown, code: string, modHash?: string): Promise<VerifyResult> {
     const index = this.nextVerify++;
-    return new Promise((res) => { this.verifyWaiters.set(index, res); this.send({ t: 'verify', file, code, index }); });
+    return new Promise((res) => { this.verifyWaiters.set(index, res); this.send({ t: 'verify', file, code, modHash, index }); });
   }
 }

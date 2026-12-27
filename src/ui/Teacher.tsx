@@ -1,12 +1,16 @@
 import { useState } from 'preact/hooks';
-import { encodeCode, normalizeCode, MAX_SEED, type CodeParams } from '../classroom/code';
+import { encodeCode, normalizeCode, decodeCode, MAX_SEED, type CodeParams } from '../classroom/code';
 import type { VerifyResult } from '../classroom/result';
 import { validateMod, modHash, MAX_MOD_BYTES, type ModFile } from '../mods/schema';
 import { kr } from './format';
 
 const STATUS_CLASS: Record<VerifyResult['status'], string> = { verifierad: 'upp', avviker: 'ned', 'fel kod': 'ned', ogiltig: 'ned' };
 const pp = (v: number) => (v * 100).toFixed(1).replace('.', ',');
-const csvCell = (s: string) => (/[;"\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s);
+/** Text som börjar med =, +, -, @, tabb eller vagnretur skulle tolkas som formel i Excel: en apostrof gör den till text. */
+const csvCell = (s0: string) => {
+  const s = /^[=+\-@\t\r]/.test(s0) ? `'${s0}` : s0;
+  return /[;"\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+};
 const sortRows = (rows: VerifyResult[]) => [...rows].sort((a, b) => (a.status === 'verifierad' ? 0 : 1) - (b.status === 'verifierad' ? 0 : 1) || b.wealthSEK - a.wealthSEK);
 
 /** Topplistan som CSV (semikolon, decimalkomma, UTF-8 med BOM så att Excel läser å, ä och ö). */
@@ -24,7 +28,7 @@ function download(name: string, text: string, type: string) {
 }
 
 /** Lärarvyn: skapa startkoder, läs in elevernas resultatfiler och se topplistan. */
-export function Teacher({ verify, onBack }: { verify: (file: unknown, code: string) => Promise<VerifyResult>; onBack: () => void }) {
+export function Teacher({ verify, onBack }: { verify: (file: unknown, code: string, modHash?: string) => Promise<VerifyResult>; onBack: () => void }) {
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * MAX_SEED));
   const [capital, setCapital] = useState<CodeParams['capital']>(1e8);
   const [ai, setAi] = useState<CodeParams['ai']>(2);
@@ -37,6 +41,10 @@ export function Teacher({ verify, onBack }: { verify: (file: unknown, code: stri
   const [modError, setModError] = useState('');
   const [code, setCode] = useState('');
   const [expected, setExpected] = useState('');
+  const [expectedMod, setExpectedMod] = useState('');
+  const expectedParams = expected.trim() ? decodeCode(expected) : null;
+  const codeOk = !!expectedParams && !('error' in expectedParams);
+  const needsMod = codeOk && !!(expectedParams as CodeParams).modHash;
   const [rows, setRows] = useState<VerifyResult[]>([]);
   const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState('');
@@ -54,7 +62,7 @@ export function Teacher({ verify, onBack }: { verify: (file: unknown, code: stri
   const create = () => {
     try {
       const c = encodeCode({ seed, capital, ai, aiDifficulty: aiDiff, playerDifficulty: level, years, events, ...(mod ? { modHash: modHash(mod), modOnly } : {}) });
-      setCode(c); setExpected(c); setError('');
+      setCode(c); setExpected(c); setExpectedMod(mod ? modHash(mod) : ''); setError('');
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
   };
   const readResults = async (input: HTMLInputElement) => {
@@ -65,9 +73,14 @@ export function Teacher({ verify, onBack }: { verify: (file: unknown, code: stri
     for (let i = 0; i < files.length; i++) {
       let data: unknown;
       try { data = JSON.parse(await files[i].text()); } catch { data = null; }
-      const r = data === null
-        ? { status: 'ogiltig' as const, player: files[i].name, wealthSEK: 0, vsIndex: 0, karma: 0, heatStage: 0, trades: 0, reason: 'Filen är inte JSON.' }
-        : await verify(data, normalizeCode(expected));
+      const bad = (reason: string): VerifyResult => ({ status: 'ogiltig', player: files[i].name, wealthSEK: 0, vsIndex: 0, karma: 0, heatStage: 0, trades: 0, reason });
+      let r: VerifyResult;
+      if (data === null) r = bad('Filen är inte JSON.');
+      else {
+        try { r = await verify(data, normalizeCode(expected), expectedMod.trim() || undefined); } catch (e) {
+          r = bad(`Filen kunde inte kontrolleras: ${e instanceof Error ? e.message : String(e)}`);
+        }
+      }
       out.push(r);
       setRows([...out]);
       setBusy({ done: i + 1, total: files.length });
@@ -106,7 +119,7 @@ export function Teacher({ verify, onBack }: { verify: (file: unknown, code: stri
             <div class="code-box">
               <p class="code" data-testid="startkod">{code}</p>
               <button type="button" onClick={() => void navigator.clipboard?.writeText(code)}>Kopiera</button>
-              {mod && <p class="hint">Dela också moddfilen med eleverna. De importerar den innan de anger koden.</p>}
+              {mod && <p class="hint">Dela också moddfilen med eleverna. De importerar den innan de anger koden. Spara moddens kontrollsumma <strong data-testid="moddsumma">{modHash(mod)}</strong>: den behövs när du kontrollerar resultaten.</p>}
             </div>
           )}
         </article>
@@ -114,7 +127,10 @@ export function Teacher({ verify, onBack }: { verify: (file: unknown, code: stri
         <article class="teacher-card">
           <h2>Elevernas resultat</h2>
           <label class="field"><span>Startkod att jämföra med</span><input aria-label="Startkod att jämföra med" value={expected} placeholder="BR8-XXXX-XXXX-XXXX" onInput={(e) => setExpected((e.target as HTMLInputElement).value)} /></label>
-          <label class="field"><span>Läs in resultatfiler</span><input type="file" multiple accept=".json,application/json" aria-label="Läs in resultatfiler" onChange={(e) => void readResults(e.target as HTMLInputElement)} /></label>
+          {expected.trim() !== '' && !codeOk && <p role="alert">{(expectedParams as { error: string }).error}</p>}
+          {needsMod && <label class="field"><span>Moddens kontrollsumma (8 tecken, visas när du skapar koden)</span><input aria-label="Moddens kontrollsumma" value={expectedMod} placeholder="XXXXXXXX" onInput={(e) => setExpectedMod((e.target as HTMLInputElement).value)} /></label>}
+          <label class="field"><span>Läs in resultatfiler</span><input type="file" multiple accept=".json,application/json" aria-label="Läs in resultatfiler" disabled={!codeOk || !!busy} onChange={(e) => void readResults(e.target as HTMLInputElement)} /></label>
+          {!codeOk && <p class="hint">Skriv in en giltig startkod först, så att filerna jämförs med rätt spel.</p>}
           <p class="hint">Varje fil kontrolleras genom att elevens beslut spelas om. Det tar några sekunder per elev.</p>
           {busy && <p role="status">Kontrollerar {busy.done} av {busy.total} …</p>}
           {sorted.length > 0 && (

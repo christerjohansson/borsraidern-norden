@@ -54,11 +54,12 @@ export function validateMod(x: unknown): { mod: ModFile; warnings: string[] } | 
     if (!str(c.name, 60)) bad('namn saknas eller är längre än 60 tecken.');
     if (typeof c.ticker !== 'string' || !TICKER_RE.test(c.ticker)) bad('ticker ska vara 1–10 tecken: versaler, siffror, mellanslag, punkt eller bindestreck.');
     const country = c.country as Country;
-    if (!(country in CURRENCY_OF)) bad('land måste vara SE, FI, DK, NO eller IS.');
-    else if (c.currency !== CURRENCY_OF[country]) bad(`valuta måste vara ${CURRENCY_OF[country]} för ${country}.`);
-    if (!LISTS.includes(c.list as ListName)) bad('lista måste vara Large, Mid, Small, FirstNorth eller Growth.');
-    if (!(typeof c.sector === 'string' && c.sector in SECTOR_BY_ID)) bad(`bransch "${String(c.sector).slice(0, 30)}" är okänd.`);
-    const fx = SEK_PER[c.currency as Currency] ?? 1;
+    // Bara egna nycklar och strängar: "constructor", "__proto__" eller ["SE"] godtas inte.
+    if (typeof country !== 'string' || !Object.hasOwn(CURRENCY_OF, country)) bad('land måste vara SE, FI, DK, NO eller IS.');
+    else if (typeof c.currency !== 'string' || c.currency !== CURRENCY_OF[country]) bad(`valuta måste vara ${CURRENCY_OF[country]} för ${country}.`);
+    if (typeof c.list !== 'string' || !LISTS.includes(c.list as ListName)) bad('lista måste vara Large, Mid, Small, FirstNorth eller Growth.');
+    if (!(typeof c.sector === 'string' && Object.hasOwn(SECTOR_BY_ID, c.sector))) bad(`bransch "${String(c.sector).slice(0, 30)}" är okänd.`);
+    const fx = typeof c.currency === 'string' && Object.hasOwn(SEK_PER, c.currency) ? SEK_PER[c.currency as Currency] : 1;
     const mcap = c.marketCap;
     if (!num(mcap) || mcap * fx < 1e7 || mcap * fx > 5e12) bad('börsvärde måste vara ett tal mellan 10 miljoner och 5 000 miljarder kronor.');
     const mc = num(mcap) && mcap > 0 ? mcap : 1;

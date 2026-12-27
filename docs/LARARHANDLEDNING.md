@@ -30,13 +30,13 @@ Den här handledningen beskriver hur du låter en hel klass spela **samma markna
 | verifierad | Omspelningen av elevens beslut ger exakt samma resultat som i filen. |
 | avviker | Resultatet i filen stämmer inte med omspelningen. Filen kan ha ändrats för hand, eller så saknas beslut i loggen. |
 | fel kod | Filen gäller en annan startkod än den du skrev in. |
-| ogiltig | Filen är inte en resultatfil, är trasig, eller saknar modden som koden kräver. |
+| ogiltig | Filen är inte en resultatfil, är trasig, har en logg som inte går att spela om, eller saknar modden som koden kräver. |
 
 Spelet är deterministiskt: samma kod och samma beslut ger alltid samma marknad. Därför går resultatet inte att fuska fram genom att ändra i filen. En elev kan däremot ladda om en egen sparfil och ta om ett beslut. Bestäm i förväg om det är tillåtet.
 
 ### Egna bolag
 
-Vill du att klassen ska öva på egna eller lokala bolag skapar du en modd (se [MODDAR.md](MODDAR.md)). Välj modden när du skapar startkoden och dela filen med eleverna. De importerar den på startsidan innan de anger koden. Koden innehåller moddens kontrollsumma, så fel modd upptäcks direkt.
+Vill du att klassen ska öva på egna eller lokala bolag skapar du en modd (se [MODDAR.md](MODDAR.md)). Välj modden när du skapar startkoden och dela filen med eleverna. De importerar den på startsidan innan de anger koden. Koden innehåller början av moddens kontrollsumma, så fel modd upptäcks direkt. När du skapar koden visas hela kontrollsumman (8 tecken). Spara den: lärarvyn ber om den när du läser in resultaten, så att en elev inte kan lämna in ett resultat från en ändrad modd.
 
 ## Lektionsupplägg
 

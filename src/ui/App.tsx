@@ -108,7 +108,7 @@ export function App() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  if (!view && teacher) return <main class="start"><Teacher verify={(file, code) => client.verify(file, code)} onBack={() => setTeacher(false)} /></main>;
+  if (!view && teacher) return <main class="start"><Teacher verify={(file, code, mh) => client.verify(file, code, mh)} onBack={() => setTeacher(false)} /></main>;
   if (!view) {
     return (
       <main class="start">
