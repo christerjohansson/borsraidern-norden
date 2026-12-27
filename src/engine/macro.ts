@@ -29,7 +29,12 @@ export function initialMacro(): MacroState {
     crypto: { btc: 95_000, eth: 3_500 },
     sentiment: 0.1,
     sectorDemand: Object.fromEntries(SECTORS.map((s) => [s.id, 1])) as Record<SectorId, number>,
+    housing: initialHousing(),
   };
+}
+
+export function initialHousing(): Record<Country, { index: number; peak: number }> {
+  return Object.fromEntries(COUNTRIES.map((c) => [c, { index: 100, peak: 100 }])) as Record<Country, { index: number; peak: number }>;
 }
 
 /** Ett börsdagssteg för makroekonomin. */
@@ -75,5 +80,5 @@ export function stepMacro(m: MacroState, rng: Rng): MacroState {
   const sentiment = clamp(m.sentiment + (avgGrowth * 12 - m.sentiment) * 0.02 + 0.04 * global, -1, 1);
   const sectorDemand = { ...m.sectorDemand };
   for (const s of SECTORS) sectorDemand[s.id] = clamp(sectorDemand[s.id] + (1 - sectorDemand[s.id]) * 0.01 + 0.004 * rng.normal(), 0.5, 1.6);
-  return { day: m.day + 1, perCountry, fx, commodities, usdSEK, crypto: stepCrypto(m), sentiment, sectorDemand };
+  return { day: m.day + 1, perCountry, fx, commodities, usdSEK, crypto: stepCrypto(m), sentiment, sectorDemand, ...(m.housing ? { housing: m.housing } : {}) };
 }

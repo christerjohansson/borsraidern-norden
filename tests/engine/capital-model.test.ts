@@ -10,7 +10,7 @@ const cfg = { mode: 'sandlåda' as const, seed: 41, startCapitalSEK: 1e8, aiCoun
 describe('datamodell version 4', () => {
   const w = createWorld(cfg, ALL_COMPANIES);
   it('ny värld har version 4, startups, karma och tomma köer', () => {
-    expect(w.version).toBe(5);
+    expect(w.version).toBe(6);
     expect(w.startups.length).toBeGreaterThanOrEqual(18);
     expect(new Set(w.startups.map((s) => s.sector)).size).toBeGreaterThan(4);
     expect(new Set(w.startups.map((s) => s.country)).size).toBeGreaterThan(2);
@@ -31,7 +31,7 @@ describe('datamodell version 4', () => {
     delete (v3.macro as Partial<World['macro']>).crypto;
     v3.accounts[0].derivs = [{ key: 'FND:fnd-norden', kind: 'fund', qty: 5, avgCost: 100 }];
     const m = migrateWorld(v3);
-    expect(m.version).toBe(5);
+    expect(m.version).toBe(6);
     expect(m.accounts[0].derivs).toHaveLength(1);
     expect(m.startups.length).toBeGreaterThan(0);
     expect(m.players.every((p) => p.karma === 0)).toBe(true);

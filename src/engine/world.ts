@@ -1,4 +1,5 @@
-import type { Account, Action, CompanyState, AiPlayer, AiStyle, CompanySeed, GameConfig, NewsItem, Offer, PlayerInfo, World } from './types';
+import type { Account, Action, CompanyState, AiPlayer, AiStyle, CompanySeed, GameConfig, MacroState, NewsItem, Offer, PlayerInfo, World } from './types';
+import { initCentralBanks } from './centralBank';
 import { DAYS_PER_QUARTER, TRADING_DAYS_PER_YEAR } from './types';
 import { createRng, restoreRng, hashStr } from './rng';
 import { initialMacro, stepMacro } from './macro';
@@ -56,6 +57,10 @@ export function emptyV5(): Pick<World, 'chains' | 'tips' | 'humanTrades' | 'huma
   return { chains: [], tips: [], humanTrades: [], humanHistory: [], reflections: [], concepts: { seen: [], pending: [] }, achievements: [], challenges: [], watchlist: [], alerts: [] };
 }
 
+export function emptyV6(m: MacroState, day: number): Pick<World, 'centralBanks' | 'rumours' | 'lawsuits' | 'shortReports'> {
+  return { centralBanks: initCentralBanks(m, day), rumours: [], lawsuits: [], shortReports: [] };
+}
+
 export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIES): World {
   const rng = createRng(cfg.seed);
   const players: PlayerInfo[] = [{ id: HUMAN_ID, name: cfg.playerName || 'Du', isHuman: true, color: '#f6ad55', karma: 0, heat: 0, heatStage: 0 }];
@@ -73,12 +78,13 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
   const lender = defaultLender({ companies });
   for (let i = 0; i < accounts.length; i++) if (accounts[i].type === 'AF' && lender) accounts[i] = { ...accounts[i], lenderId: lender };
   const w: World = {
-    version: 5, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
+    version: 6, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
     offers: [], news: [{ day: 0, title: 'Välkommen till Börsraidern Norden', body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
     status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
     bonds: initBonds(macro), funds: initFunds(companies, macro),
     startups: initStartups(cfg.seed), ipos: [], antitrustCases: [], dilemmas: [],
     ...emptyV5(),
+    ...emptyV6(macro, 0),
   };
   const iv = indexValue(w);
   return { ...w, indexHistory: [iv], indexBase: iv };
