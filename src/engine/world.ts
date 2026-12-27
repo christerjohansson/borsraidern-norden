@@ -38,9 +38,10 @@ import { PHYSICAL, physicalSEK } from './instruments/crypto';
 import { settleBonds, creditSpread, convertBond } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { settleSwaps } from './instruments/swaps';
+import { strategyLegs } from './instruments/strategies';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
 import { applyBankQuarter, paysDividend, defaultLender } from './instruments/banks';
-import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK } from './instruments/trading';
+import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK, OPTION_CONTRACT } from './instruments/trading';
 import { RULES, SE_PERSONAL_TAX } from '../data/rules';
 
 export const HUMAN_ID = 'p';
@@ -302,6 +303,24 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       // Optioner på ett bolag i ett insidertips riktning räknas som insiderhandel.
       if (!r.error && owner === HUMAN_ID && opt) return { world: humanTipCheck(r.world, opt.underlying, (opt.call ? 1 : -1) * Math.sign(a.qty)) };
       return r;
+    }
+    case 'strategy': {
+      const legs = strategyLegs(w, a.underlying, a.kind, a.expiryDay, a.qty);
+      if ('error' in legs) return { world: w, error: legs.error };
+      const acc = w.accounts.find((x) => x.id === a.accountId);
+      if (!acc) return { world: w, error: 'Okänt konto.' };
+      if (a.kind === 'tackt-kop') {
+        const own = acc.positions.filter((p) => p.companyId === a.underlying && p.qty > 0).reduce((s, p) => s + p.qty, 0);
+        if (own < OPTION_CONTRACT * a.qty) return { world: w, error: `En täckt köpoption kräver 100 aktier per kontrakt (${OPTION_CONTRACT * a.qty} st) på samma konto.` };
+      }
+      // Alla ben eller inga: vid fel returneras den ursprungliga världen.
+      let ww = w;
+      for (let i = 0; i < legs.length; i++) {
+        const r = applyAction(ww, { type: 'deriv', accountId: a.accountId, key: legs[i].key, qty: legs[i].qty });
+        if (r.error) return { world: w, error: `Ben ${i + 1}: ${r.error}` };
+        ww = r.world;
+      }
+      return { world: ww };
     }
     case 'startFund':
       return startFund(w, a.owner ?? HUMAN_ID, a.name, a.seedSEK);

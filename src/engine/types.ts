@@ -317,7 +317,8 @@ export type Action =
   | { type: 'alert'; companyId: string; kind: 'över' | 'under'; price: number }
   | { type: 'removeAlert'; id: string }
   | { type: 'startChallenge'; id: string }
-  | { type: 'convert'; accountId: string; bondId: string; qty: number };
+  | { type: 'convert'; accountId: string; bondId: string; qty: number }
+  | { type: 'strategy'; accountId: string; underlying: string; kind: import('./instruments/strategies').StrategyKind; expiryDay: number; qty: number };
 
 export interface NewsItem {
   day: number;
