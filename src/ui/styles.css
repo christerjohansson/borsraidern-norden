@@ -380,3 +380,16 @@ textarea { width: 100%; font: inherit; resize: vertical; }
   .riksbank { grid-template-columns: 1fr; }
   .riksbank .grid, .swaps .grid, .report-cal .grid { display: block; overflow-x: auto; }
 }
+
+/* v0.8: klassrum och moddar */
+.classroom-join, .mod-import { border: 1px solid var(--rule); padding: .6rem .8rem; }
+.mod-preview { margin-top: .4rem; }
+.classroom-bar { display: flex; gap: .8rem; align-items: center; margin: 0 0 .6rem; padding: .4rem .8rem; background: var(--paper); border: 1px solid var(--rule); font-size: .9rem; }
+.teacher { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.teacher-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.teacher-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.5rem; align-items: start; }
+.teacher-card { border: 1px solid var(--rule); padding: 1rem 1.2rem; background: var(--paper); }
+.teacher-card h2 { margin-top: 0; }
+.code-box { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-top: .8rem; }
+.code-box .code { font-size: 1.5rem; font-weight: 700; letter-spacing: .06em; margin: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .teacher-grid { grid-template-columns: 1fr; } .teacher-card .grid { display: block; overflow-x: auto; } }

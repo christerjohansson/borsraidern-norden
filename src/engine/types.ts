@@ -392,7 +392,7 @@ export interface PlayerInfo {
   tradingBanUntil?: number;
 }
 
-export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat';
+export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat' | 'slut';
 
 export interface World {
   version: 1 | 2 | 3 | 4 | 5 | 6;

@@ -1,11 +1,22 @@
 import { useState } from 'preact/hooks';
 import type { GameConfig } from '../engine/types';
 import { Explain } from './Explain';
-import { validateMod, MAX_MOD_BYTES, type ModFile } from '../mods/schema';
+import { validateMod, modHash, MAX_MOD_BYTES, type ModFile } from '../mods/schema';
+import { decodeCode, codeToConfig } from '../classroom/code';
 
 export const DISCLAIMER = 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.';
 
-export function NewGame({ onStart, onOpenSaves }: { onStart: (cfg: GameConfig, mod?: ModFile) => void; onOpenSaves?: () => void }) {
+export function NewGame({ onStart, onOpenSaves, onTeacher }: { onStart: (cfg: GameConfig, mod?: ModFile) => void; onOpenSaves?: () => void; onTeacher?: () => void }) {
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState('');
+  const join = () => {
+    const p = decodeCode(code);
+    if ('error' in p) { setCodeError(p.error); return; }
+    if (p.modHash && !(mod && modHash(mod).startsWith(p.modHash))) { setCodeError(`Koden kräver lärarens modd (kontrollsumma som börjar på ${p.modHash}). Importera moddfilen nedan först.`); return; }
+    setCodeError('');
+    const cfg = codeToConfig(p, code, name);
+    onStart(p.modHash ? { ...cfg, mod: { name: mod!.name, hash: '', only: !!p.modOnly } } : cfg, p.modHash ? mod! : undefined);
+  };
   const [mod, setMod] = useState<ModFile | null>(null);
   const [modErrors, setModErrors] = useState<string[]>([]);
   const [modWarnings, setModWarnings] = useState<string[]>([]);
@@ -49,6 +60,15 @@ export function NewGame({ onStart, onOpenSaves }: { onStart: (cfg: GameConfig, m
           <span>Ditt namn</span>
           <input value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} placeholder="Du" maxLength={30} />
         </label>
+        <fieldset class="field classroom-join">
+          <legend>Klassrumsspel</legend>
+          <p class="hint">Har du fått en startkod av din lärare? Skriv in den så får du samma marknad som resten av klassen.</p>
+          <div class="field-row">
+            <label class="field"><span>Startkod</span><input aria-label="Startkod" value={code} placeholder="BR8-XXXX-XXXX-XXXX" onInput={(e) => setCode((e.target as HTMLInputElement).value)} autocomplete="off" spellcheck={false} /></label>
+            <button type="button" class="primary" onClick={join}>Gå med</button>
+          </div>
+          {codeError && <p class="error" role="alert">{codeError}</p>}
+        </fieldset>
         <fieldset class="field">
           <legend>Läge</legend>
           <label class="radio"><input type="radio" name="mode" checked={mode === 'spel'} onChange={() => setMode('spel')} aria-label="Spelläge" /> Spelläge – ett mål att nå</label>
@@ -128,6 +148,7 @@ export function NewGame({ onStart, onOpenSaves }: { onStart: (cfg: GameConfig, m
         <div class="actions">
           <button type="submit" class="primary">Starta spelet</button>
           {onOpenSaves && <button type="button" onClick={onOpenSaves}>Ladda sparat spel</button>}
+          {onTeacher && <button type="button" onClick={onTeacher}>Lärarvy</button>}
         </div>
         <p class="hint">Nytt på börsen? Börja med <Explain term="aktie" />, <Explain term="budplikt" /> och <Explain term="isk" />.</p>
       </form>

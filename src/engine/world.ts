@@ -705,6 +705,10 @@ export function stepDay(w0: World): World {
 }
 
 export function checkGoal(w: World): World {
+  // Klassrumsspel slutar efter kodens längd, och går inte att fortsätta.
+  const cr = w.config.classroom;
+  if (cr && w.status === 'pågår' && w.day >= cr.years * TRADING_DAYS_PER_YEAR)
+    return news({ ...w, status: 'slut' }, { title: 'Klassrumsspelet är slut', body: `Efter ${cr.years} år är det dags att lämna in resultatet. Din förmögenhet: ${Math.round(netWorthSEK(w, HUMAN_ID)).toLocaleString('sv-SE')} kr.`, tone: 'regel' });
   if (w.config.mode !== 'spel' || w.continuedAfterGoal || w.status !== 'pågår') return w;
   const nw = netWorthSEK(w, HUMAN_ID);
   if (nw <= 0) return news({ ...w, status: 'förlorat' }, { title: 'Spelet är slut', body: 'Din nettoförmögenhet är förbrukad.', tone: 'negativ' });

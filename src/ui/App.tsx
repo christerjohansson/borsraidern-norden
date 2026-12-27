@@ -6,6 +6,8 @@ import { EngineClient } from '../worker/client';
 import { NewGame, DISCLAIMER } from './NewGame';
 import { Market } from './Market';
 import { ReportCalendar } from './ReportCalendar';
+import { Teacher } from './Teacher';
+import { ClassroomBar, ClassroomEnd } from './ClassroomEnd';
 import { CompanyView } from './CompanyView';
 import { Portfolio } from './Portfolio';
 import { Takeover } from './Takeover';
@@ -75,6 +77,7 @@ export function App() {
   const [error, setError] = useState<string | undefined>();
   const [toast, setToast] = useState<string | undefined>();
   const [showSaves, setShowSaves] = useState(false);
+  const [teacher, setTeacher] = useState(false);
   const selRef = useRef(selected);
   selRef.current = selected;
 
@@ -96,10 +99,20 @@ export function App() {
   const openSaves = () => { client.send({ t: 'speed', daysPerMinute: 0 }); setShowSaves(true); };
   useEffect(() => { if (view && page === 'borsposten') setSeenNewsDay(view.day); }, [page, view?.day]);
 
+  const downloadResult = async () => {
+    const f = await client.result();
+    const safe = f.player.replace(/[^A-Za-zÅÄÖåäö0-9 _-]/g, '').trim() || 'elev';
+    const url = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `resultat ${safe}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  if (!view && teacher) return <main class="start"><Teacher verify={(file, code) => client.verify(file, code)} onBack={() => setTeacher(false)} /></main>;
   if (!view) {
     return (
       <main class="start">
-        <NewGame onStart={start} onOpenSaves={() => setShowSaves(true)} />
+        <NewGame onStart={start} onOpenSaves={() => setShowSaves(true)} onTeacher={() => setTeacher(true)} />
         {showSaves && <Saves onLoad={load} onClose={() => setShowSaves(false)} />}
       </main>
     );
@@ -131,7 +144,8 @@ export function App() {
   };
   const overlays = (
     <>
-      {over && (
+      <ClassroomEnd view={view} onDownload={() => void downloadResult()} />
+      {over && view.status !== 'slut' && (
         <div class="banner" role="status">
           <h2>{view.status === 'mål_uppnått' ? 'Målet är nått!' : 'Spelet är slut'}</h2>
           <p>{view.news[0]?.body}</p>
@@ -158,6 +172,7 @@ export function App() {
           onSave={openSaves} onNew={newGame} onTheme={() => setTheme('klassisk')}
           unreadNews={view.news.filter((n) => n.day > seenNewsDay).length} openTips={view.contacts.tips.filter((t) => !t.resolved).length}
           footer={<LowerThird view={view} />}>
+          <ClassroomBar view={view} onDownload={() => void downloadResult()} />
           <div class={`mx-page mx-page-${page}`}>{page === 'oversikt' || page === 'borsposten' || page === 'karta' ? panel(page) : <div class="mx-card mx-panel">{panel(page)}</div>}</div>
         </Shell>
         {overlays}
@@ -177,6 +192,7 @@ export function App() {
           <p class="wealth-sub">{(() => { const n = view.companies.filter((c) => c.controllerId === me.id).length; return n ? `kontrollerar ${n} bolag (${smallShare(me.controlShare)} av börsvärdet)` : 'kontrollerar inga bolag än'; })()}{view.config.mode === 'spel' ? ` · mål: ${view.config.goal === 'kontroll50' ? '50 % av börsvärdet' : 'rikast efter 10 år'}` : ' · sandlåda'}</p>
         </div>
         <div class="menu">
+          {view.config.classroom && <button type="button" onClick={() => void downloadResult()}>Ladda ner resultat</button>}
           <button type="button" onClick={openSaves}>Spara / ladda</button>
           <button type="button" onClick={() => setTheme('modern')}>Modernt tema</button>
           <button type="button" onClick={newGame}>Nytt spel</button>

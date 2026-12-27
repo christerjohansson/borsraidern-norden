@@ -17,6 +17,7 @@ import { indexLevel as indexLevelOf } from '../engine/instruments/options';
 import { supervisionView, contactsView, learningView, watchView, type SupervisionView, type ContactsView, type LearningView, type WatchView } from './learningView';
 import { checkAlerts } from '../engine/watch';
 import { validateMod, modHash, MAX_MOD_BYTES } from '../mods/schema';
+import { buildResult, verifyResult, type ResultFile, type VerifyResult } from '../classroom/result';
 import { ratesView, reportCalendar, propertyView, type RatesView, type ReportRow, type PropertyView } from './ratesView';
 
 export type Speed = 0 | 1 | 5 | 20;
@@ -31,7 +32,9 @@ export type ToWorker =
   | { t: 'company'; id: string }
   | { t: 'continue' }
   | { t: 'chain'; underlying: string | null }
-  | { t: 'getWorld' };
+  | { t: 'getWorld' }
+  | { t: 'result' }
+  | { t: 'verify'; file: unknown; code?: string; index: number };
 
 export interface CompanyRow {
   id: string; name: string; ticker: string; country: Country; list: ListName; sector: SectorId; currency: Currency;
@@ -90,7 +93,9 @@ export type FromWorker =
   | { t: 'snapshot'; view: WorldView }
   | { t: 'error'; message: string }
   | { t: 'companyDetail'; detail: CompanyDetail }
-  | { t: 'world'; world: World };
+  | { t: 'world'; world: World }
+  | { t: 'result'; file: ResultFile }
+  | { t: 'verified'; index: number; result: VerifyResult };
 
 export interface EngineState { world: World | null; speed: Speed; seeds: CompanySeed[]; chainFor?: string | null }
 export const initialState = (seeds: CompanySeed[] = ALL_COMPANIES): EngineState => ({ world: null, speed: 0, seeds, chainFor: null });
@@ -242,8 +247,16 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       if (msg.daysPerMinute > 0 && (state.world?.reflections ?? []).some((r) => r.answers === undefined)) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Besvara eller hoppa över reflektionen efter krisen först.' }] };
       const s = { ...state, speed: msg.daysPerMinute }; return { state: s, out: snap(s) };
     }
-    case 'continue': { if (!state.world) return { state, out: [] }; const s = { ...state, world: logged(state.world, continueGame(state.world), { type: 'continue' }) }; return { state: s, out: snap(s) }; }
+    case 'continue': { if (!state.world) return { state, out: [] }; if (state.world.status === 'slut') return { state, out: [{ t: 'error', message: 'Klassrumsspelet är slut och kan inte fortsätta. Ladda ner resultatet och lämna in det.' }] }; const s = { ...state, world: logged(state.world, continueGame(state.world), { type: 'continue' }) }; return { state: s, out: snap(s) }; }
     case 'chain': { const s = { ...state, chainFor: msg.underlying }; return { state: s, out: snap(s) }; }
+    case 'result': {
+      if (!state.world?.config.classroom) return { state, out: [{ t: 'error', message: 'Resultatfiler finns bara i klassrumsspel.' }] };
+      return { state, out: [{ t: 'result', file: buildResult(state.world) }] };
+    }
+    case 'verify': {
+      const f = msg.file as ResultFile;
+      return { state, out: [{ t: 'verified', index: msg.index, result: verifyResult(f, msg.code, state.seeds) }] };
+    }
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
     case 'action': {
       if (!state.world) return { state, out: [{ t: 'error', message: 'Inget spel är igång.' }] };

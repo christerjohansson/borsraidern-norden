@@ -1,5 +1,6 @@
 import type { FromWorker, ToWorker, WorldView, CompanyDetail } from './protocol';
 import type { World } from '../engine/types';
+import type { ResultFile, VerifyResult } from '../classroom/result';
 
 /** Transport mot motorn: Web Worker i webbläsaren eller en lokal server. */
 interface Transport { send(msg: ToWorker): void; onMessage(cb: (m: FromWorker) => void): void }
@@ -38,6 +39,9 @@ export class EngineClient {
   private errorCbs: ((m: string) => void)[] = [];
   private detailCbs: ((d: CompanyDetail) => void)[] = [];
   private worldWaiters: ((w: World) => void)[] = [];
+  private resultWaiters: ((f: ResultFile) => void)[] = [];
+  private verifyWaiters = new Map<number, (r: VerifyResult) => void>();
+  private nextVerify = 0;
 
   constructor(server: string | null = serverFromLocation()) {
     this.t = server ? serverTransport(server) : workerTransport();
@@ -46,6 +50,8 @@ export class EngineClient {
       else if (m.t === 'error') this.errorCbs.forEach((cb) => cb(m.message));
       else if (m.t === 'companyDetail') this.detailCbs.forEach((cb) => cb(m.detail));
       else if (m.t === 'world') { const ws = this.worldWaiters; this.worldWaiters = []; ws.forEach((cb) => cb(m.world)); }
+      else if (m.t === 'result') { const rs = this.resultWaiters; this.resultWaiters = []; rs.forEach((cb) => cb(m.file)); }
+      else if (m.t === 'verified') { const cb = this.verifyWaiters.get(m.index); this.verifyWaiters.delete(m.index); cb?.(m.result); }
     });
   }
   send(msg: ToWorker) { this.t.send(msg); }
@@ -53,4 +59,11 @@ export class EngineClient {
   onError(cb: (m: string) => void) { this.errorCbs.push(cb); }
   onDetail(cb: (d: CompanyDetail) => void) { this.detailCbs.push(cb); }
   getWorld(): Promise<World> { return new Promise((res) => { this.worldWaiters.push(res); this.send({ t: 'getWorld' }); }); }
+  /** Resultatfilen för det pågående klassrumsspelet. */
+  result(): Promise<ResultFile> { return new Promise((res) => { this.resultWaiters.push(res); this.send({ t: 'result' }); }); }
+  /** Verifierar en resultatfil i motorn (omspelning). */
+  verify(file: unknown, code: string): Promise<VerifyResult> {
+    const index = this.nextVerify++;
+    return new Promise((res) => { this.verifyWaiters.set(index, res); this.send({ t: 'verify', file, code, index }); });
+  }
 }
