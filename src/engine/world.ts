@@ -20,7 +20,7 @@ import { toggleWatch, addAlert, removeAlert } from './watch';
 import { parseOptionKey } from './instruments/options';
 import { addHeat, inClosedPeriod, isInsiderOf, stepSupervision, tradingBanned } from './supervision';
 import { decide } from './ai';
-import { applyCorp, autopilotDecisions } from './corporate';
+import { applyCorp, autopilotDecisions, controls } from './corporate';
 import { holdingActions, addTaxable } from './holding';
 import { controllersOf, ultimateOwner } from './group';
 import { toSEK, fromSEK } from './money';
@@ -443,6 +443,10 @@ export function stepDay(w0: World): World {
   const m1 = stepMacro(w0.macro, rng, !!w0.centralBanks);
   let w: World = { ...w0, day: w0.day + 1, macro: w0.version >= 6 ? stepHousing(m1, w0.day + 1) : m1 };
   w = stepCentralBanks(w);
+  {
+    const ld = w.centralBanks?.find((b) => b.country === 'SE')?.lastDecision;
+    if (ld && ld.day === w.day && ld.surprise !== 0 && (w.humanTrades ?? []).length > 0) w = seeConcept(w, 'rantebesked');
+  }
   const ev = rollEvents(w, rng);
   w = { ...ev.world, news: pushCap(ev.world.news, ev.news, MAX_NEWS) };
 
@@ -525,6 +529,8 @@ export function stepDay(w0: World): World {
       pnews.push(...r.news);
     }
     if (pnews.length) w = { ...w, news: pushCap(w.news, pnews.slice(0, 6), MAX_NEWS) };
+    const mine = (id?: string) => { const c = id ? w.companies.find((x) => x.id === id) : undefined; return !!c && controls(w, HUMAN_ID, c); };
+    if (pnews.some((n) => /bryter mot lånevillkoren/.test(n.title) && mine(n.companyId))) w = seeConcept(w, 'kovenant');
   }
   if (quarter) {
     // Revisorn kan upptäcka dolda reserver (egen slumpström); låg karma ökar risken.

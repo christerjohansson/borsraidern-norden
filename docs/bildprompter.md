@@ -561,3 +561,55 @@ Subject: a triumphant tycoon on a balcony overlooking a vast map of the Nordic c
 Wide panoramic banner, aspect ratio 3:1.
 Subject: evening, a lone investor in a hat walking away from the stock exchange as the street lamps light up, long shadows. Mood: reflective.
 ```
+
+## H. Räntor och fastigheter (v0.7)
+
+Samma stilblock och standardformat som grupp A–F. Spara som `src/assets/img/<id>.jpg`.
+
+### rantebesked – Räntebeskedet
+```
+Landscape, aspect ratio 3:2.
+Subject: a central bank governor in a dark suit reading a statement at a lectern before a row of reporters with notebooks and press cameras, a large blank chart board behind him. Mood: tense anticipation.
+```
+
+### rapportdag – Rapportdag på börsen
+```
+Landscape, aspect ratio 3:2.
+Subject: analysts in shirtsleeves leaning over freshly printed quarterly reports at a long desk, a clerk chalking figures on a blank quotation board behind them. Mood: focused.
+```
+
+### fastighet-kris – Fastigheter till salu
+```
+Landscape, aspect ratio 3:2.
+Subject: a stately office building with a large blank sign board hanging from the facade, a banker in a bowler hat and a worried landlord talking on the pavement below. Mood: strained.
+```
+
+### stamning – Målet i domstolen
+```
+Landscape, aspect ratio 3:2.
+Subject: a wood-panelled courtroom, two lawyers in gowns arguing before a judge, stacks of documents on the tables, spectators in hats on the benches. Mood: solemn.
+```
+
+### blankningsrapport – Blankarens granskning
+```
+Landscape, aspect ratio 3:2.
+Subject: a sharp-featured investigator with a magnifying glass bent over open ledgers under a desk lamp, pinned papers and string on the wall behind him. Mood: suspicious.
+```
+
+### sammanlaggning – Aktierna läggs samman
+```
+Landscape, aspect ratio 3:2.
+Subject: a clerk feeding a thick bundle of small share certificates into a heavy press that turns out a single large certificate, ledger books on the counter. Mood: matter-of-fact.
+```
+
+### bostadspriser – Bostadsmarknaden
+```
+Landscape, aspect ratio 3:2.
+Subject: a row of terraced houses with small blank viewing signs in the gardens, a young couple and an estate agent with a clipboard at a gate. Mood: uncertain.
+```
+
+### konvertering – Konvertibler blir aktier
+```
+Landscape, aspect ratio 3:2.
+Subject: at a bank counter an investor hands over a bond certificate with coupons and receives a stack of share certificates from a clerk behind a brass grille. Mood: satisfied.
+```

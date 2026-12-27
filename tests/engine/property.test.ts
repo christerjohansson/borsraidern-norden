@@ -95,6 +95,14 @@ describe('fastighetsbok', () => {
     expect(r.news.some((n) => /säljer fastigheter/.test(n.title))).toBe(true);
   });
 
+  it('brutna lånevillkor i ett eget fastighetsbolag visar begreppet kovenant', () => {
+    const w0 = createWorld(cfg);
+    const c0 = props(w0)[0];
+    const c = { ...c0, debt: c0.property!.valueLocal * 0.7 };
+    const w = own(put({ ...w0, day: 62 }, c), c);
+    expect(stepDay(w).concepts!.pending).toContain('kovenant');
+  });
+
   it('första brottet ger nyhet och högre kreditspread', () => {
     const w0 = createWorld(cfg);
     const c0 = props(w0)[0];

@@ -65,6 +65,15 @@ describe('centralbanker', () => {
     expect(after.news.at(-1)!.image).toBe('rantebesked');
   });
 
+  it('ett överraskande besked visar begreppet räntebesked för en spelare som har handlat', () => {
+    const w0 = createWorld(cfg);
+    const r0 = w0.macro.perCountry.SE.policyRate;
+    const base = withSe({ ...w0, day: 20 }, () => ({ shadowRate: r0 + 0.01, path: [r0, r0, r0, r0] }));
+    const traded = { ...base, humanTrades: [{ day: 1, companyId: 'x', qty: 1, price: 1, avgCost: 1 }] };
+    expect(stepDay(traded).concepts!.pending).toContain('rantebesked');
+    expect(stepDay(base).concepts!.pending).not.toContain('rantebesked');
+  });
+
   it('räntebanan har fyra steg som är multiplar av 0,25 procentenheter', () => {
     const w = createWorld(cfg);
     const r0 = w.macro.perCountry.SE.policyRate;
