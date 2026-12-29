@@ -1,10 +1,12 @@
-<p align="center"><img src="docs/images/banner.png" alt="Börsraidern Norden – med spelets egen tidning Börsposten" width="100%"></p>
+<p align="center"><img src="docs/images/banner.png" alt="Maktspelet – makt kostar. Vad är du beredd att betala? Med spelets egen tidning Börsposten" width="100%"></p>
 
-# Börsraidern Norden
+# Maktspelet
 
-**Bli Nordens mest fruktade raider – eller dess klokaste investerare.**
+**Makt kostar. Vad är du beredd att betala?**
 
-Börsraidern Norden är en realistisk börs- och uppköpssimulator som körs direkt i webbläsaren. Du får ett startkapital, 435 riktiga börsbolag från Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik och åtta påhittade bolag som spelar huvudrollen i historiska kriser. Köp aktier, blanka övervärderade bolag, belåna portföljen och lägg uppköpsbud. Följ marknaden i spelets egen tidning *Börsposten*, på kartor över fem huvudstäder och i en tickande nyhetsremsa – och lär dig samtidigt hur marknaden, skatterna och de nordiska uppköpsreglerna fungerar på riktigt.
+Bli Nordens mest fruktade raider – eller dess klokaste investerare.
+
+Maktspelet (tidigare *Börsraidern Norden*) är en realistisk börs- och uppköpssimulator som körs direkt i webbläsaren. Du får ett startkapital, 435 riktiga börsbolag från Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik och åtta påhittade bolag som spelar huvudrollen i historiska kriser. Köp aktier, blanka övervärderade bolag, belåna portföljen och lägg uppköpsbud. Följ marknaden i spelets egen tidning *Börsposten*, på kartor över fem huvudstäder och i en tickande nyhetsremsa – och lär dig samtidigt hur marknaden, skatterna och de nordiska uppköpsreglerna fungerar på riktigt.
 
 Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, men byggt från grunden för den nordiska marknaden.
 
@@ -116,9 +118,13 @@ Privatbeskattning följer svenska regler för 2026: ISK har schablonskatt (stats
 
 ## Kom igång
 
-Du behöver [Node.js](https://nodejs.org/) 20 eller senare.
+Vill du bara spela på Windows? Ladda ner `Maktspelet.exe` från [releaserna](https://github.com/christerjohansson/maktspelet/releases) och dubbelklicka – se [Windows-programmet](#windows-programmet).
+
+För att utveckla eller köra i webbläsaren behöver du [Node.js](https://nodejs.org/) 20 eller senare.
 
 ```bash
+git clone https://github.com/christerjohansson/maktspelet.git
+cd maktspelet
 npm install
 npm run dev        # starta spelet på http://localhost:5173
 ```
@@ -151,6 +157,23 @@ npm run klassrum   # bygger spelet och startar ett spelrum i skolans nät (port 
 
 Terminalen visar rumskoden, länken för eleverna och länken till lärarens livevy. Servern levererar själva gränssnittet, svarar bara på datorns egna adresser och kräver en hemlig nyckel per spelare. Utan `--natverk` kan bara den egna datorn ansluta. Se [lärarhandledningen](docs/LARARHANDLEDNING.md#live-klassrum) om nätverk och brandvägg.
 
+### Windows-programmet
+
+`Maktspelet.exe` är spelet i ett eget fönster. Programmet behöver ingen installation och ingen Node.js: ladda ner det från [releaserna](https://github.com/christerjohansson/maktspelet/releases) och dubbelklicka.
+
+- Sparade spel och valt tema finns kvar mellan körningarna (de ligger i `%APPDATA%\Maktspelet`).
+- *Anslut till spelrum* fungerar som i webbläsaren. Läraren startar själva rummet med `npm run klassrum`. Menyn *Maktspelet → Till eget spel* tar dig tillbaka till ditt eget spel efter lektionen.
+- Saknas WebView2 visar programmet var du laddar ner det.
+- Programmet använder Microsoft Edge WebView2, som finns i de flesta Windows 10- och 11-datorer.
+- Programmet är inte kodsignerat, så Windows SmartScreen kan varna första gången. Välj *Mer information* och *Kör ändå*. Ett antivirusprogram kan också varna felaktigt för okända program. Kontrollsumman (`Maktspelet.exe.sha256`) ligger bredvid programmet i releasen.
+
+Programmet byggs automatiskt av GitHub Actions (`.github/workflows/windows.yml`) när en versionstagg pushas, och bifogas till releasen. Bygga själv på Windows (kräver Python 3.12):
+
+```bash
+pip install -r desktop/requirements.txt
+npm run desktop    # ger desktop/dist/Maktspelet.exe
+```
+
 ### Egna bilder
 
 Tidningens bilder tas fram med NanoBanana enligt [`docs/bildprompter.md`](docs/bildprompter.md). Lägg en färdig bild i `src/assets/img/<id>.jpg` så används den automatiskt; saknas den visas en reservbild.
@@ -172,7 +195,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten, bildvy och stadskartor ritade i SVG, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 607 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 617 tester (och 11 pytest-tester för Windows-startaren), bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
@@ -205,6 +228,7 @@ Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-gre
 - **Fastigheter och räntor (v0.7):** centralbanker med räntebesked och räntebana, fastighetsbolag med belåningsgrad, räntetäckning och refinansiering, bostadspriser och bankernas bolån, ränteswappar, konvertering av konvertibler, optionsstrategier med ett klick, smutsiga knep, rapportdagar med konsensus och sammanläggning av aktier. ✅
 - **Klassrum och moddar (v0.8):** moddar med egna bolag, startkod för klassrumsspel, resultatfil som verifieras genom omspelning, lärarvy med topplista och CSV, lärarhandledning och moddguide. ✅
 - **Flerspelare och live-klassrum (v0.9):** flera elever i samma marknad samtidigt via en server i skolans nät, med lärarens livevy. ✅
+- **Maktspelet (v0.10):** nytt namn och slogan, Windows-program som byggs i GitHub Actions, rättningar för spelrummet. ✅
 
 ## Ansvarsfriskrivning
 

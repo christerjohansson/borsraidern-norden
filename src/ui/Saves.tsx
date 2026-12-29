@@ -3,6 +3,9 @@ import { listSaves, saveWorld, loadWorld, deleteSave, exportWorld, importWorld, 
 import type { World } from '../engine/types';
 import { dateLabel } from '../worker/protocol';
 
+/** Filnamn för ett exporterat spel. */
+export const saveFileName = (day: number) => `maktspelet-dag-${day}.json`;
+
 export function Saves({ getWorld, onLoad, onClose }: { getWorld?: () => Promise<World>; onLoad: (w: World) => void; onClose: () => void }) {
   const [saves, setSaves] = useState<SaveInfo[]>([]);
   const [msg, setMsg] = useState<string>('');
@@ -10,7 +13,7 @@ export function Saves({ getWorld, onLoad, onClose }: { getWorld?: () => Promise<
   useEffect(() => { refresh(); }, []);
   const save = async (slot: string) => { if (!getWorld) return; await saveWorld(slot, await getWorld()); setMsg(`Sparat på ${slot}.`); refresh(); };
   const load = async (slot: string) => { try { onLoad(await loadWorld(slot)); onClose(); } catch (e) { setMsg((e as Error).message); } };
-  const exp = async () => { if (!getWorld) return; const w = await getWorld(); const a = document.createElement('a'); a.href = URL.createObjectURL(exportWorld(w)); a.download = `borsraidern-dag-${w.day}.json`; a.click(); };
+  const exp = async () => { if (!getWorld) return; const w = await getWorld(); const a = document.createElement('a'); a.href = URL.createObjectURL(exportWorld(w)); a.download = saveFileName(w.day); a.click(); };
   const imp = async (f: File) => { try { onLoad(await importWorld(f)); onClose(); } catch (e) { setMsg((e as Error).message); } };
   return (
     <div class="dialog-backdrop" onClick={onClose}>

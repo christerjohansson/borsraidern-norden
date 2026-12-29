@@ -52,7 +52,7 @@ export function verifyResult(r: ResultFile, expectedCode?: string, seeds: Compan
     const ret = w ? returnsVsIndex(w) : { me: 0, index: 0 };
     return { status, player, wealthSEK: w ? Math.round(netWorthSEK(w, 'p')) : 0, vsIndex: ret.me - ret.index, karma: me?.karma ?? 0, heatStage: me?.heatStage ?? 0, trades: w ? learningOf(w, 'p').trades.length : 0, ...(reason ? { reason } : {}) };
   };
-  if (!r || r.format !== 'borsraidern-resultat' || r.version !== 1 || typeof r.code !== 'string' || !r.claimed) return out('ogiltig', 'Filen är inte en resultatfil från Börsraidern.');
+  if (!r || r.format !== 'borsraidern-resultat' || r.version !== 1 || typeof r.code !== 'string' || !r.claimed) return out('ogiltig', 'Filen är inte en resultatfil från Maktspelet.');
   const p = decodeCode(r.code);
   if ('error' in p) return out('ogiltig', p.error);
   if (expectedCode && normalizeCode(expectedCode) !== normalizeCode(r.code)) return out('fel kod', 'Resultatet gäller en annan startkod.');

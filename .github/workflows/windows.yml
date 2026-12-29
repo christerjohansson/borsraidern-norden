@@ -1,0 +1,67 @@
+# Bygger Maktspelet.exe för Windows och bifogar programmet till releasen för taggen.
+# Körs när en versionstagg (v*) pushas, och manuellt under fliken Actions.
+name: Windows-program
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bygg spelet
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: desktop/requirements.txt
+
+      - name: Testa startaren
+        run: |
+          python -m pip install -r desktop/requirements.txt
+          python -m pytest -q desktop/tests
+
+      - name: Bygg Maktspelet.exe
+        working-directory: desktop
+        run: |
+          python make_icon.py
+          pyinstaller --noconfirm maktspelet.spec
+
+      - name: Kontrollera programmet
+        shell: pwsh
+        run: |
+          $exe = Get-Item desktop/dist/Maktspelet.exe
+          if ($exe.Length -lt 10MB) { throw "Maktspelet.exe är misstänkt liten ($($exe.Length) byte)" }
+          (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower() + "  Maktspelet.exe" | Out-File -Encoding ascii desktop/dist/Maktspelet.exe.sha256
+          Get-Content desktop/dist/Maktspelet.exe.sha256
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Maktspelet-windows
+          path: |
+            desktop/dist/Maktspelet.exe
+            desktop/dist/Maktspelet.exe.sha256
+
+      - name: Bifoga till releasen
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            desktop/dist/Maktspelet.exe
+            desktop/dist/Maktspelet.exe.sha256

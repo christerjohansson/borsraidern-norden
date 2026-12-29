@@ -96,3 +96,18 @@ describe('spelrum över HTTP', () => {
     expect((await raw(s.port, '/finns-inte.js')).status).toBe(404);
   });
 });
+
+describe('lärardatorn byter adress', () => {
+  it('ny LAN-adress godtas utan omstart, okänd värd nekas fortfarande', async () => {
+    let set = new Set(['localhost', '127.0.0.1', '10.0.0.5']);
+    let t = 0;
+    const s = await startRoomServer({ port: 0, distDir: dist, natverk: true, hosts: () => set, now: () => t });
+    close = s.close;
+    expect((await raw(s.port, '/index.html', { headers: { Host: `10.0.0.5:${s.port}` } })).status).toBe(200);
+    expect((await raw(s.port, '/index.html', { headers: { Host: `10.0.0.9:${s.port}` } })).status).toBe(403);
+    set = new Set(['localhost', '127.0.0.1', '10.0.0.9']);
+    t += 2000;
+    expect((await raw(s.port, '/index.html', { headers: { Host: `10.0.0.9:${s.port}` } })).status).toBe(200);
+    expect((await raw(s.port, '/index.html', { headers: { Host: `evil.example:${s.port}` } })).status).toBe(403);
+  });
+});

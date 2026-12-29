@@ -69,7 +69,7 @@ export function startServer(port = 8787, host = '127.0.0.1'): Promise<{ port: nu
       });
       return;
     }
-    if (req.method === 'GET' && req.url === '/') { res.writeHead(200, { ...h, 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Börsraidern Norden – motorn körs. Anslut gränssnittet med ?server=http://localhost:' + (server.address() as AddressInfo).port); return; }
+    if (req.method === 'GET' && req.url === '/') { res.writeHead(200, { ...h, 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Maktspelet – motorn körs. Anslut gränssnittet med ?server=http://localhost:' + (server.address() as AddressInfo).port); return; }
     res.writeHead(404, h); res.end();
   });
   return new Promise((resolve) => {
@@ -149,17 +149,29 @@ function serveStatic(distDir: string, pathname: string, res: ServerResponse) {
  * Lokal som standard; med natverk lyssnar den på alla nätverkskort men svarar bara på datorns egna adresser.
  * Lärarnyckeln gäller bara från den egna datorn.
  */
-export function startRoomServer(opts: { port?: number; natverk?: boolean; distDir?: string; room?: Room; isLocalAddress?: (addr: string | undefined) => boolean } = {}): Promise<{ port: number; room: Room; close: () => Promise<void> }> {
+export function startRoomServer(opts: { port?: number; natverk?: boolean; distDir?: string; room?: Room; isLocalAddress?: (addr: string | undefined) => boolean; hosts?: () => Set<string>; now?: () => number } = {}): Promise<{ port: number; room: Room; close: () => Promise<void> }> {
   const room = opts.room ?? new Room();
   const natverk = !!opts.natverk;
-  const allowed = allowedHosts(natverk);
+  // Datorns adresser läses om när en okänd värd dyker upp (högst en gång per sekund),
+  // så att servern fortsätter fungera om lärardatorn byter nätverk eller får en ny adress.
+  const readHosts = opts.hosts ?? (() => allowedHosts(natverk));
+  const now = opts.now ?? Date.now;
+  let allowed = readHosts();
+  let readAt = now();
+  const hostAllowed = (h: string) => {
+    if (allowed.has(h)) return true;
+    if (now() - readAt < 1000) return false;
+    allowed = readHosts();
+    readAt = now();
+    return allowed.has(h);
+  };
   const distDir = opts.distDir ?? resolve(process.cwd(), 'dist');
   const isLocal = opts.isLocalAddress ?? isLoopback;
   const streams = new Set<ServerResponse>();
 
   async function route(req: IncomingMessage, res: ServerResponse) {
     const host = req.headers.host ?? '';
-    if (!allowed.has(hostName(host))) { res.writeHead(403, SECURITY); res.end('Fel värd'); return; }
+    if (!hostAllowed(hostName(host))) { res.writeHead(403, SECURITY); res.end('Fel värd'); return; }
     // Gränssnittet levereras av servern själv, så Origin måste vara samma som Host (ingen CORS).
     if (req.headers.origin !== undefined && req.headers.origin !== `http://${host}`) { res.writeHead(403, SECURITY); res.end('Fel ursprung'); return; }
     const url = new URL(req.url ?? '/', 'http://rum.invalid');

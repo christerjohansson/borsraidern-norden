@@ -1,3 +1,5 @@
+import { APP_NAME } from '../brand';
+import { RoomRoster, roomPlayersOf } from '../RoomRoster';
 import { useState } from 'preact/hooks';
 import { meOf } from '../format';
 import type { ComponentChildren } from 'preact';
@@ -38,7 +40,7 @@ export function Shell(props: {
   const over = view.status !== 'pågår';
   // I ett spelrum styr värden (läraren) tiden.
   const locked = over || view.isHost === false;
-  const roomPlayers = view.config.room || view.players.filter((p) => p.isHuman).length > 1 ? view.players.filter((p) => p.isHuman) : [];
+  const roomPlayers = roomPlayersOf(view);
   const needle = q.trim().toLowerCase();
   const hits = needle ? view.companies.filter((c) => c.status !== 'bankrupt' && (c.name.toLowerCase().includes(needle) || c.ticker.toLowerCase().includes(needle))).slice(0, 6) : [];
   const text = PAGE_TEXT[page] ?? { title: page, sub: '' };
@@ -46,7 +48,7 @@ export function Shell(props: {
   return (
     <div class="mx-app">
       <aside class="mx-side" aria-label="Huvudmeny">
-        <div class="mx-logo"><span class="mx-logo-mark">B</span><span>Börsraidern</span></div>
+        <div class="mx-logo"><span class="mx-logo-mark">M</span><span>{APP_NAME}</span></div>
         <div class="mx-search">
           <Icon name="sok" />
           <input type="search" placeholder="Sök bolag" aria-label="Sök bolag" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)}
@@ -63,15 +65,7 @@ export function Shell(props: {
         </nav>
         {roomPlayers.length > 0 && <>
           <p class="mx-side-label">Spelrum</p>
-          <ul class="mx-roster" aria-label="Spelare i rummet">
-            {roomPlayers.map((p) => (
-              <li data-online={p.online === undefined ? undefined : String(p.online)}>
-                <span class="swatch" style={{ background: p.color }} aria-hidden="true" />
-                <span class="mx-roster-name">{p.name}{p.id === me.id ? ' (du)' : ''}</span>
-                {p.online !== undefined && <em class={p.online ? 'mx-online' : 'mx-offline'}>{p.online ? 'ansluten' : 'frånkopplad'}</em>}
-              </li>
-            ))}
-          </ul>
+          <RoomRoster view={view} />
         </>}
         <p class="mx-side-label">Inställningar</p>
         <nav class="mx-nav">
@@ -86,7 +80,7 @@ export function Shell(props: {
           <div class="mx-crumbs">
             <button type="button" class="mx-iconbtn" aria-label="Tillbaka" disabled={!props.canBack} onClick={props.onBack}><Icon name="bak" /></button>
             <button type="button" class="mx-iconbtn" aria-label="Framåt" disabled={!props.canForward} onClick={props.onForward}><Icon name="fram" /></button>
-            <span class="mx-crumb">Börsraidern</span><Icon name="fram" size={14} /><span class="mx-crumb-now" title={text.title}>{text.title}</span>
+            <span class="mx-crumb">{APP_NAME}</span><Icon name="fram" size={14} /><span class="mx-crumb-now" title={text.title}>{text.title}</span>
           </div>
           <div class="mx-time" role="group" aria-label="Tid">
             <span class="mx-clock"><Icon name="klocka" size={16} />{view.dateLabel} · kl. {view.clock}</span>

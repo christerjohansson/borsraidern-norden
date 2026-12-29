@@ -4,8 +4,8 @@
  */
 import type { Joined } from './Join';
 
-const TEACHER = 'borsraidern-larare';
-const SEAT = 'borsraidern-plats';
+const TEACHER = 'maktspelet-larare';
+const SEAT = 'maktspelet-plats';
 const get = (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const set = (k: string, v: string | null) => { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* lagring kan saknas */ } };
 
