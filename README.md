@@ -157,6 +157,22 @@ npm run klassrum   # bygger spelet och startar ett spelrum i skolans nät (port 
 
 Terminalen visar rumskoden, länken för eleverna och länken till lärarens livevy. Servern levererar själva gränssnittet, svarar bara på datorns egna adresser och kräver en hemlig nyckel per spelare. Utan `--natverk` kan bara den egna datorn ansluta. Se [lärarhandledningen](docs/LARARHANDLEDNING.md#live-klassrum) om nätverk och brandvägg.
 
+### Windows-programmet
+
+`Maktspelet.exe` är spelet i ett eget fönster. Programmet behöver ingen installation och ingen Node.js: ladda ner det från [releaserna](https://github.com/christerjohansson/maktspelet/releases) och dubbelklicka.
+
+- Sparade spel och valt tema finns kvar mellan körningarna (de ligger i `%APPDATA%\Maktspelet`).
+- *Anslut till spelrum* fungerar som i webbläsaren. Läraren startar själva rummet med `npm run klassrum`.
+- Programmet använder Microsoft Edge WebView2, som redan finns i Windows 10 och 11.
+- Programmet är inte kodsignerat, så Windows SmartScreen kan varna första gången. Välj *Mer information* och *Kör ändå*. Kontrollsumman (`Maktspelet.exe.sha256`) ligger bredvid programmet i releasen.
+
+Programmet byggs automatiskt av GitHub Actions (`.github/workflows/windows.yml`) när en versionstagg pushas, och bifogas till releasen. Bygga själv på Windows (kräver Python 3.12):
+
+```bash
+pip install -r desktop/requirements.txt
+npm run desktop    # ger desktop/dist/Maktspelet.exe
+```
+
 ### Egna bilder
 
 Tidningens bilder tas fram med NanoBanana enligt [`docs/bildprompter.md`](docs/bildprompter.md). Lägg en färdig bild i `src/assets/img/<id>.jpg` så används den automatiskt; saknas den visas en reservbild.

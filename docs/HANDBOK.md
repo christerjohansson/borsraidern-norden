@@ -47,6 +47,8 @@ Välkommen till Maktspelet – makt kostar, vad är du beredd att betala? Den h�
 
 ## 1. Dina första tio minuter
 
+> **Spela på Windows utan installation:** ladda ner `Maktspelet.exe` från spelets releaser och dubbelklicka. Dina sparade spel finns kvar till nästa gång. Varnar Windows första gången, välj *Mer information* och *Kör ändå*.
+
 1. **Starta med 100 miljoner kronor, spelläge och två motspelare.** Det är en bra balans mellan frihet och utmaning.
 2. **Öppna fliken Marknad.** Bolagen är sorterade efter börsvärde. Klicka på *Uppsida* för att se vilka bolag som ser billigast ut enligt spelets värderingsmodell.
 3. **Köp tre till fem stora bolag i olika branscher** på AF-kontot, till exempel en bank, ett verkstadsbolag och ett läkemedelsbolag. Att sprida pengarna kallas *diversifiering*.

@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "data": "node scripts/build-companies.mjs",
     "server": "vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js",
-    "klassrum": "vite build && vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js --klassrum --natverk"
+    "klassrum": "vite build && vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js --klassrum --natverk",
+    "desktop": "npm run build && cd desktop && python make_icon.py && pyinstaller --noconfirm maktspelet.spec"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
