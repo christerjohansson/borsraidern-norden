@@ -33,8 +33,6 @@ export function decide(ai: AiPlayer, w: World, rng: Rng): Action[] {
   if (!acc) return [];
   const actions: Action[] = [];
   const listed = w.companies.filter((c) => c.status === 'listed');
-  const human = w.players.find((p) => p.isHuman);
-  const humanAcc = human ? w.accounts.find((a) => a.ownerId === human.id) : undefined;
   const pos = (cid: string) => acc.positions.filter((p) => p.companyId === cid).reduce((s, p) => s + p.qty, 0);
   const budget = acc.cashSEK * (0.03 + 0.05 * ai.aggression);
 
@@ -53,8 +51,10 @@ export function decide(ai: AiPlayer, w: World, rng: Rng): Action[] {
     }
   };
 
-  // Gemensamt för raider: reagera på spelaren.
-  if (ai.style === 'raider' && human && humanAcc) {
+  // Gemensamt för raider: reagera på varje människa i spelarordning (i enspelarläget exakt som förut).
+  if (ai.style === 'raider') for (const human of w.players.filter((p) => p.isHuman)) {
+    const humanAcc = w.accounts.find((a) => a.ownerId === human.id);
+    if (!humanAcc) continue;
     for (const o of w.offers.filter((x) => x.status === 'öppen' && x.bidder === human.id)) {
       const c = w.companies.find((x) => x.id === o.companyId);
       if (!c) continue;

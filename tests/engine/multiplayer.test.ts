@@ -6,6 +6,8 @@ import { migrateWorld } from '../../src/save/migrate';
 import { ALL_COMPANIES } from '../../src/data/companies';
 import { initialState, handleMessage, authorize } from '../../src/worker/protocol';
 import type { World } from '../../src/engine/types';
+import { decide } from '../../src/engine/ai';
+import { createRng } from '../../src/engine/rng';
 import { REF_CFG, referenceWorld, referenceDigest } from './multiplayer-reference';
 
 const H = [{ id: 'p', name: 'Anna', color: '#f6ad55' }, { id: 'h2', name: 'Bo', color: '#63b3ed' }];
@@ -104,5 +106,26 @@ describe('världsversion 7 med flera människor', () => {
     expect(m.version).toBe(7);
     expect(JSON.parse(JSON.stringify(m))).toEqual(JSON.parse(JSON.stringify(w7)));
     expect(referenceDigest(m)).toBe('5VWTYMD3');
+  });
+});
+
+describe('motspelarna i spelrummet', () => {
+  it('raider bjuder över på bud från den andra eleven', () => {
+    const w0 = two();
+    const ai = w0.players.find((p) => p.ai)!.ai!;
+    const raider = { ...ai, style: 'raider' as const, aggression: 1 };
+    const c = listed(w0, 5);
+    const cls = c.shareClasses.find((x) => x.listed)!.cls;
+    const n = c.shareClasses.reduce((s, x) => s + x.shares, 0);
+    const w: World = {
+      ...w0,
+      players: w0.players.map((p) => (p.ai ? { ...p, ai: raider } : p)),
+      accounts: w0.accounts.map((a) => (a.id === raider.accountId ? { ...a, cashSEK: 1e13, positions: [{ companyId: c.id, cls, qty: Math.ceil(n * 0.12), avgCost: c.price }] } : a)),
+      offers: [{ id: 'o1', bidder: 'h2', accountId: 'h2-af', companyId: c.id, pricePerShare: c.price * 1.2, consideration: 'kontant', minAcceptance: 0.5, openDay: w0.day, closeDay: w0.day + 20, mandatory: false, status: 'öppen' }],
+    };
+    const acts = decide(raider, w, createRng(7));
+    const bid = acts.find((a) => a.type === 'offer');
+    expect(bid).toBeDefined();
+    expect(bid!.type === 'offer' && bid!.offer.pricePerShare).toBeGreaterThan(c.price * 1.2);
   });
 });
