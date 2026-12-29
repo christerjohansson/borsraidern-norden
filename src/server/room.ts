@@ -3,7 +3,7 @@
  * Rummet sätter aktören från nyckeln, så en klient kan aldrig handla i någon annans namn.
  */
 import { randomBytes, randomInt } from 'node:crypto';
-import { handleMessage, initialState, buildView, dateLabel, type EngineState, type FromWorker, type Speed, type WorldView } from '../worker/protocol';
+import { handleMessage, initialState, buildView, dateLabel, leaderboard, type EngineState, type FromWorker, type LeaderRow, type Speed, type WorldView } from '../worker/protocol';
 import { addHuman, createWorld, type HumanSeat } from '../engine/world';
 import type { CompanySeed, GameConfig, World } from '../engine/types';
 import { ALL_COMPANIES } from '../data/companies';
@@ -17,14 +17,14 @@ export const TICK_MS = 250;
 /** Varje klient får högst en ögonblicksbild per sekund. */
 export const FLUSH_MS = 1000;
 
-const HOST_ONLY = new Set(['new', 'load', 'speed', 'skipQuarter', 'tick', 'continue', 'getWorld']);
+const HOST_ONLY = new Set(['new', 'load', 'speed', 'skipQuarter', 'tick', 'continue', 'getWorld', 'kick']);
 /** Interna eller enspelarmeddelanden som aldrig tas emot från nätet. */
 const NEVER = new Set(['subtick', 'result', 'verify']);
 const COLORS = ['#f6ad55', '#63b3ed', '#68d391', '#f687b3', '#b794f4', '#4fd1c5', '#fc8181', '#f6e05e', '#90cdf4', '#9ae6b4', '#fbb6ce', '#d6bcfa'];
 
 export interface RoomPlayer { id: string; name: string; color: string; online: boolean }
-export interface RoomInfo { t: 'room'; code: string; players: RoomPlayer[]; speed: Speed; day: number; dateLabel: string; status: string; started: boolean }
-type Out = FromWorker | RoomInfo;
+export interface RoomInfo { t: 'room'; code: string; players: RoomPlayer[]; speed: Speed; day: number; dateLabel: string; status: string; started: boolean; leaderboard?: LeaderRow[] }
+type Out = FromWorker | RoomInfo | { t: 'kicked' };
 interface Seat extends HumanSeat { key: string; kicked: boolean; chainFor: string | null }
 interface Client { send: (o: Out) => void; close: () => void }
 export type HandleResult = { status: number; error?: string };
@@ -84,7 +84,7 @@ export class Room {
     for (const s of this.seats.values()) {
       if (s.id !== playerId || s.kicked) continue;
       s.kicked = true;
-      for (const c of this.clients.get(s.key) ?? []) c.close();
+      for (const c of this.clients.get(s.key) ?? []) { c.send({ t: 'kicked' }); c.close(); }
       this.clients.delete(s.key);
     }
     this.changed();
@@ -110,6 +110,11 @@ export class Room {
   }
 
   private hostMessage(msg: { t: string } & Record<string, unknown>): HandleResult {
+    if (msg.t === 'kick') {
+      if (![...this.seats.values()].some((s) => s.id === msg.playerId && !s.kicked)) return { status: 404, error: 'Spelaren finns inte.' };
+      this.kick(String(msg.playerId));
+      return { status: 202 };
+    }
     if (msg.t === 'new') {
       const cfg = msg.cfg as GameConfig | undefined;
       if (!cfg || typeof cfg !== 'object') return { status: 400, error: 'Inställningar saknas.' };
@@ -186,7 +191,12 @@ export class Room {
   /** Rummets läge för läraren. */
   info(): RoomInfo {
     const w = this.state.world;
-    return { t: 'room', code: this.code, players: this.players(), speed: this.state.speed, day: w?.day ?? 0, dateLabel: w ? dateLabel(w.day) : '', status: w?.status ?? 'väntar', started: !!w };
+    const active = new Set(this.players().map((p) => p.id));
+    return {
+      t: 'room', code: this.code, players: this.players(), speed: this.state.speed, day: w?.day ?? 0, dateLabel: w ? dateLabel(w.day) : '', status: w?.status ?? 'väntar', started: !!w,
+      // Borttagna spelare finns kvar i världen men inte i topplistan.
+      leaderboard: w ? leaderboard(w, this.onlineMap()).filter((r) => active.has(r.id)) : [],
+    };
   }
 
   stop() {

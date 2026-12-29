@@ -5,6 +5,7 @@ import type { CompanyDetail, Speed, WorldView } from '../worker/protocol';
 import { EngineClient, type RoomInfo } from '../worker/client';
 import type { ToWorker } from '../worker/protocol';
 import { Join, type Joined } from './Join';
+import { TeacherLive } from './TeacherLive';
 import { NewGame, DISCLAIMER } from './NewGame';
 import { Market } from './Market';
 import { ReportCalendar } from './ReportCalendar';
@@ -72,10 +73,12 @@ const origin = () => { try { return location.origin; } catch { return ''; } };
 
 export function App() {
   // I ett spelrum skapas klienten först när eleven har anslutit och fått sin nyckel.
-  const [client, setClient] = useState<EngineClient | null>(() => (route() === '/anslut' ? null : new EngineClient()));
+  // Lärarens livevy ansluter med lärarnyckeln ur adressen; spelrummet utan nyckel med anslutningsskärmen.
+  const [client, setClient] = useState<EngineClient | null>(() => (route() === '/larare' && query('nyckel') ? new EngineClient(origin(), query('nyckel')) : route() === '/anslut' ? null : new EngineClient()));
   const [joining, setJoining] = useState(route() === '/anslut');
   const [joined, setJoined] = useState<Joined | null>(null);
   const [room, setRoom] = useState<RoomInfo | null>(null);
+  const [kicked, setKicked] = useState(false);
   const send = (m: ToWorker) => client?.send(m);
   const [view, setView] = useState<WorldView | null>(null);
   const [detail, setDetail] = useState<CompanyDetail | null>(null);
@@ -99,6 +102,7 @@ export function App() {
     client.onDetail(setDetail);
     client.onError((m) => setError(m));
     client.onRoom(setRoom);
+    client.onKicked(() => setKicked(true));
   }, [client]);
   const onJoined = (j: Joined) => { client?.close(); setJoined(j); setJoining(false); setView(null); setClient(new EngineClient(j.server, j.key)); };
   useEffect(() => { document.documentElement.classList.toggle('theme-modern', theme === 'modern'); saveTheme(theme); }, [theme]);
@@ -124,6 +128,18 @@ export function App() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  if (kicked) {
+    return (
+      <main class="start">
+        <div class="newgame join-wait" role="alert">
+          <h1>Börsraidern <span>Norden</span></h1>
+          <p class="lede">Läraren har tagit bort dig från spelrummet. Prata med din lärare om du vill ansluta igen.</p>
+          <div class="actions"><button type="button" class="primary" onClick={() => { location.href = '/anslut'; }}>Till anslutningen</button></div>
+        </div>
+      </main>
+    );
+  }
+  if (route() === '/larare' && query('nyckel')) return <main class="start"><TeacherLive info={room} send={send} error={error} /></main>;
   if (joining) return <main class="start"><Join server={route() === '/anslut' ? origin() : ''} initialCode={query('kod')} initialName={query('namn')} onJoined={onJoined} onBack={() => { if (client) setJoining(false); else location.href = '/'; }} /></main>;
   if (!view && joined) {
     return (

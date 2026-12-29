@@ -1,4 +1,4 @@
-import type { FromWorker, ToWorker, WorldView, CompanyDetail } from './protocol';
+import type { FromWorker, ToWorker, WorldView, CompanyDetail, LeaderRow } from './protocol';
 import type { World } from '../engine/types';
 import type { ResultFile, VerifyResult } from '../classroom/result';
 
@@ -11,8 +11,8 @@ function workerTransport(): Transport {
 }
 
 /** Rummets läge innan och medan spelet pågår (från en spelrumsserver). */
-export interface RoomInfo { t: 'room'; code: string; players: { id: string; name: string; color: string; online: boolean }[]; speed: number; day: number; dateLabel: string; status: string; started: boolean; leaderboard?: unknown[] }
-type Incoming = FromWorker | RoomInfo;
+export interface RoomInfo { t: 'room'; code: string; players: { id: string; name: string; color: string; online: boolean }[]; speed: number; day: number; dateLabel: string; status: string; started: boolean; leaderboard?: LeaderRow[] }
+type Incoming = FromWorker | RoomInfo | { t: 'kicked' };
 
 /**
  * Server-Sent Events för svar och POST för meddelanden. Meddelanden skickas i tur och ordning.
@@ -55,6 +55,7 @@ export class EngineClient {
   private resultWaiters: ((f: ResultFile) => void)[] = [];
   private verifyWaiters = new Map<number, (r: VerifyResult) => void>();
   private roomCbs: ((r: RoomInfo) => void)[] = [];
+  private kickedCbs: (() => void)[] = [];
   private nextVerify = 0;
 
   constructor(server: string | null = serverFromLocation(), key?: string) {
@@ -62,6 +63,7 @@ export class EngineClient {
     this.t.onMessage((m0) => {
       const m = m0 as Incoming;
       if (m.t === 'room') this.roomCbs.forEach((cb) => cb(m));
+      else if (m.t === 'kicked') { this.t.close?.(); this.kickedCbs.forEach((cb) => cb()); }
       else if (m.t === 'snapshot') this.snapshotCbs.forEach((cb) => cb(m.view));
       else if (m.t === 'error') this.errorCbs.forEach((cb) => cb(m.message));
       else if (m.t === 'companyDetail') this.detailCbs.forEach((cb) => cb(m.detail));
@@ -76,6 +78,8 @@ export class EngineClient {
   onDetail(cb: (d: CompanyDetail) => void) { this.detailCbs.push(cb); }
   /** Spelrummets läge (bara från en spelrumsserver). */
   onRoom(cb: (r: RoomInfo) => void) { this.roomCbs.push(cb); }
+  /** Läraren har tagit bort spelaren från rummet. */
+  onKicked(cb: () => void) { this.kickedCbs.push(cb); }
   close() { this.t.close?.(); }
   getWorld(): Promise<World> { return new Promise((res) => { this.worldWaiters.push(res); this.send({ t: 'getWorld' }); }); }
   /** Resultatfilen för det pågående klassrumsspelet. */

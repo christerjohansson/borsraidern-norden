@@ -2,6 +2,7 @@ import type { Account, Action, CompanySeed, LogEntry, CompanyState, Country, Gam
 import { startDay, advanceIntraday, finishDay, clockLabel } from '../engine/intraday';
 import { createWorld, stepDay, applyAction, netWorthSEK, controlledMarketCapShare, continueGame, HUMAN_ID } from '../engine/world';
 import { actorOf, isHuman, isMultiplayer, learningOf } from '../engine/humans';
+import { returnsVsIndex } from '../engine/learning';
 import { marketCapLocal, totalShares } from '../engine/company';
 import { fairValuePerShare } from '../engine/pricing';
 import { toSEK } from '../engine/money';
@@ -35,7 +36,9 @@ export type ToWorker =
   | { t: 'chain'; underlying: string | null }
   | { t: 'getWorld' }
   | { t: 'result' }
-  | { t: 'verify'; file: unknown; code?: string; modHash?: string; index: number };
+  | { t: 'verify'; file: unknown; code?: string; modHash?: string; index: number }
+  /** Bara i spelrum: läraren tar bort en spelare. */
+  | { t: 'kick'; playerId: string };
 
 export interface CompanyRow {
   id: string; name: string; ticker: string; country: Country; list: ListName; sector: SectorId; currency: Currency;
@@ -127,6 +130,17 @@ function indexFields(w: World): { index: number[]; indexLevel: number; indexChan
   const now = h[h.length - 2] * ratio;
   const hist = [...h.slice(0, -1), now];
   return { index: downsample(hist, 400), indexLevel: indexLevelOf({ ...w, indexHistory: hist }), indexChange1d: ratio - 1 };
+}
+
+/** En rad i lärarens topplista. */
+export interface LeaderRow { id: string; name: string; wealthSEK: number; vsIndex: number; karma: number; heatStage: number; trades: number; online: boolean }
+
+/** Topplistan över de mänskliga spelarna, sorterad på förmögenhet. */
+export function leaderboard(w: World, online: Record<string, boolean> = {}): LeaderRow[] {
+  return w.players.filter((p) => p.isHuman).map((p) => {
+    const r = returnsVsIndex(w, undefined, p.id);
+    return { id: p.id, name: p.name, wealthSEK: netWorthSEK(w, p.id), vsIndex: r.me - r.index, karma: p.karma ?? 0, heatStage: p.heatStage ?? 0, trades: learningOf(w, p.id).trades.length, online: !!online[p.id] };
+  }).sort((a, b) => b.wealthSEK - a.wealthSEK);
 }
 
 /** Ögonblicksbild för en spelare. Allt som heter "mitt" och "mina" räknas för `viewer`. */
@@ -312,6 +326,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string): { stat
       }
       return { state, out: [{ t: 'verified', index: msg.index, result }] };
     }
+    case 'kick': return { state, out: [{ t: 'error', message: 'Spelare kan bara tas bort i ett spelrum.' }] };
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
     case 'action': {
       if (!state.world) return { state, out: [{ t: 'error', message: 'Inget spel är igång.' }] };

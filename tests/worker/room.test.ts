@@ -92,10 +92,13 @@ describe('spelrum', () => {
     const r = make();
     const a = joined(r, 'Anna');
     let closed = false;
-    const off = r.subscribe(a.key, () => {}, () => { closed = true; });
+    const got: string[] = [];
+    const off = r.subscribe(a.key, (o) => got.push(o.t), () => { closed = true; });
     expect(off).not.toBeNull();
     r.kick(a.playerId);
     expect(closed).toBe(true);
+    // Eleven får veta att läraren tagit bort hen innan anslutningen stängs.
+    expect(got.at(-1)).toBe('kicked');
     expect(r.handle(a.key, { t: 'company', id: 'x' }).status).toBe(401);
     expect(r.subscribe(a.key, () => {}, () => {})).toBeNull();
   });
