@@ -1,4 +1,5 @@
 /** Fonder: indexfonder, sektorfonder, räntefond, hävstångs-ETF och spelarens egen fond. */
+import { cleanTitle } from '../humans';
 import type { MacroState, World } from '../types';
 import { DAYS_PER_QUARTER, TRADING_DAYS_PER_YEAR } from '../types';
 import type { Fund } from './types';
@@ -112,7 +113,7 @@ export function startFund(w: World, owner: string, name: string, seedSEK: number
   if (seedSEK > acc.cashSEK) return fail('Otillräcklig kassa på AF-kontot.');
   const id = `fnd-egen-${w.nextId}`;
   const units = seedSEK / 100;
-  const f: Fund = { id, name: name.trim() || 'Min fond', kind: 'egen', fee: 0.015, navSEK: 100, units, managerId: owner, holdings: [], cashSEK: seedSEK, perfFee: PERF_FEE, startNavSEK: 100, yearStartNavSEK: 100, yearStartIndex: indexLevel(w) };
+  const f: Fund = { id, name: cleanTitle(name, 'Min fond'), kind: 'egen', fee: 0.015, navSEK: 100, units, managerId: owner, holdings: [], cashSEK: seedSEK, perfFee: PERF_FEE, startNavSEK: 100, yearStartNavSEK: 100, yearStartIndex: indexLevel(w) };
   const next = { ...acc, cashSEK: acc.cashSEK - seedSEK, derivs: [...(acc.derivs ?? []), { key: `FND:${id}`, kind: 'fund' as const, qty: units, avgCost: 100 }] };
   return { world: { ...w, nextId: w.nextId + 1, funds: [...w.funds, f], accounts: w.accounts.map((a) => (a.id === acc.id ? next : a)) } };
 }

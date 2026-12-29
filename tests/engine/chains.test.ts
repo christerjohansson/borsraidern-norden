@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { L, setL } from '../helpers/learning';
 import { createWorld } from '../../src/engine/world';
 import { CHAINS, startChain, stepChains } from '../../src/engine/chains';
 import type { GameConfig, World } from '../../src/engine/types';
@@ -29,7 +30,7 @@ describe('händelsekedjor', () => {
     expect(news).toHaveLength(6);
     expect(news.every((n) => n.image)).toBe(true);
     expect(w.companies.find((c) => c.id === 'fx-kron')!.price).toBeLessThan(before * 0.3);
-    expect(w.reflections).toHaveLength(1);
+    expect(L(w).reflections).toHaveLength(1);
   });
 
   it('startar inte samma kedja två gånger och har högst en aktiv', () => {

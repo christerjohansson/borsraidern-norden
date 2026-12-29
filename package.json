@@ -1,6 +1,6 @@
 {
   "name": "borsraidern-norden",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "private": true,
   "description": "Börsraidern Norden – en realistisk nordisk börs- och uppköpssimulator i webbläsaren",
   "type": "module",
@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "data": "node scripts/build-companies.mjs",
-    "server": "vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js"
+    "server": "vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js",
+    "klassrum": "vite build && vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js --klassrum --natverk"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

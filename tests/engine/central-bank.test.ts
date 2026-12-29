@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { L, setL } from '../helpers/learning';
 import { createWorld, stepDay } from '../../src/engine/world';
 import { nextDecisionDay, ratePath, stepCentralBanks, DECISION_DAYS } from '../../src/engine/centralBank';
 import { startChain } from '../../src/engine/chains';
@@ -69,9 +70,9 @@ describe('centralbanker', () => {
     const w0 = createWorld(cfg);
     const r0 = w0.macro.perCountry.SE.policyRate;
     const base = withSe({ ...w0, day: 20 }, () => ({ shadowRate: r0 + 0.01, path: [r0, r0, r0, r0] }));
-    const traded = { ...base, humanTrades: [{ day: 1, companyId: 'x', qty: 1, price: 1, avgCost: 1 }] };
-    expect(stepDay(traded).concepts!.pending).toContain('rantebesked');
-    expect(stepDay(base).concepts!.pending).not.toContain('rantebesked');
+    const traded = setL(base, { trades: [{ day: 1, companyId: 'x', qty: 1, price: 1, avgCost: 1 }] });
+    expect(L(stepDay(traded)).concepts.pending).toContain('rantebesked');
+    expect(L(stepDay(base)).concepts.pending).not.toContain('rantebesked');
   });
 
   it('räntebanan har fyra steg som är multiplar av 0,25 procentenheter', () => {

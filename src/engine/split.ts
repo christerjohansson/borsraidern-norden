@@ -68,13 +68,18 @@ export function applyReverseSplit(w: World, companyId: string, f: number): World
     belowOneDays: 0,
   };
   const it = w.intraday;
+  // Varje människas kurslarm och affärslogg räknas om till de nya aktierna.
+  const players = w.players.map((p) => (p.learning ? { ...p, learning: {
+    ...p.learning,
+    alerts: p.learning.alerts.map((al) => (al.companyId === companyId ? { ...al, price: al.price * f } : al)),
+    trades: p.learning.trades.map((t) => (t.companyId === companyId ? { ...t, qty: t.qty / f, price: t.price * f, avgCost: t.avgCost * f } : t)),
+  } } : p));
   return {
     ...w,
+    players,
     accounts, funds,
     companies: w.companies.map((x) => (x.id === companyId ? c : x)),
     offers: w.offers.map((o) => (o.companyId === companyId ? { ...o, pricePerShare: o.pricePerShare * f } : o)),
-    alerts: (w.alerts ?? []).map((al) => (al.companyId === companyId ? { ...al, price: al.price * f } : al)),
-    humanTrades: (w.humanTrades ?? []).map((t) => (t.companyId === companyId ? { ...t, qty: t.qty / f, price: t.price * f, avgCost: t.avgCost * f } : t)),
     bonds: w.bonds.map((b) => (b.issuer === companyId && b.convertPrice ? { ...b, convertPrice: b.convertPrice * f } : b)),
     intraday: it && it.to[companyId] !== undefined ? { ...it, from: { ...it.from, [companyId]: it.from[companyId] * f }, to: { ...it.to, [companyId]: it.to[companyId] * f } } : it,
     news: [...w.news, {

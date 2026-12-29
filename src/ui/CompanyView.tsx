@@ -3,7 +3,7 @@ import type { Action } from '../engine/types';
 import type { CompanyDetail, CompanyRow, WorldView } from '../worker/protocol';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { RULES } from '../data/rules';
-import { COUNTRY_NAMES, LIST_NAMES, big, pct, price, share, trend } from './format';
+import { COUNTRY_NAMES, LIST_NAMES, big, pct, price, share, trend, meOf } from './format';
 import { PriceChart } from './PriceChart';
 import { OrderForm } from './OrderForm';
 import { Explain } from './Explain';
@@ -25,7 +25,7 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
   const [alertPrice, setAlertPrice] = useState(() => Math.round(row.price * 1.1 * 100) / 100);
   useEffect(() => { setBidPrice(Math.round(row.price * 1.35 * 100) / 100); }, [row.id]);
   const shares = c ? c.shareClasses.reduce((s, x) => s + x.shares, 0) : 0;
-  const me = detail?.owners.find((o) => o.id === 'p');
+  const me = detail?.owners.find((o) => o.id === meOf(view));
   const bidCostSEK = (shares * (1 - (me?.capital ?? 0))) * bidPrice * row.fxToSEK;
 
   return (
@@ -115,12 +115,12 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
           <p class="order-est"><Explain term="budpremie">Premie</Explain> {pct(bidPrice / row.price - 1, 0)} mot dagens kurs. Kan kosta upp till {big(bidCostSEK)} kr – kontot har {big(af.cashSEK)} kr.</p>
           <div class="actions">
             <button type="button" class="primary" onClick={() => onAction({ type: 'offer', offer: { bidder: af.ownerId, accountId: af.id, companyId: row.id, pricePerShare: bidPrice, consideration: 'kontant', minAcceptance: pending ? 0 : minAcc, durationDays: days, financing: lbo ? 'lbo' : 'kassa' } })}>Lägg bud</button>
-            {me && me.votes > 0.9 && me.capital > 0.9 && <button type="button" onClick={() => onAction({ type: 'squeezeOut', owner: 'p', companyId: row.id })}>Påkalla tvångsinlösen</button>}
+            {me && me.votes > 0.9 && me.capital > 0.9 && <button type="button" onClick={() => onAction({ type: 'squeezeOut', owner: meOf(view), companyId: row.id })}>Påkalla tvångsinlösen</button>}
           </div>
         </section>
       )}
 
-      {row.status === 'listed' && row.controllerId !== 'p' && <DirtyTricks row={row} onAction={onAction} />}
+      {row.status === 'listed' && row.controllerId !== meOf(view) && <DirtyTricks row={row} onAction={onAction} />}
     </article>
   );
 }

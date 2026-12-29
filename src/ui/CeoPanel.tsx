@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { CorpOp } from '../engine/corporate';
 import type { Action } from '../engine/types';
 import type { BoardroomRow, WorldView } from '../worker/protocol';
-import { big, kr, num, share } from './format';
+import { big, kr, num, share, meOf } from './format';
 import { Explain } from './Explain';
 
 /** Kapitalmarknadsåtgärder i styrelserummet: VD-roll, emissioner, avknoppning, likvidation, notering, dolda reserver och råvarulager. */
@@ -40,7 +40,7 @@ export function CeoPanel({ b, view, op, onAction }: { b: BoardroomRow; view: Wor
       </div>
       <div class="actions">
         <button type="button" onClick={() => op({ kind: 'rightsIssue', amountLocal: emAmount, discount: discount / 100 })}>Företrädesemission</button>
-        <button type="button" disabled={!b.canDirected} title={b.canDirected ? '' : 'Kräver två tredjedelar av rösterna'} onClick={() => op({ kind: 'directedIssue', amountLocal: emAmount, toAccountId: 'p-af' })}>Riktad emission till mig</button>
+        <button type="button" disabled={!b.canDirected} title={b.canDirected ? '' : 'Kräver två tredjedelar av rösterna'} onClick={() => op({ kind: 'directedIssue', amountLocal: emAmount, toAccountId: `${meOf(view)}-af` })}>Riktad emission till mig</button>
       </div>
       <p class="hint">Vid företrädesemission tecknar alla aktieägare sin andel; den som inte har pengar får teckningsrätternas värde. En riktad emission kräver två tredjedelar av rösterna ({share(b.votes)} nu).</p>
 

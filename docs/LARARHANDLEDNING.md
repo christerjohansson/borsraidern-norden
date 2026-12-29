@@ -2,7 +2,10 @@
 
 Börsraidern Norden är en börs- och uppköpssimulator med riktiga nordiska bolag och nordiska regler. Allt som händer efter start är påhittat. Spelet passar på gymnasiet (till exempel Företagsekonomi, Privatekonomi och Samhällskunskap) och på högskolan (finansiering, corporate finance och beteendefinans).
 
-Den här handledningen beskriver hur du låter en hel klass spela **samma marknad** och sedan jämför resultaten. Du behöver ingen server och inga konton.
+Den här handledningen beskriver två sätt att låta en hel klass spela **samma marknad**:
+
+- **Startkod och resultatfil.** Varje elev spelar i sin egen webbläsare, i sin egen takt, och lämnar in en resultatfil. Du behöver ingen server och inga konton.
+- **Live-klassrum.** Alla spelar i samma värld samtidigt via en server på din dator. Eleverna handlar mot varandra, kan lägga bud på samma bolag, och du styr tiden och ser topplistan i realtid. Se [Live-klassrum](#live-klassrum).
 
 ## Så fungerar det
 
@@ -37,6 +40,49 @@ Spelet är deterministiskt: samma kod och samma beslut ger alltid samma marknad.
 ### Egna bolag
 
 Vill du att klassen ska öva på egna eller lokala bolag skapar du en modd (se [MODDAR.md](MODDAR.md)). Välj modden när du skapar startkoden och dela filen med eleverna. De importerar den på startsidan innan de anger koden. Koden innehåller början av moddens kontrollsumma, så fel modd upptäcks direkt. När du skapar koden visas hela kontrollsumman (8 tecken). Spara den: lärarvyn ber om den när du läser in resultaten, så att en elev inte kan lämna in ett resultat från en ändrad modd.
+
+## Live-klassrum
+
+I ett live-klassrum spelar alla i **samma värld samtidigt**. En elevs köp påverkar kursen för de andra, två elever kan tävla om samma bolag, och du bestämmer när tiden går.
+
+### Starta
+
+1. På din dator, i projektmappen: `npm run klassrum`. Kommandot bygger spelet och startar servern i skolans nät (flaggan `--natverk`).
+2. Terminalen visar tre saker:
+   - **Rumskoden** (sex tecken). Skriv den på tavlan.
+   - **Länken för eleverna**, till exempel `http://192.168.1.20:8788/`. Skriv den på tavlan.
+   - **Länken till din livevy**, med din lärarnyckel. Den fungerar bara på din egen dator, och nyckeln försvinner ur adressfältet när sidan öppnas, så du kan visa livevyn på projektorn.
+3. Eleverna öppnar länken, skriver in rumskoden och sitt namn och klickar *Anslut*. De ser varandra i listan *Spelare i rummet*.
+4. När alla har anslutit väljer du startkapital, motspelare och hur dramatiskt det ska vara i livevyn och klickar *Starta spelet*. Elever som kommer senare får ett konto med samma startkapital.
+
+<img src="images/larare-live.png" alt="Lärarens livevy med rumskod, hastighet och en topplista med tre elever" width="100%">
+
+### Under lektionen
+
+- **Tiden:** bara du kan pausa, ändra hastighet och hoppa ett kvartal. Eleverna ser *Värden styr tiden*. Pausa när du vill samla klassen.
+- **Topplistan** visar förmögenhet, avkastning mot NORDENINDEX, karma, tillsynsnivå, antal affärer och om eleven är ansluten. Rader där Finansinspektionen har inlett en utredning markeras.
+- **Dilemman pausar inte spelet.** Varje elev har fem börsdagar på sig att välja. Annars väljs det lagliga alternativet automatiskt.
+- **Lås rummet** när alla har anslutit, så kan ingen ny ansluta.
+- **Ta bort spelare** kopplar från en elev, som då inte längre kan handla och inte kan ansluta igen från samma dator. Elevens innehav finns kvar i marknaden.
+- **Exportera CSV** ger topplistan i samma format som för resultatfiler.
+- En elev som **laddar om sidan** kommer tillbaka till samma plats. Stänger eleven fliken behövs en ny anslutning, och då blir det en ny spelare.
+- Varje dator kan ha högst tre spelare i rummet.
+
+### Nätverk och brandvägg
+
+- Din dator och elevernas datorer måste vara i **samma nätverk**. Gästnätverk stänger ofta av trafik mellan datorer ("klientisolering"). Använd skolans vanliga nät eller en egen router.
+- **Windows** frågar första gången om Node.js får ta emot anslutningar. Tillåt det för *privata nätverk*. Servern använder port 8788 (ändra med `--port`).
+- Servern svarar bara på datorns egna adresser och bara på sidor som den själv har levererat. Den är inte åtkomlig från internet. Varje elev får en hemlig nyckel, så ingen kan handla i någon annans namn.
+- Utan `--natverk` (till exempel `node dist-server/main.js --klassrum`) kan bara den egna datorn ansluta. Det är bra för att prova själv först.
+
+### Om eleverna inte når servern
+
+1. Kontrollera att adressen är exakt den som terminalen visar, med `http://` och portnumret.
+2. Öppna länken på din egen dator. Fungerar den där, men inte för eleverna, stoppar nätverket eller brandväggen trafiken.
+3. Kontrollera att brandväggen tillåter Node.js på privata nätverk, eller prova en annan port med `--port 8080`.
+4. Byt till skolans vanliga nät om ni är på ett gästnät.
+5. Har din dator bytt nätverk eller fått en ny adress sedan servern startade? Starta om servern (Ctrl+C och `npm run klassrum` igen) och skriv upp den nya länken.
+6. Går det inte alls: använd startkod och resultatfil i stället. Då behövs ingen server.
 
 ## Lektionsupplägg
 
@@ -88,4 +134,4 @@ Topplistan är ett bra underlag för diskussion men ett dåligt mått på kunska
 
 - Spelet körs i webbläsaren. Inget installeras och inga uppgifter lämnar elevens dator.
 - Resultatfilen innehåller elevens namn som det skrevs in, koden och besluten. Låt eleverna använda förnamn eller ett alias.
-- Behöver ni spela i samma marknad samtidigt, så att eleverna kan köpa aktier av varandra och lägga bud mot varandra, kommer det i version 0.9 med en server i skolans nät.
+- Vill ni spela i samma marknad samtidigt, så att eleverna kan köpa aktier av varandra och lägga bud mot varandra, använd [live-klassrum](#live-klassrum). Då körs servern på din dator, och elevernas namn och affärer stannar där.

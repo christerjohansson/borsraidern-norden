@@ -5,8 +5,7 @@ import { createRng } from './rng';
 import { shiftPrice } from './priceShock';
 import { ultimateOwner } from './group';
 import { addHeat } from './supervision';
-
-const HUMAN = 'p';
+import { HUMAN_ID, humans, learningOf, withLearning } from './humans';
 /** Sannolikhet per börsdag för ett nytt tips (≈ 12 per år). */
 export const TIP_P = 1 / 21;
 const MAX_OPEN = 3;
@@ -17,7 +16,7 @@ export function tipText(t: Tip, companyName: string): string {
   return t.dir > 0 ? `Jag tror att ${companyName} kommer att stiga de närmaste veckorna.` : `Jag skulle inte äga ${companyName} just nu – det ser svagt ut.`;
 }
 
-function resolve(w0: World, t: Tip): World {
+function resolve(w0: World, who: string, t: Tip): World {
   let w = w0;
   const c = w.companies.find((x) => x.id === t.companyId);
   if (t.truth && c && c.status === 'listed') {
@@ -27,36 +26,44 @@ function resolve(w0: World, t: Tip): World {
     const body = t.insider ? (t.dir > 0 ? 'Uppgifter om ett kommande bud får aktien att stiga kraftigt.' : 'Bolaget sänker sina utsikter och aktien faller.') : 'Allt fler investerare delar samma syn på bolaget.';
     w = { ...w, news: [...w.news, { day: w.day, title, body, tone: t.dir > 0 ? 'positiv' as const : 'negativ' as const, companyId: c.id, image: t.insider ? (t.dir > 0 ? 'bud' : 'rapport-minus') : 'borsgolv' }].slice(-500) };
   }
-  return { ...w, tips: (w.tips ?? []).map((x) => (x.id === t.id ? { ...x, resolved: true } : x)) };
+  return withLearning(w, who, (l) => ({ tips: l.tips.map((x) => (x.id === t.id ? { ...x, resolved: true } : x)) }));
 }
 
-/** Dagligt steg: förfallna tips slår igenom (om de var sanna) och nya tips kan komma. Egen slumpström. */
+/** Dagligt steg för varje människa: förfallna tips slår igenom (om de var sanna) och nya tips kan komma. Egen slumpström. */
 export function stepTips(w0: World): World {
   let w = w0;
-  for (const t of w0.tips ?? []) if (!t.resolved && w.day >= t.createdDay + t.horizon) w = resolve(w, t);
-  w = { ...w, tips: (w.tips ?? []).filter((t) => !t.resolved || w.day - t.createdDay < 252) };
-  if (!w.players.some((p) => p.id === HUMAN) || (w.tips ?? []).filter((t) => !t.resolved).length >= MAX_OPEN) return w;
-  const rng = createRng((w.day * 69069 + w.config.seed * 31 + 5) >>> 0);
+  humans(w0).forEach((h, i) => { w = stepTipsFor(w, h.id, i); });
+  return w;
+}
+
+function stepTipsFor(w0: World, who: string, idx: number): World {
+  let w = w0;
+  for (const t of learningOf(w0, who).tips) if (!t.resolved && w.day >= t.createdDay + t.horizon) w = resolve(w, who, t);
+  w = withLearning(w, who, (l) => ({ tips: l.tips.filter((t) => !t.resolved || w.day - t.createdDay < 252) }));
+  if (learningOf(w, who).tips.filter((t) => !t.resolved).length >= MAX_OPEN) return w;
+  // Den första människan behåller enspelarlägets slumpström; övriga får varsin egen.
+  const rng = createRng((w.day * 69069 + w.config.seed * 31 + 5 + idx * 7919) >>> 0);
   if (rng.next() >= TIP_P) return w;
   const contact = CONTACTS[Math.floor(rng.next() * CONTACTS.length)];
-  const pool = w.companies.filter((c) => c.status === 'listed' && (!contact.sectors || contact.sectors.includes(c.sector)) && !(c.controllerId && ultimateOwner(w, c.controllerId) === HUMAN));
+  const pool = w.companies.filter((c) => c.status === 'listed' && (!contact.sectors || contact.sectors.includes(c.sector)) && !(c.controllerId && ultimateOwner(w, c.controllerId) === who));
   if (!pool.length) return w;
   const c = pool[Math.floor(rng.next() * pool.length)];
   const tip: Tip = {
     id: `tip-${w.nextId}`, contactId: contact.id, companyId: c.id, dir: rng.next() < 0.5 ? 1 : -1, createdDay: w.day,
     horizon: 10 + Math.floor(rng.next() * 21), insider: rng.next() < contact.insiderShare, truth: rng.next() < contact.reliability, resolved: false,
   };
-  return { ...w, nextId: w.nextId + 1, tips: [...(w.tips ?? []), tip] };
+  return withLearning({ ...w, nextId: w.nextId + 1 }, who, (l) => ({ tips: [...l.tips, tip] }));
 }
 
 /** Spelaren handlar: köp eller sälj i insidertipsets riktning medan tipset gäller räknas som insiderhandel. */
-export function onHumanTrade(w0: World, companyId: string, qty: number): World {
+export function onHumanTrade(w0: World, companyId: string, qty: number, who = HUMAN_ID): World {
   let w = w0;
-  for (const t of w0.tips ?? []) {
+  for (const t of learningOf(w0, who).tips) {
     if (t.resolved || t.acted || !t.insider || t.companyId !== companyId || Math.sign(qty) !== t.dir) continue;
-    const who = CONTACT_BY_ID.get(t.contactId)?.name ?? 'en kontakt';
-    w = { ...w, tips: (w.tips ?? []).map((x) => (x.id === t.id ? { ...x, acted: true } : x)), players: w.players.map((p) => (p.id === HUMAN ? { ...p, karma: Math.max(-100, (p.karma ?? 0) - 10) } : p)) };
-    w = addHeat(w, HUMAN, 30, `handel på insiderinformation från ${who}`);
+    const name = CONTACT_BY_ID.get(t.contactId)?.name ?? 'en kontakt';
+    w = withLearning(w, who, (l) => ({ tips: l.tips.map((x) => (x.id === t.id ? { ...x, acted: true } : x)) }));
+    w = { ...w, players: w.players.map((p) => (p.id === who ? { ...p, karma: Math.max(-100, (p.karma ?? 0) - 10) } : p)) };
+    w = addHeat(w, who, 30, `handel på insiderinformation från ${name}`);
   }
   return w;
 }

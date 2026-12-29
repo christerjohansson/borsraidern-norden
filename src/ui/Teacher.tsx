@@ -14,7 +14,8 @@ const csvCell = (s0: string) => {
 const sortRows = (rows: VerifyResult[]) => [...rows].sort((a, b) => (a.status === 'verifierad' ? 0 : 1) - (b.status === 'verifierad' ? 0 : 1) || b.wealthSEK - a.wealthSEK);
 
 /** Topplistan som CSV (semikolon, decimalkomma, UTF-8 med BOM så att Excel läser å, ä och ö). */
-export function toCsv(rows: VerifyResult[]): string {
+export type CsvRow = Omit<VerifyResult, 'status' | 'reason'> & { status: string };
+export function toCsv(rows: CsvRow[]): string {
   const head = 'Plats;Namn;Förmögenhet (kr);Mot index (procentenheter);Karma;Tillsyn;Affärer;Status';
   const body = rows.map((r, i) => [String(i + 1), csvCell(r.player), String(Math.round(r.wealthSEK)), pp(r.vsIndex), String(r.karma), String(r.heatStage), String(r.trades), r.status].join(';'));
   return `\ufeff${[head, ...body].join('\r\n')}\r\n`;

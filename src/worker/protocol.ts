@@ -1,13 +1,15 @@
 import type { Account, Action, CompanySeed, LogEntry, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
 import { startDay, advanceIntraday, finishDay, clockLabel } from '../engine/intraday';
 import { createWorld, stepDay, applyAction, netWorthSEK, controlledMarketCapShare, continueGame, HUMAN_ID } from '../engine/world';
+import { actorOf, isHuman, isMultiplayer, learningOf } from '../engine/humans';
+import { returnsVsIndex } from '../engine/learning';
 import { marketCapLocal, totalShares } from '../engine/company';
 import { fairValuePerShare } from '../engine/pricing';
 import { toSEK } from '../engine/money';
 import { holdingsFromAccounts, voteShare, capitalShare } from '../engine/ownership';
 import { ALL_COMPANIES } from '../data/companies';
 import { validateWorld } from '../save/validate';
-import { controllersOf } from '../engine/group';
+import { controllersOf, ultimateOwner as ultimateOwnerOf } from '../engine/group';
 import { COVENANT_DEBT_EBIT } from '../engine/corporate';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { buildInstrumentsView, bankView, type InstrumentsView, type BankView } from './instrumentsView';
@@ -34,7 +36,10 @@ export type ToWorker =
   | { t: 'chain'; underlying: string | null }
   | { t: 'getWorld' }
   | { t: 'result' }
-  | { t: 'verify'; file: unknown; code?: string; modHash?: string; index: number };
+  | { t: 'verify'; file: unknown; code?: string; modHash?: string; index: number }
+  /** Bara i spelrum: läraren tar bort en spelare eller låser rummet. */
+  | { t: 'kick'; playerId: string }
+  | { t: 'lock'; locked: boolean };
 
 export interface CompanyRow {
   id: string; name: string; ticker: string; country: Country; list: ListName; sector: SectorId; currency: Currency;
@@ -51,10 +56,12 @@ export interface CompanyRow {
   pendingReportDay?: number;
 }
 export interface WorldView {
+  /** Spelaren som vyn är byggd för, och om den styr tiden. */
+  me: string; isHost: boolean;
   day: number; dateLabel: string; clock: string; status: WorldStatus; continuedAfterGoal: boolean; config: GameConfig; speed: Speed;
   macro: { rates: Record<Country, number>; gdp: Record<Country, number>; inflation: Record<Country, number>; sentiment: number; fx: Record<Currency, number>; oil: number; gold: number };
   companies: CompanyRow[];
-  players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string }[];
+  players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string; online?: boolean }[];
   myAccounts: (Account & { label: string; valueSEK: number; ltv: number; maxLtv: number; marginCall: boolean; borrowRoom: number })[];
   boardroom: BoardroomRow[];
   offers: (Offer & { companyName: string; bidderName: string })[];
@@ -126,12 +133,24 @@ function indexFields(w: World): { index: number[]; indexLevel: number; indexChan
   return { index: downsample(hist, 400), indexLevel: indexLevelOf({ ...w, indexHistory: hist }), indexChange1d: ratio - 1 };
 }
 
-export function buildView(w: World, speed: Speed, chainFor: string | null = null): WorldView {
+/** En rad i lärarens topplista. */
+export interface LeaderRow { id: string; name: string; wealthSEK: number; vsIndex: number; karma: number; heatStage: number; trades: number; online: boolean }
+
+/** Topplistan över de mänskliga spelarna, sorterad på förmögenhet. */
+export function leaderboard(w: World, online: Record<string, boolean> = {}): LeaderRow[] {
+  return w.players.filter((p) => p.isHuman).map((p) => {
+    const r = returnsVsIndex(w, undefined, p.id);
+    return { id: p.id, name: p.name, wealthSEK: netWorthSEK(w, p.id), vsIndex: r.me - r.index, karma: p.karma ?? 0, heatStage: p.heatStage ?? 0, trades: learningOf(w, p.id).trades.length, online: !!online[p.id] };
+  }).sort((a, b) => b.wealthSEK - a.wealthSEK);
+}
+
+/** Ögonblicksbild för en spelare. Allt som heter "mitt" och "mina" räknas för `viewer`. */
+export function buildView(w: World, speed: Speed, chainFor: string | null = null, viewer = HUMAN_ID, opts: { isHost?: boolean; online?: Record<string, boolean> } = {}): WorldView {
   const h = holdingsFromAccounts(w.accounts);
   const ctrlMap = controllersOf(w);
   const mine = new Map<string, number>();
-  for (const a of w.accounts) if (a.ownerId === HUMAN_ID) for (const p of a.positions) mine.set(p.companyId, (mine.get(p.companyId) ?? 0) + p.qty);
-  const watched = new Set(w.watchlist ?? []);
+  for (const a of w.accounts) if (a.ownerId === viewer) for (const p of a.positions) mine.set(p.companyId, (mine.get(p.companyId) ?? 0) + p.qty);
+  const watched = new Set(learningOf(w, viewer).watchlist);
   const companies: CompanyRow[] = w.companies.map((c) => {
     const hist = c.history;
     const prev = hist.length > 1 ? hist[hist.length - 2] : c.price;
@@ -145,7 +164,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
       pe: ni > 0 ? mcap / ni : null, evEbit: c.ttmEbit > 0 ? (mcap + c.debt - c.cash) / c.ttmEbit : null, yieldPct: c.price > 0 ? (dps / c.price) * 100 : 0,
       dataQuality: c.dataQuality, status: c.status, controllerId: c.controllerId,
       listedClasses: c.shareClasses.filter((s) => s.listed).map((s) => ({ cls: s.cls, votes: s.votesPerShare })),
-      myQty: mine.get(c.id) ?? 0, myVotes: mine.has(c.id) ? voteShare(h, HUMAN_ID, c, {}) : 0,
+      myQty: mine.get(c.id) ?? 0, myVotes: mine.has(c.id) ? voteShare(h, viewer, c, {}) : 0,
       upside: c.status === 'listed' ? fairValuePerShare(c, w.macro) / c.price - 1 : 0,
       fxToSEK: toSEK(1, c.currency, w.macro),
       fictional: !!c.fictional, watched: watched.has(c.id), leverage: c.ttmEbit > 0 ? (c.debt - c.cash) / c.ttmEbit : null,
@@ -156,45 +175,50 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
   const pick = <K extends keyof (typeof m.perCountry)['SE']>(k: K) => Object.fromEntries(Object.entries(m.perCountry).map(([c, v]) => [c, v[k]])) as Record<Country, number>;
   const name = (id: string) => w.players.find((p) => p.id === id)?.name ?? id;
   return {
+    me: viewer, isHost: opts.isHost ?? true,
     day: w.day, dateLabel: dateLabel(w.day), clock: w.intraday ? clockLabel(w.intraday.f) : '17:30', status: w.status, continuedAfterGoal: w.continuedAfterGoal, config: w.config, speed,
     macro: { rates: pick('policyRate'), gdp: pick('gdpGrowth'), inflation: pick('inflation'), sentiment: m.sentiment, fx: m.fx, oil: m.commodities.oil, gold: m.commodities.gold },
     companies,
-    players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style })),
-    myAccounts: w.accounts.filter((a) => a.ownerId === HUMAN_ID || (a.ownerId.startsWith('company:') && ctrlMap[a.ownerId.slice(8)] === HUMAN_ID)).map((a) => {
+    players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style, ...(opts.online && p.isHuman ? { online: !!opts.online[p.id] } : {}) })),
+    myAccounts: w.accounts.filter((a) => a.ownerId === viewer || (a.ownerId.startsWith('company:') && ctrlMap[a.ownerId.slice(8)] === viewer)).map((a) => {
       const ms = accountMargin(w, a);
       const value = derivMarketValueSEK(w, a) + a.cashSEK - a.loanSEK - (a.acquisitionLoanSEK ?? 0) + a.positions.reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(p.qty * c.price, c.currency, w.macro) : s; }, 0);
       const owner = a.type === 'BOLAG' ? w.companies.find((c) => `company:${c.id}` === a.ownerId) : undefined;
       const label = a.type === 'AF' ? 'AF-konto' : a.type === 'ISK' ? 'ISK' : a.type === 'KF' ? 'Kapitalförsäkring' : a.type === 'HOLDING' ? (a.name ?? 'Holdingbolag') : `${owner?.name ?? 'Bolag'} (investeringskonto)`;
       return { ...a, label, valueSEK: value, ltv: ms.ltv, maxLtv: ms.maxLtv, marginCall: ms.call, borrowRoom: Math.max(0, ms.allowed - ms.netDebt) };
     }),
-    boardroom: w.companies.filter((c) => c.status !== 'bankrupt' && ctrlMap[c.id] === HUMAN_ID).map((c) => {
+    boardroom: w.companies.filter((c) => c.status !== 'bankrupt' && ctrlMap[c.id] === viewer).map((c) => {
       const s = SECTOR_BY_ID[c.sector];
       return {
         companyId: c.id, name: c.name, currency: c.currency, status: c.status, policy: c.policy, ceo: c.ceo,
         revenue: c.ttmRevenue, ebit: c.ttmEbit, margin: c.ttmRevenue > 0 ? c.ttmEbit / c.ttmRevenue : 0, netDebt: c.debt - c.cash, cash: c.cash, debt: c.debt,
         baseRd: s.baseRd, baseMarketing: s.baseMarketing, covenantRoom: Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt), investValueLocal: c.investValueLocal,
-        investAccountId: c.investAccountId, restructuring: c.restructuring, votes: voteShare(h, HUMAN_ID, c, ctrlMap), price: c.price, shares: totalShares(c),
-        sector: c.sector, bank: bankView(w, c.id),
-        ceoIsPlayer: c.ceoIsPlayer === HUMAN_ID, ...(c.ceoPay ? { ceoPay: { salarySEK: c.ceoPay.salarySEK, bonusPct: c.ceoPay.bonusPct } } : {}),
-        hiddenPct: c.policy.hiddenPct ?? 0, hiddenReserves: c.hiddenReserves ?? 0, canDirected: voteShare(h, HUMAN_ID, c, ctrlMap) >= 2 / 3,
+        investAccountId: c.investAccountId, restructuring: c.restructuring, votes: voteShare(h, viewer, c, ctrlMap), price: c.price, shares: totalShares(c),
+        sector: c.sector, bank: bankView(w, c.id, viewer),
+        ceoIsPlayer: c.ceoIsPlayer === viewer, ...(c.ceoPay ? { ceoPay: { salarySEK: c.ceoPay.salarySEK, bonusPct: c.ceoPay.bonusPct } } : {}),
+        hiddenPct: c.policy.hiddenPct ?? 0, hiddenReserves: c.hiddenReserves ?? 0, canDirected: voteShare(h, viewer, c, ctrlMap) >= 2 / 3,
         antitrustReview: (w.antitrustCases ?? []).some((x) => x.companyId === c.id && x.status === 'utreds'),
         fixedShare: c.property?.fixedShare ?? (c.rateFix && w.macro.day < c.rateFix.untilDay ? c.rateFix.share : 0),
       };
     }),
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
-    news: w.news.slice(-50).reverse(),
+    // Personliga nyheter (tips, larm, tillsyn) visas bara för spelaren de gäller.
+    news: w.news.filter((n) => !n.to || n.to === viewer).slice(-50).reverse(),
     ...indexFields(w),
-    pendingMandatory: w.pendingMandatory.filter((p) => p.owner === HUMAN_ID).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
-    instruments: buildInstrumentsView(w, chainFor),
-    capital: buildCapitalView(w),
-    supervision: supervisionView(w), contacts: contactsView(w), learning: learningView(w), watch: watchView(w),
+    pendingMandatory: w.pendingMandatory.filter((p) => p.owner === viewer).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
+    instruments: buildInstrumentsView(w, chainFor, viewer),
+    capital: buildCapitalView(w, viewer),
+    supervision: supervisionView(w, viewer), contacts: contactsView(w, viewer), learning: learningView(w, viewer), watch: watchView(w, viewer),
     rates: ratesView(w), reportCalendar: reportCalendar(w, 15, new Set(mine.keys())),
   };
 }
 
-export function companyDetail(w: World, id: string): CompanyDetail | null {
-  const c0 = w.companies.find((x) => x.id === id);
-  if (!c0) return null;
+export function companyDetail(w: World, id: string, viewer = HUMAN_ID): CompanyDetail | null {
+  const c00 = w.companies.find((x) => x.id === id);
+  if (!c00) return null;
+  // Dolda reserver är kontrollägarens hemlighet: andra ser dem inte.
+  const own = !!c00.controllerId && ultimateOwnerOf(w, c00.controllerId) === viewer;
+  const c0 = own ? c00 : { ...c00, hiddenReserves: undefined, policy: { ...c00.policy, hiddenPct: 0 } };
   // Under börsdagen visas aktuell kurs i stället för dagens (redan uträknade) stängning.
   const c = w.intraday && c0.history.length >= 2 && w.intraday.to[c0.id] !== undefined ? { ...c0, history: [...c0.history.slice(0, -1), c0.price] } : c0;
   const h = holdingsFromAccounts(w.accounts);
@@ -211,18 +235,42 @@ export function companyDetail(w: World, id: string): CompanyDetail | null {
  */
 export function authorize(w: World, a0: Action): { a: Action } | { error: string } {
   if (w.status === 'slut') return { error: 'Klassrumsspelet är slut. Ladda ner resultatet och lämna in det.' };
+  const who = actorOf(a0);
+  if (!isHuman(w, who)) return { error: 'Okänd spelare.' };
   const acctId = a0.type === 'order' || a0.type === 'deriv' || a0.type === 'subscribe' || a0.type === 'strategy' || a0.type === 'convert' ? a0.accountId
     : a0.type === 'offer' ? a0.offer.accountId : a0.type === 'repayLoan' || a0.type === 'borrow' ? a0.accountId : a0.type === 'transfer' ? a0.fromAccountId : null;
   const acct = acctId ? w.accounts.find((x) => x.id === acctId) : undefined;
-  if (acct && acct.ownerId !== HUMAN_ID && controllersOf(w)[acct.ownerId.replace('company:', '')] !== HUMAN_ID)
-    return { error: 'Du kontrollerar inte längre bolaget som äger kontot.' };
-  if (a0.type === 'offer' && a0.offer.bidder !== HUMAN_ID && controllersOf(w)[a0.offer.bidder.replace('company:', '')] !== HUMAN_ID)
+  if (acctId && !acct) return { error: 'Okänt konto.' };
+  if (acct && acct.ownerId !== who && controllersOf(w)[acct.ownerId.replace('company:', '')] !== who)
+    return { error: acct.ownerId.startsWith('company:') ? 'Du kontrollerar inte längre bolaget som äger kontot.' : 'Kontot tillhör en annan spelare.' };
+  if (a0.type === 'transfer') {
+    const to = w.accounts.find((x) => x.id === a0.toAccountId);
+    if (to && to.ownerId !== who) return { error: 'Kontot tillhör en annan spelare.' };
+  }
+  if (a0.type === 'offer' && a0.offer.bidder !== who && controllersOf(w)[a0.offer.bidder.replace('company:', '')] !== who)
     return { error: 'Du kan bara lägga bud i eget namn eller för bolag du kontrollerar.' };
-  if ((a0.type === 'corp' && a0.actor !== HUMAN_ID) || (a0.type === 'squeezeOut' && a0.owner !== HUMAN_ID))
+  if ((a0.type === 'corp' && a0.actor !== who) || (a0.type === 'squeezeOut' && a0.owner !== who))
     return { error: 'Åtgärden gäller en annan spelare.' };
-  const a = a0.type === 'startFund' || a0.type === 'fundTrade' || a0.type === 'invest' ? { ...a0, owner: HUMAN_ID } : a0;
-  if (a.type === 'reflect' && w.dilemmas.length) return { error: 'Gör ditt val i dilemmat först.' };
+  if (a0.type === 'corp' || a0.type === 'withdraw') {
+    // Bolagsbeslut kräver kontroll, och bara egna bud kan återkallas.
+    if (a0.type === 'corp' && controllersOf(w)[a0.companyId] !== who) return { error: 'Du kontrollerar inte bolaget.' };
+    if (a0.type === 'withdraw') { const o = w.offers.find((x) => x.id === a0.offerId); if (o && o.bidder !== who && controllersOf(w)[o.bidder.replace('company:', '')] !== who) return { error: 'Budet tillhör en annan spelare.' }; }
+  }
+  // Åtgärder från gränssnittet gäller alltid spelaren själv.
+  const a = a0.type === 'startFund' || a0.type === 'fundTrade' || a0.type === 'invest' ? { ...a0, owner: who } : a0;
+  if (a.type === 'reflect' && w.dilemmas.some((d) => (d.owner ?? HUMAN_ID) === who)) return { error: 'Gör ditt val i dilemmat först.' };
   return { a };
+}
+
+/**
+ * Sätter åtgärdens aktör. Servern anger aktören från spelarens nyckel; i enspelarläget finns ingen,
+ * och klienten kan aldrig välja aktör själv (ett medskickat fält tas bort, utom bolagsbeslutens egen aktör som prövas av authorize).
+ */
+export function withActor(a: Action, actor?: string): Action {
+  if (actor) return { ...a, actor } as Action;
+  if (a.type === 'corp') return a;
+  const { actor: _drop, ...rest } = a;
+  return rest as Action;
 }
 
 /** I klassrumsspel loggas varje genomfört beslut med dag och klockslag. */
@@ -245,16 +293,17 @@ export function newWorld(cfg0: GameConfig, mod: unknown, seeds: CompanySeed[]): 
   return { world: withLog({ ...world, modFile: v.mod }) };
 }
 
-export function handleMessage(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
+/** `opts.snapshots: false` hoppar över ögonblicksbilden (spelrummet bygger egna, en per spelare). */
+export function handleMessage(state: EngineState, msg: ToWorker, actor?: string, opts: { snapshots?: boolean } = {}): { state: EngineState; out: FromWorker[] } {
   try {
-    return handleUnsafe(state, msg);
+    return handleUnsafe(state, msg, actor, opts.snapshots !== false);
   } catch (e) {
     return { state: msg.t === 'tick' || msg.t === 'skipQuarter' ? { ...state, speed: 0 } : state, out: [{ t: 'error', message: e instanceof Error && e.message.startsWith('Sparfilen') ? e.message : `Ett fel uppstod i simuleringen: ${e instanceof Error ? e.message : String(e)}` }] };
   }
 }
 
-function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
-  const snap = (s: EngineState): FromWorker[] => (s.world ? [{ t: 'snapshot', view: buildView(s.world, s.speed, s.chainFor ?? null) }] : []);
+function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapshots = true): { state: EngineState; out: FromWorker[] } {
+  const snap = (s: EngineState): FromWorker[] => (snapshots && s.world ? [{ t: 'snapshot', view: buildView(s.world, s.speed, s.chainFor ?? null) }] : []);
   switch (msg.t) {
     case 'new': {
       const r = newWorld(msg.cfg, msg.mod, state.seeds);
@@ -263,8 +312,9 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
     }
     case 'load': { const s = { ...state, world: finishDay(validateWorld(msg.world)), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
     case 'speed': {
-      if (msg.daysPerMinute > 0 && state.world?.dilemmas?.length) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
-      if (msg.daysPerMinute > 0 && (state.world?.reflections ?? []).some((r) => r.answers === undefined)) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Besvara eller hoppa över reflektionen efter krisen först.' }] };
+      const solo = !state.world || !isMultiplayer(state.world);
+      if (msg.daysPerMinute > 0 && solo && state.world?.dilemmas?.length) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
+      if (msg.daysPerMinute > 0 && solo && state.world && learningOf(state.world, HUMAN_ID).reflections.some((r) => r.answers === undefined)) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Besvara eller hoppa över reflektionen efter krisen först.' }] };
       const s = { ...state, speed: msg.daysPerMinute }; return { state: s, out: snap(s) };
     }
     case 'continue': { if (!state.world) return { state, out: [] }; if (state.world.status === 'slut') return { state, out: [{ t: 'error', message: 'Klassrumsspelet är slut och kan inte fortsätta. Ladda ner resultatet och lämna in det.' }] }; const s = { ...state, world: logged(state.world, continueGame(state.world), { type: 'continue' }) }; return { state: s, out: snap(s) }; }
@@ -281,10 +331,12 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       }
       return { state, out: [{ t: 'verified', index: msg.index, result }] };
     }
+    case 'kick':
+    case 'lock': return { state, out: [{ t: 'error', message: 'Finns bara i ett spelrum.' }] };
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
     case 'action': {
       if (!state.world) return { state, out: [{ t: 'error', message: 'Inget spel är igång.' }] };
-      const auth = authorize(state.world, msg.a);
+      const auth = authorize(state.world, withActor(msg.a, actor));
       if ('error' in auth) return { state, out: [{ t: 'error', message: auth.error }] };
       const a = auth.a;
       const r = applyAction(state.world, a);
@@ -298,7 +350,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       let w = state.world;
       let df = (msg.dt * state.speed) / 60000;
       for (let guard = 0; df > 1e-12 && guard < 100 && w.status === 'pågår'; guard++) {
-        if (!w.intraday) { w = startDay(w); if (!w.intraday) break; if (w.dilemmas.length) break; }
+        if (!w.intraday) { w = startDay(w); if (!w.intraday) break; if (w.dilemmas.length && !isMultiplayer(w)) break; }
         const step = Math.min(df, 1 - w.intraday!.f);
         w = advanceIntraday(w, step);
         df -= step;
@@ -308,19 +360,20 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       // Ett avslutat klassrumsspel stannar efter stängning, oavsett hastighet.
       if (w.status === 'slut' && w.intraday) w = checkAlerts(finishDay(w));
       // Ett etiskt dilemma eller en ny reflektion efter en kris pausar spelet.
-      const openRefl = (x: World) => (x.reflections ?? []).filter((r) => r.answers === undefined).length;
+      const openRefl = (x: World) => learningOf(x, HUMAN_ID).reflections.filter((r) => r.answers === undefined).length;
       // Ett räntebesked från Riksbanken som ändrar räntan eller överraskar pausar också.
       const seDecision = (x: World) => x.centralBanks?.find((b) => b.country === 'SE')?.lastDecision;
       const d1 = seDecision(w);
       const rateNews = !!d1 && d1.day !== seDecision(state.world)?.day && (d1.surprise !== 0 || d1.rate !== state.world.macro.perCountry.SE.policyRate);
-      const pause = w.status !== 'pågår' || w.dilemmas.length > 0 || openRefl(w) > openRefl(state.world) || rateNews;
+      // I flerspelare pausar bara spelets slut: dilemman har en tidsfrist, och värden styr tiden.
+      const pause = w.status !== 'pågår' || (!isMultiplayer(w) && (w.dilemmas.length > 0 || openRefl(w) > openRefl(state.world) || rateNews));
       const s = { ...state, world: w, speed: pause ? (0 as Speed) : state.speed };
       return { state: s, out: snap(s) };
     }
     case 'tick':
     case 'skipQuarter': {
       if (!state.world) return { state, out: [] };
-      if (state.world.dilemmas?.length) return { state, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
+      if (state.world.dilemmas?.length && !isMultiplayer(state.world)) return { state, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
       let w = checkAlerts(finishDay(state.world));
       const days = msg.t === 'skipQuarter' ? 63 : msg.days;
       // Kurslarm prövas mot stängningen efter varje dag (inte i förväg när dagen börjar).
@@ -330,7 +383,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
     }
     case 'company': {
       if (!state.world) return { state, out: [] };
-      const d = companyDetail(state.world, msg.id);
+      const d = companyDetail(state.world, msg.id, actor ?? HUMAN_ID);
       return { state, out: d ? [{ t: 'companyDetail', detail: d }] : [] };
     }
   }

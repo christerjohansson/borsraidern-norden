@@ -5,8 +5,8 @@ import { CONCEPT_BY_ID } from '../data/concepts';
 import { CONTACTS, CONTACT_BY_ID } from '../data/contacts';
 import { tipText } from '../engine/contacts';
 import { CHAIN_BY_ID } from '../engine/chains';
+import { HUMAN_ID, learningOf } from '../engine/humans';
 
-const HUMAN = 'p';
 const downsample = (xs: number[], n: number) => (xs.length <= n ? xs : Array.from({ length: n }, (_, i) => xs[Math.floor((i * (xs.length - 1)) / (n - 1))]));
 
 export interface SupervisionView { heat: number; stage: 0 | 1 | 2 | 3; investigationUntil?: number; tradingBanUntil?: number; difficulty: 'lätt' | 'normal' | 'svår' }
@@ -31,8 +31,8 @@ export interface LearningView {
 }
 export interface WatchView { watchlist: string[]; alerts: (PriceAlert & { companyName: string })[] }
 
-export function supervisionView(w: World): SupervisionView {
-  const p = w.players.find((x) => x.id === HUMAN);
+export function supervisionView(w: World, viewer = HUMAN_ID): SupervisionView {
+  const p = w.players.find((x) => x.id === viewer);
   return {
     heat: Math.round((p?.heat ?? 0) * 10) / 10, stage: p?.heatStage ?? 0,
     ...(p?.investigationUntil !== undefined ? { investigationUntil: p.investigationUntil } : {}),
@@ -43,12 +43,12 @@ export function supervisionView(w: World): SupervisionView {
 
 const relWord = (r: number) => (r >= 0.65 ? 'Pålitlig' : r >= 0.5 ? 'Ibland rätt' : 'Opålitlig');
 
-export function contactsView(w: World): ContactsView {
+export function contactsView(w: World, viewer = HUMAN_ID): ContactsView {
   const diff = w.config.playerDifficulty ?? 'normal';
   const name = (id: string) => w.companies.find((c) => c.id === id)?.name ?? id;
   return {
     contacts: CONTACTS.map((c) => ({ id: c.id, name: c.name, role: c.role, reliability: diff === 'svår' ? 'Okänd' : diff === 'lätt' ? `${Math.round(c.reliability * 100)} %` : relWord(c.reliability) })),
-    tips: [...(w.tips ?? [])].reverse().slice(0, 12).map((t) => ({
+    tips: [...learningOf(w, viewer).tips].reverse().slice(0, 12).map((t) => ({
       id: t.id, contactName: CONTACT_BY_ID.get(t.contactId)?.name ?? 'Okänd', companyId: t.companyId, companyName: name(t.companyId), text: tipText(t, name(t.companyId)),
       daysLeft: Math.max(0, t.createdDay + t.horizon - w.day), insider: diff === 'lätt' ? t.insider : null, resolved: t.resolved, acted: !!t.acted,
       ...(t.resolved ? { outcome: t.truth ? 'stämde' as const : 'stämde inte' as const } : {}),
@@ -56,34 +56,36 @@ export function contactsView(w: World): ContactsView {
   };
 }
 
-export function learningView(w: World): LearningView {
-  const refl = w.reflections ?? [];
-  const conceptId = w.concepts?.pending[0];
+export function learningView(w: World, viewer = HUMAN_ID): LearningView {
+  const L = learningOf(w, viewer);
+  const refl = L.reflections;
+  const conceptId = L.concepts.pending[0];
   const c = conceptId ? CONCEPT_BY_ID.get(conceptId) : undefined;
-  const have = new Set(w.achievements ?? []);
+  const have = new Set(L.achievements);
   const active = (w.chains ?? []).find((x) => !x.done);
   const def = active ? CHAIN_BY_ID.get(active.id) : undefined;
   // Under börsdagen finns dagens stängning redan i historiken; den visas först när dagen är slut.
-  const hh = w.intraday ? (w.humanHistory ?? []).slice(0, -1) : (w.humanHistory ?? []);
+  const hh = w.intraday ? L.history.slice(0, -1) : L.history;
   const ih = (w.intraday ? w.indexHistory.slice(0, -1) : w.indexHistory).slice(-hh.length);
   const byId = new Map(w.companies.map((x) => [x.id, x]));
   return {
     ...(refl.find((r) => r.answers === undefined) ? { pendingReflection: refl.find((r) => r.answers === undefined) } : {}),
     reflections: [...refl].reverse(),
     ...(c ? { concept: { id: c.id, title: c.title, text: c.text } } : {}),
-    behaviour: behaviour(w),
-    sinceStart: returnsVsIndex(w), lastYear: returnsVsIndex(w, 252),
+    behaviour: behaviour(w, viewer),
+    sinceStart: returnsVsIndex(w, undefined, viewer), lastYear: returnsVsIndex(w, 252, viewer),
     history: { me: downsample(hh, 200), index: downsample(ih, 200) }, historyDays: hh.length,
     achievements: ACHIEVEMENTS.map((a) => ({ ...a, unlocked: have.has(a.id) })),
     challenges: CHALLENGES.map((d) => {
-      const st = (w.challenges ?? []).find((x) => x.id === d.id);
+      const st = L.challenges.find((x) => x.id === d.id);
       return { id: d.id, title: d.title, text: d.text, ...(st ? { status: st.status, daysLeft: Math.max(0, st.deadline - w.day) } : {}) };
     }),
     ...(def ? { activeChain: { id: def.id, title: def.title, era: def.era } } : {}),
-    recentTrades: (w.humanTrades ?? []).slice(-10).reverse().map((t) => ({ day: t.day, companyId: t.companyId, companyName: byId.get(t.companyId)?.name ?? t.companyId, qty: t.qty, price: t.price, currency: byId.get(t.companyId)?.currency ?? 'SEK' })),
+    recentTrades: L.trades.slice(-10).reverse().map((t) => ({ day: t.day, companyId: t.companyId, companyName: byId.get(t.companyId)?.name ?? t.companyId, qty: t.qty, price: t.price, currency: byId.get(t.companyId)?.currency ?? 'SEK' })),
   };
 }
 
-export function watchView(w: World): WatchView {
-  return { watchlist: w.watchlist ?? [], alerts: (w.alerts ?? []).map((a) => ({ ...a, companyName: w.companies.find((c) => c.id === a.companyId)?.name ?? a.companyId })) };
+export function watchView(w: World, viewer = HUMAN_ID): WatchView {
+  const L = learningOf(w, viewer);
+  return { watchlist: L.watchlist, alerts: L.alerts.map((a) => ({ ...a, companyName: w.companies.find((c) => c.id === a.companyId)?.name ?? a.companyId })) };
 }

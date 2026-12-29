@@ -18,3 +18,6 @@ export const LIST_SHORT = { Large: 'Large', Mid: 'Mid', Small: 'Small', FirstNor
 export const trend = (v: number) => (v > 0 ? 'upp' : v < 0 ? 'ned' : '');
 /** Andel med anpassad precision (små andelar visas med fler decimaler). */
 export const smallShare = (v: number) => (v === 0 ? '0 %' : v < 0.0001 ? '< 0,01 %' : v < 0.01 ? `${(v * 100).toFixed(2).replace('.', ',')} %` : `${(v * 100).toFixed(1).replace('.', ',')} %`);
+
+/** Spelaren som vyn är byggd för ('p' i enspelarläget). */
+export const meOf = (v: { me?: string }): string => v.me ?? 'p';
