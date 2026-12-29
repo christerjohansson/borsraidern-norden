@@ -6,6 +6,7 @@ import { EngineClient, type RoomInfo } from '../worker/client';
 import type { ToWorker } from '../worker/protocol';
 import { Join, type Joined } from './Join';
 import { TeacherLive } from './TeacherLive';
+import { teacherKey, saveSeat, savedSeat, clearSeat } from './roomSession';
 import { NewGame, DISCLAIMER } from './NewGame';
 import { Market } from './Market';
 import { ReportCalendar } from './ReportCalendar';
@@ -73,10 +74,14 @@ const origin = () => { try { return location.origin; } catch { return ''; } };
 
 export function App() {
   // I ett spelrum skapas klienten först när eleven har anslutit och fått sin nyckel.
-  // Lärarens livevy ansluter med lärarnyckeln ur adressen; spelrummet utan nyckel med anslutningsskärmen.
-  const [client, setClient] = useState<EngineClient | null>(() => (route() === '/larare' && query('nyckel') ? new EngineClient(origin(), query('nyckel')) : route() === '/anslut' ? null : new EngineClient()));
-  const [joining, setJoining] = useState(route() === '/anslut');
-  const [joined, setJoined] = useState<Joined | null>(null);
+  // Lärarens livevy ansluter med lärarnyckeln (flyttas ur adressfältet till fliken).
+  // En elev som redan anslutit i den här fliken återansluter till samma plats; annars visas anslutningsskärmen.
+  const [tKey] = useState(() => (route() === '/larare' ? teacherKey() : ''));
+  const [seat0] = useState(() => (route() === '/anslut' ? savedSeat(origin()) : null));
+  const [client, setClient] = useState<EngineClient | null>(() => (tKey ? new EngineClient(origin(), tKey) : seat0 ? new EngineClient(seat0.server, seat0.key) : route() === '/anslut' ? null : new EngineClient()));
+  const [joining, setJoining] = useState(route() === '/anslut' && !seat0);
+  const [joined, setJoined] = useState<Joined | null>(seat0);
+  const [notice, setNotice] = useState('');
   const [room, setRoom] = useState<RoomInfo | null>(null);
   const [kicked, setKicked] = useState(false);
   const send = (m: ToWorker) => client?.send(m);
@@ -100,11 +105,17 @@ export function App() {
     if (!client) return;
     client.onSnapshot((v) => { setView(v); if (selRef.current) client.send({ t: 'company', id: selRef.current }); });
     client.onDetail(setDetail);
-    client.onError((m) => setError(m));
+    client.onError((m) => {
+      // En elev vars plats inte längre gäller (servern omstartad) får ansluta på nytt.
+      if (joinedRef.current && /Anslutningen till spelrummet bröts/.test(m)) { clearSeat(); client.close(); setClient(null); setJoined(null); setView(null); setNotice(m); setJoining(true); return; }
+      setError(m);
+    });
     client.onRoom(setRoom);
-    client.onKicked(() => setKicked(true));
+    client.onKicked(() => { clearSeat(); setKicked(true); });
   }, [client]);
-  const onJoined = (j: Joined) => { client?.close(); setJoined(j); setJoining(false); setView(null); setClient(new EngineClient(j.server, j.key)); };
+  const joinedRef = useRef(joined);
+  joinedRef.current = joined;
+  const onJoined = (j: Joined) => { client?.close(); saveSeat(j); setNotice(''); setJoined(j); setJoining(false); setView(null); setClient(new EngineClient(j.server, j.key)); };
   useEffect(() => { document.documentElement.classList.toggle('theme-modern', theme === 'modern'); saveTheme(theme); }, [theme]);
 
   const act = (a: Action) => { setError(undefined); send({ t: 'action', a }); if (a.type === 'order') setToast(a.qty > 0 ? 'Köporder skickad' : 'Säljorder skickad'); if (a.type === 'offer') setToast('Bud skickat'); if (a.type === 'deriv') setToast(a.qty > 0 ? 'Köp skickat' : 'Sälj skickat'); };
@@ -139,8 +150,8 @@ export function App() {
       </main>
     );
   }
-  if (route() === '/larare' && query('nyckel')) return <main class="start"><TeacherLive info={room} send={send} error={error} /></main>;
-  if (joining) return <main class="start"><Join server={route() === '/anslut' ? origin() : ''} initialCode={query('kod')} initialName={query('namn')} onJoined={onJoined} onBack={() => { if (client) setJoining(false); else location.href = '/'; }} /></main>;
+  if (tKey) return <main class="start"><TeacherLive info={room} send={send} error={error} /></main>;
+  if (joining) return <main class="start"><Join server={route() === '/anslut' ? origin() : ''} notice={notice} initialCode={query('kod')} initialName={query('namn')} onJoined={onJoined} onBack={() => { if (client) setJoining(false); else location.href = '/'; }} /></main>;
   if (!view && joined) {
     return (
       <main class="start">
@@ -237,7 +248,7 @@ export function App() {
         </div>
         <div class="menu">
           {view.config.classroom && <button type="button" onClick={() => void downloadResult()}>Ladda ner resultat</button>}
-          <button type="button" onClick={openSaves}>Spara / ladda</button>
+          {view.isHost !== false && <button type="button" onClick={openSaves}>Spara / ladda</button>}
           <button type="button" onClick={() => setTheme('modern')}>Modernt tema</button>
           <button type="button" onClick={newGame}>Nytt spel</button>
         </div>

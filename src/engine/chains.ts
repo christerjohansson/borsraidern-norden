@@ -5,7 +5,7 @@ import { createRng } from './rng';
 import { shiftPrice } from './priceShock';
 import { totalShares } from './company';
 import { makeChainDilemma } from './capital/ethics';
-import { HUMAN_ID, humans } from './humans';
+import { HUMAN_ID, humans, isMultiplayer } from './humans';
 import { netWorthSEK } from './world';
 import { endChain } from './learning';
 
@@ -85,7 +85,7 @@ export function startChain(w: World, id: string): World {
   const hs = humans(w);
   const st: ChainState = {
     id, startDay: w.day, step: 0, done: false, indexStart: w.indexHistory[w.indexHistory.length - 1] ?? 1, worthStart: netWorthSEK(w, HUMAN_ID),
-    ...(hs.length > 1 ? { worthStartBy: Object.fromEntries(hs.map((h) => [h.id, netWorthSEK(w, h.id)])) } : {}),
+    ...(isMultiplayer(w) ? { worthStartBy: Object.fromEntries(hs.map((h) => [h.id, netWorthSEK(w, h.id)])) } : {}),
   };
   return advance({ ...w, chains: [...(w.chains ?? []), st] });
 }

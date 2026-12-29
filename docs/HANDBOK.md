@@ -515,5 +515,5 @@ Skillnader mot ett vanligt spel:
 - **Läraren styr tiden.** Tidsknapparna är låsta och visar *Värden styr tiden*.
 - **Dilemman pausar inte.** Du har fem börsdagar på dig att välja. Väljer du inte i tid väljs det lagliga alternativet åt dig.
 - **Listan *Spelare i rummet*** i sidomenyn visar vilka som är med och om de är anslutna.
-- Låt fliken vara öppen. Laddar du om sidan ansluter du som en ny spelare.
+- Laddar du om sidan kommer du tillbaka till samma plats. Stänger du fliken behöver du ansluta igen, och då blir du en ny spelare.
 - Spelet sparas på lärarens dator, inte i din webbläsare.

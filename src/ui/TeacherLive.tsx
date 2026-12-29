@@ -44,6 +44,8 @@ export function TeacherLive({ info, send, error }: { info: RoomInfo | null; send
           <h2 id="live-code-h">Rumskod</h2>
           <p class="code" data-testid="rumskod">{info.code}</p>
           <p class="hint">{info.players.length === 0 ? 'Ingen har anslutit än.' : `${info.players.length} ${info.players.length === 1 ? 'elev' : 'elever'} i rummet, ${online} anslutna.`} Eleverna öppnar länken som visas i terminalen och skriver in koden.</p>
+          <button type="button" aria-pressed={!!info.locked} onClick={() => send({ t: 'lock', locked: !info.locked })}>{info.locked ? 'Lås upp rummet' : 'Lås rummet'}</button>
+          {info.locked && <p class="hint">Rummet är låst. Nya elever kan inte ansluta.</p>}
         </section>
 
         {!info.started ? (
@@ -79,7 +81,7 @@ export function TeacherLive({ info, send, error }: { info: RoomInfo | null; send
         )}
       </div>
 
-      {error && <p class="error" role="alert">{error}</p>}
+      {(error || info.error) && <p class="error" role="alert">{info.error ?? error}</p>}
 
       <section class="teacher-card" aria-labelledby="live-board-h">
         <div class="live-board-head">

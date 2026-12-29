@@ -109,6 +109,8 @@ export function addHuman(w: World, seat: HumanSeat): World {
   const af = newAccount(`${seat.id}-af`, seat.id, 'AF', w.config.startCapitalSEK);
   return {
     ...w,
+    // En pågående kris mäts från det kapital den nya spelaren börjar med.
+    chains: (w.chains ?? []).map((c) => (c.done ? c : { ...c, worthStartBy: { ...(c.worthStartBy ?? {}), [seat.id]: w.config.startCapitalSEK } })),
     players: [...w.players, { id: seat.id, name: seat.name, isHuman: true, color: seat.color, karma: 0, heat: 0, heatStage: 0, learning: emptyLearning() }],
     accounts: [...w.accounts, lender ? { ...af, lenderId: lender } : af, newAccount(`${seat.id}-isk`, seat.id, 'ISK', 0), newAccount(`${seat.id}-kf`, seat.id, 'KF', 0)],
   };

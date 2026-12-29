@@ -51,7 +51,7 @@ I ett live-klassrum spelar alla i **samma värld samtidigt**. En elevs köp påv
 2. Terminalen visar tre saker:
    - **Rumskoden** (sex tecken). Skriv den på tavlan.
    - **Länken för eleverna**, till exempel `http://192.168.1.20:8788/`. Skriv den på tavlan.
-   - **Länken till din livevy**, med din lärarnyckel. Öppna den bara på din egen dator och dela den inte.
+   - **Länken till din livevy**, med din lärarnyckel. Den fungerar bara på din egen dator, och nyckeln försvinner ur adressfältet när sidan öppnas, så du kan visa livevyn på projektorn.
 3. Eleverna öppnar länken, skriver in rumskoden och sitt namn och klickar *Anslut*. De ser varandra i listan *Spelare i rummet*.
 4. När alla har anslutit väljer du startkapital, motspelare och hur dramatiskt det ska vara i livevyn och klickar *Starta spelet*. Elever som kommer senare får ett konto med samma startkapital.
 
@@ -62,9 +62,11 @@ I ett live-klassrum spelar alla i **samma värld samtidigt**. En elevs köp påv
 - **Tiden:** bara du kan pausa, ändra hastighet och hoppa ett kvartal. Eleverna ser *Värden styr tiden*. Pausa när du vill samla klassen.
 - **Topplistan** visar förmögenhet, avkastning mot NORDENINDEX, karma, tillsynsnivå, antal affärer och om eleven är ansluten. Rader där Finansinspektionen har inlett en utredning markeras.
 - **Dilemman pausar inte spelet.** Varje elev har fem börsdagar på sig att välja. Annars väljs det lagliga alternativet automatiskt.
-- **Ta bort spelare** kopplar från en elev, som då inte längre kan handla. Elevens innehav finns kvar i marknaden.
+- **Lås rummet** när alla har anslutit, så kan ingen ny ansluta.
+- **Ta bort spelare** kopplar från en elev, som då inte längre kan handla och inte kan ansluta igen från samma dator. Elevens innehav finns kvar i marknaden.
 - **Exportera CSV** ger topplistan i samma format som för resultatfiler.
-- En elev som **laddar om sidan** ansluter som en ny spelare. Be eleverna låta fliken vara öppen.
+- En elev som **laddar om sidan** kommer tillbaka till samma plats. Stänger eleven fliken behövs en ny anslutning, och då blir det en ny spelare.
+- Varje dator kan ha högst tre spelare i rummet.
 
 ### Nätverk och brandvägg
 
@@ -79,7 +81,8 @@ I ett live-klassrum spelar alla i **samma värld samtidigt**. En elevs köp påv
 2. Öppna länken på din egen dator. Fungerar den där, men inte för eleverna, stoppar nätverket eller brandväggen trafiken.
 3. Kontrollera att brandväggen tillåter Node.js på privata nätverk, eller prova en annan port med `--port 8080`.
 4. Byt till skolans vanliga nät om ni är på ett gästnät.
-5. Går det inte alls: använd startkod och resultatfil i stället. Då behövs ingen server.
+5. Har din dator bytt nätverk eller fått en ny adress sedan servern startade? Starta om servern (Ctrl+C och `npm run klassrum` igen) och skriv upp den nya länken.
+6. Går det inte alls: använd startkod och resultatfil i stället. Då behövs ingen server.
 
 ## Lektionsupplägg
 

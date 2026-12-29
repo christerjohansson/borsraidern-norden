@@ -1,3 +1,4 @@
+import { cleanTitle } from './humans';
 import type { Account, World } from './types';
 import { RULES } from '../data/rules';
 
@@ -42,7 +43,7 @@ export function holdingActions(w: World, a: { type: 'foundHolding'; name: string
   switch (a.type) {
     case 'foundHolding': {
       if (h) return { world: w, error: `Du har redan ett holdingbolag (${h.name}).` };
-      const name = a.name.trim() || 'Mitt Holding AB';
+      const name = cleanTitle(a.name, 'Mitt Holding AB');
       if (af.cashSEK < AKTIEKAPITAL) return { world: w, error: 'Du behöver 25 000 kr i aktiekapital på AF-kontot.' };
       return upd([{ ...af, cashSEK: af.cashSEK - AKTIEKAPITAL }, { id: `${who}-holding`, ownerId: who, type: 'HOLDING', name, cashSEK: AKTIEKAPITAL, loanSEK: 0, positions: [], derivs: [], realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0, ownerDividendYTD: 0 }]);
     }

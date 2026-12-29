@@ -36,3 +36,6 @@ export function forEachHuman(w0: World, f: (w: World, id: string) => World): Wor
   for (const p of humans(w0)) w = f(w, p.id);
   return w;
 }
+
+/** Namn som spelaren skriver (fond, holdingbolag): utan styrtecken och vinkelparenteser, högst 40 tecken. */
+export const cleanTitle = (s: unknown, fallback: string): string => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 40) || fallback;

@@ -11,7 +11,7 @@ function workerTransport(): Transport {
 }
 
 /** Rummets läge innan och medan spelet pågår (från en spelrumsserver). */
-export interface RoomInfo { t: 'room'; code: string; players: { id: string; name: string; color: string; online: boolean }[]; speed: number; day: number; dateLabel: string; status: string; started: boolean; leaderboard?: LeaderRow[] }
+export interface RoomInfo { t: 'room'; code: string; players: { id: string; name: string; color: string; online: boolean }[]; speed: number; day: number; dateLabel: string; status: string; started: boolean; locked?: boolean; leaderboard?: LeaderRow[]; error?: string }
 type Incoming = FromWorker | RoomInfo | { t: 'kicked' };
 
 /**
@@ -24,6 +24,11 @@ export function serverTransport(base: string, key?: string): Transport & { close
   let handler: (m: Incoming) => void = () => {};
   const es = new EventSource(key ? `${url}/events?nyckel=${encodeURIComponent(key)}` : `${url}/events`);
   es.onmessage = (e) => handler(JSON.parse(e.data) as Incoming);
+  // När sidan lämnas eller laddas om stänger webbläsaren strömmen själv; det är inget fel.
+  let leaving = false;
+  try { addEventListener('beforeunload', () => { leaving = true; }); addEventListener('pagehide', () => { leaving = true; }); } catch { /* utan window */ }
+  // Stänger servern strömmen (fel nyckel, borttagen eller omstartad server) försöker webbläsaren inte igen.
+  es.onerror = () => { if (!leaving && es.readyState === EventSource.CLOSED) handler({ t: 'error', message: key ? 'Anslutningen till spelrummet bröts. Anslut igen.' : 'Anslutningen till servern bröts.' }); };
   return {
     send: (m) => {
       queue = queue.then(() => fetch(`${url}/msg`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(key ? { 'X-Nyckel': key } : {}) }, body: JSON.stringify(m) }))

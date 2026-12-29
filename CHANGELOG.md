@@ -19,6 +19,11 @@ Flerspelare och live-klassrum.
 ### Säkerhet
 - Nätläget kräver flaggan `--natverk`. Servern svarar bara på datorns egna adresser, kräver samma Origin som Host, nekar sökvägar med `..`, spärrar 20 meddelanden per sekund och 64 kB per meddelande per spelare, och tar emot högst 40 spelare.
 - Aktören bakom varje åtgärd sätts av servern utifrån nyckeln. En klient kan inte handla på någon annans konto eller välja aktör själv.
+- Lärarnyckeln fungerar bara på lärarens dator och tas bort ur adressfältet. Läraren kan låsa rummet, och en borttagen elevs dator kan inte ansluta igen.
+- Spärrar per elevdator: högst tre spelare och fem anslutningsförsök per minut. Högst två samtidiga anslutningar per nyckel.
+- En felformad förfrågan eller ett fel i simuleringen stoppar inte servern; spelet pausas och läraren får veta.
+- Ögonblicksbilderna komprimeras (gzip) och talen avrundas, och en klient som inte hinner läsa hoppar över bilder.
+- Dolda reserver syns bara för den som kontrollerar bolaget.
 
 ## [0.8.2] – 2026-12-29
 

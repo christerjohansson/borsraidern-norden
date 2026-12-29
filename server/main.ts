@@ -7,6 +7,10 @@
 import { resolve } from 'node:path';
 import { startServer, startRoomServer, lanAddresses } from '../src/server/http';
 
+// Ett oväntat fel får aldrig stoppa ett pågående klassrumsspel: logga och fortsätt.
+process.on('uncaughtException', (e) => console.error('Oväntat fel:', e instanceof Error ? e.message : e));
+process.on('unhandledRejection', (e) => console.error('Oväntat fel:', e instanceof Error ? e.message : e));
+
 const args = process.argv.slice(2);
 const has = (f: string) => args.includes(f);
 const value = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
@@ -33,7 +37,7 @@ if (klassrum) {
       console.log('  Starta med --natverk för att låta eleverna ansluta i skolans nät.');
     }
     console.log('');
-    console.log('  Lärarens livevy (bara på den här datorn, dela inte länken):');
+    console.log('  Lärarens livevy (fungerar bara på den här datorn):');
     console.log(`    http://localhost:${p}/larare?nyckel=${room.hostKey}`);
     console.log('');
     console.log('  Avsluta med Ctrl+C.');

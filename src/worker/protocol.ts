@@ -9,7 +9,7 @@ import { toSEK } from '../engine/money';
 import { holdingsFromAccounts, voteShare, capitalShare } from '../engine/ownership';
 import { ALL_COMPANIES } from '../data/companies';
 import { validateWorld } from '../save/validate';
-import { controllersOf } from '../engine/group';
+import { controllersOf, ultimateOwner as ultimateOwnerOf } from '../engine/group';
 import { COVENANT_DEBT_EBIT } from '../engine/corporate';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { buildInstrumentsView, bankView, type InstrumentsView, type BankView } from './instrumentsView';
@@ -37,8 +37,9 @@ export type ToWorker =
   | { t: 'getWorld' }
   | { t: 'result' }
   | { t: 'verify'; file: unknown; code?: string; modHash?: string; index: number }
-  /** Bara i spelrum: läraren tar bort en spelare. */
-  | { t: 'kick'; playerId: string };
+  /** Bara i spelrum: läraren tar bort en spelare eller låser rummet. */
+  | { t: 'kick'; playerId: string }
+  | { t: 'lock'; locked: boolean };
 
 export interface CompanyRow {
   id: string; name: string; ticker: string; country: Country; list: ListName; sector: SectorId; currency: Currency;
@@ -212,9 +213,12 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
   };
 }
 
-export function companyDetail(w: World, id: string): CompanyDetail | null {
-  const c0 = w.companies.find((x) => x.id === id);
-  if (!c0) return null;
+export function companyDetail(w: World, id: string, viewer = HUMAN_ID): CompanyDetail | null {
+  const c00 = w.companies.find((x) => x.id === id);
+  if (!c00) return null;
+  // Dolda reserver är kontrollägarens hemlighet: andra ser dem inte.
+  const own = !!c00.controllerId && ultimateOwnerOf(w, c00.controllerId) === viewer;
+  const c0 = own ? c00 : { ...c00, hiddenReserves: undefined, policy: { ...c00.policy, hiddenPct: 0 } };
   // Under börsdagen visas aktuell kurs i stället för dagens (redan uträknade) stängning.
   const c = w.intraday && c0.history.length >= 2 && w.intraday.to[c0.id] !== undefined ? { ...c0, history: [...c0.history.slice(0, -1), c0.price] } : c0;
   const h = holdingsFromAccounts(w.accounts);
@@ -289,16 +293,17 @@ export function newWorld(cfg0: GameConfig, mod: unknown, seeds: CompanySeed[]): 
   return { world: withLog({ ...world, modFile: v.mod }) };
 }
 
-export function handleMessage(state: EngineState, msg: ToWorker, actor?: string): { state: EngineState; out: FromWorker[] } {
+/** `opts.snapshots: false` hoppar över ögonblicksbilden (spelrummet bygger egna, en per spelare). */
+export function handleMessage(state: EngineState, msg: ToWorker, actor?: string, opts: { snapshots?: boolean } = {}): { state: EngineState; out: FromWorker[] } {
   try {
-    return handleUnsafe(state, msg, actor);
+    return handleUnsafe(state, msg, actor, opts.snapshots !== false);
   } catch (e) {
     return { state: msg.t === 'tick' || msg.t === 'skipQuarter' ? { ...state, speed: 0 } : state, out: [{ t: 'error', message: e instanceof Error && e.message.startsWith('Sparfilen') ? e.message : `Ett fel uppstod i simuleringen: ${e instanceof Error ? e.message : String(e)}` }] };
   }
 }
 
-function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string): { state: EngineState; out: FromWorker[] } {
-  const snap = (s: EngineState): FromWorker[] => (s.world ? [{ t: 'snapshot', view: buildView(s.world, s.speed, s.chainFor ?? null) }] : []);
+function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapshots = true): { state: EngineState; out: FromWorker[] } {
+  const snap = (s: EngineState): FromWorker[] => (snapshots && s.world ? [{ t: 'snapshot', view: buildView(s.world, s.speed, s.chainFor ?? null) }] : []);
   switch (msg.t) {
     case 'new': {
       const r = newWorld(msg.cfg, msg.mod, state.seeds);
@@ -326,7 +331,8 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string): { stat
       }
       return { state, out: [{ t: 'verified', index: msg.index, result }] };
     }
-    case 'kick': return { state, out: [{ t: 'error', message: 'Spelare kan bara tas bort i ett spelrum.' }] };
+    case 'kick':
+    case 'lock': return { state, out: [{ t: 'error', message: 'Finns bara i ett spelrum.' }] };
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
     case 'action': {
       if (!state.world) return { state, out: [{ t: 'error', message: 'Inget spel är igång.' }] };
@@ -377,7 +383,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string): { stat
     }
     case 'company': {
       if (!state.world) return { state, out: [] };
-      const d = companyDetail(state.world, msg.id);
+      const d = companyDetail(state.world, msg.id, actor ?? HUMAN_ID);
       return { state, out: d ? [{ t: 'companyDetail', detail: d }] : [] };
     }
   }

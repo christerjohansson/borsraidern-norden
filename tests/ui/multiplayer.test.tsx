@@ -67,3 +67,79 @@ describe('flerspelare i gränssnittet', () => {
     expect(screen.queryByText(/spelet är pausat/i)).toBeNull();
   });
 });
+
+import { CeoPanel } from '../../src/ui/CeoPanel';
+import { TeacherLive } from '../../src/ui/TeacherLive';
+import { teacherKey, saveSeat, savedSeat, clearSeat } from '../../src/ui/roomSession';
+import { serverTransport } from '../../src/worker/client';
+
+describe('rättningar efter granskningen i gränssnittet', () => {
+  it('I6: riktad emission i ett spelrum går till spelarens eget AF-konto', () => {
+    let w = createWorld(cfg, ALL_COMPANIES, H);
+    const c = w.companies.find((x) => x.status === 'listed' && x.list === 'Large')!;
+    w = { ...w, companies: w.companies.map((x) => (x.id === c.id ? { ...x, controllerId: 'e2' } : x)), accounts: w.accounts.map((a) => (a.id === 'e2-af' ? { ...a, positions: [{ companyId: c.id, cls: c.shareClasses[0].cls, qty: c.shareClasses.reduce((s, k) => s + k.shares, 0), avgCost: 1 }] } : a)) };
+    const v = buildView(w, 0, null, 'e2');
+    const b = v.boardroom.find((x) => x.companyId === c.id)!;
+    const op = vi.fn();
+    render(<CeoPanel b={b} view={v} op={op} onAction={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /Riktad emission/ }));
+    expect(op.mock.calls[0][0]).toMatchObject({ kind: 'directedIssue', toAccountId: 'e2-af' });
+  });
+
+  it('I2: lärarnyckeln flyttas från adressfältet till fliken', () => {
+    history.replaceState(null, '', '/larare?nyckel=' + 'b'.repeat(32));
+    expect(teacherKey()).toBe('b'.repeat(32));
+    expect(location.search).toBe('');
+    expect(location.pathname).toBe('/larare');
+    expect(teacherKey()).toBe('b'.repeat(32));
+    expect(JSON.stringify({ ...localStorage })).not.toContain('b'.repeat(32));
+    sessionStorage.clear();
+    history.replaceState(null, '', '/');
+  });
+
+  it('I3: elevens plats sparas i fliken, så att en omladdning ansluter till samma spelare', () => {
+    saveSeat({ server: location.origin, key: 'c'.repeat(32), playerId: 'e7' });
+    expect(savedSeat(location.origin)).toEqual({ server: location.origin, key: 'c'.repeat(32), playerId: 'e7' });
+    expect(savedSeat('http://annan:8788')).toBeNull();
+    expect(JSON.stringify({ ...localStorage })).not.toContain('c'.repeat(32));
+    clearSeat();
+    expect(savedSeat(location.origin)).toBeNull();
+  });
+
+  it('I3: läraren kan låsa rummet och ser fel från simuleringen', () => {
+    const send = vi.fn();
+    const info = { t: 'room' as const, code: 'ABC234', speed: 0, day: 3, dateLabel: 'År 1 · Kvartal 1 · Dag 3', status: 'pågår', started: true, locked: false, error: 'Ett fel uppstod i simuleringen och spelet pausades: x',
+      players: [{ id: 'e1', name: 'Anna', color: '#000', online: true }], leaderboard: [] };
+    render(<TeacherLive info={info} send={send} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Lås rummet' }));
+    expect(send).toHaveBeenCalledWith({ t: 'lock', locked: true });
+    expect(screen.getByRole('alert').textContent).toMatch(/spelet pausades/);
+  });
+
+  it('M12: en anslutning som servern stänger ger ett tydligt fel', () => {
+    class FakeES { static CLOSED = 2; readyState = 0; onmessage: ((e: MessageEvent) => void) | null = null; onerror: (() => void) | null = null; url: string; constructor(u: string) { this.url = u; FakeES.last = this; } close() { this.readyState = 2; } static last: FakeES; }
+    vi.stubGlobal('EventSource', FakeES);
+    const t = serverTransport('http://localhost:8788', 'd'.repeat(32));
+    const got: { t: string; message?: string }[] = [];
+    t.onMessage((m) => got.push(m as { t: string; message?: string }));
+    expect(FakeES.last.url).toContain('nyckel=' + 'd'.repeat(32));
+    FakeES.last.readyState = 2;
+    FakeES.last.onerror?.();
+    expect(got.at(-1)).toMatchObject({ t: 'error' });
+    expect(got.at(-1)!.message).toMatch(/Anslutningen till spelrummet bröts/);
+  });
+});
+
+describe('omladdning', () => {
+  it('en ström som stängs när sidan lämnas ger inget fel', () => {
+    class FakeES { static CLOSED = 2; readyState = 0; onmessage: ((e: MessageEvent) => void) | null = null; onerror: (() => void) | null = null; constructor(_u: string) { FakeES.last = this; } close() { this.readyState = 2; } static last: FakeES; }
+    vi.stubGlobal('EventSource', FakeES);
+    const t = serverTransport('http://localhost:8788', 'e'.repeat(32));
+    const got: unknown[] = [];
+    t.onMessage((m) => got.push(m));
+    window.dispatchEvent(new Event('beforeunload'));
+    FakeES.last.readyState = 2;
+    FakeES.last.onerror?.();
+    expect(got).toHaveLength(0);
+  });
+});

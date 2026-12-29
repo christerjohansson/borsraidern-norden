@@ -9,7 +9,7 @@ export const normalizeRoomCode = (s: string) => s.toUpperCase().replace(/[\s-]/g
  * Anslut till ett spelrum i skolans nät. Nyckeln som servern ger hålls bara i minnet.
  * Servern tar bara emot sidor som den själv levererat, så en annan adress öppnas i stället för att anropas härifrån.
  */
-export function Join({ server, onJoined, onBack, initialCode = '', initialName = '' }: { server: string; onJoined: (j: Joined) => void; onBack: () => void; initialCode?: string; initialName?: string }) {
+export function Join({ server, onJoined, onBack, initialCode = '', initialName = '', notice }: { server: string; onJoined: (j: Joined) => void; onBack: () => void; initialCode?: string; initialName?: string; notice?: string }) {
   const [address, setAddress] = useState(server);
   const [code, setCode] = useState(initialCode);
   const [name, setName] = useState(initialName);
@@ -49,6 +49,7 @@ export function Join({ server, onJoined, onBack, initialCode = '', initialName =
         <p class="lede">Anslut till klassens spelrum. Alla handlar i samma marknad samtidigt, och läraren styr tiden.</p>
       </header>
       <form class="newgame-form" onSubmit={(e) => void submit(e)}>
+        {notice && <p class="hint" role="status">{notice}</p>}
         <label class="field"><span>Adress</span><input aria-label="Adress" value={address} inputMode="url" autocomplete="off" spellcheck={false} placeholder="http://192.168.1.20:8788" onInput={(e) => setAddress((e.target as HTMLInputElement).value)} /></label>
         <label class="field"><span>Rumskod</span><input aria-label="Rumskod" class="code-input" value={code} autocomplete="off" spellcheck={false} maxLength={9} placeholder="ABC123" onInput={(e) => setCode((e.target as HTMLInputElement).value)} /></label>
         <label class="field"><span>Namn</span><input aria-label="Namn" value={name} maxLength={30} placeholder="Förnamn" onInput={(e) => setName((e.target as HTMLInputElement).value)} /></label>
