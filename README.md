@@ -36,24 +36,24 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 - **Rapportdagar.** Rapporterna kommer under rapportsäsongen, mot marknadens förväntan, och aktien öppnar med ett kursgap. Pennyaktier läggs samman automatiskt.
 - **Klassrumsläge.** Läraren skapar en startkod, hela klassen spelar samma marknad och lämnar in en resultatfil. Lärarvyn spelar om varje elevs beslut för att kontrollera resultatet och visar en topplista som kan exporteras till Excel. Se [lärarhandledningen](docs/LARARHANDLEDNING.md).
 - **Egna bolag.** Importera en modd – en JSON-fil med egna bolag – och spela med dem bland de riktiga eller ensamma. Se [moddguiden](docs/MODDAR.md).
-- **Modernt eller klassiskt utseende.** Ny instrumentpanel med sidomeny och översikt, eller det klassiska tidningsutseendet – välj under Inställningar.
+- **Modernt eller klassiskt utseende.** Spelet öppnar i en instrumentpanel med sidomeny, sökfält, nyckeltal och nyhetsremsa. Vill du hellre ha det klassiska tidningsutseendet väljer du *Klassiskt tema* längst ned i sidomenyn.
 - **Spel eller sandlåda.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – eller låt marknaden rulla i evighet.
 
 ## Så spelar du
 
 1. **Starta ett nytt spel.** Välj spelläge eller sandlåda, startkapital (10 miljoner, 100 miljoner eller 1 miljard kronor), antal motspelare och hur dramatiskt det ska vara.
 2. **Läs marknaden.** I *Marknad* filtrerar du på land, lista och bransch. Kolumnen *Uppsida* visar skillnaden mellan kursen och bolagets beräknade verkliga värde.
-3. **Handla.** Öppna ett bolag (i listan eller genom att klicka på huvudkontoret på kartan), välj konto och aktieslag och köp. I småbolag rör sig kursen när du köper – och du kan bara köpa en del av dagsvolymen.
+3. **Handla.** Öppna ett bolag – sök i sidomenyn, välj i *Marknad* eller klicka på huvudkontoret i *Stadskarta* – välj konto och aktieslag och köp. I småbolag rör sig kursen när du köper – och du kan bara köpa en del av dagsvolymen.
 4. **Låt tiden gå.** Pausa, kör 1×, 5× eller 20× börsdagar per minut – kurserna rör sig under börsdagen 09:00–17:30 – eller hoppa ett kvartal i taget. Rapporterna kommer under rapportsäsongen i början av varje kvartal och utdelningar varje vår.
 5. **Ta över.** Bygg en post, lägg ett bud med premie och ett acceptansvillkor. Klarar du 90 % tvångsinlöses resten, bolaget avnoteras – och huvudkontoret på kartan får din färg.
 
-<p align="center"><img src="docs/images/bolag.png" alt="Bolagssidan med kursgraf, nyckeltal, ägarlista och orderformulär" width="49%"> <img src="docs/images/karta.png" alt="Stadskartan över Stockholm med huvudkontor och ett öppet infokort för AB Volvo" width="49%"></p>
+<p align="center"><img src="docs/images/bolag.png" alt="Bolagssidan för AB Volvo med kursgraf, kurslarm och nyckeltal" width="49%"> <img src="docs/images/karta.png" alt="Stadskartan över Stockholm med huvudkontor och ett öppet infokort för AB Volvo" width="49%"></p>
 
-6. **Styr ditt bolag.** Med över 50 % av rösterna öppnas fliken *Styrelserum*. Ändra budgetar, byt VD, gör återköp eller flytta bolagets kassa till ett investeringskonto och låt bolaget köpa aktier åt dig.
+6. **Styr ditt bolag.** Med över 50 % av rösterna dyker *Styrelserum* upp i sidomenyn. Ändra budgetar, byt VD, gör återköp eller flytta bolagets kassa till ett investeringskonto och låt bolaget köpa aktier åt dig.
 
-<p align="center"><img src="docs/images/styrelserum.png" alt="Styrelserummet med reglage för utdelning, FoU och marknadsföring samt åtgärder" width="49%"> <img src="docs/images/holding.png" alt="Holdingbolaget i portföljen med förhandsvisning av 3:12-skatt" width="49%"></p>
+<p align="center"><img src="docs/images/styrelserum.png" alt="Styrelserummet för Orexo med reglage för utdelning, FoU och marknadsföring samt åtgärder" width="49%"> <img src="docs/images/holding.png" alt="Holdingbolaget i portföljen med förhandsvisning av 3:12-skatt, innehav och ställning mot motspelarna" width="49%"></p>
 
-<p align="center"><img src="docs/images/bilder.png" alt="Bildvyn med en gravyrillustration och dagens rubrik" width="100%"></p>
+Längst ned på varje sida rullar *Börsposten*s senaste rubriker och kurstavlan med dagens rörelser.
 
 <p align="center"><img src="docs/images/lowerthird.png" alt="Nyhetsremsan och kurstavlan längst ned på skärmen" width="100%"></p>
 
@@ -61,11 +61,11 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 
 <p align="center"><img src="docs/images/derivat.png" alt="Optionskedjan med köp- och säljoptioner, greker och knappar för köp och sälj" width="100%"></p>
 
-<p align="center"><img src="docs/images/rantor.png" alt="Räntefliken med avkastningskurvor för fem länder" width="49%"> <img src="docs/images/fonder.png" alt="Fondfliken med hävstångs-ETF och egen fond" width="49%"></p>
+<p align="center"><img src="docs/images/rantor.png" alt="Räntesidan med avkastningskurvor för fem länder och obligationer att handla" width="49%"> <img src="docs/images/fonder.png" alt="Fondsidan med index- och sektorfonder" width="49%"></p>
 
 8. **Kapitalmarknaden.** Under *Kapitalmarknad* tecknar du aktier i börsintroduktioner och investerar i startups.
 
-<p align="center"><img src="docs/images/kapital.png" alt="Fliken Kapitalmarknad med en börsintroduktion och startups" width="100%"></p>
+<p align="center"><img src="docs/images/kapital.png" alt="Sidan Kapitalmarknad med en börsintroduktion och startups" width="100%"></p>
 
 9. **Håll koll på tillsynen och lär dig.** Under *Tillsyn* ser du Finansinspektionens intresse och tipsen från dina kontakter. Under *Lärande* finns din avkastning mot index, ditt beteende som investerare, utmaningar, prestationer och reflektioner efter kriser.
 
@@ -107,7 +107,7 @@ Flaggning sker vid 5, 10, 15, 20, 25, 30 (en tredjedel), 50, två tredjedelar oc
 
 Privatbeskattning följer svenska regler för 2026: ISK har schablonskatt (statslåneräntan plus en procentenhet, gånger 30 %) på kapital över 300 000 kronor. AF-konto beskattas med 30 % på realiserade vinster och utdelningar. Alla värden finns samlade i [`src/data/rules.ts`](src/data/rules.ts) med källa och datum.
 
-<p align="center"><img src="docs/images/uppkop.png" alt="Uppköpsfliken med regler och en öppen begreppsförklaring" width="49%"> <img src="docs/images/portfolj.png" alt="Portföljen med AF-konto, ISK, belåning och ställning mot motspelarna" width="49%"></p>
+<p align="center"><img src="docs/images/uppkop.png" alt="Uppköpssidan med ett öppet bud på Orexo och en öppen begreppsförklaring" width="49%"> <img src="docs/images/portfolj.png" alt="Portföljen med AF-konto, ISK, kapitalförsäkring och holdingbolag" width="49%"></p>
 
 ## Kom igång
 
