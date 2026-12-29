@@ -2,6 +2,24 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.10.0] – 2026-12-29
+
+Maktspelet. Makt kostar. Vad är du beredd att betala?
+
+### Ändrat
+- Spelet heter nu **Maktspelet** (tidigare Börsraidern Norden) och har sloganen *Makt kostar. Vad är du beredd att betala?* på startskärmen, i README och i Windows-programmet. Repot heter `christerjohansson/maktspelet`.
+- Valt tema följer med från Börsraidern. Sparade spel, moddar, resultatfiler och startkoder fungerar som förut; deras interna format-id är oförändrade.
+- Exporterade spel heter `maktspelet-dag-N.json`.
+- Nya skärmbilder och ny banner i README och handböckerna.
+
+### Tillagt
+- **Windows-program:** `Maktspelet.exe` kör spelet i ett eget fönster utan installation, med sparade spel som finns kvar mellan körningarna och *Anslut till spelrum*. Programmet byggs av GitHub Actions när en versionstagg pushas och bifogas till releasen med en kontrollsumma. `npm run desktop` bygger det lokalt på Windows.
+- Spelarlistan *Spelare i rummet* finns nu även i det klassiska temat.
+
+### Rättat
+- Motspelarna i ett spelrum reagerade bara på den första eleven. Nu bjuder raiders över och utnyttjar marginalkrav för alla elever.
+- Byter lärarens dator nätverk eller adress godtar spelrummet den nya adressen utan omstart.
+
 ## [0.9.0] – 2026-12-29
 
 Flerspelare och live-klassrum.

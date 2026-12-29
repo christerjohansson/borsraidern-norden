@@ -194,7 +194,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten, bildvy och stadskartor ritade i SVG, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 607 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 615 tester (och pytest för Windows-startaren), bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
@@ -227,6 +227,7 @@ Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-gre
 - **Fastigheter och räntor (v0.7):** centralbanker med räntebesked och räntebana, fastighetsbolag med belåningsgrad, räntetäckning och refinansiering, bostadspriser och bankernas bolån, ränteswappar, konvertering av konvertibler, optionsstrategier med ett klick, smutsiga knep, rapportdagar med konsensus och sammanläggning av aktier. ✅
 - **Klassrum och moddar (v0.8):** moddar med egna bolag, startkod för klassrumsspel, resultatfil som verifieras genom omspelning, lärarvy med topplista och CSV, lärarhandledning och moddguide. ✅
 - **Flerspelare och live-klassrum (v0.9):** flera elever i samma marknad samtidigt via en server i skolans nät, med lärarens livevy. ✅
+- **Maktspelet (v0.10):** nytt namn och slogan, Windows-program som byggs i GitHub Actions, rättningar för spelrummet. ✅
 
 ## Ansvarsfriskrivning
 
