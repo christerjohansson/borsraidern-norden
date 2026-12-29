@@ -2,6 +2,16 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.8.2] – 2026-12-29
+
+Gränssnittet på bärbara skärmar och ny README.
+
+### Rättat
+- Toppraden med tid, hastighet och knappar bröts till två rader på skärmar mellan 1280 och 1500 px breda. Nu ryms den på en rad: under 1500 px döljs startledet i brödsmulan, under 1400 px initialrutan, och ett långt sidnamn kortas med ellips.
+
+### Dokumentation
+- README visar det moderna gränssnittet med elva nya skärmbilder och uppdaterade texter om sidomenyn.
+
 ## [0.8.1] – 2026-12-29
 
 Nya bilder i Börsposten.

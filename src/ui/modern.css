@@ -96,8 +96,11 @@
 .mx-nav-item.active .mx-badge { background: rgba(255, 255, 255, .25); color: #fff; }
 .mx-main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); min-height: 0; min-width: 0; }
 .mx-top { display: flex; align-items: center; gap: 16px; padding: 16px 28px; flex-wrap: wrap; }
-.mx-crumbs { display: flex; align-items: center; gap: 10px; color: var(--mx-muted); }
-.mx-crumb { color: var(--mx-text); margin-left: 8px; }
+/* Brödsmulan tar resten av raden och kortas med ellips, så att tid och knappar inte bryts till en ny rad. */
+.mx-crumbs { display: flex; align-items: center; gap: 10px; color: var(--mx-muted); flex: 1 1 0; min-width: 150px; }
+.mx-crumb { color: var(--mx-text); margin-left: 8px; white-space: nowrap; }
+.mx-crumb-now { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-crumbs > svg { flex: none; }
 :where(.theme-modern) .mx-iconbtn { position: relative; width: 42px; height: 42px; padding: 0; display: grid; place-items: center; border-radius: 12px; color: var(--mx-text); }
 .mx-crumbs .mx-iconbtn { width: 36px; height: 36px; border-radius: 10px; color: var(--mx-muted); }
 .mx-dot { position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--mx-red); border: 2px solid var(--mx-surface); }
@@ -204,6 +207,9 @@
 :where(.theme-modern) .heat-card, :where(.theme-modern) .reflection, :where(.theme-modern) .tip, :where(.theme-modern) .challenge, :where(.theme-modern) .ach, :where(.theme-modern) .kpi { border-radius: 14px; border-color: var(--mx-border); }
 :where(.theme-modern) .concept-card { border-radius: 16px; border: 1px solid var(--mx-border); box-shadow: 0 18px 48px rgba(18, 24, 20, .16); }
 
+/* Bärbara skärmar: sidans rubrik står redan under raden, så startledet och initialrutan får ge plats åt tiden. */
+@media (max-width: 1500px) { .mx-crumb, .mx-crumbs > svg { display: none; } }
+@media (max-width: 1400px) { .mx-avatar { display: none; } }
 @media (max-width: 1280px) { .mx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1100px) { .mx-row, .mx-paper { grid-template-columns: 1fr; } .mx-clock { display: none; } }
 @media (max-width: 820px) {

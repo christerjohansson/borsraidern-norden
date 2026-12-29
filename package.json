@@ -1,6 +1,6 @@
 {
   "name": "borsraidern-norden",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "private": true,
   "description": "Börsraidern Norden – en realistisk nordisk börs- och uppköpssimulator i webbläsaren",
   "type": "module",
