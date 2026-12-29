@@ -52,10 +52,12 @@ export interface CompanyRow {
   pendingReportDay?: number;
 }
 export interface WorldView {
+  /** Spelaren som vyn är byggd för, och om den styr tiden. */
+  me: string; isHost: boolean;
   day: number; dateLabel: string; clock: string; status: WorldStatus; continuedAfterGoal: boolean; config: GameConfig; speed: Speed;
   macro: { rates: Record<Country, number>; gdp: Record<Country, number>; inflation: Record<Country, number>; sentiment: number; fx: Record<Currency, number>; oil: number; gold: number };
   companies: CompanyRow[];
-  players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string }[];
+  players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string; online?: boolean }[];
   myAccounts: (Account & { label: string; valueSEK: number; ltv: number; maxLtv: number; marginCall: boolean; borrowRoom: number })[];
   boardroom: BoardroomRow[];
   offers: (Offer & { companyName: string; bidderName: string })[];
@@ -127,12 +129,13 @@ function indexFields(w: World): { index: number[]; indexLevel: number; indexChan
   return { index: downsample(hist, 400), indexLevel: indexLevelOf({ ...w, indexHistory: hist }), indexChange1d: ratio - 1 };
 }
 
-export function buildView(w: World, speed: Speed, chainFor: string | null = null): WorldView {
+/** Ögonblicksbild för en spelare. Allt som heter "mitt" och "mina" räknas för `viewer`. */
+export function buildView(w: World, speed: Speed, chainFor: string | null = null, viewer = HUMAN_ID, opts: { isHost?: boolean; online?: Record<string, boolean> } = {}): WorldView {
   const h = holdingsFromAccounts(w.accounts);
   const ctrlMap = controllersOf(w);
   const mine = new Map<string, number>();
-  for (const a of w.accounts) if (a.ownerId === HUMAN_ID) for (const p of a.positions) mine.set(p.companyId, (mine.get(p.companyId) ?? 0) + p.qty);
-  const watched = new Set(learningOf(w, HUMAN_ID).watchlist);
+  for (const a of w.accounts) if (a.ownerId === viewer) for (const p of a.positions) mine.set(p.companyId, (mine.get(p.companyId) ?? 0) + p.qty);
+  const watched = new Set(learningOf(w, viewer).watchlist);
   const companies: CompanyRow[] = w.companies.map((c) => {
     const hist = c.history;
     const prev = hist.length > 1 ? hist[hist.length - 2] : c.price;
@@ -146,7 +149,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
       pe: ni > 0 ? mcap / ni : null, evEbit: c.ttmEbit > 0 ? (mcap + c.debt - c.cash) / c.ttmEbit : null, yieldPct: c.price > 0 ? (dps / c.price) * 100 : 0,
       dataQuality: c.dataQuality, status: c.status, controllerId: c.controllerId,
       listedClasses: c.shareClasses.filter((s) => s.listed).map((s) => ({ cls: s.cls, votes: s.votesPerShare })),
-      myQty: mine.get(c.id) ?? 0, myVotes: mine.has(c.id) ? voteShare(h, HUMAN_ID, c, {}) : 0,
+      myQty: mine.get(c.id) ?? 0, myVotes: mine.has(c.id) ? voteShare(h, viewer, c, {}) : 0,
       upside: c.status === 'listed' ? fairValuePerShare(c, w.macro) / c.price - 1 : 0,
       fxToSEK: toSEK(1, c.currency, w.macro),
       fictional: !!c.fictional, watched: watched.has(c.id), leverage: c.ttmEbit > 0 ? (c.debt - c.cash) / c.ttmEbit : null,
@@ -157,38 +160,40 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
   const pick = <K extends keyof (typeof m.perCountry)['SE']>(k: K) => Object.fromEntries(Object.entries(m.perCountry).map(([c, v]) => [c, v[k]])) as Record<Country, number>;
   const name = (id: string) => w.players.find((p) => p.id === id)?.name ?? id;
   return {
+    me: viewer, isHost: opts.isHost ?? true,
     day: w.day, dateLabel: dateLabel(w.day), clock: w.intraday ? clockLabel(w.intraday.f) : '17:30', status: w.status, continuedAfterGoal: w.continuedAfterGoal, config: w.config, speed,
     macro: { rates: pick('policyRate'), gdp: pick('gdpGrowth'), inflation: pick('inflation'), sentiment: m.sentiment, fx: m.fx, oil: m.commodities.oil, gold: m.commodities.gold },
     companies,
-    players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style })),
-    myAccounts: w.accounts.filter((a) => a.ownerId === HUMAN_ID || (a.ownerId.startsWith('company:') && ctrlMap[a.ownerId.slice(8)] === HUMAN_ID)).map((a) => {
+    players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style, ...(opts.online && p.isHuman ? { online: !!opts.online[p.id] } : {}) })),
+    myAccounts: w.accounts.filter((a) => a.ownerId === viewer || (a.ownerId.startsWith('company:') && ctrlMap[a.ownerId.slice(8)] === viewer)).map((a) => {
       const ms = accountMargin(w, a);
       const value = derivMarketValueSEK(w, a) + a.cashSEK - a.loanSEK - (a.acquisitionLoanSEK ?? 0) + a.positions.reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(p.qty * c.price, c.currency, w.macro) : s; }, 0);
       const owner = a.type === 'BOLAG' ? w.companies.find((c) => `company:${c.id}` === a.ownerId) : undefined;
       const label = a.type === 'AF' ? 'AF-konto' : a.type === 'ISK' ? 'ISK' : a.type === 'KF' ? 'Kapitalförsäkring' : a.type === 'HOLDING' ? (a.name ?? 'Holdingbolag') : `${owner?.name ?? 'Bolag'} (investeringskonto)`;
       return { ...a, label, valueSEK: value, ltv: ms.ltv, maxLtv: ms.maxLtv, marginCall: ms.call, borrowRoom: Math.max(0, ms.allowed - ms.netDebt) };
     }),
-    boardroom: w.companies.filter((c) => c.status !== 'bankrupt' && ctrlMap[c.id] === HUMAN_ID).map((c) => {
+    boardroom: w.companies.filter((c) => c.status !== 'bankrupt' && ctrlMap[c.id] === viewer).map((c) => {
       const s = SECTOR_BY_ID[c.sector];
       return {
         companyId: c.id, name: c.name, currency: c.currency, status: c.status, policy: c.policy, ceo: c.ceo,
         revenue: c.ttmRevenue, ebit: c.ttmEbit, margin: c.ttmRevenue > 0 ? c.ttmEbit / c.ttmRevenue : 0, netDebt: c.debt - c.cash, cash: c.cash, debt: c.debt,
         baseRd: s.baseRd, baseMarketing: s.baseMarketing, covenantRoom: Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt), investValueLocal: c.investValueLocal,
-        investAccountId: c.investAccountId, restructuring: c.restructuring, votes: voteShare(h, HUMAN_ID, c, ctrlMap), price: c.price, shares: totalShares(c),
-        sector: c.sector, bank: bankView(w, c.id),
-        ceoIsPlayer: c.ceoIsPlayer === HUMAN_ID, ...(c.ceoPay ? { ceoPay: { salarySEK: c.ceoPay.salarySEK, bonusPct: c.ceoPay.bonusPct } } : {}),
-        hiddenPct: c.policy.hiddenPct ?? 0, hiddenReserves: c.hiddenReserves ?? 0, canDirected: voteShare(h, HUMAN_ID, c, ctrlMap) >= 2 / 3,
+        investAccountId: c.investAccountId, restructuring: c.restructuring, votes: voteShare(h, viewer, c, ctrlMap), price: c.price, shares: totalShares(c),
+        sector: c.sector, bank: bankView(w, c.id, viewer),
+        ceoIsPlayer: c.ceoIsPlayer === viewer, ...(c.ceoPay ? { ceoPay: { salarySEK: c.ceoPay.salarySEK, bonusPct: c.ceoPay.bonusPct } } : {}),
+        hiddenPct: c.policy.hiddenPct ?? 0, hiddenReserves: c.hiddenReserves ?? 0, canDirected: voteShare(h, viewer, c, ctrlMap) >= 2 / 3,
         antitrustReview: (w.antitrustCases ?? []).some((x) => x.companyId === c.id && x.status === 'utreds'),
         fixedShare: c.property?.fixedShare ?? (c.rateFix && w.macro.day < c.rateFix.untilDay ? c.rateFix.share : 0),
       };
     }),
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
-    news: w.news.slice(-50).reverse(),
+    // Personliga nyheter (tips, larm, tillsyn) visas bara för spelaren de gäller.
+    news: w.news.filter((n) => !n.to || n.to === viewer).slice(-50).reverse(),
     ...indexFields(w),
-    pendingMandatory: w.pendingMandatory.filter((p) => p.owner === HUMAN_ID).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
-    instruments: buildInstrumentsView(w, chainFor),
-    capital: buildCapitalView(w),
-    supervision: supervisionView(w), contacts: contactsView(w), learning: learningView(w), watch: watchView(w),
+    pendingMandatory: w.pendingMandatory.filter((p) => p.owner === viewer).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
+    instruments: buildInstrumentsView(w, chainFor, viewer),
+    capital: buildCapitalView(w, viewer),
+    supervision: supervisionView(w, viewer), contacts: contactsView(w, viewer), learning: learningView(w, viewer), watch: watchView(w, viewer),
     rates: ratesView(w), reportCalendar: reportCalendar(w, 15, new Set(mine.keys())),
   };
 }
