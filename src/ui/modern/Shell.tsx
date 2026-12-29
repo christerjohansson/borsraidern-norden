@@ -70,7 +70,7 @@ export function Shell(props: {
           <div class="mx-crumbs">
             <button type="button" class="mx-iconbtn" aria-label="Tillbaka" disabled={!props.canBack} onClick={props.onBack}><Icon name="bak" /></button>
             <button type="button" class="mx-iconbtn" aria-label="Framåt" disabled={!props.canForward} onClick={props.onForward}><Icon name="fram" /></button>
-            <span class="mx-crumb">Börsraidern</span><Icon name="fram" size={14} /><span class="mx-crumb-now">{text.title}</span>
+            <span class="mx-crumb">Börsraidern</span><Icon name="fram" size={14} /><span class="mx-crumb-now" title={text.title}>{text.title}</span>
           </div>
           <div class="mx-time" role="group" aria-label="Tid">
             <span class="mx-clock"><Icon name="klocka" size={16} />{view.dateLabel} · kl. {view.clock}</span>
