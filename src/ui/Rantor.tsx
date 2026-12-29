@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Action, Country } from '../engine/types';
 import type { WorldView } from '../worker/protocol';
-import { COUNTRY_NAMES, price } from './format';
+import { COUNTRY_NAMES, price, meOf } from './format';
 import { Explain } from './Explain';
 import { InstrumentPositions } from './InstrumentPositions';
 import { Riksbank } from './Riksbank';
@@ -30,7 +30,7 @@ export function Rantor({ view, onAction, error }: { view: WorldView; onAction: (
   const ins = view.instruments;
   const [type, setType] = useState<'alla' | 'stat' | 'bostad' | 'foretag'>('alla');
   const [qty, setQty] = useState(10);
-  const [acc, setAcc] = useState('p-af');
+  const [acc, setAcc] = useState(`${meOf(view)}-af`);
   const bonds = ins.bonds.filter((b) => type === 'alla' || b.type === type).sort((a, b) => a.type.localeCompare(b.type) || a.issuerName.localeCompare(b.issuerName, 'sv') || a.yearsLeft - b.yearsLeft);
   const accounts = view.myAccounts.filter((a) => a.type === 'AF' || a.type === 'ISK');
   const convertible = new Set(ins.bonds.filter((b) => b.convertible).map((b) => b.key));

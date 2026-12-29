@@ -63,8 +63,8 @@ describe('spelrum över HTTP', () => {
   it('främmande Host 403 och främmande Origin 403', async () => {
     const s = await startRoomServer({ port: 0, distDir: dist });
     close = s.close;
-    expect((await raw(s.port, '/', { headers: { Host: 'evil.example' } })).status).toBe(403);
-    expect((await raw(s.port, '/', { headers: { Host: `evil.example:${s.port}` } })).status).toBe(403);
+    expect((await raw(s.port, '/anslut', { headers: { Host: 'evil.example' } })).status).toBe(403);
+    expect((await raw(s.port, '/anslut', { headers: { Host: `evil.example:${s.port}` } })).status).toBe(403);
     const r = await raw(s.port, '/join', { method: 'POST', headers: { ...json, Origin: 'http://evil.example' }, body: JSON.stringify({ code: s.room.code, name: 'Anna' }) });
     expect(r.status).toBe(403);
     expect((await raw(s.port, '/join', { method: 'POST', headers: { ...json, Origin: `http://localhost:${s.port}` }, body: JSON.stringify({ code: s.room.code, name: 'Anna' }) })).status).toBe(200);
@@ -81,7 +81,8 @@ describe('spelrum över HTTP', () => {
   it('statiska filer levereras och sökvägar med .. nekas', async () => {
     const s = await startRoomServer({ port: 0, distDir: dist });
     close = s.close;
-    const index = await raw(s.port, '/');
+    expect((await raw(s.port, '/')).status).toBe(302);
+    const index = await raw(s.port, '/anslut');
     expect(index.status).toBe(200);
     expect(index.type).toMatch(/text\/html/);
     const js = await raw(s.port, '/assets/app.js');

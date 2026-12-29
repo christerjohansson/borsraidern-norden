@@ -119,7 +119,9 @@ function serveStatic(distDir: string, pathname: string, res: ServerResponse) {
   let p: string;
   try { p = decodeURIComponent(pathname); } catch { res.writeHead(400, SECURITY); res.end(); return; }
   if (p.includes('\0') || p.includes('\\') || p.split('/').includes('..')) { res.writeHead(403, SECURITY); res.end('Förbjuden sökväg'); return; }
-  if (p === '/' || p === '/larare' || p === '/anslut') p = '/index.html';
+  // Eleverna öppnar adressen utan sökväg och hamnar på anslutningssidan.
+  if (p === '/') { res.writeHead(302, { ...SECURITY, Location: '/anslut' }); res.end(); return; }
+  if (p === '/larare' || p === '/anslut') p = '/index.html';
   const root = resolve(distDir);
   const file = resolve(root, `.${p}`);
   if (!file.startsWith(root + sep)) { res.writeHead(403, SECURITY); res.end('Förbjuden sökväg'); return; }

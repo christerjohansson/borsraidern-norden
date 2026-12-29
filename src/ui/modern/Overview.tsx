@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { ReportCalendar } from '../ReportCalendar';
 import type { WorldView } from '../../worker/protocol';
-import { kr, share } from '../format';
+import { kr, share, meOf } from '../format';
 import { Icon } from './icons';
 import { Sparkline, AreaChart } from './charts';
 
@@ -29,7 +29,7 @@ function Kpi({ icon, title, sub, value, delta, spark, bar, tone }: { icon: strin
 /** Översikten: nyckeltal, förmögenhet mot index, ditt konto och senaste affärerna. */
 export function Overview({ view, onSelect, onGo }: { view: WorldView; onSelect: (id: string) => void; onGo: (page: string) => void }) {
   const [period, setPeriod] = useState<Period>('alla');
-  const me = view.players.find((p) => p.isHuman)!;
+  const me = view.players.find((p) => p.id === meOf(view)) ?? view.players.find((p) => p.isHuman)!;
   const l = view.learning;
   const af = view.myAccounts.find((a) => a.type === 'AF');
   const hh = l.history.me, ih = l.history.index;

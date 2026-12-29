@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Action, Country } from '../engine/types';
 import type { WorldView } from '../worker/protocol';
-import { COUNTRY_NAMES, kr } from './format';
+import { COUNTRY_NAMES, kr, meOf } from './format';
 import { Explain } from './Explain';
 import { InstrumentPositions } from './InstrumentPositions';
 
@@ -28,8 +28,8 @@ export function SwapPanel({ view, onAction }: { view: WorldView; onAction: (a: A
             <tr>
               <td class="txt">{s.years} år</td><td class="num">{p2(Math.round(s.rate * 10000) / 10000)}</td><td class="num">{kr(qty * 1e6)}</td>
               <td class="nowrap">
-                <button type="button" onClick={() => onAction({ type: 'deriv', accountId: 'p-af', key: s.key, qty })}>Betala fast</button>{' '}
-                <button type="button" onClick={() => onAction({ type: 'deriv', accountId: 'p-af', key: s.key, qty: -qty })}>Ta emot fast</button>
+                <button type="button" onClick={() => onAction({ type: 'deriv', accountId: `${meOf(view)}-af`, key: s.key, qty })}>Betala fast</button>{' '}
+                <button type="button" onClick={() => onAction({ type: 'deriv', accountId: `${meOf(view)}-af`, key: s.key, qty: -qty })}>Ta emot fast</button>
               </td>
             </tr>
           ))}

@@ -1,6 +1,6 @@
 import type { Action } from '../engine/types';
 import type { WorldView } from '../worker/protocol';
-import { price } from './format';
+import { price, meOf } from './format';
 import { Explain } from './Explain';
 
 const STATUS: Record<string, string> = { öppen: 'Öppet', fullföljd: 'Fullföljt', återkallad: 'Återkallat', överbjuden: 'Överbjudet', misslyckad: 'Misslyckat' };
@@ -26,7 +26,7 @@ export function Takeover({ view, onAction, onSelect }: { view: WorldView; onActi
                 <td class="num">{price(o.pricePerShare)}</td>
                 <td class="txt">{o.mandatory ? 'Budplikt, villkorslöst' : `Över ${Math.round(o.minAcceptance * 100)} %`} · till dag {o.closeDay}</td>
                 <td class="txt">{STATUS[o.status]}</td>
-                <td>{o.status === 'öppen' && o.bidder === 'p' && !o.mandatory && <button type="button" onClick={() => onAction({ type: 'withdraw', offerId: o.id })}>Återkalla</button>}</td>
+                <td>{o.status === 'öppen' && o.bidder === meOf(view) && !o.mandatory && <button type="button" onClick={() => onAction({ type: 'withdraw', offerId: o.id })}>Återkalla</button>}</td>
               </tr>
             ))}
           </tbody>
