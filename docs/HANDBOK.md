@@ -41,6 +41,7 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
 33. [Smutsiga knep](#33-smutsiga-knep)
 34. [Klassrumsspel](#34-klassrumsspel)
 35. [Egna bolag (moddar)](#35-egna-bolag-moddar)
+36. [Spelrum: hela klassen samtidigt](#36-spelrum-hela-klassen-samtidigt)
 
 ---
 
@@ -498,3 +499,21 @@ Läraren läser in filerna i *Lärarvyn* och spelar om dina beslut. Därför gå
 ## 35. Egna bolag (moddar)
 
 En **modd** är en JSON-fil med egna bolag. Välj filen under *Egna bolag (modd)* på startsidan. Spelet kontrollerar alla värden och visar namn, antal bolag och eventuella fel. Kryssa i *Spela bara med moddens bolag* om du vill spela med enbart dem. Moddens bolag märks som *påhittade*. Formatet och ett exempel finns i [moddguiden](MODDAR.md).
+
+## 36. Spelrum: hela klassen samtidigt
+
+I ett **spelrum** spelar alla i klassen i samma marknad samtidigt. Läraren startar en server och skriver upp en adress och en **rumskod** på tavlan.
+
+1. Öppna adressen i webbläsaren. Du kommer till sidan *Anslut till spelrum* (från startsidan når du den med *Anslut till spelrum*).
+2. Skriv in rumskoden och ditt namn och klicka *Anslut*. Du väntar tills läraren startar spelet.
+3. Spela som vanligt. Dina konton, tips, dilemman och din tillsynsmätare är dina egna. De andra ser bara ditt namn, din förmögenhet och dina affärer på börsen, till exempel en flaggning.
+
+<img src="images/spelrum.png" alt="Portföljen i ett spelrum, med listan Spelare i rummet i sidomenyn och tidsknapparna låsta" width="100%">
+
+Skillnader mot ett vanligt spel:
+
+- **Läraren styr tiden.** Tidsknapparna är låsta och visar *Värden styr tiden*.
+- **Dilemman pausar inte.** Du har fem börsdagar på dig att välja. Väljer du inte i tid väljs det lagliga alternativet åt dig.
+- **Listan *Spelare i rummet*** i sidomenyn visar vilka som är med och om de är anslutna.
+- Låt fliken vara öppen. Laddar du om sidan ansluter du som en ny spelare.
+- Spelet sparas på lärarens dator, inte i din webbläsare.

@@ -2,6 +2,24 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.9.0] – 2026-12-29
+
+Flerspelare och live-klassrum.
+
+### Tillagt
+- Spelrum: `npm run klassrum` startar en server i skolans nät med rumskod, en hemlig nyckel per spelare och en lärarnyckel. Servern levererar gränssnittet själv.
+- Anslutningsskärm med adress, rumskod och namn, väntläge tills läraren startar, listan *Spelare i rummet* och tidsknappar som är låsta för andra än värden.
+- Lärarens livevy: starta spelet, styr tiden, se topplistan i realtid, ta bort spelare och exportera CSV.
+- Dilemman i flerspelare har en tidsfrist på fem börsdagar; därefter väljs det lagliga alternativet.
+- Lärarhandledningen har ett avsnitt om live-klassrum, nätverk och brandvägg, och handboken ett kapitel om spelrum.
+
+### Ändrat
+- Världsversion 7: motorn hanterar flera mänskliga spelare. Varje spelare har egna konton, tips, tillsyn, lärande, bevakning och knep, och personliga nyheter visas bara för den det gäller. Sparfiler från version 6 och äldre flyttas över automatiskt, och enspelarläget fungerar som förut.
+
+### Säkerhet
+- Nätläget kräver flaggan `--natverk`. Servern svarar bara på datorns egna adresser, kräver samma Origin som Host, nekar sökvägar med `..`, spärrar 20 meddelanden per sekund och 64 kB per meddelande per spelare, och tar emot högst 40 spelare.
+- Aktören bakom varje åtgärd sätts av servern utifrån nyckeln. En klient kan inte handla på någon annans konto eller välja aktör själv.
+
 ## [0.8.2] – 2026-12-29
 
 Gränssnittet på bärbara skärmar och ny README.
