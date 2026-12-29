@@ -13,12 +13,13 @@ Maktspelet. Makt kostar. Vad är du beredd att betala?
 - Nya skärmbilder och ny banner i README och handböckerna.
 
 ### Tillagt
-- **Windows-program:** `Maktspelet.exe` kör spelet i ett eget fönster utan installation, med sparade spel som finns kvar mellan körningarna och *Anslut till spelrum*. Programmet byggs av GitHub Actions när en versionstagg pushas och bifogas till releasen med en kontrollsumma. `npm run desktop` bygger det lokalt på Windows.
+- **Windows-program:** `Maktspelet.exe` kör spelet i ett eget fönster utan installation, med sparade spel som finns kvar mellan körningarna och *Anslut till spelrum*. Programmet byggs av GitHub Actions när en versionstagg pushas och bifogas till releasen med en kontrollsumma. `npm run desktop` bygger det lokalt på Windows. Menyn *Maktspelet → Till eget spel* leder tillbaka efter ett spelrum, och saknas WebView2 visar programmet var det laddas ner.
 - Spelarlistan *Spelare i rummet* finns nu även i det klassiska temat.
 
 ### Rättat
 - Motspelarna i ett spelrum reagerade bara på den första eleven. Nu bjuder raiders över och utnyttjar marginalkrav för alla elever.
 - Byter lärarens dator nätverk eller adress godtar spelrummet den nya adressen utan omstart.
+- *Anslut till spelrum* kontrollerar att lärarens server svarar innan sidan byts, så att en felskriven adress ger ett besked i stället för en felsida.
 
 ## [0.9.0] – 2026-12-29
 

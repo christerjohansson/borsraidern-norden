@@ -162,9 +162,10 @@ Terminalen visar rumskoden, länken för eleverna och länken till lärarens liv
 `Maktspelet.exe` är spelet i ett eget fönster. Programmet behöver ingen installation och ingen Node.js: ladda ner det från [releaserna](https://github.com/christerjohansson/maktspelet/releases) och dubbelklicka.
 
 - Sparade spel och valt tema finns kvar mellan körningarna (de ligger i `%APPDATA%\Maktspelet`).
-- *Anslut till spelrum* fungerar som i webbläsaren. Läraren startar själva rummet med `npm run klassrum`.
-- Programmet använder Microsoft Edge WebView2, som redan finns i Windows 10 och 11.
-- Programmet är inte kodsignerat, så Windows SmartScreen kan varna första gången. Välj *Mer information* och *Kör ändå*. Kontrollsumman (`Maktspelet.exe.sha256`) ligger bredvid programmet i releasen.
+- *Anslut till spelrum* fungerar som i webbläsaren. Läraren startar själva rummet med `npm run klassrum`. Menyn *Maktspelet → Till eget spel* tar dig tillbaka till ditt eget spel efter lektionen.
+- Saknas WebView2 visar programmet var du laddar ner det.
+- Programmet använder Microsoft Edge WebView2, som finns i de flesta Windows 10- och 11-datorer.
+- Programmet är inte kodsignerat, så Windows SmartScreen kan varna första gången. Välj *Mer information* och *Kör ändå*. Ett antivirusprogram kan också varna felaktigt för okända program. Kontrollsumman (`Maktspelet.exe.sha256`) ligger bredvid programmet i releasen.
 
 Programmet byggs automatiskt av GitHub Actions (`.github/workflows/windows.yml`) när en versionstagg pushas, och bifogas till releasen. Bygga själv på Windows (kräver Python 3.12):
 
@@ -194,7 +195,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten, bildvy och stadskartor ritade i SVG, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 615 tester (och pytest för Windows-startaren), bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 617 tester (och 11 pytest-tester för Windows-startaren), bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)

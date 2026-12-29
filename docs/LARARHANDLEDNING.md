@@ -67,6 +67,7 @@ I ett live-klassrum spelar alla i **samma värld samtidigt**. En elevs köp påv
 - **Exportera CSV** ger topplistan i samma format som för resultatfiler.
 - En elev som **laddar om sidan** kommer tillbaka till samma plats. Stänger eleven fliken behövs en ny anslutning, och då blir det en ny spelare.
 - Varje dator kan ha högst tre spelare i rummet.
+- Elever med Windows-programmet `Maktspelet.exe` ansluter på samma sätt. Efter lektionen tar menyn *Maktspelet → Till eget spel* dem tillbaka.
 
 ### Nätverk och brandvägg
 

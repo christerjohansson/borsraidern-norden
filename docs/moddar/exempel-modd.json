@@ -2,7 +2,7 @@
   "format": "borsraidern-modd",
   "version": 1,
   "name": "Västkustens bolag",
-  "author": "Maktspelet",
+  "author": "Börsraidern",
   "description": "Fem påhittade bolag att öva med: en verkstad, en rederi, en fastighetsägare, en spelstudio och en laxodlare.",
   "companies": [
     {

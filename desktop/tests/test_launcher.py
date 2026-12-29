@@ -54,3 +54,63 @@ def test_ikonen_har_alla_storlekar(tmp_path):
     make_icon.main(str(out))
     im = Image.open(out)
     assert (256, 256) in im.info['sizes'] and (16, 16) in im.info['sizes']
+
+
+class FakeWebview:
+    """Ersätter pywebview i testerna: sparar fönster och startargument."""
+
+    def __init__(self):
+        self.windows = []
+        self.started = None
+        self.settings = {}
+
+    def create_window(self, title, url=None, html=None, **kw):
+        w = type('W', (), {'title': title, 'url': url, 'html': html, 'kw': kw, 'loaded': []})()
+        w.load_url = lambda u, w=w: w.loaded.append(u)
+        self.windows.append(w)
+        return w
+
+    def start(self, **kw):
+        self.started = kw
+
+
+def _dist(tmp_path, monkeypatch):
+    (tmp_path / 'dist').mkdir()
+    (tmp_path / 'dist' / 'index.html').write_text('<!doctype html>')
+    monkeypatch.setattr(sys, '_MEIPASS', str(tmp_path), raising=False)
+    monkeypatch.setenv('APPDATA', str(tmp_path / 'appdata'))
+
+
+def test_main_startar_med_fast_port_och_bestaende_lagring(tmp_path, monkeypatch):
+    _dist(tmp_path, monkeypatch)
+    wv = FakeWebview()
+    assert m.main(webview=wv, port_is_free=lambda p: True, has_webview2=lambda: True) == 0
+    assert wv.started['http_server'] is True and wv.started['http_port'] == m.PORT
+    assert wv.started['private_mode'] is False
+    assert wv.started['storage_path'] == os.path.join(str(tmp_path / 'appdata'), 'Maktspelet')
+    assert wv.settings['ALLOW_DOWNLOADS'] is True
+
+
+def test_menyn_tar_spelaren_tillbaka_till_eget_spel(tmp_path, monkeypatch):
+    _dist(tmp_path, monkeypatch)
+    wv = FakeWebview()
+    m.main(webview=wv, port_is_free=lambda p: True, has_webview2=lambda: True)
+    menu = wv.started['menu']
+    actions = {a.title: a for a in menu[0].items}
+    assert 'Till eget spel' in actions
+    actions['Till eget spel'].function()
+    assert wv.windows[0].loaded == [f'http://127.0.0.1:{m.PORT}/index.html']
+
+
+def test_utan_webview2_visas_hur_man_installerar(tmp_path, monkeypatch):
+    _dist(tmp_path, monkeypatch)
+    wv = FakeWebview()
+    assert m.main(webview=wv, port_is_free=lambda p: True, has_webview2=lambda: False) == 1
+    assert 'WebView2' in wv.windows[0].html and 'http_port' not in (wv.started or {})
+
+
+def test_upptagen_port_visar_besked(tmp_path, monkeypatch):
+    _dist(tmp_path, monkeypatch)
+    wv = FakeWebview()
+    assert m.main(webview=wv, port_is_free=lambda p: False, has_webview2=lambda: True) == 1
+    assert 'redan' in wv.windows[0].html

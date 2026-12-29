@@ -161,3 +161,19 @@ describe('klassiskt tema', () => {
     expect(screen.queryByRole('list', { name: 'Spelare i rummet' })).toBeNull();
   });
 });
+
+describe('ansluta till en annan dators spelrum', () => {
+  it('når servern inte stannar man kvar och får ett tydligt besked', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.stubGlobal('fetch', fetchMock);
+    const before = location.href;
+    render(<Join server="" onJoined={() => {}} onBack={() => {}} />);
+    fireEvent.input(screen.getByLabelText('Adress'), { target: { value: 'http://10.9.9.9:8788' } });
+    fireEvent.input(screen.getByLabelText('Rumskod'), { target: { value: 'ABCDEF' } });
+    fireEvent.input(screen.getByLabelText('Namn'), { target: { value: 'Anna' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Anslut' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Kunde inte nå/);
+    expect(fetchMock).toHaveBeenCalledWith('http://10.9.9.9:8788/anslut', expect.objectContaining({ mode: 'no-cors' }));
+    expect(location.href).toBe(before);
+  });
+});

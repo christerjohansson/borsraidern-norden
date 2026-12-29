@@ -54,25 +54,62 @@ def missing_page() -> str:
             'Ladda ner programmet igen.</p>')
 
 
-def main() -> int:
-    import webview  # importeras här så att testerna kan köras utan fönstersystem
+WEBVIEW2_URL = 'https://go.microsoft.com/fwlink/p/?LinkId=2124703'
+
+
+def webview2_page() -> str:
+    return (f'<div style="font-family:sans-serif;padding:2em"><p>{APP} behöver Microsoft Edge WebView2, '
+            'som saknas på den här datorn.</p>'
+            f'<p><a href="{WEBVIEW2_URL}" target="_blank">Ladda ner WebView2 från Microsoft</a>, installera och starta {APP} igen.</p></div>')
+
+
+def webview2_available() -> bool:
+    """Utan WebView2 faller pywebview tillbaka på Internet Explorer, där spelet inte fungerar."""
+    if sys.platform != 'win32':
+        return True
+    try:
+        import webview.platforms.winforms as winforms
+        return getattr(winforms, 'renderer', 'edgechromium') == 'edgechromium'
+    except Exception:  # kontrollen får aldrig hindra en fungerande start
+        return True
+
+
+def home_url(port: int = PORT) -> str:
+    return f'http://127.0.0.1:{port}/index.html'
+
+
+def build_menu(window):
+    """Menyn i fönstret: tillbaka till det egna spelet efter ett spelrum, eller om en sida inte gick att nå."""
+    from webview.menu import Menu, MenuAction
+
+    return [Menu(APP, [MenuAction('Till eget spel', lambda: window.load_url(home_url())),
+                       MenuAction('Ladda om sidan', lambda: window.evaluate_js('location.reload()'))])]
+
+
+def main(webview=None, port_is_free=port_free, has_webview2=webview2_available) -> int:
+    if webview is None:
+        import webview  # importeras här så att testerna kan köras utan fönstersystem
+
+    def message(html: str) -> int:
+        webview.create_window(APP, html=html, width=560, height=220)
+        webview.start()
+        return 1
 
     fix_mimetypes()
-    index = resource('dist', 'index.html')
-    if not os.path.exists(index):
-        webview.create_window(APP, html=missing_page(), width=560, height=200)
-        webview.start()
-        return 1
-    if not port_free(PORT):
-        webview.create_window(APP, html=busy_page(), width=560, height=200)
-        webview.start()
-        return 1
+    if not os.path.exists(resource('dist', 'index.html')):
+        return message(missing_page())
+    if not port_is_free(PORT):
+        return message(busy_page())
+    if not has_webview2():
+        webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True
+        return message(webview2_page())
     webview.settings['ALLOW_DOWNLOADS'] = True  # export av sparfiler, resultatfiler och CSV
     webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True
-    webview.create_window(f'{APP} – {SLOGAN}', index, width=1440, height=900, min_size=(1024, 680), text_select=True)
+    window = webview.create_window(f'{APP} – {SLOGAN}', resource('dist', 'index.html'), width=1440, height=900,
+                                   min_size=(1024, 680), text_select=True)
     icon = resource('maktspelet.ico')
     webview.start(http_server=True, http_port=PORT, private_mode=False, storage_path=storage_dir(),
-                  icon=icon if os.path.exists(icon) else None)
+                  menu=build_menu(window), icon=icon if os.path.exists(icon) else None)
     return 0
 
 
