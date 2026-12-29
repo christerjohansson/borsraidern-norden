@@ -1,10 +1,12 @@
-<p align="center"><img src="docs/images/banner.png" alt="Börsraidern Norden – med spelets egen tidning Börsposten" width="100%"></p>
+<p align="center"><img src="docs/images/banner.png" alt="Maktspelet – makt kostar. Vad är du beredd att betala? Med spelets egen tidning Börsposten" width="100%"></p>
 
-# Börsraidern Norden
+# Maktspelet
 
-**Bli Nordens mest fruktade raider – eller dess klokaste investerare.**
+**Makt kostar. Vad är du beredd att betala?**
 
-Börsraidern Norden är en realistisk börs- och uppköpssimulator som körs direkt i webbläsaren. Du får ett startkapital, 435 riktiga börsbolag från Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik och åtta påhittade bolag som spelar huvudrollen i historiska kriser. Köp aktier, blanka övervärderade bolag, belåna portföljen och lägg uppköpsbud. Följ marknaden i spelets egen tidning *Börsposten*, på kartor över fem huvudstäder och i en tickande nyhetsremsa – och lär dig samtidigt hur marknaden, skatterna och de nordiska uppköpsreglerna fungerar på riktigt.
+Bli Nordens mest fruktade raider – eller dess klokaste investerare.
+
+Maktspelet (tidigare *Börsraidern Norden*) är en realistisk börs- och uppköpssimulator som körs direkt i webbläsaren. Du får ett startkapital, 435 riktiga börsbolag från Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik och åtta påhittade bolag som spelar huvudrollen i historiska kriser. Köp aktier, blanka övervärderade bolag, belåna portföljen och lägg uppköpsbud. Följ marknaden i spelets egen tidning *Börsposten*, på kartor över fem huvudstäder och i en tickande nyhetsremsa – och lär dig samtidigt hur marknaden, skatterna och de nordiska uppköpsreglerna fungerar på riktigt.
 
 Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, men byggt från grunden för den nordiska marknaden.
 
@@ -116,9 +118,13 @@ Privatbeskattning följer svenska regler för 2026: ISK har schablonskatt (stats
 
 ## Kom igång
 
-Du behöver [Node.js](https://nodejs.org/) 20 eller senare.
+Vill du bara spela på Windows? Ladda ner `Maktspelet.exe` från [releaserna](https://github.com/christerjohansson/maktspelet/releases) och dubbelklicka – se [Windows-programmet](#windows-programmet).
+
+För att utveckla eller köra i webbläsaren behöver du [Node.js](https://nodejs.org/) 20 eller senare.
 
 ```bash
+git clone https://github.com/christerjohansson/maktspelet.git
+cd maktspelet
 npm install
 npm run dev        # starta spelet på http://localhost:5173
 ```

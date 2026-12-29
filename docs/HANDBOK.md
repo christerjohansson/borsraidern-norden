@@ -1,6 +1,6 @@
 # Handbok för nya spelare
 
-Välkommen till Börsraidern Norden. Den här handboken tar dig från första köpet till ditt första fientliga uppköp. Du behöver inga förkunskaper – allt förklaras på vägen, och i spelet kan du klicka på understrukna ord för att få en förklaring.
+Välkommen till Maktspelet – makt kostar, vad är du beredd att betala? Den här handboken tar dig från första köpet till ditt första fientliga uppköp. Du behöver inga förkunskaper – allt förklaras på vägen, och i spelet kan du klicka på understrukna ord för att få en förklaring.
 
 > Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.
 

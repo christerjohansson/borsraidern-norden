@@ -1,5 +1,5 @@
 /**
- * Startar Börsraiderns server.
+ * Startar Maktspelets server.
  *   npm run server     motorn för ett enspelarspel, bara på den egna datorn
  *   npm run klassrum   spelrum för hela klassen i skolans nät (flaggorna --klassrum --natverk)
  * Flaggor: --klassrum (spelrum), --natverk (svara i skolans nät, annars bara på den egna datorn), --port <nummer>, --dist <mapp>.
@@ -23,7 +23,7 @@ if (klassrum) {
   startRoomServer({ port, natverk, distDir }).then(({ port: p, room }) => {
     const hosts = natverk ? lanAddresses() : [];
     console.log('');
-    console.log('  Börsraidern Norden – spelrum');
+    console.log('  Maktspelet – spelrum');
     console.log('');
     console.log(`  Rumskod:   ${room.code}`);
     console.log('');
@@ -44,7 +44,7 @@ if (klassrum) {
   });
 } else {
   startServer(port).then(({ port: p }) => {
-    console.log(`Börsraidern Norden – motorn lyssnar på http://localhost:${p}`);
+    console.log(`Maktspelet – motorn lyssnar på http://localhost:${p}`);
     console.log(`Öppna gränssnittet med ?server=http://localhost:${p}`);
   });
 }

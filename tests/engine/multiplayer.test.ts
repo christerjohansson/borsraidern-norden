@@ -92,7 +92,8 @@ describe('världsversion 7 med flera människor', () => {
   });
 
   it('en v6-sparfil migreras till v7 och enspelarspelet är oförändrat', () => {
-    expect(referenceDigest(referenceWorld())).toBe('5VWTYMD3');
+    // 5VWTYMD3 före namnbytet; enda skillnaden är välkomstnyhetens rubrik ("Välkommen till Maktspelet").
+    expect(referenceDigest(referenceWorld())).toBe('RVDMCYSS');
     // En v6-värld har spelarens listor på världen; toV7 flyttar dem till spelare p.
     const w7 = referenceWorld();
     const L = learningOf(w7, 'p');
@@ -105,7 +106,7 @@ describe('världsversion 7 med flera människor', () => {
     const m = migrateWorld(JSON.parse(JSON.stringify(v6)));
     expect(m.version).toBe(7);
     expect(JSON.parse(JSON.stringify(m))).toEqual(JSON.parse(JSON.stringify(w7)));
-    expect(referenceDigest(m)).toBe('5VWTYMD3');
+    expect(referenceDigest(m)).toBe('RVDMCYSS');
   });
 });
 

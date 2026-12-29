@@ -541,7 +541,7 @@ Subject: a long queue of eager savers outside a bank on a sunny morning waiting 
 
 ## G. Särskilda sidor (banner 3:1)
 
-### valkommen – Välkommen till Börsraidern Norden
+### valkommen – Välkommen till Maktspelet
 ```
 Wide panoramic banner, aspect ratio 3:1.
 Subject: a panoramic view of a Nordic capital harbour, the stock exchange building, steamships, trams and seagulls, morning light. Mood: inviting.

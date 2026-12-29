@@ -1,8 +1,8 @@
 {
-  "name": "borsraidern-norden",
+  "name": "maktspelet",
   "version": "0.9.0",
   "private": true,
-  "description": "Börsraidern Norden – en realistisk nordisk börs- och uppköpssimulator i webbläsaren",
+  "description": "Maktspelet – makt kostar. Vad är du beredd att betala? En realistisk nordisk börs- och uppköpssimulator i webbläsaren",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -69,7 +69,7 @@ export function startServer(port = 8787, host = '127.0.0.1'): Promise<{ port: nu
       });
       return;
     }
-    if (req.method === 'GET' && req.url === '/') { res.writeHead(200, { ...h, 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Börsraidern Norden – motorn körs. Anslut gränssnittet med ?server=http://localhost:' + (server.address() as AddressInfo).port); return; }
+    if (req.method === 'GET' && req.url === '/') { res.writeHead(200, { ...h, 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Maktspelet – motorn körs. Anslut gränssnittet med ?server=http://localhost:' + (server.address() as AddressInfo).port); return; }
     res.writeHead(404, h); res.end();
   });
   return new Promise((resolve) => {

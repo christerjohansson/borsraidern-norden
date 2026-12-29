@@ -1,4 +1,4 @@
-/* Börsraidern Norden – finanstidningens rosa papper möter en skymningsstad. */
+/* Maktspelet – finanstidningens rosa papper möter en skymningsstad. */
 :root {
   --paper: #f1ddd1;
   --paper-2: #f8ebe3;
@@ -396,7 +396,11 @@ textarea { width: 100%; font: inherit; resize: vertical; }
 
 /* Spelarlistan i ett spelrum, klassiskt tema */
 .leftpane:has(> .lp-roster) { grid-template-rows: auto auto 1fr; }
-.lp-roster { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 6px 10px; border-bottom: 1px solid rgba(0,0,0,.15); font-size: .85rem; }
-.lp-roster li { display: inline-flex; align-items: center; gap: 6px; }
-.lp-roster .swatch { width: 10px; height: 10px; border-radius: 50%; }
-.lp-roster em { font-style: normal; font-size: .75rem; opacity: .75; }
+.leftpane .lp-roster { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 6px 10px; max-height: 4.6em; overflow-y: auto; border-bottom: 1px solid rgba(0,0,0,.15); font-size: .85rem; }
+.leftpane .lp-roster li { display: inline-flex; align-items: center; gap: 6px; }
+.leftpane .lp-roster .mx-roster-name { flex: none; }
+.leftpane .lp-roster .swatch { width: 10px; height: 10px; border-radius: 50%; }
+.leftpane .lp-roster em { font-style: normal; font-size: .75rem; opacity: .75; }
+
+/* Slogan på startskärmen */
+.newgame-head .slogan { font-family: var(--serif); font-style: italic; font-size: 1.35rem; margin: -.1em 0 .6em; }

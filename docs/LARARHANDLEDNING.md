@@ -1,6 +1,6 @@
-# Lärarhandledning – Börsraidern Norden i klassrummet
+# Lärarhandledning – Maktspelet i klassrummet
 
-Börsraidern Norden är en börs- och uppköpssimulator med riktiga nordiska bolag och nordiska regler. Allt som händer efter start är påhittat. Spelet passar på gymnasiet (till exempel Företagsekonomi, Privatekonomi och Samhällskunskap) och på högskolan (finansiering, corporate finance och beteendefinans).
+Maktspelet (tidigare Börsraidern Norden) är en börs- och uppköpssimulator med riktiga nordiska bolag och nordiska regler. Allt som händer efter start är påhittat. Spelet passar på gymnasiet (till exempel Företagsekonomi, Privatekonomi och Samhällskunskap) och på högskolan (finansiering, corporate finance och beteendefinans).
 
 Den här handledningen beskriver två sätt att låta en hel klass spela **samma marknad**:
 

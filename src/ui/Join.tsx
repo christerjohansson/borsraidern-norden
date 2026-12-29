@@ -1,3 +1,4 @@
+import { APP_NAME } from './brand';
 import { useState } from 'preact/hooks';
 import { DISCLAIMER } from './NewGame';
 
@@ -45,7 +46,7 @@ export function Join({ server, onJoined, onBack, initialCode = '', initialName =
   return (
     <div class="newgame join">
       <header class="newgame-head">
-        <h1>Börsraidern <span>Norden</span></h1>
+        <h1>{APP_NAME}</h1>
         <p class="lede">Anslut till klassens spelrum. Alla handlar i samma marknad samtidigt, och läraren styr tiden.</p>
       </header>
       <form class="newgame-form" onSubmit={(e) => void submit(e)}>

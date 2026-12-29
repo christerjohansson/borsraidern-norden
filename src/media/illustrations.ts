@@ -107,7 +107,7 @@ const RAW: Omit<Illustration, 'kind' | 'src'>[] = [
   { id: 'penningtvatt', alt: 'Tvättade miljarder', caption: 'Tvättade miljarder.', fallback: 'valvet' },
   { id: 'rantechocken', alt: 'Räntechocken', caption: 'Räntechocken.', fallback: 'stad' },
   { id: 'noteringsboom', alt: 'Noteringsboomen', caption: 'Noteringsboomen.', fallback: 'borsgolv' },
-  { id: 'valkommen', alt: 'Välkommen till Börsraidern Norden', caption: 'Välkommen till Börsraidern Norden.', fallback: 'stad' },
+  { id: 'valkommen', alt: 'Välkommen till Maktspelet', caption: 'Välkommen till Maktspelet.', fallback: 'stad' },
   { id: 'arsskifte', alt: 'Årsskiftet', caption: 'Årsskiftet.', fallback: 'stad' },
   { id: 'halva-norden', alt: 'Du kontrollerar halva Norden', caption: 'Du kontrollerar halva Norden.', fallback: 'stad' },
   { id: 'spelet-slut', alt: 'Spelet är slut', caption: 'Spelet är slut.', fallback: 'borsgolv' },];

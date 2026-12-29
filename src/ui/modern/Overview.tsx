@@ -1,3 +1,4 @@
+import { APP_NAME } from '../brand';
 import { useState } from 'preact/hooks';
 import { ReportCalendar } from '../ReportCalendar';
 import type { WorldView } from '../../worker/protocol';
@@ -76,7 +77,7 @@ export function Overview({ view, onSelect, onGo }: { view: WorldView; onSelect: 
         <article class="mx-card mx-account">
           <header class="mx-cardhead"><div><h2>Mitt konto</h2><p>{view.myAccounts.length} konton totalt</p></div></header>
           <div class="mx-bankcard">
-            <p class="mx-bankcard-top"><span>Börsraidern</span><strong>AF</strong></p>
+            <p class="mx-bankcard-top"><span>{APP_NAME}</span><strong>AF</strong></p>
             <p class="mx-bankcard-no">{cardNo}</p>
             <p class="mx-bankcard-bottom"><span><small>Kontohavare</small>{me.name}</span><span><small>Värde</small>{kr(af?.valueSEK ?? 0)}</span></p>
           </div>
