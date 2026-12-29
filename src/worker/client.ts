@@ -1,29 +1,47 @@
-import type { FromWorker, ToWorker, WorldView, CompanyDetail } from './protocol';
+import type { FromWorker, ToWorker, WorldView, CompanyDetail, LeaderRow } from './protocol';
 import type { World } from '../engine/types';
 import type { ResultFile, VerifyResult } from '../classroom/result';
 
 /** Transport mot motorn: Web Worker i webbläsaren eller en lokal server. */
-interface Transport { send(msg: ToWorker): void; onMessage(cb: (m: FromWorker) => void): void }
+interface Transport { send(msg: ToWorker): void; onMessage(cb: (m: FromWorker) => void): void; close?(): void }
 
 function workerTransport(): Transport {
   const worker = new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module' });
   return { send: (m) => worker.postMessage(m), onMessage: (cb) => { worker.onmessage = (e: MessageEvent<FromWorker>) => cb(e.data); } };
 }
 
-/** Server-Sent Events för svar och POST för meddelanden. Meddelanden skickas i tur och ordning. */
-export function serverTransport(base: string): Transport {
+/** Rummets läge innan och medan spelet pågår (från en spelrumsserver). */
+export interface RoomInfo { t: 'room'; code: string; players: { id: string; name: string; color: string; online: boolean }[]; speed: number; day: number; dateLabel: string; status: string; started: boolean; locked?: boolean; leaderboard?: LeaderRow[]; error?: string }
+type Incoming = FromWorker | RoomInfo | { t: 'kicked' };
+
+/**
+ * Server-Sent Events för svar och POST för meddelanden. Meddelanden skickas i tur och ordning.
+ * Med en spelarnyckel (spelrum) skickas nyckeln i X-Nyckel och i adressen till händelseströmmen.
+ */
+export function serverTransport(base: string, key?: string): Transport & { close(): void } {
   const url = base.replace(/\/$/, '');
   let queue = Promise.resolve();
-  let handler: (m: FromWorker) => void = () => {};
-  const es = new EventSource(`${url}/events`);
-  es.onmessage = (e) => handler(JSON.parse(e.data) as FromWorker);
+  let handler: (m: Incoming) => void = () => {};
+  const es = new EventSource(key ? `${url}/events?nyckel=${encodeURIComponent(key)}` : `${url}/events`);
+  es.onmessage = (e) => handler(JSON.parse(e.data) as Incoming);
+  // När sidan lämnas eller laddas om stänger webbläsaren strömmen själv; det är inget fel.
+  let leaving = false;
+  try { addEventListener('beforeunload', () => { leaving = true; }); addEventListener('pagehide', () => { leaving = true; }); } catch { /* utan window */ }
+  // Stänger servern strömmen (fel nyckel, borttagen eller omstartad server) försöker webbläsaren inte igen.
+  es.onerror = () => { if (!leaving && es.readyState === EventSource.CLOSED) handler({ t: 'error', message: key ? 'Anslutningen till spelrummet bröts. Anslut igen.' : 'Anslutningen till servern bröts.' }); };
   return {
     send: (m) => {
-      queue = queue.then(() => fetch(`${url}/msg`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(m) }))
-        .then((r) => { if (!r.ok) handler({ t: 'error', message: `Servern svarade ${r.status}.` }); })
-        .catch(() => handler({ t: 'error', message: 'Kunde inte nå servern. Kontrollera att den är startad med npm run server.' }));
+      queue = queue.then(() => fetch(`${url}/msg`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(key ? { 'X-Nyckel': key } : {}) }, body: JSON.stringify(m) }))
+        .then(async (r) => {
+          // I ett spelrum kommer motorns fel (422) också över händelseströmmen.
+          if (r.ok || (key && r.status === 422)) return;
+          const text = key ? (await r.text().catch(() => '')).slice(0, 300) : '';
+          handler({ t: 'error', message: text || `Servern svarade ${r.status}.` });
+        })
+        .catch(() => handler({ t: 'error', message: key ? 'Kunde inte nå spelrummet. Kontrollera att du är ansluten till skolans nät.' : 'Kunde inte nå servern. Kontrollera att den är startad med npm run server.' }));
     },
-    onMessage: (cb) => { handler = cb; },
+    onMessage: (cb) => { handler = cb as (m: Incoming) => void; },
+    close: () => es.close(),
   };
 }
 
@@ -41,12 +59,17 @@ export class EngineClient {
   private worldWaiters: ((w: World) => void)[] = [];
   private resultWaiters: ((f: ResultFile) => void)[] = [];
   private verifyWaiters = new Map<number, (r: VerifyResult) => void>();
+  private roomCbs: ((r: RoomInfo) => void)[] = [];
+  private kickedCbs: (() => void)[] = [];
   private nextVerify = 0;
 
-  constructor(server: string | null = serverFromLocation()) {
-    this.t = server ? serverTransport(server) : workerTransport();
-    this.t.onMessage((m) => {
-      if (m.t === 'snapshot') this.snapshotCbs.forEach((cb) => cb(m.view));
+  constructor(server: string | null = serverFromLocation(), key?: string) {
+    this.t = server ? serverTransport(server, key) : workerTransport();
+    this.t.onMessage((m0) => {
+      const m = m0 as Incoming;
+      if (m.t === 'room') this.roomCbs.forEach((cb) => cb(m));
+      else if (m.t === 'kicked') { this.t.close?.(); this.kickedCbs.forEach((cb) => cb()); }
+      else if (m.t === 'snapshot') this.snapshotCbs.forEach((cb) => cb(m.view));
       else if (m.t === 'error') this.errorCbs.forEach((cb) => cb(m.message));
       else if (m.t === 'companyDetail') this.detailCbs.forEach((cb) => cb(m.detail));
       else if (m.t === 'world') { const ws = this.worldWaiters; this.worldWaiters = []; ws.forEach((cb) => cb(m.world)); }
@@ -58,6 +81,11 @@ export class EngineClient {
   onSnapshot(cb: (v: WorldView) => void) { this.snapshotCbs.push(cb); }
   onError(cb: (m: string) => void) { this.errorCbs.push(cb); }
   onDetail(cb: (d: CompanyDetail) => void) { this.detailCbs.push(cb); }
+  /** Spelrummets läge (bara från en spelrumsserver). */
+  onRoom(cb: (r: RoomInfo) => void) { this.roomCbs.push(cb); }
+  /** Läraren har tagit bort spelaren från rummet. */
+  onKicked(cb: () => void) { this.kickedCbs.push(cb); }
+  close() { this.t.close?.(); }
   getWorld(): Promise<World> { return new Promise((res) => { this.worldWaiters.push(res); this.send({ t: 'getWorld' }); }); }
   /** Resultatfilen för det pågående klassrumsspelet. */
   result(): Promise<ResultFile> { return new Promise((res) => { this.resultWaiters.push(res); this.send({ t: 'result' }); }); }

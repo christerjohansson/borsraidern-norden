@@ -6,7 +6,7 @@ import { decodeCode, codeToConfig } from '../classroom/code';
 
 export const DISCLAIMER = 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.';
 
-export function NewGame({ onStart, onOpenSaves, onTeacher }: { onStart: (cfg: GameConfig, mod?: ModFile) => void; onOpenSaves?: () => void; onTeacher?: () => void }) {
+export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom }: { onStart: (cfg: GameConfig, mod?: ModFile) => void; onOpenSaves?: () => void; onTeacher?: () => void; onJoinRoom?: () => void }) {
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState('');
   const join = () => {
@@ -148,6 +148,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher }: { onStart: (cfg: Ga
         <div class="actions">
           <button type="submit" class="primary">Starta spelet</button>
           {onOpenSaves && <button type="button" onClick={onOpenSaves}>Ladda sparat spel</button>}
+          {onJoinRoom && <button type="button" onClick={onJoinRoom}>Anslut till spelrum</button>}
           {onTeacher && <button type="button" onClick={onTeacher}>Lärarvy</button>}
         </div>
         <p class="hint">Nytt på börsen? Börja med <Explain term="aktie" />, <Explain term="budplikt" /> och <Explain term="isk" />.</p>

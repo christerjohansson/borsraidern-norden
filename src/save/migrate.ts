@@ -1,4 +1,4 @@
-import type { World } from '../engine/types';
+import type { LegacyWorld, World } from '../engine/types';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { RD_DECAY, BRAND_DECAY } from '../engine/group';
 import { initBonds, initFunds, initBank } from '../engine/instruments/init';
@@ -12,15 +12,32 @@ import { initCompany } from '../engine/company';
 import { ALL_COMPANIES } from '../data/companies';
 
 /** Uppgraderar äldre sparfiler till aktuell version. */
-export function migrateWorld(w0: World): World {
+export function migrateWorld(w0: LegacyWorld): World {
   const w = w0.indexBase === undefined && w0.indexHistory?.length ? { ...w0, indexBase: w0.indexHistory[0] } : w0;
-  if (w.version === 6) return w;
-  if (w.version === 5) return toV6(w);
-  return toV6(toV5(w.version === 4 ? w : toV4(w.version === 3 ? w : toV3(w.version === 2 ? w : toV2(w)))));
+  if (w.version === 7) return w;
+  if (w.version === 6) return toV7(w);
+  if (w.version === 5) return toV7(toV6(w));
+  return toV7(toV6(toV5(w.version === 4 ? w : toV4(w.version === 3 ? w : toV3(w.version === 2 ? w : toV2(w))))));
+}
+
+/** v6 → v7: spelarens listor flyttas från världen till den mänskliga spelaren, och dilemman får en ägare. */
+export function toV7(w: LegacyWorld): World {
+  const { tips, humanTrades, humanHistory, reflections, concepts, achievements, challenges, watchlist, alerts, rumours, lawsuits, shortReports, ...rest } = w;
+  const human = w.players.find((p) => p.isHuman);
+  const learning = {
+    trades: humanTrades ?? [], history: humanHistory ?? [], reflections: reflections ?? [], concepts: concepts ?? { seen: [], pending: [] },
+    achievements: achievements ?? [], challenges: challenges ?? [], watchlist: watchlist ?? [], alerts: alerts ?? [], tips: tips ?? [],
+    rumours: rumours ?? [], lawsuits: lawsuits ?? [], shortReports: shortReports ?? [],
+  };
+  return {
+    ...rest, version: 7,
+    players: w.players.map((p) => (p.isHuman && p.id === human?.id ? { ...p, learning: p.learning ?? learning } : p)),
+    dilemmas: (w.dilemmas ?? []).map((d) => ({ ...d, owner: d.owner ?? human?.id ?? 'p' })),
+  };
 }
 
 /** v5 → v6: centralbanker, bostadspriser och smutsiga knep. Fastighetsböcker läggs till i Task 5. */
-export function toV6(w: World): World {
+export function toV6(w: LegacyWorld): LegacyWorld {
   const e = emptyV6(w.macro, w.day);
   return {
     ...w, version: 6,
@@ -35,7 +52,7 @@ export function toV6(w: World): World {
 }
 
 /** v4 → v5: historia och tillsyn (kedjor, tips, lärande, bevakning) och kapitalförsäkring. */
-function toV5(w: World): World {
+function toV5(w: LegacyWorld): LegacyWorld {
   const e = emptyV5();
   const human = w.players.find((p) => p.isHuman);
   const needKf = human && !w.accounts.some((a) => a.ownerId === human.id && a.type === 'KF');

@@ -1,5 +1,5 @@
 import type { WorldView } from '../worker/protocol';
-import { kr } from './format';
+import { kr, meOf } from './format';
 
 /** Raden som visar att spelet är ett klassrumsspel, med knappen för resultatfilen. */
 export function ClassroomBar({ view, onDownload }: { view: WorldView; onDownload: () => void }) {
@@ -14,7 +14,7 @@ export function ClassroomBar({ view, onDownload }: { view: WorldView; onDownload
 export function ClassroomEnd({ view, onDownload }: { view: WorldView; onDownload: () => void }) {
   const cr = view.config.classroom;
   if (!cr || view.status !== 'slut') return null;
-  const me = view.players.find((p) => p.isHuman);
+  const me = view.players.find((p) => p.id === meOf(view));
   return (
     <div class="dialog-backdrop">
       <div class="dialog" role="dialog" aria-modal="true" aria-label="Klassrumsspelet är slut">

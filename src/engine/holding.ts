@@ -1,3 +1,4 @@
+import { cleanTitle } from './humans';
 import type { Account, World } from './types';
 import { RULES } from '../data/rules';
 
@@ -34,16 +35,17 @@ export function addTaxable(acc: Account, companyId: string, amountSEK: number, n
   return { ...acc, taxableYTD: acc.taxableYTD + amountSEK };
 }
 
-export function holdingActions(w: World, a: { type: 'foundHolding'; name: string } | { type: 'holdingContribution'; amountSEK: number } | { type: 'holdingDividend'; amountSEK: number }): { world: World; error?: string } {
-  const af = w.accounts.find((x) => x.ownerId === 'p' && x.type === 'AF')!;
-  const h = w.accounts.find((x) => x.ownerId === 'p' && x.type === 'HOLDING');
+export function holdingActions(w: World, a: { type: 'foundHolding'; name: string } | { type: 'holdingContribution'; amountSEK: number } | { type: 'holdingDividend'; amountSEK: number }, who = 'p'): { world: World; error?: string } {
+  const af = w.accounts.find((x) => x.ownerId === who && x.type === 'AF');
+  if (!af) return { world: w, error: 'Du har inget AF-konto.' };
+  const h = w.accounts.find((x) => x.ownerId === who && x.type === 'HOLDING');
   const upd = (accs: Account[]) => ({ world: { ...w, accounts: w.accounts.map((x) => accs.find((y) => y.id === x.id) ?? x).concat(accs.filter((y) => !w.accounts.some((x) => x.id === y.id))) } });
   switch (a.type) {
     case 'foundHolding': {
       if (h) return { world: w, error: `Du har redan ett holdingbolag (${h.name}).` };
-      const name = a.name.trim() || 'Mitt Holding AB';
+      const name = cleanTitle(a.name, 'Mitt Holding AB');
       if (af.cashSEK < AKTIEKAPITAL) return { world: w, error: 'Du behöver 25 000 kr i aktiekapital på AF-kontot.' };
-      return upd([{ ...af, cashSEK: af.cashSEK - AKTIEKAPITAL }, { id: 'p-holding', ownerId: 'p', type: 'HOLDING', name, cashSEK: AKTIEKAPITAL, loanSEK: 0, positions: [], derivs: [], realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0, ownerDividendYTD: 0 }]);
+      return upd([{ ...af, cashSEK: af.cashSEK - AKTIEKAPITAL }, { id: `${who}-holding`, ownerId: who, type: 'HOLDING', name, cashSEK: AKTIEKAPITAL, loanSEK: 0, positions: [], derivs: [], realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0, ownerDividendYTD: 0 }]);
     }
     case 'holdingContribution': {
       if (!h) return { world: w, error: 'Grunda ett holdingbolag först.' };

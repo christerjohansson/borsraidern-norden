@@ -1,14 +1,14 @@
 import { useState } from 'preact/hooks';
 import type { Action } from '../engine/types';
 import type { WorldView } from '../worker/protocol';
-import { big, kr, num, price, share } from './format';
+import { big, kr, num, price, share, meOf } from './format';
 import { Explain } from './Explain';
 
 const CASE: Record<string, string> = { utreds: 'Utreds', godkänt: 'Godkänt', villkor: 'Godkänt med villkor', förbud: 'Förbjudet' };
 
 export function Kapitalmarknad({ view, onAction, error }: { view: WorldView; onAction: (a: Action) => void; error?: string }) {
   const cap = view.capital;
-  const [acc, setAcc] = useState('p-af');
+  const [acc, setAcc] = useState(`${meOf(view)}-af`);
   const [qty, setQty] = useState<Record<string, number>>({});
   const [amount, setAmount] = useState<Record<string, number>>({});
   const accounts = view.myAccounts.filter((a) => a.type === 'AF' || a.type === 'ISK');

@@ -35,6 +35,7 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 - **Smutsiga knep.** Sprid rykten, stäm konkurrenter eller publicera en blankningsrapport. Det kan löna sig – tills Finansinspektionen eller domstolen fäller dig.
 - **Rapportdagar.** Rapporterna kommer under rapportsäsongen, mot marknadens förväntan, och aktien öppnar med ett kursgap. Pennyaktier läggs samman automatiskt.
 - **Klassrumsläge.** Läraren skapar en startkod, hela klassen spelar samma marknad och lämnar in en resultatfil. Lärarvyn spelar om varje elevs beslut för att kontrollera resultatet och visar en topplista som kan exporteras till Excel. Se [lärarhandledningen](docs/LARARHANDLEDNING.md).
+- **Live-klassrum.** `npm run klassrum` startar ett spelrum i skolans nät. Eleverna ansluter med en rumskod och spelar i samma marknad samtidigt, med egna konton, tips och dilemman. Läraren styr tiden och följer topplistan i en livevy.
 - **Egna bolag.** Importera en modd – en JSON-fil med egna bolag – och spela med dem bland de riktiga eller ensamma. Se [moddguiden](docs/MODDAR.md).
 - **Modernt eller klassiskt utseende.** Spelet öppnar i en instrumentpanel med sidomeny, sökfält, nyckeltal och nyhetsremsa. Vill du hellre ha det klassiska tidningsutseendet väljer du *Klassiskt tema* längst ned i sidomenyn.
 - **Spel eller sandlåda.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – eller låt marknaden rulla i evighet.
@@ -82,6 +83,10 @@ Längst ned på varje sida rullar *Börsposten*s senaste rubriker och kurstavlan
 11. **Spela i klassrummet.** Har du fått en startkod av läraren skriver du in den på startsidan under *Klassrumsspel*. När tiden är slut laddar du ner resultatet och lämnar in det. Läraren öppnar *Lärarvy* på startsidan, skapar koder och läser in resultatfilerna.
 
 <p align="center"><img src="docs/images/larare.png" alt="Lärarvyn med en ny startkod och en topplista där elevens resultat är verifierat" width="100%"></p>
+
+12. **Spela tillsammans i ett spelrum.** Läraren startar `npm run klassrum` och skriver upp adressen och rumskoden. Eleverna öppnar adressen, skriver in koden och sitt namn och spelar i samma marknad samtidigt. Läraren styr tiden och ser topplistan i sin livevy.
+
+<p align="center"><img src="docs/images/larare-live.png" alt="Lärarens livevy med rumskod, hastighet och en topplista med tre elever" width="49%"> <img src="docs/images/spelrum.png" alt="En elevs portfölj i spelrummet, med spelarlistan i sidomenyn och tidsknapparna låsta" width="49%"></p>
 
 Den fullständiga guiden för nya spelare finns i **[Handboken](docs/HANDBOK.md)**. Lärare hittar lektionsupplägg i **[Lärarhandledningen](docs/LARARHANDLEDNING.md)**.
 
@@ -138,6 +143,14 @@ npm run dev        # öppna sedan http://localhost:5173/?server=http://localhost
 
 Utan `?server=` körs motorn i webbläsaren som vanligt. Servern tar bara emot anslutningar från den egna datorn.
 
+### Spelrum i skolans nät
+
+```bash
+npm run klassrum   # bygger spelet och startar ett spelrum i skolans nät (port 8788)
+```
+
+Terminalen visar rumskoden, länken för eleverna och länken till lärarens livevy. Servern levererar själva gränssnittet, svarar bara på datorns egna adresser och kräver en hemlig nyckel per spelare. Utan `--natverk` kan bara den egna datorn ansluta. Se [lärarhandledningen](docs/LARARHANDLEDNING.md#live-klassrum) om nätverk och brandvägg.
+
 ### Egna bilder
 
 Tidningens bilder tas fram med NanoBanana enligt [`docs/bildprompter.md`](docs/bildprompter.md). Lägg en färdig bild i `src/assets/img/<id>.jpg` så används den automatiskt; saknas den visas en reservbild.
@@ -155,11 +168,11 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 
 ## Teknik
 
-- **Motor:** deterministisk simulering i ren TypeScript som körs i en Web Worker eller som lokal server (Node, HTTP och Server-Sent Events). Samma startfrö ger samma marknad.
+- **Motor:** deterministisk simulering i ren TypeScript som körs i en Web Worker eller som lokal server (Node, HTTP och Server-Sent Events). Samma startfrö ger samma marknad. Flera mänskliga spelare i samma värld (världsversion 7), med en ögonblicksbild per spelare.
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten, bildvy och stadskartor ritade i SVG, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 560 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 607 tester, bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
@@ -168,7 +181,7 @@ src/engine/capital/      startups, börsintroduktioner, emissioner, LBO, avknopp
 src/data/     bolag, branscher, regler, händelser och ordlista
 src/engine/chains.ts, supervision.ts, contacts.ts, learning.ts, watch.ts  historiska kriser, tillsyn, kontakter, lärande och bevakning
 src/worker/   Web Worker, motorvärd och protokoll mot gränssnittet
-src/server/   lokal server (HTTP + Server-Sent Events); startas från server/main.ts
+src/server/   lokal server och spelrum med nycklar och nätläge (HTTP + Server-Sent Events); startas från server/main.ts
 src/ui/       handelsterminalen (modern/ = det moderna temat)
 src/media/    Börsposten, illustrationer, kalender, stadskartor och huvudkontor
 src/assets/img/  bilder till Börsposten (NanoBanana)
@@ -191,7 +204,7 @@ Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-gre
 - **Historia och tillsyn (v0.6):** sju historiska kriser med påhittade bolag, tillsynsmätare och Finansinspektionen, kontakter och tips, reflektion efter kriser, beteendefinans, begrepp när de behövs, kapitalförsäkring, bevakningslista och kurslarm, svårighetsgrad, prestationer och utmaningar, bildtabell för NanoBanana-bilder, nytt modernt utseende och lokal server. ✅
 - **Fastigheter och räntor (v0.7):** centralbanker med räntebesked och räntebana, fastighetsbolag med belåningsgrad, räntetäckning och refinansiering, bostadspriser och bankernas bolån, ränteswappar, konvertering av konvertibler, optionsstrategier med ett klick, smutsiga knep, rapportdagar med konsensus och sammanläggning av aktier. ✅
 - **Klassrum och moddar (v0.8):** moddar med egna bolag, startkod för klassrumsspel, resultatfil som verifieras genom omspelning, lärarvy med topplista och CSV, lärarhandledning och moddguide. ✅
-- **Flerspelare och live-klassrum (v0.9):** flera elever i samma marknad samtidigt via en server i skolans nät, med lärarens livevy.
+- **Flerspelare och live-klassrum (v0.9):** flera elever i samma marknad samtidigt via en server i skolans nät, med lärarens livevy. ✅
 
 ## Ansvarsfriskrivning
 

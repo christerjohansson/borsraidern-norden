@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { L, setL } from '../helpers/learning';
 import { createWorld, applyAction, HUMAN_ID } from '../../src/engine/world';
 import { checkAchievements, stepChallenges } from '../../src/engine/learning';
 import { addHeat } from '../../src/engine/supervision';
@@ -11,18 +12,18 @@ const trades = (n: number) => Array.from({ length: n }, (_, i) => ({ day: i, com
 describe('v0.6.1 – mindre rättningar', () => {
   it('Slog index kräver ett helt års historik', () => {
     const w = createWorld(cfg);
-    const short: World = { ...w, day: 1000, humanHistory: [1e8, 1.1e8], indexHistory: [...w.indexHistory, w.indexHistory[0]] };
-    expect(checkAchievements(short).achievements).not.toContain('slog-index');
-    const full: World = { ...w, day: 1000, humanHistory: Array.from({ length: 300 }, (_, i) => 1e8 * (1 + i / 300)), indexHistory: Array.from({ length: 300 }, () => w.indexHistory[0]) };
-    expect(checkAchievements(full).achievements).toContain('slog-index');
+    const short: World = setL({ ...w, day: 1000, indexHistory: [...w.indexHistory, w.indexHistory[0]] }, { history: [1e8, 1.1e8] });
+    expect(L(checkAchievements(short)).achievements).not.toContain('slog-index');
+    const full: World = setL({ ...w, day: 1000, indexHistory: Array.from({ length: 300 }, () => w.indexHistory[0]) }, { history: Array.from({ length: 300 }, (_, i) => 1e8 * (1 + i / 300)) });
+    expect(L(checkAchievements(full)).achievements).toContain('slog-index');
   });
 
   it('Rent spel kräver två år sedan mätaren senast steg', () => {
-    let w: World = { ...createWorld(cfg), humanTrades: trades(12) };
+    let w: World = setL(createWorld(cfg), { trades: trades(12) });
     w = addHeat({ ...w, day: 100 }, HUMAN_ID, 20, 'test');
     w = { ...w, day: 520, players: w.players.map((p) => (p.id === HUMAN_ID ? { ...p, heat: 0 } : p)) };
-    expect(checkAchievements(w).achievements).not.toContain('rent-spel');
-    expect(checkAchievements({ ...w, day: 610 }).achievements).toContain('rent-spel');
+    expect(L(checkAchievements(w)).achievements).not.toContain('rent-spel');
+    expect(L(checkAchievements({ ...w, day: 610 })).achievements).toContain('rent-spel');
   });
 
   it('Kontroll för under 100 Mkr räknar bara kontroll som uppstår efter start', () => {
@@ -30,7 +31,7 @@ describe('v0.6.1 – mindre rättningar', () => {
     const c = w.companies.find((x) => x.list === 'Small' && !x.fictional && x.currency === 'SEK')!;
     w = { ...w, companies: w.companies.map((x) => (x.id === c.id ? { ...x, controllerId: HUMAN_ID } : x)), accounts: w.accounts.map((a) => (a.id === 'p-af' ? { ...a, positions: [{ companyId: c.id, cls: c.shareClasses[0].cls, qty: 1000, avgCost: 10 }] } : a)) };
     w = applyAction(w, { type: 'startChallenge', id: 'kontroll-a' }).world;
-    expect(stepChallenges({ ...w, day: w.day + 1 }).challenges![0].status).toBe('pågår');
+    expect(L(stepChallenges({ ...w, day: w.day + 1 })).challenges[0].status).toBe('pågår');
   });
 
   it('kurslarm på bolag som inte längre handlas tas bort med en nyhet', () => {
@@ -38,7 +39,7 @@ describe('v0.6.1 – mindre rättningar', () => {
     w = applyAction(w, { type: 'alert', companyId: 'fx-pol', kind: 'över', price: 1e6 }).world;
     w = { ...w, companies: w.companies.map((c) => (c.id === 'fx-pol' ? { ...c, status: 'delisted' as const } : c)) };
     w = checkAlerts(w);
-    expect(w.alerts).toHaveLength(0);
+    expect(L(w).alerts).toHaveLength(0);
     expect(w.news.at(-1)?.title).toMatch(/Kurslarmet för Polstjärnan Gruv har tagits bort/);
   });
 });

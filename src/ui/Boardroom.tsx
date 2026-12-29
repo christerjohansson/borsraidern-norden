@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Action } from '../engine/types';
 import type { CorpOp } from '../engine/corporate';
 import type { WorldView } from '../worker/protocol';
-import { big, pct, share, trend } from './format';
+import { big, pct, share, trend, meOf } from './format';
 import { Explain } from './Explain';
 import { BankPanel } from './BankPanel';
 import { CeoPanel } from './CeoPanel';
@@ -29,7 +29,7 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
     setFixShare(Math.round(b.fixedShare * 100));
   }, [b?.companyId, b?.policy.payoutRatio, b?.policy.rdPct, b?.policy.marketingPct, b?.policy.hedge, b?.fixedShare]);
   if (!b) return <p class="empty">Du kontrollerar inga bolag. Ta över ett bolag med mer än 50 % av rösterna för att öppna styrelserummet.</p>;
-  const op = (o: CorpOp) => onAction({ type: 'corp', actor: 'p', companyId: b.companyId, op: o });
+  const op = (o: CorpOp) => onAction({ type: 'corp', actor: meOf(view), companyId: b.companyId, op: o });
   const cur = b.currency;
   const deltaCost = ((rd - b.policy.rdPct * 100) + (mk - b.policy.marketingPct * 100)) / 100 * b.revenue;
 

@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Action } from '../engine/types';
 import type { WorldView } from '../worker/protocol';
-import { kr, num, pct, price, share, trend } from './format';
+import { kr, num, pct, price, share, trend, meOf } from './format';
 import { Explain } from './Explain';
 import { InstrumentPositions } from './InstrumentPositions';
 
@@ -10,7 +10,7 @@ const KIND: Record<string, string> = { index: 'Indexfond', sektor: 'Sektorfond',
 export function Fonder({ view, onAction, error }: { view: WorldView; onAction: (a: Action) => void; error?: string }) {
   const ins = view.instruments;
   const [qty, setQty] = useState(100);
-  const [acc, setAcc] = useState('p-isk');
+  const [acc, setAcc] = useState(`${meOf(view)}-isk`);
   const [name, setName] = useState('');
   const [seed, setSeed] = useState(10_000_000);
   const [cid, setCid] = useState('');

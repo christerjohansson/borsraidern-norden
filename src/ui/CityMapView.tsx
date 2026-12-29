@@ -5,7 +5,7 @@ import { CITY_MAPS, MAP_W, MAP_H, type Poly } from '../media/maps';
 import { placeAll } from '../media/hq';
 import { ALL_COMPANIES } from '../data/companies';
 import { SECTOR_BY_ID } from '../data/sectors';
-import { big, pct, price, trend } from './format';
+import { big, pct, price, trend, meOf } from './format';
 
 const HQ = placeAll(ALL_COMPANIES);
 const pts = (p: Poly) => p.reduce((s, v, i) => s + (i % 2 ? `,${v} ` : `${v}`), '');
@@ -40,7 +40,7 @@ export function CityMapView({ view, selectedId, onSelect }: { view: WorldView; s
   useEffect(() => { setCountry(defaultCountry); setOpen(selectedId); }, [selectedId]);
   useEffect(() => { setVb({ x: 0, y: 0, w: MAP_W, h: MAP_H }); }, [country]);
   const map = CITY_MAPS[country];
-  const companies = view.companies.filter((c) => c.country === country && c.status !== 'bankrupt' && (!onlyMine || c.myQty !== 0 || c.controllerId === 'p'));
+  const companies = view.companies.filter((c) => c.country === country && c.status !== 'bankrupt' && (!onlyMine || c.myQty !== 0 || c.controllerId === meOf(view)));
   const maxCap = Math.max(...companies.map((c) => c.marketCapSEK), 1);
   const colorOf = new Map(view.players.map((p) => [p.id, p.color]));
   const card = view.companies.find((c) => c.id === open);

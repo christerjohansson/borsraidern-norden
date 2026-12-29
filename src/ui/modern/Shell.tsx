@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { meOf } from '../format';
 import type { ComponentChildren } from 'preact';
 import type { Speed, WorldView } from '../../worker/protocol';
 import { Icon } from './icons';
@@ -33,8 +34,11 @@ export function Shell(props: {
 }) {
   const { view, page } = props;
   const [q, setQ] = useState('');
-  const me = view.players.find((p) => p.isHuman)!;
+  const me = view.players.find((p) => p.id === meOf(view)) ?? view.players.find((p) => p.isHuman)!;
   const over = view.status !== 'pågår';
+  // I ett spelrum styr värden (läraren) tiden.
+  const locked = over || view.isHost === false;
+  const roomPlayers = view.config.room || view.players.filter((p) => p.isHuman).length > 1 ? view.players.filter((p) => p.isHuman) : [];
   const needle = q.trim().toLowerCase();
   const hits = needle ? view.companies.filter((c) => c.status !== 'bankrupt' && (c.name.toLowerCase().includes(needle) || c.ticker.toLowerCase().includes(needle))).slice(0, 6) : [];
   const text = PAGE_TEXT[page] ?? { title: page, sub: '' };
@@ -57,6 +61,18 @@ export function Shell(props: {
             </button>
           ))}
         </nav>
+        {roomPlayers.length > 0 && <>
+          <p class="mx-side-label">Spelrum</p>
+          <ul class="mx-roster" aria-label="Spelare i rummet">
+            {roomPlayers.map((p) => (
+              <li data-online={p.online === undefined ? undefined : String(p.online)}>
+                <span class="swatch" style={{ background: p.color }} aria-hidden="true" />
+                <span class="mx-roster-name">{p.name}{p.id === me.id ? ' (du)' : ''}</span>
+                {p.online !== undefined && <em class={p.online ? 'mx-online' : 'mx-offline'}>{p.online ? 'ansluten' : 'frånkopplad'}</em>}
+              </li>
+            ))}
+          </ul>
+        </>}
         <p class="mx-side-label">Inställningar</p>
         <nav class="mx-nav">
           <button type="button" class={page === 'ordlista' ? 'mx-nav-item active' : 'mx-nav-item'} onClick={() => props.onPage('ordlista')}><Icon name="ordlista" /><span>Ordlista</span></button>
@@ -74,15 +90,16 @@ export function Shell(props: {
           </div>
           <div class="mx-time" role="group" aria-label="Tid">
             <span class="mx-clock"><Icon name="klocka" size={16} />{view.dateLabel} · kl. {view.clock}</span>
-            {SPEEDS.map((s) => <button type="button" title={s.title} aria-pressed={view.speed === s.v} disabled={over} onClick={() => props.onSpeed(s.v)}>{s.icon ? <Icon name={s.icon} size={16} /> : s.label}</button>)}
-            <button type="button" title="Hoppa till nästa kvartal" disabled={over} onClick={props.onSkip}><Icon name="hoppa" size={16} /><span class="sr-only">Nästa kvartal</span></button>
+            {SPEEDS.map((s) => <button type="button" title={view.isHost === false ? 'Värden styr tiden' : s.title} aria-pressed={view.speed === s.v} disabled={locked} onClick={() => props.onSpeed(s.v)}>{s.icon ? <Icon name={s.icon} size={16} /> : s.label}</button>)}
+            <button type="button" title={view.isHost === false ? 'Värden styr tiden' : 'Hoppa till nästa kvartal'} disabled={locked} onClick={props.onSkip}><Icon name="hoppa" size={16} /><span class="sr-only">Nästa kvartal</span></button>
+            {view.isHost === false && <span class="mx-host-note">Värden styr tiden</span>}
           </div>
           <div class="mx-actions">
             <button type="button" class="mx-iconbtn" aria-label="Ordlista" onClick={() => props.onPage('ordlista')}><Icon name="hjalp" /></button>
             <button type="button" class="mx-iconbtn" aria-label={`Kontakter, ${props.openTips} aktiva tips`} onClick={() => props.onPage('tillsyn')}><Icon name="post" />{props.openTips > 0 && <em class="mx-dot" />}</button>
             <button type="button" class="mx-iconbtn" aria-label={`Nyheter, ${props.unreadNews} olästa`} onClick={() => props.onPage('borsposten')}><Icon name="klocka2" />{props.unreadNews > 0 && <em class="mx-dot" />}</button>
             <span class="mx-avatar" title={me.name}>{me.name.slice(0, 1).toUpperCase()}</span>
-            <button type="button" class="mx-primary" onClick={props.onSave}><Icon name="spara" size={18} />Spara</button>
+            {view.isHost !== false && <button type="button" class="mx-primary" onClick={props.onSave}><Icon name="spara" size={18} />Spara</button>}
           </div>
         </header>
         <div class="mx-content">

@@ -1,4 +1,4 @@
-import type { Account, Action, CompanyState, AiPlayer, AiStyle, CompanySeed, GameConfig, MacroState, NewsItem, Offer, PlayerInfo, World } from './types';
+import type { LegacyWorld, Account, Action, CompanyState, AiPlayer, AiStyle, CompanySeed, GameConfig, MacroState, NewsItem, Offer, PlayerInfo, World } from './types';
 import { initCentralBanks, stepCentralBanks } from './centralBank';
 import { deferReport, publishReports, reportForDividend } from './reports';
 import { checkReverseSplits } from './split';
@@ -33,7 +33,8 @@ import { rightsIssueWorld } from './capital/emission';
 import { lboLoanFor, settleLboLoans } from './capital/lbo';
 import { openCaseIfNeeded, stepAntitrust } from './capital/antitrust';
 import { payCeos } from './capital/ceo';
-import { applyChoice, rollDilemmas, discoverReserves, karmaOf } from './capital/ethics';
+import { applyChoice, rollDilemmas, discoverReserves, karmaOf, expireDilemmas } from './capital/ethics';
+import { HUMAN_ID, actorOf, emptyLearning, humans, isHuman, isMultiplayer, learningOf, withLearning } from './humans';
 import { PHYSICAL, physicalSEK } from './instruments/crypto';
 import { settleBonds, creditSpread, convertBond } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
@@ -45,7 +46,7 @@ import { applyBankQuarter, paysDividend, defaultLender } from './instruments/ban
 import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK, OPTION_CONTRACT } from './instruments/trading';
 import { RULES, SE_PERSONAL_TAX } from '../data/rules';
 
-export const HUMAN_ID = 'p';
+export { HUMAN_ID } from './humans';
 const MAX_HISTORY = 2520;
 const MAX_NEWS = 500;
 const MANDATORY_DEADLINE = 20; // fyra veckor
@@ -60,18 +61,22 @@ const DIFFICULTY = { lätt: { cap: 0.5, aggr: 0.3 }, normal: { cap: 1, aggr: 0.6
 const pushCap = <T>(arr: T[], items: T[], cap: number) => { const out = arr.concat(items); return out.length > cap ? out.slice(out.length - cap) : out; };
 
 /** Tomma fält som tillkom i världsversion 5. */
-export function emptyV5(): Pick<World, 'chains' | 'tips' | 'humanTrades' | 'humanHistory' | 'reflections' | 'concepts' | 'achievements' | 'challenges' | 'watchlist' | 'alerts'> {
+export function emptyV5(): Pick<LegacyWorld, 'chains' | 'tips' | 'humanTrades' | 'humanHistory' | 'reflections' | 'concepts' | 'achievements' | 'challenges' | 'watchlist' | 'alerts'> {
   return { chains: [], tips: [], humanTrades: [], humanHistory: [], reflections: [], concepts: { seen: [], pending: [] }, achievements: [], challenges: [], watchlist: [], alerts: [] };
 }
 
-export function emptyV6(m: MacroState, day: number): Pick<World, 'centralBanks' | 'rumours' | 'lawsuits' | 'shortReports'> {
+export function emptyV6(m: MacroState, day: number): Pick<LegacyWorld, 'centralBanks' | 'rumours' | 'lawsuits' | 'shortReports'> {
   return { centralBanks: initCentralBanks(m, day), rumours: [], lawsuits: [], shortReports: [] };
 }
 
-export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIES): World {
+/** En mänsklig spelare i en ny värld. */
+export interface HumanSeat { id: string; name: string; color: string }
+
+export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIES, seats?: HumanSeat[]): World {
   const rng = createRng(cfg.seed);
-  const players: PlayerInfo[] = [{ id: HUMAN_ID, name: cfg.playerName || 'Du', isHuman: true, color: '#f6ad55', karma: 0, heat: 0, heatStage: 0 }];
-  const accounts: Account[] = [newAccount('p-af', HUMAN_ID, 'AF', cfg.startCapitalSEK), newAccount('p-isk', HUMAN_ID, 'ISK', 0), newAccount('p-kf', HUMAN_ID, 'KF', 0)];
+  const hs = seats?.length ? seats : [{ id: HUMAN_ID, name: cfg.playerName || 'Du', color: '#f6ad55' }];
+  const players: PlayerInfo[] = hs.map((h) => ({ id: h.id, name: h.name, isHuman: true, color: h.color, karma: 0, heat: 0, heatStage: 0, learning: emptyLearning() }));
+  const accounts: Account[] = hs.flatMap((h) => [newAccount(`${h.id}-af`, h.id, 'AF', cfg.startCapitalSEK), newAccount(`${h.id}-isk`, h.id, 'ISK', 0), newAccount(`${h.id}-kf`, h.id, 'KF', 0)]);
   const d = DIFFICULTY[cfg.aiDifficulty];
   for (let i = 0; i < cfg.aiCount; i++) {
     const r = AI_ROSTER[i];
@@ -86,16 +91,29 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
   const lender = defaultLender({ companies });
   for (let i = 0; i < accounts.length; i++) if (accounts[i].type === 'AF' && lender) accounts[i] = { ...accounts[i], lenderId: lender };
   const w: World = {
-    version: 6, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
+    version: 7, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
     offers: [], news: [{ day: 0, title: 'Välkommen till Börsraidern Norden', body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
     status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
     bonds: initBonds(macro), funds: initFunds(companies, macro),
     startups: initStartups(cfg.seed), ipos: [], antitrustCases: [], dilemmas: [],
-    ...emptyV5(),
-    ...emptyV6(macro, 0),
+    chains: [], centralBanks: initCentralBanks(macro, 0),
   };
   const iv = indexValue(w);
   return { ...w, indexHistory: [iv], indexBase: iv };
+}
+
+/** En människa som ansluter till ett pågående spel får egna konton med samma startkapital. */
+export function addHuman(w: World, seat: HumanSeat): World {
+  if (w.players.some((p) => p.id === seat.id)) return w;
+  const lender = defaultLender({ companies: w.companies });
+  const af = newAccount(`${seat.id}-af`, seat.id, 'AF', w.config.startCapitalSEK);
+  return {
+    ...w,
+    // En pågående kris mäts från det kapital den nya spelaren börjar med.
+    chains: (w.chains ?? []).map((c) => (c.done ? c : { ...c, worthStartBy: { ...(c.worthStartBy ?? {}), [seat.id]: w.config.startCapitalSEK } })),
+    players: [...w.players, { id: seat.id, name: seat.name, isHuman: true, color: seat.color, karma: 0, heat: 0, heatStage: 0, learning: emptyLearning() }],
+    accounts: [...w.accounts, lender ? { ...af, lenderId: lender } : af, newAccount(`${seat.id}-isk`, seat.id, 'ISK', 0), newAccount(`${seat.id}-kf`, seat.id, 'KF', 0)],
+  };
 }
 
 /**
@@ -150,9 +168,9 @@ function afterTrade(w: World, trader: string, companyId: string, votesBefore: nu
   const cap = capitalShare(h, owner, c, ctrlMap);
   const name = w.players.find((p) => p.id === owner)?.name ?? owner;
   let ww = w;
-  if (owner === HUMAN_ID && after >= 0.25 && after > votesBefore) ww = seeConcept(ww, 'budplikt');
+  if (isHuman(w, owner) && after >= 0.25 && after > votesBefore) ww = seeConcept(ww, 'budplikt', owner);
   for (const ev of checkThresholds(votesBefore, after, cap, c.country, owner, companyId)) {
-    if (owner === HUMAN_ID && ev.kind === 'flagga') ww = seeConcept(ww, 'flaggning');
+    if (isHuman(w, owner) && ev.kind === 'flagga') ww = seeConcept(ww, 'flaggning', owner);
     if (ev.kind === 'flagga') ww = news(ww, { title: `Flaggning: ${name} i ${c.name}`, body: `${name} har ${after > votesBefore ? 'passerat' : 'gått under'} ${(ev.threshold * 100).toFixed(ev.threshold % 0.05 === 0 ? 0 : 1)} % och äger nu ${(after * 100).toFixed(1)} % av rösterna.`, companyId, tone: 'regel' });
     // Passeras gränsen genom ett offentligt bud på alla aktier uppstår ingen ny budplikt.
     if (ev.kind === 'budplikt' && !viaOffer && !ww.offers.some((o) => ultimateOwner(ww, o.bidder) === owner && o.companyId === companyId && o.status === 'öppen')) {
@@ -225,7 +243,8 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       }
       ww = markNaring(ww, acc.id, c);
       // Anskaffningsvärdet lagras i SEK; affärsloggen jämför i bolagets valuta.
-      if (ultimateOwner(ww, acc.ownerId) === HUMAN_ID && result.filledQty !== 0) ww = onHumanOrder(ww, c.id, Math.sign(a.qty) * Math.abs(result.filledQty), result.avgPrice, oldPos ? fromSEK(oldPos.avgCost, c.currency, w.macro) : result.avgPrice, newQty);
+      const party = ultimateOwner(ww, acc.ownerId);
+      if (isHuman(ww, party) && result.filledQty !== 0) ww = onHumanOrder(ww, party, c.id, Math.sign(a.qty) * Math.abs(result.filledQty), result.avgPrice, oldPos ? fromSEK(oldPos.avgCost, c.currency, w.macro) : result.avgPrice, newQty);
       return { world: afterTrade(ww, acc.ownerId, c.id, before) };
     }
     case 'offer': {
@@ -281,7 +300,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       if ([from.type, to.type].some((t) => t === 'HOLDING' || t === 'BOLAG')) return { world: w, error: 'Pengar till och från bolag flyttas med tillskott, utdelning eller investeringskontot – inte med överföring.' };
       if (!(a.amountSEK > 0) || a.amountSEK > from.cashSEK) return { world: w, error: 'Otillräcklig kassa för överföringen.' };
       const moved = { ...w, accounts: w.accounts.map((x) => (x.id === from.id ? { ...x, cashSEK: x.cashSEK - a.amountSEK } : x.id === to.id ? { ...x, cashSEK: x.cashSEK + a.amountSEK } : x)) };
-      return { world: to.ownerId === HUMAN_ID && (to.type === 'ISK' || to.type === 'KF') ? seeConcept(moved, 'isk-kf') : moved };
+      return { world: isHuman(w, to.ownerId) && (to.type === 'ISK' || to.type === 'KF') ? seeConcept(moved, 'isk-kf', to.ownerId) : moved };
     }
     case 'corp': {
       if (a.op.kind !== 'buyback') return applyCorp(w, a.actor, a.companyId, a.op);
@@ -302,7 +321,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       const r = tradeDeriv(w, a.accountId, a.key, a.qty);
       const opt = parseOptionKey(a.key);
       // Optioner på ett bolag i ett insidertips riktning räknas som insiderhandel.
-      if (!r.error && owner === HUMAN_ID && opt) return { world: humanTipCheck(r.world, opt.underlying, (opt.call ? 1 : -1) * Math.sign(a.qty)) };
+      if (!r.error && isHuman(w, owner) && opt) return { world: humanTipCheck(r.world, owner, opt.underlying, (opt.call ? 1 : -1) * Math.sign(a.qty)) };
       return r;
     }
     case 'strategy': {
@@ -317,17 +336,18 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       // Alla ben eller inga: vid fel returneras den ursprungliga världen.
       let ww = w;
       for (let i = 0; i < legs.length; i++) {
-        const r = applyAction(ww, { type: 'deriv', accountId: a.accountId, key: legs[i].key, qty: legs[i].qty });
+        const r = applyAction(ww, { type: 'deriv', accountId: a.accountId, key: legs[i].key, qty: legs[i].qty, ...(a.actor ? { actor: a.actor } : {}) });
         if (r.error) return { world: w, error: `Ben ${i + 1}: ${r.error}` };
         ww = r.world;
       }
       return { world: ww };
     }
     case 'startFund':
-      return startFund(w, a.owner ?? HUMAN_ID, a.name, a.seedSEK);
+      return startFund(w, a.owner ?? actorOf(a), a.name, a.seedSEK);
     case 'dilemma': {
       const d = w.dilemmas.find((x) => x.id === a.id);
       if (!d) return { world: w, error: 'Dilemmat finns inte längre.' };
+      if ((d.owner ?? HUMAN_ID) !== actorOf(a)) return { world: w, error: 'Dilemmat gäller en annan spelare.' };
       if (!d.options.some((o) => o.id === a.choice)) return { world: w, error: 'Okänt val.' };
       return { world: applyChoice(w, a.id, a.choice) };
     }
@@ -337,17 +357,17 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       return subscribe(w, a.ipoId, a.accountId, a.qty);
     }
     case 'invest':
-      return invest(w, a.owner ?? HUMAN_ID, a.startupId, a.amountSEK);
+      return invest(w, a.owner ?? actorOf(a), a.startupId, a.amountSEK);
     case 'fundTrade': {
-      const owner = a.owner ?? HUMAN_ID;
+      const owner = a.owner ?? actorOf(a);
       if (tradingBanned(w, owner)) return { world: w, error: 'Du har handelsförbud från Finansinspektionen och kan inte handla i fonden just nu.' };
       const r = fundTrade(w, owner, a.fundId, a.companyId, a.cls, a.qty);
-      return !r.error && owner === HUMAN_ID ? { world: humanTipCheck(r.world, a.companyId, Math.sign(a.qty)) } : r;
+      return !r.error && isHuman(w, owner) ? { world: humanTipCheck(r.world, owner, a.companyId, Math.sign(a.qty)) } : r;
     }
     case 'foundHolding':
     case 'holdingContribution':
     case 'holdingDividend':
-      return holdingActions(w, a);
+      return holdingActions(w, a, actorOf(a));
     case 'squeezeOut': {
       const c = w.companies.find((x) => x.id === a.companyId);
       if (!c || c.status !== 'listed') return { world: w, error: 'Bolaget är inte noterat.' };
@@ -366,38 +386,39 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
 }
 
 /** Efter en mänsklig order: stängd period, tips, affärslogg och begrepp. */
-function onHumanOrder(w0: World, companyId: string, qty: number, price: number, avgCost: number, newQty: number): World {
+function onHumanOrder(w0: World, who: string, companyId: string, qty: number, price: number, avgCost: number, newQty: number): World {
   let w = w0;
   const c = w.companies.find((x) => x.id === companyId)!;
-  if (inClosedPeriod(w.day) && isInsiderOf(w, HUMAN_ID, c)) w = seeConcept(addHeat(w, HUMAN_ID, 8, `handel i ${c.name} under stängd period före rapporten`), 'stangd-period');
-  w = humanTipCheck(w, companyId, qty);
-  w = rumourTradeCheck(w, companyId);
-  if (newQty < 0) w = seeConcept(w, 'blankning');
-  return logTrade(w, companyId, qty, price, avgCost);
+  if (inClosedPeriod(w.day) && isInsiderOf(w, who, c)) w = seeConcept(addHeat(w, who, 8, `handel i ${c.name} under stängd period före rapporten`), 'stangd-period', who);
+  w = humanTipCheck(w, who, companyId, qty);
+  w = rumourTradeCheck(w, companyId, who);
+  if (newQty < 0) w = seeConcept(w, 'blankning', who);
+  return logTrade(w, companyId, qty, price, avgCost, who);
 }
 
 /** Insidertips: handel i tipsets riktning höjer tillsynsmätaren och visar begreppet. */
-function humanTipCheck(w0: World, companyId: string, dir: number): World {
-  const heatBefore = w0.players.find((p) => p.id === HUMAN_ID)?.heat ?? 0;
-  const w = onHumanTrade(w0, companyId, dir);
-  return (w.players.find((p) => p.id === HUMAN_ID)?.heat ?? 0) > heatBefore ? seeConcept(w, 'insider') : w;
+function humanTipCheck(w0: World, who: string, companyId: string, dir: number): World {
+  const heatBefore = w0.players.find((p) => p.id === who)?.heat ?? 0;
+  const w = onHumanTrade(w0, companyId, dir, who);
+  return (w.players.find((p) => p.id === who)?.heat ?? 0) > heatBefore ? seeConcept(w, 'insider', who) : w;
 }
 
 /** Åtgärder från etapp 6 (lärande, bevakning, utmaningar). */
 function v5Action(w: World, a: Action): { world: World; error?: string } {
+  const who = actorOf(a);
   switch (a.type) {
-    case 'reflect': return reflect(w, a.id, a.answers);
-    case 'ackConcept': return { world: ackConcept(w, a.id) };
-    case 'startChallenge': return startChallenge(w, a.id);
-    case 'watch': return toggleWatch(w, a.companyId, a.on);
-    case 'alert': return addAlert(w, a.companyId, a.kind, a.price);
-    case 'removeAlert': return removeAlert(w, a.id);
+    case 'reflect': return reflect(w, a.id, a.answers, who);
+    case 'ackConcept': return { world: ackConcept(w, a.id, who) };
+    case 'startChallenge': return startChallenge(w, a.id, who);
+    case 'watch': return toggleWatch(w, a.companyId, a.on, who);
+    case 'alert': return addAlert(w, a.companyId, a.kind, a.price, who);
+    case 'removeAlert': return removeAlert(w, a.id, who);
     case 'convert': {
       const acc = w.accounts.find((x) => x.id === a.accountId);
       if (acc && tradingBanned(w, ultimateOwner(w, acc.ownerId))) return { world: w, error: 'Du har handelsförbud från Finansinspektionen och kan inte konvertera just nu.' };
       return convertBond(w, a.accountId, a.bondId, a.qty);
     }
-    case 'dirty': return dirtyTrick(w, a);
+    case 'dirty': return dirtyTrick(w, a, who);
     default: return { world: w, error: `Åtgärden ${a.type} stöds inte.` };
   }
 }
@@ -449,7 +470,7 @@ export function stepDay(w0: World): World {
   w = stepCentralBanks(w);
   {
     const ld = w.centralBanks?.find((b) => b.country === 'SE')?.lastDecision;
-    if (ld && ld.day === w.day && ld.surprise !== 0 && (w.humanTrades ?? []).length > 0) w = seeConcept(w, 'rantebesked');
+    if (ld && ld.day === w.day && ld.surprise !== 0) for (const h of humans(w)) if (learningOf(w, h.id).trades.length > 0) w = seeConcept(w, 'rantebesked', h.id);
   }
   const ev = rollEvents(w, rng);
   w = { ...ev.world, news: pushCap(ev.world.news, ev.news, MAX_NEWS) };
@@ -469,7 +490,7 @@ export function stepDay(w0: World): World {
   if (quarter) {
     for (const c of w.companies) {
       if (c.status !== 'listed' || c.distressQuarters < 1 || c.equity >= 0 || c.cash >= 0) continue;
-      if (c.controllerId && ultimateOwner(w, c.controllerId) === HUMAN_ID) continue;
+      if (c.controllerId && isHuman(w, ultimateOwner(w, c.controllerId))) continue;
       // Investerare ställer bara upp om emissionen är högst hälften av börsvärdet; annars går bolaget i konkurs.
       const need = -Math.min(c.equity, c.cash) + 0.1 * c.ttmRevenue;
       if (need > 0.5 * totalShares(c) * c.price) continue;
@@ -533,8 +554,10 @@ export function stepDay(w0: World): World {
       pnews.push(...r.news);
     }
     if (pnews.length) w = { ...w, news: pushCap(w.news, pnews.slice(0, 6), MAX_NEWS) };
-    const mine = (id?: string) => { const c = id ? w.companies.find((x) => x.id === id) : undefined; return !!c && controls(w, HUMAN_ID, c); };
-    if (pnews.some((n) => /bryter mot lånevillkoren/.test(n.title) && mine(n.companyId))) w = seeConcept(w, 'kovenant');
+    for (const h of humans(w)) {
+      const mine = (id?: string) => { const c = id ? w.companies.find((x) => x.id === id) : undefined; return !!c && controls(w, h.id, c); };
+      if (pnews.some((n) => /bryter mot lånevillkoren/.test(n.title) && mine(n.companyId))) w = seeConcept(w, 'kovenant', h.id);
+    }
   }
   if (quarter) {
     // Revisorn kan upptäcka dolda reserver (egen slumpström); låg karma ökar risken.
@@ -545,7 +568,7 @@ export function stepDay(w0: World): World {
       if (createRng((w.day * 613 + hashStr(c.id)) >>> 0).next() < p) w = discoverReserves(w, c.id);
     }
   }
-  w = rollDilemmas(w);
+  w = rollDilemmas(expireDilemmas(w));
   w = stepChains(w);
   w = stepSupervision(w);
   w = stepTips(w);
@@ -664,7 +687,7 @@ export function stepDay(w0: World): World {
       const fixed = forceLiquidateAll(w, a);
       w = { ...w, accounts: w.accounts.map((x) => (x.id === a.id ? fixed : x)) };
       for (const [cid, before] of sharesBefore) if (w.companies.find((c) => c.id === cid)?.status === 'listed') w = afterTrade(w, a.ownerId, cid, before);
-      if (a.ownerId === HUMAN_ID) w = seeConcept(news(w, { title: 'Marginalkrav: tvångsförsäljning', body: 'Belåningen översteg tillåten nivå. Banken har sålt innehav och amorterat lånet.', tone: 'negativ' }), 'marginalkrav');
+      if (isHuman(w, a.ownerId)) w = seeConcept(news(w, { title: 'Marginalkrav: tvångsförsäljning', body: 'Belåningen översteg tillåten nivå. Banken har sålt innehav och amorterat lånet.', tone: 'negativ', to: a.ownerId }), 'marginalkrav', a.ownerId);
     }
   }
 
@@ -673,7 +696,7 @@ export function stepDay(w0: World): World {
   w = payCeos(w);
   if (w.day % TRADING_DAYS_PER_YEAR === 0) {
     const slr = Math.max(0, w.macro.perCountry.SE.policyRate + 0.005);
-    let humanTax = 0;
+    const humanTax = new Map<string, number>();
     // Den skattefria nivån delas mellan ägarens ISK och KF i proportion till underlaget.
     const schablonSum = new Map<string, number>();
     for (const a of w.accounts) if (a.type === 'ISK' || a.type === 'KF') schablonSum.set(a.ownerId, (schablonSum.get(a.ownerId) ?? 0) + schablonBase(a));
@@ -684,11 +707,11 @@ export function stepDay(w0: World): World {
         const sum = schablonSum.get(a.ownerId) ?? 0;
         const free = a.type === 'ISK' || a.type === 'KF' ? (sum > 0 ? (SE_PERSONAL_TAX.iskFreeLevel * schablonBase(a)) / sum : SE_PERSONAL_TAX.iskFreeLevel) : undefined;
         const tax = yearEndTax(a, slr, company ? RULES[company.country].corporateTax : RULES.SE.corporateTax, free);
-        if (a.ownerId === HUMAN_ID) humanTax += tax;
+        if (isHuman(w, a.ownerId)) humanTax.set(a.ownerId, (humanTax.get(a.ownerId) ?? 0) + tax);
         return { ...a, cashSEK: a.cashSEK - tax, realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0, ownerDividendYTD: 0 };
       }),
     };
-    w = news(w, { title: `Årsskifte år ${w.day / TRADING_DAYS_PER_YEAR}`, body: `Skatt för året: ${Math.round(humanTax).toLocaleString('sv-SE')} kr har dragits från dina konton.`, tone: 'neutral' });
+    for (const h of humans(w)) w = news(w, { title: `Årsskifte år ${w.day / TRADING_DAYS_PER_YEAR}`, body: `Skatt för året: ${Math.round(humanTax.get(h.id) ?? 0).toLocaleString('sv-SE')} kr har dragits från dina konton.`, tone: 'neutral', to: h.id });
   }
 
   // Koncernbolagens investeringskonton värderas in i bolagen.
@@ -699,7 +722,7 @@ export function stepDay(w0: World): World {
   }) };
   w = { ...w, rngState: rng.state(), indexHistory: pushCap(w.indexHistory, [nextIndexValue(w, w.indexHistory[w.indexHistory.length - 1] ?? indexValue(w))], MAX_HISTORY) };
   w = stepFunds(w, w0.macro);
-  if (w.players.some((p) => p.id === HUMAN_ID)) w = { ...w, humanHistory: pushCap(w.humanHistory ?? [], [netWorthSEK(w, HUMAN_ID)], MAX_HISTORY) };
+  for (const h of humans(w)) { const worth = netWorthSEK(w, h.id); w = withLearning(w, h.id, (l) => ({ history: pushCap(l.history, [worth], MAX_HISTORY) })); }
   w = checkAchievements(stepChallenges(w));
   return checkGoal(w);
 }
@@ -709,7 +732,8 @@ export function checkGoal(w: World): World {
   const cr = w.config.classroom;
   if (cr && w.status === 'pågår' && w.day >= cr.years * TRADING_DAYS_PER_YEAR)
     return news({ ...w, status: 'slut' }, { title: 'Klassrumsspelet är slut', body: `Efter ${cr.years} år är det dags att lämna in resultatet. Din förmögenhet: ${Math.round(netWorthSEK(w, HUMAN_ID)).toLocaleString('sv-SE')} kr.`, tone: 'regel' });
-  if (w.config.mode !== 'spel' || w.continuedAfterGoal || w.status !== 'pågår') return w;
+  // I flerspelare spelar alla vidare: ingen enskild spelare kan vinna eller förlora världen.
+  if (w.config.mode !== 'spel' || w.continuedAfterGoal || w.status !== 'pågår' || isMultiplayer(w)) return w;
   const nw = netWorthSEK(w, HUMAN_ID);
   if (nw <= 0) return news({ ...w, status: 'förlorat' }, { title: 'Spelet är slut', body: 'Din nettoförmögenhet är förbrukad.', tone: 'negativ' });
   if (w.config.goal === 'kontroll50' && controlledMarketCapShare(w, HUMAN_ID) >= 0.5)

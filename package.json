@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "data": "node scripts/build-companies.mjs",
-    "server": "vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js"
+    "server": "vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js",
+    "klassrum": "vite build && vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js --klassrum --natverk"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

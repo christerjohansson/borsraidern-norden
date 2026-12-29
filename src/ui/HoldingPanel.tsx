@@ -2,12 +2,12 @@ import { useState } from 'preact/hooks';
 import type { Action } from '../engine/types';
 import type { WorldView } from '../worker/protocol';
 import { dividendTax312 } from '../engine/holding';
-import { kr } from './format';
+import { kr, meOf } from './format';
 import { Explain } from './Explain';
 
 export function HoldingPanel({ view, onAction }: { view: WorldView; onAction: (a: Action) => void }) {
   const h = view.myAccounts.find((a) => a.type === 'HOLDING');
-  const [name, setName] = useState(`${view.config.playerName} Invest AB`);
+  const [name, setName] = useState(`${view.players.find((p) => p.id === meOf(view))?.name ?? view.config.playerName} Invest AB`);
   const [amount, setAmount] = useState(1_000_000);
   if (!h) {
     return (

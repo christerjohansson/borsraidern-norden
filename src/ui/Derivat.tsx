@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Action } from '../engine/types';
 import type { WorldView } from '../worker/protocol';
 import type { OptionChain } from '../worker/instrumentsView';
-import { kr, num, pct, price, trend } from './format';
+import { kr, num, pct, price, trend, meOf } from './format';
 import { Explain } from './Explain';
 import { InstrumentPositions } from './InstrumentPositions';
 import { StrategyBuilder } from './StrategyBuilder';
@@ -12,7 +12,7 @@ export function Derivat({ view, onAction, onChain, error }: { view: WorldView; o
   const [und, setUnd] = useState('IDX');
   const [exp, setExp] = useState(0);
   const [qty, setQty] = useState(1);
-  const [acc, setAcc] = useState('p-af');
+  const [acc, setAcc] = useState(`${meOf(view)}-af`);
   const [focus, setFocus] = useState<string | null>(null);
   useEffect(() => { onChain(und); return () => onChain(null); }, [und]);
   const chain: OptionChain | null = ins.chain && ins.chain.underlying === und ? ins.chain : null;
@@ -75,7 +75,7 @@ export function Derivat({ view, onAction, onChain, error }: { view: WorldView; o
             <tr>
               <td class="txt">{f.name} <small>({num(f.multiplier)} {f.enhet})</small></td><td class="txt">{f.expiryLabel}</td>
               <td class="num">{price(f.priceSEK)}</td><td class="num">{kr(f.contractSEK)}</td><td class="num">{kr(f.contractSEK * f.marginPct)}</td>
-              <td class="nowrap"><button type="button" onClick={() => onAction({ type: 'deriv', accountId: 'p-af', key: f.key, qty })}>Köp</button> <button type="button" onClick={() => onAction({ type: 'deriv', accountId: 'p-af', key: f.key, qty: -qty })}>Sälj</button></td>
+              <td class="nowrap"><button type="button" onClick={() => onAction({ type: 'deriv', accountId: `${meOf(view)}-af`, key: f.key, qty })}>Köp</button> <button type="button" onClick={() => onAction({ type: 'deriv', accountId: `${meOf(view)}-af`, key: f.key, qty: -qty })}>Sälj</button></td>
             </tr>
           ))}
         </tbody>
@@ -85,7 +85,7 @@ export function Derivat({ view, onAction, onChain, error }: { view: WorldView; o
         <thead><tr><th class="txt">Valuta</th><th class="num">Pris per kontrakt</th><th></th></tr></thead>
         <tbody>{view.capital.crypto.map((c) => (
           <tr><td class="txt">{c.name} <small>({String(c.unit).replace('.', ',')} per kontrakt)</small></td><td class="num">{kr(c.priceSEK)}</td>
-            <td class="nowrap"><button type="button" onClick={() => onAction({ type: 'deriv', accountId: 'p-af', key: c.key, qty })}>Köp</button> <button type="button" onClick={() => onAction({ type: 'deriv', accountId: 'p-af', key: c.key, qty: -qty })}>Sälj</button></td></tr>
+            <td class="nowrap"><button type="button" onClick={() => onAction({ type: 'deriv', accountId: `${meOf(view)}-af`, key: c.key, qty })}>Köp</button> <button type="button" onClick={() => onAction({ type: 'deriv', accountId: `${meOf(view)}-af`, key: c.key, qty: -qty })}>Sälj</button></td></tr>
         ))}</tbody>
       </table>
       <p class="hint">Krypto handlas bara på AF-kontot, kan inte blankas och svänger kraftigt. Vinster beskattas med 30 %.</p>

@@ -1,4 +1,4 @@
-/** Etik: karma, etiska dilemman med konsekvenser och dolda reserver. Gäller bara den mänskliga spelaren. */
+/** Etik: karma, etiska dilemman med konsekvenser och dolda reserver. Gäller de mänskliga spelarna, var och en för sig. */
 import type { CompanyState, World } from '../types';
 import type { Dilemma } from './types';
 import { createRng, hashStr } from '../rng';
@@ -8,9 +8,11 @@ import { toSEK } from '../money';
 import { ultimateOwner } from '../group';
 import { shiftPrice } from '../priceShock';
 import { addHeat } from '../supervision';
+import { HUMAN_ID, humans, isMultiplayer } from '../humans';
 const crash = (w: World, id: string, k: number) => { const c = w.companies.find((x) => x.id === id); return c ? shiftPrice(w, id, c.price * k) : w; };
 
-const HUMAN = 'p';
+/** Tidsfrist för ett dilemma i flerspelare (börsdagar). */
+export const DILEMMA_DEADLINE_DAYS = 5;
 export const karmaOf = (w: World, id: string) => w.players.find((p) => p.id === id)?.karma ?? 0;
 const clampK = (v: number) => Math.max(-100, Math.min(100, v));
 export const addKarma = (w: World, id: string, d: number): World => ({ ...w, players: w.players.map((p) => (p.id === id ? { ...p, karma: clampK((p.karma ?? 0) + d) } : p)) });
@@ -37,38 +39,66 @@ const T: Record<DilemmaKind, Template> = {
     options: [{ id: 'publicera', label: 'Kräv att banken offentliggör uppgifterna direkt', legal: true }, { id: 'vanta', label: 'Vänta och sälj dina aktier i tysthet först', legal: false }] },
 };
 
-/** Dilemma knutet till ett visst bolag i en händelsekedja; kräver att spelaren äger aktier i bolaget. */
-export function makeChainDilemma(w: World, kind: DilemmaKind, companyId: string): World {
-  const c = w.companies.find((x) => x.id === companyId);
-  const owns = w.accounts.some((a) => a.ownerId === HUMAN && a.positions.some((p) => p.companyId === companyId && p.qty > 0));
-  if (!c || c.status !== 'listed' || !owns || w.dilemmas.length) return w;
+const hasOpen = (w: World, who: string) => w.dilemmas.some((d) => (d.owner ?? HUMAN_ID) === who);
+/** Ett nytt dilemma: ägaren väljer, och i flerspelare finns en tidsfrist. */
+function push(w: World, who: string, kind: DilemmaKind, c: CompanyState): World {
   const t = T[kind];
-  const d: Dilemma = { id: `dil-${w.nextId}`, kind, title: t.title(c.name), text: t.text(c.name), companyId: c.id, options: t.options, createdDay: w.day };
+  const d: Dilemma = {
+    id: `dil-${w.nextId}`, kind, title: t.title(c.name), text: t.text(c.name), companyId: c.id, options: t.options, createdDay: w.day, owner: who,
+    ...(isMultiplayer(w) ? { deadline: w.day + DILEMMA_DEADLINE_DAYS } : {}),
+  };
   return { ...w, nextId: w.nextId + 1, dilemmas: [...w.dilemmas, d] };
 }
 
-function ownCompany(w: World): CompanyState | undefined {
-  return w.companies.find((c) => c.status !== 'bankrupt' && c.controllerId && ultimateOwner(w, c.controllerId) === HUMAN);
+/** Dilemma knutet till ett visst bolag i en händelsekedja, för varje människa som äger aktier i bolaget. */
+export function makeChainDilemma(w0: World, kind: DilemmaKind, companyId: string): World {
+  let w = w0;
+  const c = w.companies.find((x) => x.id === companyId);
+  if (!c || c.status !== 'listed') return w;
+  for (const h of humans(w0)) {
+    const owns = w.accounts.some((a) => a.ownerId === h.id && a.positions.some((p) => p.companyId === companyId && p.qty > 0));
+    if (owns && !hasOpen(w, h.id)) w = push(w, h.id, kind, c);
+  }
+  return w;
+}
+
+function ownCompany(w: World, who: string): CompanyState | undefined {
+  return w.companies.find((c) => c.status !== 'bankrupt' && c.controllerId && ultimateOwner(w, c.controllerId) === who);
 }
 
 /** Skapa ett dilemma av ett visst slag (om spelaren har ett passande bolag). */
-export function makeDilemma(w: World, kind: DilemmaKind, pick = 0): World {
+export function makeDilemma(w: World, kind: DilemmaKind, pick = 0, who = HUMAN_ID): World {
   const t = T[kind];
   let c: CompanyState | undefined;
-  if (t.needsOwn) c = ownCompany(w);
-  else { const others = w.companies.filter((x) => x.status === 'listed' && !(x.controllerId && ultimateOwner(w, x.controllerId) === HUMAN)); c = others[Math.floor(pick * others.length)]; }
+  if (t.needsOwn) c = ownCompany(w, who);
+  else { const others = w.companies.filter((x) => x.status === 'listed' && !(x.controllerId && ultimateOwner(w, x.controllerId) === who)); c = others[Math.floor(pick * others.length)]; }
   if (!c) return w;
-  const d: Dilemma = { id: `dil-${w.nextId}`, kind, title: t.title(c.name), text: t.text(c.name), companyId: c.id, options: t.options, createdDay: w.day };
-  return { ...w, nextId: w.nextId + 1, dilemmas: [...w.dilemmas, d] };
+  return push(w, who, kind, c);
 }
 
-/** Två till fyra dilemman per år, aldrig fler än ett öppet. Egen slumpström. */
-export function rollDilemmas(w: World): World {
-  if (w.dilemmas.length || !w.players.some((p) => p.id === HUMAN)) return w;
-  const rng = createRng((w.day * 7477 + w.config.seed * 131 + 3) >>> 0);
-  if (rng.next() >= 3 / 252) return w;
-  const kinds: DilemmaKind[] = ownCompany(w) ? ['insider', 'miljo', 'nedlaggning', 'muta', 'prospekt'] : ['insider'];
-  return makeDilemma(w, kinds[Math.floor(rng.next() * kinds.length)], rng.next());
+/** Två till fyra dilemman per år och människa, aldrig fler än ett öppet per människa. Egen slumpström per människa. */
+export function rollDilemmas(w0: World): World {
+  let w = w0;
+  humans(w0).forEach((h, i) => {
+    if (hasOpen(w, h.id)) return;
+    const rng = createRng((w.day * 7477 + w.config.seed * 131 + 3 + i * 104729) >>> 0);
+    if (rng.next() >= 3 / 252) return;
+    const kinds: DilemmaKind[] = ownCompany(w, h.id) ? ['insider', 'miljo', 'nedlaggning', 'muta', 'prospekt'] : ['insider'];
+    w = makeDilemma(w, kinds[Math.floor(rng.next() * kinds.length)], rng.next(), h.id);
+  });
+  return w;
+}
+
+/** Flerspelare: när tidsfristen gått ut väljs det första lagliga alternativet åt spelaren. */
+export function expireDilemmas(w0: World): World {
+  let w = w0;
+  for (const d of w0.dilemmas) {
+    if (d.deadline === undefined || w.day < d.deadline) continue;
+    const legal = d.options.find((o) => o.legal) ?? d.options[0];
+    w = applyChoice(w, d.id, legal.id);
+    w = { ...w, news: [...w.news, { day: w.day, title: `Tiden gick ut: ${d.title}`, body: `Du valde inte i tid, så alternativet "${legal.label}" valdes automatiskt.`, tone: 'regel' as const, to: d.owner ?? HUMAN_ID }].slice(-500) };
+  }
+  return w;
 }
 
 /** Upptäcktsrisk för ett olagligt val; lägre karma gör granskning troligare. */
@@ -80,6 +110,7 @@ export function applyChoice(w0: World, id: string, choice: string, forceCaught?:
   if (!d) return w0;
   let w: World = { ...w0, dilemmas: w0.dilemmas.filter((x) => x.id !== id) };
   const c = d.companyId ? w.companies.find((x) => x.id === d.companyId) : undefined;
+  const HUMAN = d.owner ?? HUMAN_ID;
   const nw = Math.max(0, netWorth(w, HUMAN));
   const karma = karmaOf(w, HUMAN);
   const caught = (base: number) => forceCaught ?? createRng((w.day * 9173 + hashStr(`${id}:${choice}`)) >>> 0).next() < caughtP(base, karma);

@@ -1,7 +1,7 @@
 /** Instrumentdata till gränssnittet: optionskedja, terminer, obligationer, fonder och egna positioner. */
 import type { Account, Country, World } from '../engine/types';
 import type { BankAllocation } from '../engine/instruments/types';
-import { HUMAN_ID } from '../engine/world';
+import { HUMAN_ID } from '../engine/humans';
 import { expiries, strikes, optionKey, optionQuote, optionUnderlyings, parseOptionKey, underlyingData, indexLevel } from '../engine/instruments/options';
 import { FUTURE_UNDERLYINGS, futureExpiries, futureKey, futurePriceSEK, parseFutureKey, underlyingInfo } from '../engine/instruments/futures';
 import { bondPriceSEK, bondYield, isHighYield, yieldCurve } from '../engine/instruments/bonds';
@@ -74,7 +74,7 @@ export function buildChain(w: World, underlying: string): OptionChain | null {
   return { underlying, name: c?.name ?? 'NORDENINDEX', spot: u.S, currency: c?.currency ?? 'punkter', spotSEK: u.S * u.fx, expiries: ex.map((d) => ({ day: d, label: shortDate(d) })), strikes: ks, rows };
 }
 
-export function buildInstrumentsView(w: World, chainFor: string | null): InstrumentsView {
+export function buildInstrumentsView(w: World, chainFor: string | null, viewer = HUMAN_ID): InstrumentsView {
   const und = optionUnderlyings(w);
   const futures: FutureRow[] = FUTURE_UNDERLYINGS.flatMap((u) => futureExpiries(w.day).map((e) => {
     const key = futureKey(u.id, e), px = futurePriceSEK(w, key);
@@ -89,9 +89,9 @@ export function buildInstrumentsView(w: World, chainFor: string | null): Instrum
   });
   const funds: FundRow[] = w.funds.filter((f) => !f.closed).map((f) => {
     const nav = navPerUnitSEK(w, f);
-    return { id: f.id, key: `FND:${f.id}`, name: f.name, kind: f.kind, navSEK: nav, fee: f.fee, mine: f.managerId === HUMAN_ID, changeYTD: nav / (f.yearStartNavSEK || 100) - 1 };
+    return { id: f.id, key: `FND:${f.id}`, name: f.name, kind: f.kind, navSEK: nav, fee: f.fee, mine: f.managerId === viewer, changeYTD: nav / (f.yearStartNavSEK || 100) - 1 };
   });
-  const own = w.funds.find((f) => f.kind === 'egen' && f.managerId === HUMAN_ID);
+  const own = w.funds.find((f) => f.kind === 'egen' && f.managerId === viewer);
   let myFund: MyFund | null = null;
   if (own) {
     const holdings = own.holdings.map((h) => {
@@ -103,7 +103,7 @@ export function buildInstrumentsView(w: World, chainFor: string | null): Instrum
     myFund = { id: own.id, name: own.name, navSEK: nav, units: own.units, cashSEK: own.cashSEK, valueSEK: nav * own.units, holdings };
   }
   const myDerivs: DerivRow[] = [];
-  for (const a of w.accounts.filter((x) => x.ownerId === HUMAN_ID)) {
+  for (const a of w.accounts.filter((x) => x.ownerId === viewer)) {
     for (const p of a.derivs ?? []) {
       const q = quoteFor(w, p.key);
       const value = p.kind === 'future' ? 0 : p.qty * (q?.mid ?? 0);
@@ -120,11 +120,11 @@ export function buildInstrumentsView(w: World, chainFor: string | null): Instrum
   };
 }
 
-export function bankView(w: World, companyId: string): BankView | undefined {
+export function bankView(w: World, companyId: string, viewer = HUMAN_ID): BankView | undefined {
   const c = w.companies.find((x) => x.id === companyId);
   if (!c?.bank) return undefined;
   const b = c.bank;
-  const borrowers = w.accounts.filter((a: Account) => a.lenderId === c.id && a.ownerId !== HUMAN_ID && !a.ownerId.startsWith('company:'))
+  const borrowers = w.accounts.filter((a: Account) => a.lenderId === c.id && a.ownerId !== viewer && !a.ownerId.startsWith('company:'))
     .map((a) => ({ ownerId: a.ownerId, name: w.players.find((p) => p.id === a.ownerId)?.name ?? a.ownerId, loanSEK: a.loanSEK, refused: !!a.loanRefused, deadline: a.loanCallDeadline }));
   return { isInsurer: c.sector === 'forsakring', book: { cash: b.cash, deposits: b.deposits, govBonds: b.govBonds, mortgages: b.mortgages, consumer: b.consumer, corporate: b.corporate, highYield: b.highYield }, allocation: b.allocation, lendingMargin: b.lendingMargin, ct1: coreTier1(b, c.equity), ct1Min: CT1_MIN, rwa: riskWeighted(b), borrowers };
 }

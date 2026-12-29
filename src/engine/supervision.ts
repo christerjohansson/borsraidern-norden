@@ -16,7 +16,8 @@ export const CLOSED_PERIOD = 21;
 const FACTOR = { lätt: 0.6, normal: 1, svår: 1.4 } as const;
 const factor = (w: World) => FACTOR[w.config.playerDifficulty ?? 'normal'];
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
-const news = (w: World, title: string, body: string): World => ({ ...w, news: [...w.news, { day: w.day, title, body, tone: 'regel' as const, image: 'tillsyn' }].slice(-500) });
+/** Tillsynens nyheter är personliga: bara spelaren det gäller ser dem. */
+const news = (w: World, to: string, title: string, body: string): World => ({ ...w, news: [...w.news, { day: w.day, title, body, tone: 'regel' as const, image: 'tillsyn', to }].slice(-500) });
 
 function escalate(w0: World, owner: string, reason: string): World {
   let w = w0;
@@ -26,13 +27,13 @@ function escalate(w0: World, owner: string, reason: string): World {
   const set = (patch: Partial<typeof p>) => { w = { ...w, players: w.players.map((x) => (x.id === owner ? { ...x, ...patch } : x)) }; };
   if (heat >= HEAT_BAN && stage < 3) {
     set({ heatStage: 3, tradingBanUntil: w.day + BAN_DAYS, investigationUntil: p.investigationUntil ?? w.day + INVESTIGATION_DAYS });
-    w = news(w, 'Finansinspektionen förbjuder dig att handla', `Du får inte lägga nya order på ${BAN_DAYS} börsdagar. Pågående bud och budplikter fullföljs. Anledning: ${reason}.`);
+    w = news(w, owner, 'Finansinspektionen förbjuder dig att handla', `Du får inte lägga nya order på ${BAN_DAYS} börsdagar. Pågående bud och budplikter fullföljs. Anledning: ${reason}.`);
   } else if (heat >= HEAT_INVESTIGATION && stage < 2) {
     set({ heatStage: 2, investigationUntil: w.day + INVESTIGATION_DAYS });
-    w = news(w, 'Finansinspektionen inleder en utredning om dig', `Utredningen pågår i ${INVESTIGATION_DAYS} börsdagar och kan sluta med sanktionsavgift. Anledning: ${reason}.`);
+    w = news(w, owner, 'Finansinspektionen inleder en utredning om dig', `Utredningen pågår i ${INVESTIGATION_DAYS} börsdagar och kan sluta med sanktionsavgift. Anledning: ${reason}.`);
   } else if (heat >= HEAT_LETTER && stage < 1) {
     set({ heatStage: 1 });
-    w = news(w, 'Brev från Finansinspektionen', `Myndigheten ber dig förklara dina affärer. Anledning: ${reason}.`);
+    w = news(w, owner, 'Brev från Finansinspektionen', `Myndigheten ber dig förklara dina affärer. Anledning: ${reason}.`);
   }
   return w;
 }
@@ -65,8 +66,8 @@ export function stepSupervision(w0: World): World {
         const share = Math.min(0.1, Math.max(0.02, 0.02 + ((heat - 40) / 60) * 0.08));
         const fine = Math.max(0, worth) * share;
         w = { ...w, accounts: w.accounts.map((a) => (a.id === `${p.id}-af` ? { ...a, cashSEK: a.cashSEK - fine } : a)) };
-        w = news(w, `Finansinspektionen: sanktionsavgift på ${Math.round(fine / 1e6).toLocaleString('sv-SE')} miljoner kronor`, 'Utredningen visar att du har brutit mot reglerna om marknadsmissbruk.');
-      } else w = news(w, 'Finansinspektionen lägger ned utredningen', 'Myndigheten går inte vidare med ärendet.');
+        w = news(w, p.id, `Finansinspektionen: sanktionsavgift på ${Math.round(fine / 1e6).toLocaleString('sv-SE')} miljoner kronor`, 'Utredningen visar att du har brutit mot reglerna om marknadsmissbruk.');
+      } else w = news(w, p.id, 'Finansinspektionen lägger ned utredningen', 'Myndigheten går inte vidare med ärendet.');
       p = { ...p, investigationUntil: undefined };
     }
     if (p.tradingBanUntil !== undefined && w.day > p.tradingBanUntil) p = { ...p, tradingBanUntil: undefined };
