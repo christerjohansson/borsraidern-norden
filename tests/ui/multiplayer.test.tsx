@@ -9,6 +9,7 @@ import { Join } from '../../src/ui/Join';
 import { Shell } from '../../src/ui/modern/Shell';
 import { DilemmaDialog } from '../../src/ui/DilemmaDialog';
 import { navFor } from '../../src/ui/App';
+import { LeftPane } from '../../src/ui/LeftPane';
 import type { GameConfig } from '../../src/engine/types';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -141,5 +142,22 @@ describe('omladdning', () => {
     FakeES.last.readyState = 2;
     FakeES.last.onerror?.();
     expect(got).toHaveLength(0);
+  });
+});
+
+describe('klassiskt tema', () => {
+  it('visar Spelare i rummet med vem som är ansluten', () => {
+    const w = createWorld(cfg, ALL_COMPANIES, H);
+    const v = buildView(w, 0, null, 'e1', { isHost: false, online: { e1: true, e2: false } });
+    render(<LeftPane view={v} onSelect={() => {}} />);
+    const list = screen.getByRole('list', { name: 'Spelare i rummet' });
+    expect(list.textContent).toMatch(/Anna \(du\)/);
+    expect(list.textContent).toMatch(/Bo/);
+    expect(list.querySelectorAll('[data-online="false"]')).toHaveLength(1);
+  });
+  it('visar ingen spelarlista i enspelarläget', () => {
+    const w = createWorld({ ...cfg, room: undefined }, ALL_COMPANIES);
+    render(<LeftPane view={buildView(w, 0, null)} onSelect={() => {}} />);
+    expect(screen.queryByRole('list', { name: 'Spelare i rummet' })).toBeNull();
   });
 });

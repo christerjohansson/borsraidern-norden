@@ -1,3 +1,4 @@
+import { RoomRoster } from './RoomRoster';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { WorldView } from '../worker/protocol';
 import { Newspaper } from './Newspaper';
@@ -38,6 +39,7 @@ export function LeftPane({ view, selectedId, onSelect }: { view: WorldView; sele
         {MODES.map((m) => <button type="button" role="tab" aria-selected={mode === m.id} onClick={() => choose(m.id)}>{m.label}</button>)}
         <label class="check lp-auto"><input type="checkbox" checked={auto} onChange={() => setAuto(!auto)} /> Växla automatiskt</label>
       </nav>
+      <RoomRoster view={view} class="mx-roster lp-roster" />
       <div class="lp-body">
         {mode === 'tidning' && <Newspaper view={view} onSelect={onSelect} />}
         {mode === 'bild' && <PictureView view={view} index={pic} onSelect={onSelect} />}
