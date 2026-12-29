@@ -13,7 +13,7 @@ export const emptyLearning = (): PlayerLearning => ({
 export const humans = (w: World): PlayerInfo[] => w.players.filter((p) => p.isHuman);
 export const isHuman = (w: World, id: string): boolean => w.players.some((p) => p.id === id && p.isHuman);
 /** Fler än en människa: dilemman pausar inte, och tidsfristen gäller. */
-export const isMultiplayer = (w: World): boolean => humans(w).length > 1;
+export const isMultiplayer = (w: World): boolean => humans(w).length > 1 || !!w.config.room;
 
 /** Aktören bakom en åtgärd: servern sätter den, annars den första människan. */
 export const actorOf = (a: Action): string => a.actor ?? HUMAN_ID;

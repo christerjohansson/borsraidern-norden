@@ -102,6 +102,18 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
   return { ...w, indexHistory: [iv], indexBase: iv };
 }
 
+/** En människa som ansluter till ett pågående spel får egna konton med samma startkapital. */
+export function addHuman(w: World, seat: HumanSeat): World {
+  if (w.players.some((p) => p.id === seat.id)) return w;
+  const lender = defaultLender({ companies: w.companies });
+  const af = newAccount(`${seat.id}-af`, seat.id, 'AF', w.config.startCapitalSEK);
+  return {
+    ...w,
+    players: [...w.players, { id: seat.id, name: seat.name, isHuman: true, color: seat.color, karma: 0, heat: 0, heatStage: 0, learning: emptyLearning() }],
+    accounts: [...w.accounts, lender ? { ...af, lenderId: lender } : af, newAccount(`${seat.id}-isk`, seat.id, 'ISK', 0), newAccount(`${seat.id}-kf`, seat.id, 'KF', 0)],
+  };
+}
+
 /**
  * Kedjat index: dagens förändring mäts på bolag som var noterade både igår och idag, med dagens antal aktier.
  * Nya noteringar, emissioner och återköp flyttar därför inte indexet.

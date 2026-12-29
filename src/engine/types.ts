@@ -369,6 +369,8 @@ export interface GameConfig {
   mod?: { name: string; hash: string; only: boolean };
   /** Klassrumsspel: startkod och längd i år. Alla beslut loggas. */
   classroom?: { code: string; years: number };
+  /** v7: spelrum på servern (flerspelare även med en enda elev). */
+  room?: boolean;
 }
 
 /** Ett beslut i ett klassrumsspel: börsdag, klockslag (0–1, 1 = efter stängning) och åtgärd. */
