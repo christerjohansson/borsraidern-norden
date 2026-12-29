@@ -40,8 +40,11 @@ Subject: <vad som händer, vem, var>. Mood: <stämning>. Foreground: <detalj>. B
 | teamet | `teamet.jpg` | Klar |
 | valvet | `valvet.jpg` | Klar |
 | taget | `taget.jpg` (banner) | Klar |
-| borsgolv, fabrik, hamn, plattform, labb, stad | ritade i kod (SVG) | Ersätts av fotona i avsnitt A |
-| Övriga i filen | – | Ej påbörjade |
+| Avsnitt A: borsgolv, fabrik, hamn, plattform, labb, stad | `<id>.jpg` | Klar (de kodritade bilderna används bara om en fil saknas) |
+| Avsnitt B: telekom, it, spel, detaljhandel, livsmedel, bygg, skog, forsvar, transport, media, energi, fordon, gruva, forsakring | `<id>.jpg` | Klar (`gruva.jpg` levererades stående och är beskuren till 3:2) |
+| Avsnitt C och framåt | – | Ej påbörjade |
+
+Bilder som levereras större än 1400 px skalas ned till 1400 × 933 (JPG, kvalitet 82). Originalen sparas i `bildoriginal/`, som inte versionshanteras.
 
 ---
 
