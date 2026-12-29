@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { L, setL } from '../helpers/learning';
 import { handleMessage, initialState, type EngineState, type FromWorker, type WorldView } from '../../src/worker/protocol';
 import type { GameConfig } from '../../src/engine/types';
 import { startChain } from '../../src/engine/chains';
@@ -50,7 +51,7 @@ describe('etapp 6 – protokoll', () => {
     s = { ...s, world: { ...w, dilemmas: [], chains: [{ id: 'noteringsboomen', startDay: w.day - 119, step: 3, done: false, indexStart: 1, worthStart: 1e8 }] } };
     s = handleMessage(s, { t: 'speed', daysPerMinute: 20 }).state;
     s = handleMessage(s, { t: 'subtick', dt: 3200 }).state;
-    expect(s.world!.reflections!.some((r) => r.chainId === 'noteringsboomen')).toBe(true);
+    expect(L(s.world!).reflections.some((r) => r.chainId === 'noteringsboomen')).toBe(true);
     expect(s.speed).toBe(0);
   });
 
@@ -61,10 +62,10 @@ describe('etapp 6 – protokoll', () => {
     s = handleMessage(s, { t: 'speed', daysPerMinute: 20 }).state;
     s = handleMessage(s, { t: 'subtick', dt: 250 }).state;
     expect(s.world!.intraday).toBeDefined();
-    expect(s.world!.alerts).toHaveLength(1);
+    expect(L(s.world!).alerts).toHaveLength(1);
     const day = s.world!.day;
     for (let i = 0; i < 20 && s.world!.day === day; i++) s = handleMessage(s, { t: 'subtick', dt: 1000 }).state;
     expect(s.world!.day).toBe(day + 1);
-    expect(s.world!.alerts).toHaveLength(0);
+    expect(L(s.world!).alerts).toHaveLength(0);
   });
 });

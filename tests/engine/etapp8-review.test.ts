@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { L, setL } from '../helpers/learning';
 import { handleMessage, initialState, type EngineState } from '../../src/worker/protocol';
 import { encodeCode, decodeCode, codeToConfig } from '../../src/classroom/code';
 import { buildResult, verifyResult } from '../../src/classroom/result';
@@ -121,7 +122,7 @@ describe('v0.8 – rättningar efter granskningen', () => {
     for (let i = 0; i < 20; i++) s = send(s, { t: 'action', a: { type: 'alert', companyId: c.id, kind: 'över', price: c.price * 0.5 } }).state;
     s = send(s, { t: 'speed', daysPerMinute: 20 }).state;
     s = send(s, { t: 'subtick', dt: 4500 }).state;
-    expect(W(s).alerts ?? []).toHaveLength(0);
+    expect(L(W(s)).alerts).toHaveLength(0);
     s = send(s, { t: 'action', a: { type: 'alert', companyId: c.id, kind: 'över', price: c.price * 2 } }).state;
     s = send(s, { t: 'subtick', dt: 2000 }).state;
     const live = W(s);

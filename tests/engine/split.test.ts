@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { L, setL } from '../helpers/learning';
 import { createWorld, HUMAN_ID } from '../../src/engine/world';
 import { applyReverseSplit, reverseSplitFactor, checkReverseSplits } from '../../src/engine/split';
 import { totalShares } from '../../src/engine/company';
@@ -21,10 +22,9 @@ function setup(price: number) {
     accounts: w0.accounts.map((a) =>
       a.id === 'p-af' ? { ...a, positions: [{ companyId: c.id, cls, qty: 10_005, avgCost: 2 * price }] }
         : a.id === ai.id ? { ...a, positions: [{ companyId: c.id, cls, qty: -2_003, avgCost: price }] } : a),
-    alerts: [{ id: 'al-1', companyId: c.id, kind: 'över', price: price * 2 }],
     offers: [{ id: 'of-1', bidder: ai.ownerId, accountId: ai.id, companyId: c.id, pricePerShare: price * 1.3, consideration: 'kontant', minAcceptance: 0.5, openDay: 0, closeDay: 40, mandatory: false, status: 'öppen' }],
   };
-  return { w, c, ai };
+  return { w: setL(w, { alerts: [{ id: 'al-1', companyId: c.id, kind: 'över', price: price * 2 }] }), c, ai };
 }
 const worth = (w: World, accId: string, cid: string) => {
   const a = acc(w, accId), c = get(w, cid);
@@ -52,7 +52,7 @@ describe('sammanläggning', () => {
     const short = acc(s, ai.id).positions.find((p) => p.companyId === c.id)!;
     expect(short.qty).toBe(-200);
     expect(worth(s, ai.id, c.id)).toBeCloseTo(worth(w, ai.id, c.id), 6);
-    expect(s.alerts![0].price).toBeCloseTo(10, 10);
+    expect(L(s).alerts[0].price).toBeCloseTo(10, 10);
     expect(s.offers[0].pricePerShare).toBeCloseTo(6.5, 10);
     expect(s.news.at(-1)!.title).toMatch(/lägger samman aktierna 1:10/);
   });

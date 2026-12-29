@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { L, setL } from '../helpers/learning';
 import { createWorld, stepDay, applyAction, HUMAN_ID } from '../../src/engine/world';
 import { initPropertyBook, stepProperty, propertyQuarter, ltv, icr, inBreach } from '../../src/engine/property';
 import { interestRate } from '../../src/engine/rates';
@@ -100,7 +101,7 @@ describe('fastighetsbok', () => {
     const c0 = props(w0)[0];
     const c = { ...c0, debt: c0.property!.valueLocal * 0.7 };
     const w = own(put({ ...w0, day: 62 }, c), c);
-    expect(stepDay(w).concepts!.pending).toContain('kovenant');
+    expect(L(stepDay(w)).concepts.pending).toContain('kovenant');
   });
 
   it('första brottet ger nyhet och högre kreditspread', () => {

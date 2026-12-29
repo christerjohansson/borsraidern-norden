@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { L, setL } from '../helpers/learning';
 import { createWorld, applyAction, HUMAN_ID } from '../../src/engine/world';
 import { isWeak, stepDirty, LAWSUIT_COST } from '../../src/engine/dirty';
 import type { CompanyState, GameConfig, World } from '../../src/engine/types';
@@ -29,7 +30,7 @@ describe('smutsiga knep', () => {
     const t = applyAction({ ...r, day: r.day + 5 }, { type: 'order', accountId: 'p-af', companyId: c.id, cls: c.shareClasses.find((s) => s.listed)!.cls, qty: 100 });
     expect(t.error).toBeUndefined();
     expect(me(t.world).heat).toBeGreaterThanOrEqual(15 + 30 - 1);
-    expect(t.world.concepts!.pending).toContain('marknadsmanipulation');
+    expect(L(t.world).concepts.pending).toContain('marknadsmanipulation');
     // Bara en gång per rykte.
     const t2 = applyAction(t.world, { type: 'order', accountId: 'p-af', companyId: c.id, cls: c.shareClasses.find((s) => s.listed)!.cls, qty: 100 });
     expect(me(t2.world).heat).toBeCloseTo(me(t.world).heat!, 6);
@@ -42,11 +43,11 @@ describe('smutsiga knep', () => {
     expect(r.error).toBeUndefined();
     expect(af(r.world).cashSEK).toBeCloseTo(af(w).cashSEK - LAWSUIT_COST, 4);
     expect(get(r.world, c.id).price).toBeCloseTo(c.price * 0.97, 6);
-    const ls = r.world.lawsuits![0];
+    const ls = L(r.world).lawsuits[0];
     expect(ls.rulingDay).toBe(w.day + 126);
-    expect(stepDirty({ ...r.world, day: ls.rulingDay - 1 }).lawsuits).toHaveLength(1);
+    expect(L(stepDirty({ ...r.world, day: ls.rulingDay - 1 })).lawsuits).toHaveLength(1);
     const done = stepDirty({ ...r.world, day: ls.rulingDay });
-    expect(done.lawsuits).toHaveLength(0);
+    expect(L(done).lawsuits).toHaveLength(0);
     const cash = af(done).cashSEK - af(r.world).cashSEK;
     expect([-5e6, 3e6]).toContain(Math.round(cash));
     if (cash < 0) expect(me(done).karma).toBe(-15);

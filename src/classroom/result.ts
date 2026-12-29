@@ -1,6 +1,7 @@
 /** Resultatfiler från klassrumsspel och verifiering genom omspelning. */
 import type { CompanySeed, LogEntry, World } from '../engine/types';
 import { TRADING_DAYS_PER_YEAR } from '../engine/types';
+import { learningOf } from '../engine/humans';
 import { netWorthSEK } from '../engine/world';
 import { returnsVsIndex } from '../engine/learning';
 import { ALL_COMPANIES } from '../data/companies';
@@ -49,7 +50,7 @@ export function verifyResult(r: ResultFile, expectedCode?: string, seeds: Compan
   const out = (status: VerifyStatus, reason?: string, w?: World): VerifyResult => {
     const me = w?.players.find((p) => p.id === 'p');
     const ret = w ? returnsVsIndex(w) : { me: 0, index: 0 };
-    return { status, player, wealthSEK: w ? Math.round(netWorthSEK(w, 'p')) : 0, vsIndex: ret.me - ret.index, karma: me?.karma ?? 0, heatStage: me?.heatStage ?? 0, trades: w?.humanTrades?.length ?? 0, ...(reason ? { reason } : {}) };
+    return { status, player, wealthSEK: w ? Math.round(netWorthSEK(w, 'p')) : 0, vsIndex: ret.me - ret.index, karma: me?.karma ?? 0, heatStage: me?.heatStage ?? 0, trades: w ? learningOf(w, 'p').trades.length : 0, ...(reason ? { reason } : {}) };
   };
   if (!r || r.format !== 'borsraidern-resultat' || r.version !== 1 || typeof r.code !== 'string' || !r.claimed) return out('ogiltig', 'Filen är inte en resultatfil från Börsraidern.');
   const p = decodeCode(r.code);

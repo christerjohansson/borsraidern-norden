@@ -64,4 +64,8 @@ export interface Dilemma {
   companyId?: string;
   options: DilemmaOption[];
   createdDay: number;
+  /** v7: spelaren som ska välja. */
+  owner?: string;
+  /** v7: i flerspelare väljs det lagliga alternativet automatiskt denna dag. */
+  deadline?: number;
 }

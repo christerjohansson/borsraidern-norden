@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { L, setL } from '../helpers/learning';
 import { createWorld, applyAction, stepDay, HUMAN_ID } from '../../src/engine/world';
 import { addHeat } from '../../src/engine/supervision';
 import { behaviour } from '../../src/engine/learning';
@@ -24,7 +25,7 @@ describe('etapp 6 – rättningar efter granskningen', () => {
   it('köpoptioner på ett insidertips räknas som insiderhandel', () => {
     let w = createWorld(cfg);
     const c = w.companies.find((x) => x.id === optionUnderlyings(w).find((u) => w.companies.some((y) => y.id === u)))!;
-    w = { ...w, tips: [{ id: 't', contactId: 'portier', companyId: c.id, dir: 1, createdDay: w.day, horizon: 10, insider: true, truth: true, resolved: false }] };
+    w = setL(w, { tips: [{ id: 't', contactId: 'portier', companyId: c.id, dir: 1, createdDay: w.day, horizon: 10, insider: true, truth: true, resolved: false }] });
     const key = optionKey(c.id, true, strikes(c.price)[Math.floor(strikes(c.price).length / 2)], expiries(w.day)[0]);
     const r = applyAction(w, { type: 'deriv', accountId: 'p-af', key, qty: 1 });
     if (r.error) throw new Error(r.error);
@@ -34,11 +35,11 @@ describe('etapp 6 – rättningar efter granskningen', () => {
   it('kurslarm utlöses inte av dagens stängning när börsdagen börjar', () => {
     let w = createWorld(cfg);
     const c = big(w);
-    w = { ...w, alerts: [{ id: 'a', companyId: c.id, kind: 'över', price: c.price * 0.5 }] };
-    expect(stepDay(w).alerts).toHaveLength(1);
+    w = setL(w, { alerts: [{ id: 'a', companyId: c.id, kind: 'över', price: c.price * 0.5 }] });
+    expect(L(stepDay(w)).alerts).toHaveLength(1);
     let s: EngineState = { ...initialState(), world: w };
     s = handleMessage(s, { t: 'tick', days: 1 }).state;
-    expect(s.world!.alerts).toHaveLength(0);
+    expect(L(s.world!).alerts).toHaveLength(0);
   });
 
   it('vyn visar inte dagens stängning i historiken under börsdagen', () => {
@@ -49,7 +50,7 @@ describe('etapp 6 – rättningar efter granskningen', () => {
     expect(r.state.world!.intraday).toBeDefined();
     const snap = r.out.find((o) => o.t === 'snapshot');
     if (!snap || snap.t !== 'snapshot') throw new Error('ingen snapshot');
-    expect(snap.view.learning.historyDays).toBe(r.state.world!.humanHistory!.length - 1);
+    expect(snap.view.learning.historyDays).toBe(L(r.state.world!).history.length - 1);
   });
 
   it('migrerade v4-spel får de påhittade bolagen', () => {
@@ -62,7 +63,7 @@ describe('etapp 6 – rättningar efter granskningen', () => {
 
   it('snabbare tid nekas medan en reflektion väntar', () => {
     let s: EngineState = handleMessage(initialState(), { t: 'new', cfg }).state;
-    s = { ...s, world: { ...s.world!, reflections: [{ id: 'r', chainId: 'itbubblan', title: 'IT-bubblan', startDay: 0, endDay: 1, me: 0, index: 0, trades: 0, questions: ['a', 'b', 'c'], lesson: 'l' }] } };
+    s = { ...s, world: setL(s.world!, { reflections: [{ id: 'r', chainId: 'itbubblan', title: 'IT-bubblan', startDay: 0, endDay: 1, me: 0, index: 0, trades: 0, questions: ['a', 'b', 'c'], lesson: 'l' }] }) };
     const r = handleMessage(s, { t: 'speed', daysPerMinute: 5 });
     expect(r.state.speed).toBe(0);
     expect(r.out[0]).toEqual({ t: 'error', message: 'Besvara eller hoppa över reflektionen efter krisen först.' });
@@ -75,7 +76,7 @@ describe('etapp 6 – rättningar efter granskningen', () => {
     w = applyAction(w, { type: 'order', accountId: 'p-af', companyId: eur.id, cls, qty: 100 }).world;
     // Sälj direkt till ungefär samma pris: varken tydlig vinst eller tydlig förlust i lokal valuta.
     w = applyAction(w, { type: 'order', accountId: 'p-af', companyId: eur.id, cls, qty: -50 }).world;
-    const sell = w.humanTrades!.at(-1)!;
+    const sell = L(w).trades.at(-1)!;
     expect(Math.abs(sell.price / sell.avgCost - 1)).toBeLessThan(0.05);
     expect(behaviour(w).trades).toBe(2);
   });

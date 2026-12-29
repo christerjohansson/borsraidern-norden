@@ -5,6 +5,7 @@ import { createRng } from './rng';
 import { shiftPrice } from './priceShock';
 import { totalShares } from './company';
 import { makeChainDilemma } from './capital/ethics';
+import { HUMAN_ID, humans } from './humans';
 import { netWorthSEK } from './world';
 import { endChain } from './learning';
 
@@ -19,7 +20,6 @@ export interface ChainDef { id: string; title: string; era: string; probPerYear:
 
 export const CHAINS = raw as ChainDef[];
 export const CHAIN_BY_ID = new Map(CHAINS.map((c) => [c.id, c]));
-const HUMAN = 'p';
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const patch = (w: World, id: string, f: (c: CompanyState) => CompanyState): World => ({ ...w, companies: w.companies.map((c) => (c.id === id ? f(c) : c)) });
 
@@ -82,7 +82,11 @@ function runStep(w0: World, def: ChainDef, step: ChainStep): World {
 export function startChain(w: World, id: string): World {
   const def = CHAIN_BY_ID.get(id);
   if (!def || (w.chains ?? []).some((c) => c.id === id)) return w;
-  const st: ChainState = { id, startDay: w.day, step: 0, done: false, indexStart: w.indexHistory[w.indexHistory.length - 1] ?? 1, worthStart: netWorthSEK(w, HUMAN) };
+  const hs = humans(w);
+  const st: ChainState = {
+    id, startDay: w.day, step: 0, done: false, indexStart: w.indexHistory[w.indexHistory.length - 1] ?? 1, worthStart: netWorthSEK(w, HUMAN_ID),
+    ...(hs.length > 1 ? { worthStartBy: Object.fromEntries(hs.map((h) => [h.id, netWorthSEK(w, h.id)])) } : {}),
+  };
   return advance({ ...w, chains: [...(w.chains ?? []), st] });
 }
 

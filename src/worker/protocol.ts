@@ -1,6 +1,7 @@
 import type { Account, Action, CompanySeed, LogEntry, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
 import { startDay, advanceIntraday, finishDay, clockLabel } from '../engine/intraday';
 import { createWorld, stepDay, applyAction, netWorthSEK, controlledMarketCapShare, continueGame, HUMAN_ID } from '../engine/world';
+import { actorOf, isHuman, isMultiplayer, learningOf } from '../engine/humans';
 import { marketCapLocal, totalShares } from '../engine/company';
 import { fairValuePerShare } from '../engine/pricing';
 import { toSEK } from '../engine/money';
@@ -131,7 +132,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
   const ctrlMap = controllersOf(w);
   const mine = new Map<string, number>();
   for (const a of w.accounts) if (a.ownerId === HUMAN_ID) for (const p of a.positions) mine.set(p.companyId, (mine.get(p.companyId) ?? 0) + p.qty);
-  const watched = new Set(w.watchlist ?? []);
+  const watched = new Set(learningOf(w, HUMAN_ID).watchlist);
   const companies: CompanyRow[] = w.companies.map((c) => {
     const hist = c.history;
     const prev = hist.length > 1 ? hist[hist.length - 2] : c.price;
@@ -211,18 +212,42 @@ export function companyDetail(w: World, id: string): CompanyDetail | null {
  */
 export function authorize(w: World, a0: Action): { a: Action } | { error: string } {
   if (w.status === 'slut') return { error: 'Klassrumsspelet är slut. Ladda ner resultatet och lämna in det.' };
+  const who = actorOf(a0);
+  if (!isHuman(w, who)) return { error: 'Okänd spelare.' };
   const acctId = a0.type === 'order' || a0.type === 'deriv' || a0.type === 'subscribe' || a0.type === 'strategy' || a0.type === 'convert' ? a0.accountId
     : a0.type === 'offer' ? a0.offer.accountId : a0.type === 'repayLoan' || a0.type === 'borrow' ? a0.accountId : a0.type === 'transfer' ? a0.fromAccountId : null;
   const acct = acctId ? w.accounts.find((x) => x.id === acctId) : undefined;
-  if (acct && acct.ownerId !== HUMAN_ID && controllersOf(w)[acct.ownerId.replace('company:', '')] !== HUMAN_ID)
-    return { error: 'Du kontrollerar inte längre bolaget som äger kontot.' };
-  if (a0.type === 'offer' && a0.offer.bidder !== HUMAN_ID && controllersOf(w)[a0.offer.bidder.replace('company:', '')] !== HUMAN_ID)
+  if (acctId && !acct) return { error: 'Okänt konto.' };
+  if (acct && acct.ownerId !== who && controllersOf(w)[acct.ownerId.replace('company:', '')] !== who)
+    return { error: acct.ownerId.startsWith('company:') ? 'Du kontrollerar inte längre bolaget som äger kontot.' : 'Kontot tillhör en annan spelare.' };
+  if (a0.type === 'transfer') {
+    const to = w.accounts.find((x) => x.id === a0.toAccountId);
+    if (to && to.ownerId !== who) return { error: 'Kontot tillhör en annan spelare.' };
+  }
+  if (a0.type === 'offer' && a0.offer.bidder !== who && controllersOf(w)[a0.offer.bidder.replace('company:', '')] !== who)
     return { error: 'Du kan bara lägga bud i eget namn eller för bolag du kontrollerar.' };
-  if ((a0.type === 'corp' && a0.actor !== HUMAN_ID) || (a0.type === 'squeezeOut' && a0.owner !== HUMAN_ID))
+  if ((a0.type === 'corp' && a0.actor !== who) || (a0.type === 'squeezeOut' && a0.owner !== who))
     return { error: 'Åtgärden gäller en annan spelare.' };
-  const a = a0.type === 'startFund' || a0.type === 'fundTrade' || a0.type === 'invest' ? { ...a0, owner: HUMAN_ID } : a0;
-  if (a.type === 'reflect' && w.dilemmas.length) return { error: 'Gör ditt val i dilemmat först.' };
+  if (a0.type === 'corp' || a0.type === 'withdraw') {
+    // Bolagsbeslut kräver kontroll, och bara egna bud kan återkallas.
+    if (a0.type === 'corp' && controllersOf(w)[a0.companyId] !== who) return { error: 'Du kontrollerar inte bolaget.' };
+    if (a0.type === 'withdraw') { const o = w.offers.find((x) => x.id === a0.offerId); if (o && o.bidder !== who && controllersOf(w)[o.bidder.replace('company:', '')] !== who) return { error: 'Budet tillhör en annan spelare.' }; }
+  }
+  // Åtgärder från gränssnittet gäller alltid spelaren själv.
+  const a = a0.type === 'startFund' || a0.type === 'fundTrade' || a0.type === 'invest' ? { ...a0, owner: who } : a0;
+  if (a.type === 'reflect' && w.dilemmas.some((d) => (d.owner ?? HUMAN_ID) === who)) return { error: 'Gör ditt val i dilemmat först.' };
   return { a };
+}
+
+/**
+ * Sätter åtgärdens aktör. Servern anger aktören från spelarens nyckel; i enspelarläget finns ingen,
+ * och klienten kan aldrig välja aktör själv (ett medskickat fält tas bort, utom bolagsbeslutens egen aktör som prövas av authorize).
+ */
+export function withActor(a: Action, actor?: string): Action {
+  if (actor) return { ...a, actor } as Action;
+  if (a.type === 'corp') return a;
+  const { actor: _drop, ...rest } = a;
+  return rest as Action;
 }
 
 /** I klassrumsspel loggas varje genomfört beslut med dag och klockslag. */
@@ -245,15 +270,15 @@ export function newWorld(cfg0: GameConfig, mod: unknown, seeds: CompanySeed[]): 
   return { world: withLog({ ...world, modFile: v.mod }) };
 }
 
-export function handleMessage(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
+export function handleMessage(state: EngineState, msg: ToWorker, actor?: string): { state: EngineState; out: FromWorker[] } {
   try {
-    return handleUnsafe(state, msg);
+    return handleUnsafe(state, msg, actor);
   } catch (e) {
     return { state: msg.t === 'tick' || msg.t === 'skipQuarter' ? { ...state, speed: 0 } : state, out: [{ t: 'error', message: e instanceof Error && e.message.startsWith('Sparfilen') ? e.message : `Ett fel uppstod i simuleringen: ${e instanceof Error ? e.message : String(e)}` }] };
   }
 }
 
-function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; out: FromWorker[] } {
+function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string): { state: EngineState; out: FromWorker[] } {
   const snap = (s: EngineState): FromWorker[] => (s.world ? [{ t: 'snapshot', view: buildView(s.world, s.speed, s.chainFor ?? null) }] : []);
   switch (msg.t) {
     case 'new': {
@@ -263,8 +288,9 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
     }
     case 'load': { const s = { ...state, world: finishDay(validateWorld(msg.world)), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
     case 'speed': {
-      if (msg.daysPerMinute > 0 && state.world?.dilemmas?.length) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
-      if (msg.daysPerMinute > 0 && (state.world?.reflections ?? []).some((r) => r.answers === undefined)) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Besvara eller hoppa över reflektionen efter krisen först.' }] };
+      const solo = !state.world || !isMultiplayer(state.world);
+      if (msg.daysPerMinute > 0 && solo && state.world?.dilemmas?.length) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
+      if (msg.daysPerMinute > 0 && solo && state.world && learningOf(state.world, HUMAN_ID).reflections.some((r) => r.answers === undefined)) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Besvara eller hoppa över reflektionen efter krisen först.' }] };
       const s = { ...state, speed: msg.daysPerMinute }; return { state: s, out: snap(s) };
     }
     case 'continue': { if (!state.world) return { state, out: [] }; if (state.world.status === 'slut') return { state, out: [{ t: 'error', message: 'Klassrumsspelet är slut och kan inte fortsätta. Ladda ner resultatet och lämna in det.' }] }; const s = { ...state, world: logged(state.world, continueGame(state.world), { type: 'continue' }) }; return { state: s, out: snap(s) }; }
@@ -284,7 +310,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
     case 'getWorld': return { state, out: state.world ? [{ t: 'world', world: state.world }] : [] };
     case 'action': {
       if (!state.world) return { state, out: [{ t: 'error', message: 'Inget spel är igång.' }] };
-      const auth = authorize(state.world, msg.a);
+      const auth = authorize(state.world, withActor(msg.a, actor));
       if ('error' in auth) return { state, out: [{ t: 'error', message: auth.error }] };
       const a = auth.a;
       const r = applyAction(state.world, a);
@@ -298,7 +324,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       let w = state.world;
       let df = (msg.dt * state.speed) / 60000;
       for (let guard = 0; df > 1e-12 && guard < 100 && w.status === 'pågår'; guard++) {
-        if (!w.intraday) { w = startDay(w); if (!w.intraday) break; if (w.dilemmas.length) break; }
+        if (!w.intraday) { w = startDay(w); if (!w.intraday) break; if (w.dilemmas.length && !isMultiplayer(w)) break; }
         const step = Math.min(df, 1 - w.intraday!.f);
         w = advanceIntraday(w, step);
         df -= step;
@@ -308,19 +334,20 @@ function handleUnsafe(state: EngineState, msg: ToWorker): { state: EngineState; 
       // Ett avslutat klassrumsspel stannar efter stängning, oavsett hastighet.
       if (w.status === 'slut' && w.intraday) w = checkAlerts(finishDay(w));
       // Ett etiskt dilemma eller en ny reflektion efter en kris pausar spelet.
-      const openRefl = (x: World) => (x.reflections ?? []).filter((r) => r.answers === undefined).length;
+      const openRefl = (x: World) => learningOf(x, HUMAN_ID).reflections.filter((r) => r.answers === undefined).length;
       // Ett räntebesked från Riksbanken som ändrar räntan eller överraskar pausar också.
       const seDecision = (x: World) => x.centralBanks?.find((b) => b.country === 'SE')?.lastDecision;
       const d1 = seDecision(w);
       const rateNews = !!d1 && d1.day !== seDecision(state.world)?.day && (d1.surprise !== 0 || d1.rate !== state.world.macro.perCountry.SE.policyRate);
-      const pause = w.status !== 'pågår' || w.dilemmas.length > 0 || openRefl(w) > openRefl(state.world) || rateNews;
+      // I flerspelare pausar bara spelets slut: dilemman har en tidsfrist, och värden styr tiden.
+      const pause = w.status !== 'pågår' || (!isMultiplayer(w) && (w.dilemmas.length > 0 || openRefl(w) > openRefl(state.world) || rateNews));
       const s = { ...state, world: w, speed: pause ? (0 as Speed) : state.speed };
       return { state: s, out: snap(s) };
     }
     case 'tick':
     case 'skipQuarter': {
       if (!state.world) return { state, out: [] };
-      if (state.world.dilemmas?.length) return { state, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
+      if (state.world.dilemmas?.length && !isMultiplayer(state.world)) return { state, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
       let w = checkAlerts(finishDay(state.world));
       const days = msg.t === 'skipQuarter' ? 63 : msg.days;
       // Kurslarm prövas mot stängningen efter varje dag (inte i förväg när dagen börjar).

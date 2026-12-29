@@ -297,7 +297,9 @@ export interface AiPlayer {
   aggression: number;
 }
 
-export type Action =
+/** Åtgärd från en människa. `actor` sätts av servern i flerspelare; standard är 'p'. Klienten väljer aldrig själv. */
+export type Action = ActionBody & { actor?: string };
+export type ActionBody =
   | { type: 'order'; accountId: string; companyId: string; cls: string; qty: number }
   | { type: 'offer'; offer: Omit<Offer, 'id' | 'status' | 'openDay' | 'closeDay' | 'mandatory'> & { mandatory?: boolean; durationDays?: number } }
   | { type: 'withdraw'; offerId: string }
@@ -336,10 +338,12 @@ export interface NewsItem {
   image?: string;
   /** Händelsekedjan som nyheten hör till. */
   chainId?: string;
+  /** v7: personlig nyhet till en viss spelare (tips, larm, tillsyn). Saknas: alla ser den. */
+  to?: string;
 }
 
 /** Pågående eller avslutad historisk händelsekedja. */
-export interface ChainState { id: string; startDay: number; step: number; done: boolean; indexStart: number; worthStart: number }
+export interface ChainState { id: string; startDay: number; step: number; done: boolean; indexStart: number; worthStart: number; /** v7: förmögenhet vid start per människa (worthStart gäller den första). */ worthStartBy?: Record<string, number> }
 /** Tips från en kontakt. */
 export interface Tip { id: string; contactId: string; companyId: string; dir: 1 | -1; createdDay: number; horizon: number; insider: boolean; truth: boolean; resolved: boolean; acted?: boolean }
 /** Spelarens affär (för beteendemått). */
@@ -390,12 +394,31 @@ export interface PlayerInfo {
   lastHeatDay?: number;
   investigationUntil?: number;
   tradingBanUntil?: number;
+  /** v7: det som hör till en mänsklig spelare (tips, affärer, lärande, bevakning och knep). */
+  learning?: PlayerLearning;
+}
+
+/** v7: en människas egna listor. I v6 låg de direkt på världen. */
+export interface PlayerLearning {
+  trades: TradeLog[];
+  /** Förmögenhet per dag (SEK), max 2520. */
+  history: number[];
+  reflections: Reflection[];
+  concepts: { seen: string[]; pending: string[] };
+  achievements: string[];
+  challenges: ChallengeState[];
+  watchlist: string[];
+  alerts: PriceAlert[];
+  tips: Tip[];
+  rumours: Rumour[];
+  lawsuits: Lawsuit[];
+  shortReports: ShortReport[];
 }
 
 export type WorldStatus = 'pågår' | 'mål_uppnått' | 'förlorat' | 'slut';
 
 export interface World {
-  version: 1 | 2 | 3 | 4 | 5 | 6;
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   day: number;
   config: GameConfig;
   rngState: number;
@@ -433,21 +456,8 @@ export interface World {
   lastRateNews?: number;
   // v5: historia och tillsyn
   chains?: ChainState[];
-  tips?: Tip[];
-  humanTrades?: TradeLog[];
-  /** Spelarens förmögenhet per dag (SEK), max 2520. */
-  humanHistory?: number[];
-  reflections?: Reflection[];
-  concepts?: { seen: string[]; pending: string[] };
-  achievements?: string[];
-  challenges?: ChallengeState[];
-  watchlist?: string[];
-  alerts?: PriceAlert[];
   // v6: fastigheter och räntor
   centralBanks?: CentralBankState[];
-  rumours?: Rumour[];
-  lawsuits?: Lawsuit[];
-  shortReports?: ShortReport[];
   /** Rapporter som publicerats idag och kursgapet vid öppning. */
   reportsToday?: { companyId: string; gap: number }[];
   /** Modden spelet startades med (behövs för resultatfiler och omspelning). */
@@ -455,6 +465,24 @@ export interface World {
   /** Logg över beslut i klassrumsspel. */
   log?: LogEntry[];
 }
+
+/** v5–v6: spelarens listor låg direkt på världen. Sedan v7 ligger de i players[].learning; toV7 flyttar dem. */
+export interface LegacyHumanFields {
+  tips?: Tip[];
+  humanTrades?: TradeLog[];
+  humanHistory?: number[];
+  reflections?: Reflection[];
+  concepts?: { seen: string[]; pending: string[] };
+  achievements?: string[];
+  challenges?: ChallengeState[];
+  watchlist?: string[];
+  alerts?: PriceAlert[];
+  rumours?: Rumour[];
+  lawsuits?: Lawsuit[];
+  shortReports?: ShortReport[];
+}
+/** En sparfil i äldre format (före v7). */
+export type LegacyWorld = World & LegacyHumanFields;
 
 export const TRADING_DAYS_PER_YEAR = 252;
 export const DAYS_PER_QUARTER = 63;
