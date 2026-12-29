@@ -81,7 +81,7 @@ I ett live-klassrum spelar alla i **samma värld samtidigt**. En elevs köp påv
 2. Öppna länken på din egen dator. Fungerar den där, men inte för eleverna, stoppar nätverket eller brandväggen trafiken.
 3. Kontrollera att brandväggen tillåter Node.js på privata nätverk, eller prova en annan port med `--port 8080`.
 4. Byt till skolans vanliga nät om ni är på ett gästnät.
-5. Har din dator bytt nätverk eller fått en ny adress sedan servern startade? Starta om servern (Ctrl+C och `npm run klassrum` igen) och skriv upp den nya länken.
+5. Har din dator bytt nätverk eller fått en ny adress? Servern märker det själv, men eleverna behöver den nya adressen. Den står under *Nätverk* i datorns inställningar (eller kör `ipconfig` i en terminal).
 6. Går det inte alls: använd startkod och resultatfil i stället. Då behövs ingen server.
 
 ## Lektionsupplägg
