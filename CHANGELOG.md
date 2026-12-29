@@ -2,6 +2,15 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.8.1] – 2026-12-29
+
+Nya bilder i Börsposten.
+
+### Ändrat
+- 20 nya gravyrbilder: avsnitt A ersätter de kodritade bilderna (börsgolvet, verkstaden, hamnen, plattformen, laboratoriet och staden) och avsnitt B ger varje bransch en egen bild.
+- Beskrivande alt-texter och bildtexter för alla nya bilder.
+- Bilderna skalas till 1400 × 933 px.
+
 ## [0.8.0] – 2026-12-27
 
 Klassrum och moddar.

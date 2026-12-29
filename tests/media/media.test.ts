@@ -32,9 +32,25 @@ describe('illustrationer', () => {
     expect(r.src).toBeTruthy();
     expect(resolveIllustration(illustrationById('olja')).id).toBe('plattform');
   });
-  it('har alla bilder ur bildprompterna, varav tre foton', () => {
+  it('har alla bilder ur bildprompterna, med foton för avsnitt A och B', () => {
     expect(ILLUSTRATIONS.length).toBe(94);
-    expect(ILLUSTRATIONS.filter((i) => i.src).length).toBe(3);
+    expect(ILLUSTRATIONS.filter((i) => i.src).length).toBe(23);
+  });
+  const AB = ['borsgolv', 'fabrik', 'hamn', 'plattform', 'labb', 'stad', 'telekom', 'it', 'spel', 'detaljhandel', 'livsmedel', 'bygg', 'skog', 'forsvar', 'transport', 'media', 'energi', 'fordon', 'gruva', 'forsakring'];
+  it('visar fotot för varje bild i avsnitt A och B, med en beskrivande alt-text', () => {
+    for (const id of AB) {
+      const r = resolveIllustration(illustrationById(id));
+      expect(r.id, id).toBe(id);
+      expect(r.kind, id).toBe('photo');
+      expect(r.src, id).toBeTruthy();
+      // Alt-texten beskriver vad bilden visar, inte bara rubriken.
+      expect(r.alt.split(' ').length, id).toBeGreaterThanOrEqual(6);
+    }
+  });
+  it('visar branschens egen bild i stället för reservbilden', () => {
+    expect(resolveIllustration(pickIllustration(n('Priskrig på mobilabonnemang', { sector: 'telekom' }))).id).toBe('telekom');
+    expect(resolveIllustration(pickIllustration(n('Laxpriset stiger'))).id).toBe('livsmedel');
+    expect(resolveIllustration(pickIllustration(n('Kopparpriset faller', { sector: 'ravaror' }))).id).toBe('gruva');
   });
 });
 
