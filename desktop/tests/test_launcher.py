@@ -1,0 +1,116 @@
+"""Tester för Windows-startaren (körs utan fönster)."""
+import mimetypes
+import os
+import socket
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import maktspelet as m  # noqa: E402
+
+
+def test_resource_hittar_filer_bredvid_skriptet():
+    assert m.resource('maktspelet.py') == os.path.join(os.path.dirname(os.path.abspath(m.__file__)), 'maktspelet.py')
+
+
+def test_resource_anvander_pyinstallers_mapp(monkeypatch, tmp_path):
+    monkeypatch.setattr(sys, '_MEIPASS', str(tmp_path), raising=False)
+    assert m.resource('dist', 'index.html') == os.path.join(str(tmp_path), 'dist', 'index.html')
+
+
+def test_storage_dir_skapar_maktspelet_under_appdata(monkeypatch, tmp_path):
+    monkeypatch.setenv('APPDATA', str(tmp_path))
+    path = m.storage_dir()
+    assert path == os.path.join(str(tmp_path), 'Maktspelet')
+    assert os.path.isdir(path)
+
+
+def test_port_free_ar_falsk_nar_porten_anvands():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(('127.0.0.1', 0))
+        s.listen(1)
+        port = s.getsockname()[1]
+        assert m.port_free(port) is False
+    assert m.PORT == 42017
+
+
+def test_fix_mimetypes_vinner_over_registrets_text_plain():
+    mimetypes.add_type('text/plain', '.js')  # så kan Windows-registret se ut
+    m.fix_mimetypes()
+    assert mimetypes.guess_type('assets/index-abc.js')[0] == 'text/javascript'
+    assert mimetypes.guess_type('assets/worker.mjs')[0] == 'text/javascript'
+    assert mimetypes.guess_type('assets/app.css')[0] == 'text/css'
+    assert mimetypes.guess_type('assets/font.woff2')[0] == 'font/woff2'
+
+
+def test_upptagen_port_ger_begripligt_besked():
+    html = m.busy_page()
+    assert 'Maktspelet' in html and 'redan' in html
+
+
+def test_ikonen_har_alla_storlekar(tmp_path):
+    import make_icon
+    from PIL import Image
+    out = tmp_path / 'm.ico'
+    make_icon.main(str(out))
+    im = Image.open(out)
+    assert (256, 256) in im.info['sizes'] and (16, 16) in im.info['sizes']
+
+
+class FakeWebview:
+    """Ersätter pywebview i testerna: sparar fönster och startargument."""
+
+    def __init__(self):
+        self.windows = []
+        self.started = None
+        self.settings = {}
+
+    def create_window(self, title, url=None, html=None, **kw):
+        w = type('W', (), {'title': title, 'url': url, 'html': html, 'kw': kw, 'loaded': []})()
+        w.load_url = lambda u, w=w: w.loaded.append(u)
+        self.windows.append(w)
+        return w
+
+    def start(self, **kw):
+        self.started = kw
+
+
+def _dist(tmp_path, monkeypatch):
+    (tmp_path / 'dist').mkdir()
+    (tmp_path / 'dist' / 'index.html').write_text('<!doctype html>')
+    monkeypatch.setattr(sys, '_MEIPASS', str(tmp_path), raising=False)
+    monkeypatch.setenv('APPDATA', str(tmp_path / 'appdata'))
+
+
+def test_main_startar_med_fast_port_och_bestaende_lagring(tmp_path, monkeypatch):
+    _dist(tmp_path, monkeypatch)
+    wv = FakeWebview()
+    assert m.main(webview=wv, port_is_free=lambda p: True, has_webview2=lambda: True) == 0
+    assert wv.started['http_server'] is True and wv.started['http_port'] == m.PORT
+    assert wv.started['private_mode'] is False
+    assert wv.started['storage_path'] == os.path.join(str(tmp_path / 'appdata'), 'Maktspelet')
+    assert wv.settings['ALLOW_DOWNLOADS'] is True
+
+
+def test_menyn_tar_spelaren_tillbaka_till_eget_spel(tmp_path, monkeypatch):
+    _dist(tmp_path, monkeypatch)
+    wv = FakeWebview()
+    m.main(webview=wv, port_is_free=lambda p: True, has_webview2=lambda: True)
+    menu = wv.started['menu']
+    actions = {a.title: a for a in menu[0].items}
+    assert 'Till eget spel' in actions
+    actions['Till eget spel'].function()
+    assert wv.windows[0].loaded == [f'http://127.0.0.1:{m.PORT}/index.html']
+
+
+def test_utan_webview2_visas_hur_man_installerar(tmp_path, monkeypatch):
+    _dist(tmp_path, monkeypatch)
+    wv = FakeWebview()
+    assert m.main(webview=wv, port_is_free=lambda p: True, has_webview2=lambda: False) == 1
+    assert 'WebView2' in wv.windows[0].html and 'http_port' not in (wv.started or {})
+
+
+def test_upptagen_port_visar_besked(tmp_path, monkeypatch):
+    _dist(tmp_path, monkeypatch)
+    wv = FakeWebview()
+    assert m.main(webview=wv, port_is_free=lambda p: False, has_webview2=lambda: True) == 1
+    assert 'redan' in wv.windows[0].html

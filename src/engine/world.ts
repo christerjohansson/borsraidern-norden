@@ -1,3 +1,4 @@
+import { APP_NAME } from '../brand';
 import type { LegacyWorld, Account, Action, CompanyState, AiPlayer, AiStyle, CompanySeed, GameConfig, MacroState, NewsItem, Offer, PlayerInfo, World } from './types';
 import { initCentralBanks, stepCentralBanks } from './centralBank';
 import { deferReport, publishReports, reportForDividend } from './reports';
@@ -92,7 +93,7 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
   for (let i = 0; i < accounts.length; i++) if (accounts[i].type === 'AF' && lender) accounts[i] = { ...accounts[i], lenderId: lender };
   const w: World = {
     version: 7, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
-    offers: [], news: [{ day: 0, title: 'Välkommen till Börsraidern Norden', body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
+    offers: [], news: [{ day: 0, title: `Välkommen till ${APP_NAME}`, body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
     status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
     bonds: initBonds(macro), funds: initFunds(companies, macro),
     startups: initStartups(cfg.seed), ipos: [], antitrustCases: [], dilemmas: [],

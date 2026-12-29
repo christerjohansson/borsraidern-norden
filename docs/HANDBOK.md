@@ -1,6 +1,6 @@
 # Handbok för nya spelare
 
-Välkommen till Börsraidern Norden. Den här handboken tar dig från första köpet till ditt första fientliga uppköp. Du behöver inga förkunskaper – allt förklaras på vägen, och i spelet kan du klicka på understrukna ord för att få en förklaring.
+Välkommen till Maktspelet – makt kostar, vad är du beredd att betala? Den här handboken tar dig från första köpet till ditt första fientliga uppköp. Du behöver inga förkunskaper – allt förklaras på vägen, och i spelet kan du klicka på understrukna ord för att få en förklaring.
 
 > Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.
 
@@ -46,6 +46,8 @@ Välkommen till Börsraidern Norden. Den här handboken tar dig från första k�
 ---
 
 ## 1. Dina första tio minuter
+
+> **Spela på Windows utan installation:** ladda ner `Maktspelet.exe` från spelets releaser och dubbelklicka. Dina sparade spel finns kvar till nästa gång. Varnar Windows första gången, välj *Mer information* och *Kör ändå*.
 
 1. **Starta med 100 miljoner kronor, spelläge och två motspelare.** Det är en bra balans mellan frihet och utmaning.
 2. **Öppna fliken Marknad.** Bolagen är sorterade efter börsvärde. Klicka på *Uppsida* för att se vilka bolag som ser billigast ut enligt spelets värderingsmodell.

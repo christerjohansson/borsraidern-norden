@@ -1,3 +1,4 @@
+import { APP_NAME, SLOGAN } from './brand';
 import { useState } from 'preact/hooks';
 import type { GameConfig } from '../engine/types';
 import { Explain } from './Explain';
@@ -52,7 +53,8 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom }: { onSta
   return (
     <div class="newgame">
       <header class="newgame-head">
-        <h1>Börsraidern <span>Norden</span></h1>
+        <h1>{APP_NAME}</h1>
+        <p class="slogan">{SLOGAN}</p>
         <p class="lede">Köp, sälj och ta över riktiga nordiska börsbolag – med svenska, finska, danska, norska och isländska regler för flaggning, budplikt och tvångsinlösen.</p>
       </header>
       <form class="newgame-form" onSubmit={start}>

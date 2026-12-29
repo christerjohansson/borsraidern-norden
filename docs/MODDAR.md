@@ -1,4 +1,4 @@
-# Moddar – egna bolag i Börsraidern Norden
+# Moddar – egna bolag i Maktspelet
 
 En modd är en JSON-fil med egna bolag. Du importerar den på startsidan under *Egna bolag (modd)*. Bolagen läggs till bland de riktiga eller ersätter dem om du kryssar i *Spela bara med moddens bolag*. Modden följer med sparfilen och resultatfilen.
 
@@ -42,7 +42,7 @@ Ett färdigt exempel finns i [moddar/exempel-modd.json](moddar/exempel-modd.json
 
 | Fält | Krav |
 |---|---|
-| `format` | Exakt `"borsraidern-modd"`. |
+| `format` | Exakt `"borsraidern-modd"` (namnet är kvar från spelets tidigare namn, så att äldre moddar fungerar). |
 | `version` | `1`. |
 | `name` | 1–60 tecken. |
 | `companies` | 1–200 bolag. |

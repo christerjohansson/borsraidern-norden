@@ -1,6 +1,6 @@
-# Lärarhandledning – Börsraidern Norden i klassrummet
+# Lärarhandledning – Maktspelet i klassrummet
 
-Börsraidern Norden är en börs- och uppköpssimulator med riktiga nordiska bolag och nordiska regler. Allt som händer efter start är påhittat. Spelet passar på gymnasiet (till exempel Företagsekonomi, Privatekonomi och Samhällskunskap) och på högskolan (finansiering, corporate finance och beteendefinans).
+Maktspelet (tidigare Börsraidern Norden) är en börs- och uppköpssimulator med riktiga nordiska bolag och nordiska regler. Allt som händer efter start är påhittat. Spelet passar på gymnasiet (till exempel Företagsekonomi, Privatekonomi och Samhällskunskap) och på högskolan (finansiering, corporate finance och beteendefinans).
 
 Den här handledningen beskriver två sätt att låta en hel klass spela **samma marknad**:
 
@@ -67,6 +67,7 @@ I ett live-klassrum spelar alla i **samma värld samtidigt**. En elevs köp påv
 - **Exportera CSV** ger topplistan i samma format som för resultatfiler.
 - En elev som **laddar om sidan** kommer tillbaka till samma plats. Stänger eleven fliken behövs en ny anslutning, och då blir det en ny spelare.
 - Varje dator kan ha högst tre spelare i rummet.
+- Elever med Windows-programmet `Maktspelet.exe` ansluter på samma sätt. Efter lektionen tar menyn *Maktspelet → Till eget spel* dem tillbaka.
 
 ### Nätverk och brandvägg
 
@@ -81,7 +82,7 @@ I ett live-klassrum spelar alla i **samma värld samtidigt**. En elevs köp påv
 2. Öppna länken på din egen dator. Fungerar den där, men inte för eleverna, stoppar nätverket eller brandväggen trafiken.
 3. Kontrollera att brandväggen tillåter Node.js på privata nätverk, eller prova en annan port med `--port 8080`.
 4. Byt till skolans vanliga nät om ni är på ett gästnät.
-5. Har din dator bytt nätverk eller fått en ny adress sedan servern startade? Starta om servern (Ctrl+C och `npm run klassrum` igen) och skriv upp den nya länken.
+5. Har din dator bytt nätverk eller fått en ny adress? Servern märker det själv, men eleverna behöver den nya adressen. Den står under *Nätverk* i datorns inställningar (eller kör `ipconfig` i en terminal).
 6. Går det inte alls: använd startkod och resultatfil i stället. Då behövs ingen server.
 
 ## Lektionsupplägg

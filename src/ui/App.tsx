@@ -6,6 +6,9 @@ import { EngineClient, type RoomInfo } from '../worker/client';
 import type { ToWorker } from '../worker/protocol';
 import { Join, type Joined } from './Join';
 import { TeacherLive } from './TeacherLive';
+import { APP_NAME } from './brand';
+import { readTheme, saveTheme, type Theme } from './theme';
+export type { Theme } from './theme';
 import { teacherKey, saveSeat, savedSeat, clearSeat } from './roomSession';
 import { NewGame, DISCLAIMER } from './NewGame';
 import { Market } from './Market';
@@ -46,10 +49,6 @@ const TABS: { id: Tab; label: string }[] = [
 /** Flikar som visas: Styrelserum bara när spelaren kontrollerar minst ett bolag. */
 export const TABS_FOR = (v: WorldView) => TABS.filter((t) => t.id !== 'styrelse' || v.boardroom.length > 0);
 
-export type Theme = 'modern' | 'klassisk';
-const THEME_KEY = 'borsraidern-tema';
-const readTheme = (): Theme => { try { return localStorage.getItem(THEME_KEY) === 'klassisk' ? 'klassisk' : 'modern'; } catch { return 'modern'; } };
-const saveTheme = (t: Theme) => { try { localStorage.setItem(THEME_KEY, t); } catch { /* lagring kan saknas */ } };
 
 /** Sidor i det moderna gränssnittet. */
 export function navFor(v: WorldView): NavItem[] {
@@ -143,7 +142,7 @@ export function App() {
     return (
       <main class="start">
         <div class="newgame join-wait" role="alert">
-          <h1>Börsraidern <span>Norden</span></h1>
+          <h1>{APP_NAME}</h1>
           <p class="lede">Läraren har tagit bort dig från spelrummet. Prata med din lärare om du vill ansluta igen.</p>
           <div class="actions"><button type="button" class="primary" onClick={() => { location.href = '/anslut'; }}>Till anslutningen</button></div>
         </div>
@@ -156,7 +155,7 @@ export function App() {
     return (
       <main class="start">
         <div class="newgame join-wait" role="status">
-          <h1>Börsraidern <span>Norden</span></h1>
+          <h1>{APP_NAME}</h1>
           <p class="lede">Du är ansluten till rum {room?.code ?? ''}. Väntar på att läraren startar spelet …</p>
           {room && room.players.length > 0 && <ul class="mx-roster" aria-label="Spelare i rummet">{room.players.map((p) => <li data-online={String(p.online)}><span class="swatch" style={{ background: p.color }} aria-hidden="true" /> {p.name}{p.id === joined.playerId ? ' (du)' : ''}</li>)}</ul>}
         </div>
@@ -239,7 +238,7 @@ export function App() {
   return (
     <div class="app">
       <header class="masthead">
-        <div class="brand"><h1>Börsraidern <span>Norden</span></h1><p>{view.dateLabel} · <span class="clock" aria-label="Klockan på börsen">kl. {view.clock}</span></p></div>
+        <div class="brand"><h1>{APP_NAME}</h1><p>{view.dateLabel} · <span class="clock" aria-label="Klockan på börsen">kl. {view.clock}</span></p></div>
         <TimeControls speed={view.speed} disabled={over || view.isHost === false} onSpeed={(s: Speed) => send({ t: 'speed', daysPerMinute: s })} onSkip={() => send({ t: 'skipQuarter' })} />
         <div class="wealth">
           <p class="wealth-label">{me.name}</p>

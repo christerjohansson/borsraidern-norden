@@ -1,3 +1,4 @@
+import { APP_NAME } from './brand';
 import { useState } from 'preact/hooks';
 import { DISCLAIMER } from './NewGame';
 
@@ -27,7 +28,17 @@ export function Join({ server, onJoined, onBack, initialCode = '', initialName =
     let origin = '';
     try { origin = location.origin; } catch { /* utan location */ }
     if (base !== origin) {
-      // En annan server: öppna dess egen sida, med koden och namnet ifyllda.
+      // En annan server: kontrollera först att den svarar, så att ingen hamnar på en felsida utan väg tillbaka
+      // (i Windows-programmet finns ingen bakåtknapp). Sedan öppnas serverns egen sida med koden och namnet ifyllda.
+      setBusy(true); setError('');
+      // En https-sida får inte hämta från http (blandat innehåll), men den får byta sida dit; då hoppas kontrollen över.
+      let insecureFromSecure = false;
+      try { insecureFromSecure = location.protocol === 'https:' && base.startsWith('http:'); } catch { /* utan location */ }
+      if (!insecureFromSecure) try { await fetch(`${base}/anslut`, { mode: 'no-cors', cache: 'no-store' }); } catch {
+        setBusy(false);
+        setError(`Kunde inte nå ${base}. Kontrollera adressen och att läraren har startat spelrummet.`);
+        return;
+      }
       location.href = `${base}/anslut?kod=${encodeURIComponent(c)}&namn=${encodeURIComponent(n)}`;
       return;
     }
@@ -45,7 +56,7 @@ export function Join({ server, onJoined, onBack, initialCode = '', initialName =
   return (
     <div class="newgame join">
       <header class="newgame-head">
-        <h1>Börsraidern <span>Norden</span></h1>
+        <h1>{APP_NAME}</h1>
         <p class="lede">Anslut till klassens spelrum. Alla handlar i samma marknad samtidigt, och läraren styr tiden.</p>
       </header>
       <form class="newgame-form" onSubmit={(e) => void submit(e)}>

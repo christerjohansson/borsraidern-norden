@@ -15,8 +15,9 @@ import '@fontsource/outfit/700.css';
 import './ui/styles.css';
 import './ui/modern.css';
 import { App } from './ui/App';
+import { readTheme } from './ui/theme';
 
 // Temat sätts före första renderingen så att startskärmen inte blinkar i fel stil.
-try { if (localStorage.getItem('borsraidern-tema') !== 'klassisk') document.documentElement.classList.add('theme-modern'); } catch { document.documentElement.classList.add('theme-modern'); }
+if (readTheme() !== 'klassisk') document.documentElement.classList.add('theme-modern');
 
 render(<App />, document.getElementById('app')!);

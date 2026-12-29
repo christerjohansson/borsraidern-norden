@@ -1,8 +1,8 @@
 {
-  "name": "borsraidern-norden",
-  "version": "0.9.0",
+  "name": "maktspelet",
+  "version": "0.10.0",
   "private": true,
-  "description": "Börsraidern Norden – en realistisk nordisk börs- och uppköpssimulator i webbläsaren",
+  "description": "Maktspelet – makt kostar. Vad är du beredd att betala? En realistisk nordisk börs- och uppköpssimulator i webbläsaren",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "data": "node scripts/build-companies.mjs",
     "server": "vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js",
-    "klassrum": "vite build && vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js --klassrum --natverk"
+    "klassrum": "vite build && vite build --ssr server/main.ts --outDir dist-server && node dist-server/main.js --klassrum --natverk",
+    "desktop": "npm run build && cd desktop && python make_icon.py && pyinstaller --noconfirm maktspelet.spec"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
