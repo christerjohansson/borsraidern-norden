@@ -366,6 +366,8 @@ export interface NewsItem {
   image?: string;
   /** Händelsekedjan som nyheten hör till. */
   chainId?: string;
+  /** v0.13: motspelaren som nyheten handlar om (spelar-id); tidningen visar porträttet. */
+  person?: string;
   /** v7: personlig nyhet till en viss spelare (tips, larm, tillsyn). Saknas: alla ser den. */
   to?: string;
 }

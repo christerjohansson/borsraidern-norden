@@ -6,6 +6,7 @@ import { checkReverseSplits, checkSplits } from './split';
 import { checkLeverageNews } from './rates';
 import { stepAgms, nominate, castVote, keepsChair } from './agm';
 import { stepAiMergers } from './capital/merger';
+import { stepRivals, recordGrudges } from './rivals';
 import { stepAiDistributions } from './capital/restructure';
 import { stepHousing } from './housing';
 import { initPropertyBook, stepProperty, propertyQuarter } from './property';
@@ -584,6 +585,7 @@ export function stepDay(w0: World): World {
   w = stepDirty(w);
   w = stepAgms(w);
   w = stepAiMergers(w);
+  w = stepRivals(w);
   w = stepAiDistributions(w);
 
   w = autoCallBonds(settleBonds(w).world);
@@ -667,6 +669,7 @@ export function stepDay(w0: World): World {
       }) };
       w = afterTrade(w, o.bidder, o.companyId, votesBefore, true);
       if (w.offers.find((x) => x.id === o.id)?.status === 'fullföljd') w = openCaseIfNeeded(w, ultimateOwner(w, o.bidder), o.companyId);
+      w = recordGrudges(before, w, o);
     }
   }
   w = seekWhiteKnight(w);

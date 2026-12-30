@@ -53,15 +53,17 @@ export function decide(ai: AiPlayer, w: World, rng: Rng): Action[] {
   };
 
   // Gemensamt för raider: reagera på varje människa i spelarordning (i enspelarläget exakt som förut).
-  if (ai.style === 'raider') for (const human of w.players.filter((p) => p.isHuman)) {
+  if (ai.style === 'raider' || (ai.style === 'industriell' && Object.values(ai.grudge ?? {}).some((g) => g > 0))) for (const human of w.players.filter((p) => p.isHuman)) {
     const humanAcc = w.accounts.find((a) => a.ownerId === human.id);
     if (!humanAcc) continue;
     for (const o of w.offers.filter((x) => x.status === 'öppen' && x.bidder === human.id)) {
       const c = w.companies.find((x) => x.id === o.companyId);
       if (!c) continue;
       const stake = pos(c.id) / totalShares(c);
-      if (stake >= 0.1 && rng.next() < ai.aggression) {
-        const price = o.pricePerShare * (1.05 + 0.05 * rng.next());
+      // En arg motspelare bjuder emot även utan stor post, och med högre premie.
+      const g = ai.grudge?.[human.id] ?? 0;
+      if ((stake >= 0.1 || g > 0) && rng.next() < ai.aggression) {
+        const price = o.pricePerShare * (1.05 + 0.05 * rng.next() + 0.1 * g);
         const cost = toSEK((totalShares(c) - pos(c.id)) * price, c.currency, w.macro);
         if (cost <= acc.cashSEK) actions.push({ type: 'offer', offer: { bidder: ai.id, accountId: acc.id, companyId: c.id, pricePerShare: price, consideration: 'kontant', minAcceptance: 0.5, durationDays: 25 } });
       }
