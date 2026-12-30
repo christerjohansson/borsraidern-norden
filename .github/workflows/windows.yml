@@ -1,5 +1,5 @@
-# Bygger Maktspelet.exe för Windows och bifogar programmet till releasen för taggen.
-# main är produktionsgrenen: bygget och releasen görs bara när versionstaggen (v*) ligger på main.
+# Bygger Maktspelet.exe för Windows, bifogar programmet till releasen för taggen och uppdaterar webbsidan i gh-pages.
+# main är produktionsgrenen: bygget, releasen och webbsidan görs bara när versionstaggen (v*) ligger på main.
 # En tagg på develop eller en annan gren hoppas över. Manuell körning under fliken Actions fungerar bara från main.
 name: Windows-program
 
@@ -34,6 +34,28 @@ jobs:
             echo "main=false" >> "$GITHUB_OUTPUT"
             echo "::notice::$REF ligger inte på main. Releaser görs bara från main, så inget byggs."
           fi
+
+  webbsida:
+    needs: kontroll
+    if: needs.kontroll.outputs.main == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Uppdatera webbsidan i gh-pages
+        run: |
+          npm ci
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin gh-pages:gh-pages
+          bash scripts/uppdatera-webbsida.sh --push
 
   windows:
     needs: kontroll
