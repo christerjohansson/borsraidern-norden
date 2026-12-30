@@ -233,23 +233,6 @@ table.grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 .picture-kicker { font: 500 .75rem 'Oswald', var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--np-red); }
 .picture strong { font-family: 'Oswald', var(--sans); font-size: clamp(1.2rem, 3.6cqw, 2rem); line-height: 1.1; }
 
-.citymap { position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr; background: var(--np-paper); }
-.citymap-bar { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; padding: .4rem .6rem; border-bottom: 1px solid var(--rule); }
-.citymap-bar [role='group'] { display: flex; gap: .25rem; flex-wrap: wrap; }
-.citymap-bar button { font-size: .82rem; padding: .2em .6em; }
-.citymap-svg { width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
-.map-district { font: 600 11px 'Oswald', var(--sans); letter-spacing: .14em; fill: #8a6d4a; }
-.map-street { font: italic 10px var(--serif); fill: #8a6d4a; }
-.map-water { font: italic 15px var(--serif); fill: #4f7489; letter-spacing: .08em; }
-.map-ticker { font: 600 9px 'Oswald', var(--sans); fill: #2b2118; paint-order: stroke; stroke: #efe3c9; stroke-width: 3px; }
-.hq { cursor: pointer; }
-.hq:hover circle, .hq:focus-visible circle, .hq.open circle { stroke: var(--np-red); stroke-width: 3; }
-.hq-card { position: absolute; right: .8rem; top: 3.2rem; width: min(19rem, 70%); background: #fffaf2; border: 1px solid var(--np-ink); box-shadow: 4px 4px 0 #cdb991; padding: .8rem 1rem; font-size: .88rem; }
-.hq-card h3 { margin: 0; }
-.hq-card .meta { margin: 0 0 .4rem; color: var(--ink-soft); }
-.hq-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem .8rem; margin: .4rem 0 .6rem; }
-.hq-card dt { font-size: .75rem; color: var(--ink-soft); }
-.hq-card dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Lower third: nyhetsremsa och kurstavla */
 .lower-third { font-variant-numeric: tabular-nums; }
@@ -289,8 +272,6 @@ button.link { background: none; border: 0; padding: 0; color: inherit; text-deco
 .curve figcaption { font-size: .82rem; display: flex; flex-wrap: wrap; gap: .6rem; }
 .bankpanel { margin-top: 1rem; border-top: 2px solid var(--ink); padding-top: .5rem; }
 .greeks { margin-top: .4rem; }
-.citymap { position: relative; }
-.citymap-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--paper); border: 1px solid var(--rule); padding: .5rem 1rem; margin: 0; }
 
 /* Kapitalmarknad och dilemman */
 .clock { font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -404,3 +385,27 @@ textarea { width: 100%; font: inherit; resize: vertical; }
 
 /* Slogan på startskärmen */
 .newgame-head .slogan { font-family: var(--serif); font-style: italic; font-size: 1.35rem; margin: -.1em 0 .6em; }
+
+/* Nordenkartan: bild ur Natural Earth med klickbara huvudstäder (båda temana) */
+.nmap { position: relative; container-type: inline-size; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; background: #c6e2ec; }
+.nmap-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
+.nmap-place { position: absolute; width: 0; height: 0; }
+.nmap-dot { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #1a9f58; border: 3px solid #fff; box-shadow: 0 0 0 2px #1a9f58; }
+.nmap-cap { position: absolute; display: block; text-align: left; white-space: nowrap; background: #fff; color: #121814; border: 1px solid #dfe3df; border-radius: 12px; padding: 6px 11px; font: 13px/1.3 'Outfit', system-ui, 'Segoe UI', sans-serif; box-shadow: 0 6px 18px rgba(18, 24, 20, .16); cursor: pointer; }
+.nmap-cap b { display: block; font-size: 15px; font-weight: 600; }
+.nmap-cap .nmap-ex { display: block; color: #6a736c; }
+.nmap-cap em { font-style: normal; font-weight: 600; color: #13824a; }
+.nmap-cap em.down { color: #d13a3f; }
+.nmap-cap:hover, .nmap-cap:focus-visible { border-color: #1a9f58; outline: none; box-shadow: 0 0 0 3px #e8f5ee, 0 6px 18px rgba(18, 24, 20, .16); }
+.nmap-right .nmap-cap { left: 14px; top: 0; transform: translateY(-50%); }
+.nmap-left .nmap-cap { right: 14px; top: 0; transform: translateY(-50%); }
+.nmap-above .nmap-cap { left: 0; bottom: 14px; transform: translateX(-60%); }
+.nmap-src { position: absolute; right: 8px; bottom: 6px; font-size: 12px; color: #4f5852; background: rgba(255, 255, 255, .75); padding: 2px 8px; border-radius: 8px; }
+@container (max-width: 760px) { .nmap-cap { font-size: 11px; padding: 4px 8px; border-radius: 10px; } .nmap-cap b { font-size: 12.5px; } .nmap-right .nmap-cap { left: 10px; } .nmap-left .nmap-cap { right: 10px; } }
+/* Smalare karta: börsvärdet döljs så att Stockholms etikett ryms till höger. */
+@container (max-width: 640px) { .nmap-cap .nmap-sek { display: none; } }
+@container (max-width: 480px) { .nmap-cap .nmap-num { display: none; } .nmap-cap { font-size: 10px; padding: 3px 7px; } .nmap-cap b { font-size: 11.5px; } }
+/* Mobil: källraden upp i högra hörnet, där inga etiketter finns. */
+@container (max-width: 400px) { .nmap-src { top: 6px; bottom: auto; font-size: 10px; } .nmap-cap .nmap-ex { display: none; } .nmap-c-se .nmap-cap { left: 0; top: 12px; transform: translateX(-35%); } }
+.lp-map { min-height: 100%; display: grid; align-items: center; background: #c6e2ec; }
+.lp-map .nmap { width: 100%; border-radius: 0; }

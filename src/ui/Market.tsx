@@ -14,9 +14,9 @@ export const PRESETS: { id: Preset; label: string; test: (c: CompanyRow) => bool
   { id: 'direktavk', label: 'Hög direktavkastning (över 5 %)', test: (c) => c.yieldPct > 5 },
   { id: 'fiktiva', label: 'Påhittade bolag', test: (c) => c.fictional },
 ];
-export function Market({ companies, onSelect, selectedId, onWatch }: { companies: CompanyRow[]; onSelect: (id: string) => void; selectedId?: string; onWatch?: (id: string, on: boolean) => void }) {
+export function Market({ companies, onSelect, selectedId, onWatch, initialCountry = 'alla' }: { companies: CompanyRow[]; onSelect: (id: string) => void; selectedId?: string; onWatch?: (id: string, on: boolean) => void; initialCountry?: string }) {
   const [preset, setPreset] = useState<Preset>('alla');
-  const [country, setCountry] = useState('alla');
+  const [country, setCountry] = useState(initialCountry);
   const [list, setList] = useState('alla');
   const [sector, setSector] = useState('alla');
   const [q, setQ] = useState('');

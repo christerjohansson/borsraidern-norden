@@ -2,7 +2,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent, screen, cleanup, act } from '@testing-library/preact';
 import { LeftPane } from '../../src/ui/LeftPane';
-import { CityMapView } from '../../src/ui/CityMapView';
 import { buildTickerItems } from '../../src/ui/LowerThird';
 import { buildView } from '../../src/worker/protocol';
 import { createWorld } from '../../src/engine/world';
@@ -23,27 +22,24 @@ describe('nyhetsremsa och kurstavla', () => {
 });
 
 describe('vänstervyn', () => {
-  it('visar Börsposten först och kan växla till karta', () => {
-    render(<LeftPane view={view} onSelect={() => {}} />);
+  it('visar Börsposten först och kan växla till Nordenkartan', () => {
+    render(<LeftPane view={view} onSelect={() => {}} onOpenCountry={() => {}} />);
     expect(screen.getByText('Börsposten')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Karta' }));
-    expect(screen.getByRole('group', { name: /Karta över Stockholm/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Karta över Norden/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Bilder' }));
     expect(document.querySelector('.picture')).toBeTruthy();
   });
-  it('klick på ett huvudkontor visar bolagsdata och adress', () => {
-    const onSelect = vi.fn();
-    render(<CityMapView view={view} onSelect={onSelect} />);
-    const c = view.companies.find((x) => x.country === 'SE')!;
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${c.name}`) }));
-    expect(screen.getByText(/huvudkontor/i)).toBeTruthy();
-    fireEvent.click(screen.getByText('Öppna bolaget'));
-    expect(onSelect).toHaveBeenCalledWith(c.id);
+  it('klick på Stockholm på kartan öppnar den svenska börsen', () => {
+    const onOpen = vi.fn();
+    render(<LeftPane view={view} onSelect={() => {}} onOpenCountry={onOpen} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Karta' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Öppna Nasdaq Stockholm, Stockholm' }));
+    expect(onOpen).toHaveBeenCalledWith('SE');
   });
 });
 
 import { LowerThird } from '../../src/ui/LowerThird';
-import { toViewBox } from '../../src/ui/CityMapView';
 import { buildFrontPage } from '../../src/media/frontpage';
 
 describe('granskningsfynd Börsposten', () => {
@@ -62,7 +58,7 @@ describe('granskningsfynd Börsposten', () => {
   it('vyn byter inte läge när användaren har fokus i den', () => {
     vi.useFakeTimers();
     try {
-      render(<LeftPane view={view} onSelect={() => {}} />);
+      render(<LeftPane view={view} onSelect={() => {}} onOpenCountry={() => {}} />);
       const tab = screen.getByRole('tab', { name: 'Tidning' });
       tab.focus();
       fireEvent.focusIn(tab);
@@ -73,23 +69,6 @@ describe('granskningsfynd Börsposten', () => {
       expect(screen.getByRole('tab', { name: 'Tidning' }).getAttribute('aria-selected')).toBe('false');
     } finally { vi.useRealTimers(); }
   });
-  it('kartan är tillgänglig för skärmläsare och tangentbord', () => {
-    render(<CityMapView view={view} onSelect={() => {}} />);
-    expect(screen.getByRole('group', { name: /Karta över Stockholm/ })).toBeTruthy();
-    const c = view.companies.find((x) => x.country === 'SE')!;
-    const marker = screen.getByRole('button', { name: new RegExp(`^${c.name}`) });
-    fireEvent.keyDown(marker, { key: ' ' });
-    const card = screen.getByRole('complementary', { name: new RegExp(c.name) });
-    expect(card.contains(document.activeElement)).toBe(true);
-    fireEvent.keyDown(card, { key: 'Escape' });
-    expect(screen.queryByRole('complementary', { name: new RegExp(c.name) })).toBeNull();
-  });
-  it('omräkning till kartkoordinater tar hänsyn till tomma band', () => {
-    const r = { left: 0, top: 0, width: 1000, height: 1000 };
-    const vb = { x: 0, y: 0, w: 1000, h: 700 };
-    expect(toViewBox(r, vb, 0, 150)).toEqual({ x: 0, y: 0, scale: 1 });
-    expect(toViewBox(r, vb, 500, 500)).toEqual({ x: 500, y: 350, scale: 1 });
-  });
 });
 
 import { Boardroom } from '../../src/ui/Boardroom';
@@ -98,17 +77,6 @@ describe('rättningar etapp 4 (gränssnitt)', () => {
     const t = buildTickerItems(view);
     expect(t.data[0].change).toBe(view.indexChange1d);
     expect(t.data[0].value).toBe(view.indexLevel.toFixed(1).replace('.', ','));
-  });
-  it('infokort för bolag i konkurs visar status', () => {
-    const c = view.companies.find((x) => x.country === 'SE')!;
-    const v2 = { ...view, companies: view.companies.map((x) => (x.id === c.id ? { ...x, status: 'bankrupt' as const } : x)) };
-    render(<CityMapView view={v2} selectedId={c.id} onSelect={() => {}} />);
-    expect(screen.getByText(/Konkurs/)).toBeTruthy();
-  });
-  it('tom stad visar en förklaring', () => {
-    render(<CityMapView view={view} onSelect={() => {}} />);
-    fireEvent.click(screen.getByLabelText(/Bara mina bolag/));
-    expect(screen.getByText('Inga bolag här ännu.')).toBeTruthy();
   });
   it('styrelserummets reglage följer nya värden efter autopilot', () => {
     const c = w.companies[0];

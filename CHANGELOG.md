@@ -2,6 +2,22 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.11.0] – 2026-12-30
+
+Nordenkartan.
+
+### Tillagt
+- **Nordenkartan:** en realistisk karta över hela Norden, ritad ur Natural Earth, med havsdjup, sjöar, älvar, glaciärer och gränser. De fem huvudstäderna är markerade med sin börs (Nasdaq Stockholm, Oslo Børs, Nasdaq Copenhagen, Nasdaq Helsinki och Nasdaq Iceland), antal noterade bolag, börsvärde och dagens rörelse.
+- Klicka på en huvudstad så öppnas *Marknad* med det landets bolag, där du köper och säljer som vanligt. Det fungerar i båda temana.
+- Kartbilden är inbyggd i spelet och fungerar utan internet, även i Windows-programmet. Skriptet `scripts/karta/rita_norden.py` ritar om den.
+
+### Ändrat
+- Sidan *Stadskarta* heter nu *Nordenkarta*, och vänsterfältet i det klassiska temat visar Nordenkartan.
+- Nya skärmbilder och ny banner.
+
+### Borttaget
+- Stadskartorna över Stockholm, Oslo, Köpenhamn, Helsingfors och Reykjavik, och bolagens huvudkontor och adresser.
+
 ## [0.10.1] – 2026-12-30
 
 Småsakerna som sköts upp i 0.10.0, och en ny banner.

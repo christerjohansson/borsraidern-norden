@@ -1,9 +1,10 @@
 import { RoomRoster } from './RoomRoster';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { Country } from '../engine/types';
 import type { WorldView } from '../worker/protocol';
 import { Newspaper } from './Newspaper';
 import { PictureView } from './PictureView';
-import { CityMapView } from './CityMapView';
+import { NordicMap } from './NordicMap';
 
 type Mode = 'tidning' | 'bild' | 'karta';
 const MODES: { id: Mode; label: string }[] = [{ id: 'tidning', label: 'Tidning' }, { id: 'bild', label: 'Bilder' }, { id: 'karta', label: 'Karta' }];
@@ -11,8 +12,8 @@ const CYCLE_MS = 15000;
 const PAUSE_MS = 60000;
 const REDUCED = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Vänstervyn: växlar mellan Börsposten, bilder och stadskarta. */
-export function LeftPane({ view, selectedId, onSelect }: { view: WorldView; selectedId?: string; onSelect: (id: string) => void }) {
+/** Vänstervyn: växlar mellan Börsposten, bilder och Nordenkartan. */
+export function LeftPane({ view, onSelect, onOpenCountry }: { view: WorldView; onSelect: (id: string) => void; onOpenCountry: (c: Country) => void }) {
   const [mode, setMode] = useState<Mode>('tidning');
   const [auto, setAuto] = useState(!REDUCED);
   const [pic, setPic] = useState(0);
@@ -29,7 +30,6 @@ export function LeftPane({ view, selectedId, onSelect }: { view: WorldView; sele
     }, CYCLE_MS);
     return () => clearInterval(t);
   }, [auto]);
-  useEffect(() => { if (selectedId) { setMode('karta'); pause(); } }, [selectedId]);
   const choose = (m: Mode) => { setMode(m); pause(); if (m === 'bild') setPic((p) => p + 1); };
   return (
     <section class="leftpane" ref={root}
@@ -43,7 +43,7 @@ export function LeftPane({ view, selectedId, onSelect }: { view: WorldView; sele
       <div class="lp-body">
         {mode === 'tidning' && <Newspaper view={view} onSelect={onSelect} />}
         {mode === 'bild' && <PictureView view={view} index={pic} onSelect={onSelect} />}
-        {mode === 'karta' && <CityMapView view={view} selectedId={selectedId} onSelect={onSelect} />}
+        {mode === 'karta' && <div class="lp-map"><NordicMap companies={view.companies} onOpenCountry={onOpenCountry} /></div>}
       </div>
     </section>
   );
