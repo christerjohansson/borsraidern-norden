@@ -4,6 +4,9 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och pr
 
 ## [Kommande]
 
+### Nytt
+- En webbsida om spelet på GitHub Pages, i spelets färger och typsnitt. Den har aktuella skärmbilder, de sju kriserna, fyra sätt att spela, ett urval ur ordlistan och ett reglage som visar när flaggning, budplikt och tvångsinlösen inträffar i Sverige och Norge. Sidan publiceras från `main`.
+
 ### Ändrat
 - Spelets tidigare namn är borttaget överallt, även i filformat och lagring. Moddar heter nu `maktspelet-modd` och resultatfiler `maktspelet-resultat`, startkoder börjar med `MS1-` och sparade spel lagras under ett nytt namn. **Moddar, resultatfiler, startkoder och sparade spel från tidigare versioner går inte att använda längre.**
 - README nämner inga förebilder.
