@@ -8,6 +8,7 @@ import { fairValuePerShare } from '../engine/pricing';
 import { toSEK } from '../engine/money';
 import { holdingsFromAccounts, voteShare, capitalShare } from '../engine/ownership';
 import { ALL_COMPANIES } from '../data/companies';
+import { agmView, ownershipView } from './agarmaktView';
 import { validateWorld } from '../save/validate';
 import { controllersOf, ultimateOwner as ultimateOwnerOf } from '../engine/group';
 import { COVENANT_DEBT_EBIT } from '../engine/corporate';
@@ -64,6 +65,10 @@ export interface WorldView {
   players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string; online?: boolean }[];
   myAccounts: (Account & { label: string; valueSEK: number; ltv: number; maxLtv: number; marginCall: boolean; borrowRoom: number })[];
   boardroom: BoardroomRow[];
+  /** Kommande årsstämmor där spelaren har minst 1 % av rösterna (v0.12). */
+  agms: import('./agarmaktView').AgmRow[];
+  /** Ägarkartan: större ägare, innehav, substansrabatt och ägarsfärer (v0.12). */
+  ownership: { rows: import('./agarmaktView').OwnershipRow[]; spheres: import('./agarmaktView').Sphere[] };
   offers: (Offer & { companyName: string; bidderName: string })[];
   news: NewsItem[];
   index: number[];
@@ -207,6 +212,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
         bonds: w.bonds.filter((b) => b.issuer === c.id).map((b) => ({ id: b.id, coupon: b.coupon, maturityDay: b.maturityDay, outstanding: b.outstanding, ...(b.callableFromDay !== undefined ? { callableFromDay: b.callableFromDay } : {}), convertible: !!b.convertPrice })),
       };
     }),
+    agms: agmView(w, viewer), ownership: ownershipView(w),
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
     // Personliga nyheter (tips, larm, tillsyn) visas bara för spelaren de gäller.
     news: w.news.filter((n) => !n.to || n.to === viewer).slice(-50).reverse(),

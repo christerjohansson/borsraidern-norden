@@ -19,6 +19,8 @@ import { CompanyView } from './CompanyView';
 import { Portfolio } from './Portfolio';
 import { Takeover } from './Takeover';
 import { WebbSlut } from './WebbSlut';
+import { Stamma } from './Stamma';
+import { Agarkarta } from './Agarkarta';
 import { WEBB, WEBB_DAGAR } from '../edition';
 import { News } from './News';
 import { TimeControls } from './TimeControls';
@@ -43,11 +45,11 @@ import { Shell, type NavItem } from './modern/Shell';
 import { Overview } from './modern/Overview';
 import { kr, smallShare, meOf } from './format';
 
-type Tab = 'marknad' | 'bolag' | 'portfolj' | 'derivat' | 'rantor' | 'fonder' | 'kapital' | 'styrelse' | 'uppkop' | 'tillsyn' | 'larande' | 'nyheter' | 'ordlista';
+type Tab = 'marknad' | 'bolag' | 'portfolj' | 'derivat' | 'rantor' | 'fonder' | 'kapital' | 'styrelse' | 'uppkop' | 'agarkarta' | 'tillsyn' | 'larande' | 'nyheter' | 'ordlista';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'marknad', label: 'Marknad' }, { id: 'bolag', label: 'Bolag' }, { id: 'portfolj', label: 'Portfölj' },
   { id: 'derivat', label: 'Derivat' }, { id: 'rantor', label: 'Räntor' }, { id: 'fonder', label: 'Fonder' }, { id: 'kapital', label: 'Kapitalmarknad' }, { id: 'styrelse', label: 'Styrelserum' },
-  { id: 'uppkop', label: 'Uppköp' }, { id: 'tillsyn', label: 'Tillsyn' }, { id: 'larande', label: 'Lärande' }, { id: 'nyheter', label: 'Nyheter' }, { id: 'ordlista', label: 'Ordlista' },
+  { id: 'uppkop', label: 'Uppköp' }, { id: 'agarkarta', label: 'Ägarkarta' }, { id: 'tillsyn', label: 'Tillsyn' }, { id: 'larande', label: 'Lärande' }, { id: 'nyheter', label: 'Nyheter' }, { id: 'ordlista', label: 'Ordlista' },
 ];
 /** Flikar som visas: Styrelserum bara när spelaren kontrollerar minst ett bolag. */
 export const TABS_FOR = (v: WorldView) => TABS.filter((t) => t.id !== 'styrelse' || v.boardroom.length > 0);
@@ -62,7 +64,8 @@ export function navFor(v: WorldView): NavItem[] {
   ];
   if (v.boardroom.length) items.push({ id: 'styrelse', label: 'Styrelserum', icon: 'styrelse' });
   items.push(
-    { id: 'uppkop', label: 'Uppköp', icon: 'uppkop', ...(v.pendingMandatory.length ? { badge: '!' } : {}) },
+    { id: 'uppkop', label: 'Uppköp', icon: 'uppkop', ...(v.pendingMandatory.length || v.agms.some((g) => g.motion && g.motion.myVote === undefined) ? { badge: '!' } : {}) },
+    { id: 'agarkarta', label: 'Ägarkarta', icon: 'agarkarta' },
     { id: 'tillsyn', label: 'Tillsyn', icon: 'tillsyn', ...(v.supervision.stage > 0 ? { badge: String(Math.round(v.supervision.heat)) } : {}) },
     { id: 'larande', label: 'Lärande', icon: 'larande' }, { id: 'borsposten', label: 'Börsposten', icon: 'borsposten' },
   );
@@ -194,7 +197,8 @@ export function App() {
       case 'fonder': return <Fonder view={view} onAction={act} error={error} />;
       case 'kapital': return <Kapitalmarknad view={view} onAction={act} error={error} />;
       case 'styrelse': return <Boardroom view={view} onAction={act} error={error} />;
-      case 'uppkop': return <Takeover view={view} onAction={act} onSelect={select} />;
+      case 'uppkop': return <><Takeover view={view} onAction={act} onSelect={select} /><Stamma view={view} onAction={act} /></>;
+      case 'agarkarta': return <Agarkarta view={view} onSelect={select} />;
       case 'tillsyn': return <Tillsyn view={view} onSelect={select} />;
       case 'larande': return <Larande view={view} onAction={act} />;
       case 'nyheter': return <News news={view.news} onSelect={select} />;
