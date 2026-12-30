@@ -8,6 +8,7 @@ import { stepAgms, nominate, castVote, keepsChair } from './agm';
 import { stepAiMergers } from './capital/merger';
 import { stepRivals, recordGrudges } from './rivals';
 import { stepPress, logRivalAction } from './press';
+import { corpInstrumentTax, isCorporate, FUND_SCHABLON, fundValueSEK } from './holdingInvest';
 import { stepAiDistributions } from './capital/restructure';
 import { stepHousing } from './housing';
 import { initPropertyBook, stepProperty, propertyQuarter } from './property';
@@ -589,7 +590,7 @@ export function stepDay(w0: World): World {
   w = stepPress(stepRivals(w));
   w = stepAiDistributions(w);
 
-  w = autoCallBonds(settleBonds(w).world);
+  { const b = w; w = corpInstrumentTax(b, autoCallBonds(settleBonds(w).world)); }
   w = stepStartups(w);
   w = settleIpos(w);
   {
@@ -597,14 +598,13 @@ export function stepDay(w0: World): World {
     if (w.lastRateNews === undefined) w = { ...w, lastRateNews: y0 };
     else if (Math.abs(y1 - y0) >= 0.0025) w = { ...news(w, { title: `Räntan på tioåringen ${y1 > y0 ? 'stiger' : 'faller'} till ${(y1 * 100).toFixed(2).replace('.', ',')} %`, body: 'Den svenska tioåriga statsobligationen följer förväntningarna på Riksbankens styrränta.', tone: y1 > y0 ? 'negativ' : 'positiv' }), lastRateNews: y1 };
   }
-  w = markToMarket(w);
-  w = settleSwaps(w);
+  { const b = w; w = corpInstrumentTax(b, settleSwaps(markToMarket(w))); }
 
   // Optioner som förfaller avräknas; fysisk leverans kan ändra ägarandelar.
   if (w.accounts.some((a) => a.derivs?.length)) {
     const before = w;
     const s = settleExpiries(w);
-    w = s.world;
+    w = corpInstrumentTax(before, s.world);
     for (const t of s.touched) { const c = before.companies.find((x) => x.id === t.companyId)!; w = afterTrade(w, t.owner, t.companyId, partyVotes(before, t.owner, c)); }
   }
 
@@ -723,9 +723,11 @@ export function stepDay(w0: World): World {
         const company = a.type === 'BOLAG' ? w.companies.find((c) => `company:${c.id}` === a.ownerId) : undefined;
         const sum = schablonSum.get(a.ownerId) ?? 0;
         const free = a.type === 'ISK' || a.type === 'KF' ? (sum > 0 ? (SE_PERSONAL_TAX.iskFreeLevel * schablonBase(a)) / sum : SE_PERSONAL_TAX.iskFreeLevel) : undefined;
-        const tax = yearEndTax(a, slr, company ? RULES[company.country].corporateTax : RULES.SE.corporateTax, free);
+        // Fondandelar i bolag: schablonintäkt på värdet vid årets början.
+        const a2 = isCorporate(a) && a.fundBaseSEK ? { ...a, taxableYTD: a.taxableYTD + a.fundBaseSEK * FUND_SCHABLON } : a;
+        const tax = yearEndTax(a2, slr, company ? RULES[company.country].corporateTax : RULES.SE.corporateTax, free);
         if (isHuman(w, a.ownerId)) humanTax.set(a.ownerId, (humanTax.get(a.ownerId) ?? 0) + tax);
-        return { ...a, cashSEK: a.cashSEK - tax, realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0, ownerDividendYTD: 0 };
+        return { ...a, cashSEK: a.cashSEK - tax, realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0, ownerDividendYTD: 0, ...(isCorporate(a) ? { fundBaseSEK: fundValueSEK(w, a) } : {}) };
       }),
     };
     for (const h of humans(w)) w = news(w, { title: `Årsskifte år ${w.day / TRADING_DAYS_PER_YEAR}`, body: `Skatt för året: ${Math.round(humanTax.get(h.id) ?? 0).toLocaleString('sv-SE')} kr har dragits från dina konton.`, tone: 'neutral', to: h.id });

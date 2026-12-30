@@ -251,6 +251,8 @@ export interface Account {
   iskCapitalSamples: number[];
   /** Skattepliktiga vinster och utdelningar i år (bolagskonton). */
   taxableYTD: number;
+  /** v0.13: bolagskontots fondandelar värderade vid årets början (underlag för schablonintäkt). */
+  fundBaseSEK?: number;
   /** Utdelning från holdingbolaget till ägaren i år (för 3:12). */
   ownerDividendYTD?: number;
 }

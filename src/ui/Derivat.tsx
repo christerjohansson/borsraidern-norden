@@ -20,7 +20,7 @@ export function Derivat({ view, onAction, onChain, error }: { view: WorldView; o
   const rows = chain && e ? chain.rows.filter((r) => r.expiry === e.day) : [];
   const trade = (key: string, q: number) => onAction({ type: 'deriv', accountId: acc, key, qty: q });
   const sel = focus ? rows.flatMap((r) => [r.call, r.put]).find((g) => g.key === focus) : undefined;
-  const accounts = view.myAccounts.filter((a) => a.type === 'AF' || a.type === 'ISK');
+  const accounts = view.myAccounts.filter((a) => a.type === 'AF' || a.type === 'ISK' || a.type === 'HOLDING');
 
   return (
     <section class="derivat">

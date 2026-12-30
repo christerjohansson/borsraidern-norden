@@ -15,7 +15,7 @@ export function Fonder({ view, onAction, error }: { view: WorldView; onAction: (
   const [seed, setSeed] = useState(10_000_000);
   const [cid, setCid] = useState('');
   const [tqty, setTqty] = useState(1000);
-  const accounts = view.myAccounts.filter((a) => a.type === 'AF' || a.type === 'ISK');
+  const accounts = view.myAccounts.filter((a) => a.type === 'AF' || a.type === 'ISK' || a.type === 'HOLDING');
   const listed = view.companies.filter((c) => c.status === 'listed').sort((a, b) => a.name.localeCompare(b.name, 'sv'));
   const target = view.companies.find((c) => c.id === cid) ?? listed[0];
   const f = ins.myFund;

@@ -33,7 +33,7 @@ describe('terminer', () => {
   });
   it('ISK nekas, AF får köpa och marginal krävs', () => {
     const isk = { ...base, accounts: base.accounts.map((a) => (a.id === 'p-isk' ? { ...a, cashSEK: 1e6 } : a)) };
-    expect(applyAction(isk, { type: 'deriv', accountId: 'p-isk', key: oilKey, qty: 1 }).error).toBe('Terminer kan bara handlas på AF-konto.');
+    expect(applyAction(isk, { type: 'deriv', accountId: 'p-isk', key: oilKey, qty: 1 }).error).toBe('Terminer kan bara handlas på AF-konto och i holdingbolaget.');
     const r = applyAction(base, { type: 'deriv', accountId: 'p-af', key: oilKey, qty: 5 });
     expect(r.error).toBeUndefined();
     expect(af(base).cashSEK - af(r.world).cashSEK).toBeLessThan(futurePriceSEK(base, oilKey) * 100 * 5 * 0.01);

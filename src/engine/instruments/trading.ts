@@ -164,15 +164,15 @@ export function tradeDeriv(w: World, accountId: string, key: string, qty: number
   if (kind === 'physical') {
     const co = acc.type === 'BOLAG' ? w.companies.find((c) => `company:${c.id}` === acc.ownerId) : undefined;
     if (!(acc.type === 'HOLDING' || (co && co.sector !== 'bank' && co.sector !== 'forsakring'))) return fail('Fysiska råvaror kan bara ägas av bolag (inte banker) och holdingbolag.');
-  } else if (acc.type !== 'AF' && acc.type !== 'ISK') return fail('Instrument kan bara handlas på AF- eller ISK-konto.');
-  if (kind === 'crypto' && acc.type !== 'AF') return fail('Krypto kan bara handlas på AF-konto.');
+  } else if (acc.type !== 'AF' && acc.type !== 'ISK' && acc.type !== 'HOLDING') return fail('Instrument kan bara handlas på AF- eller ISK-konto och i holdingbolaget.');
+  if (kind === 'crypto' && acc.type !== 'AF' && acc.type !== 'HOLDING') return fail('Krypto kan bara handlas på AF-konto och i holdingbolaget.');
   const q = quoteFor(w, key);
   if (!kind || !q || q.expired) return fail('Serien finns inte.');
   if (acc.derivs?.some((p) => p.key === key && p.locked)) return fail('Personaloptioner kan inte säljas.');
   const held = acc.derivs?.find((p) => p.key === key)?.qty ?? 0;
   const opensOrGrows = held === 0 || Math.sign(held) === Math.sign(qty) || Math.abs(qty) > Math.abs(held);
   if (opensOrGrows && !seriesExists(w, key)) return fail('Serien finns inte.');
-  if (kind === 'future' && acc.type !== 'AF') return fail('Terminer kan bara handlas på AF-konto.');
+  if (kind === 'future' && acc.type !== 'AF' && acc.type !== 'HOLDING') return fail('Terminer kan bara handlas på AF-konto och i holdingbolaget.');
   if (kind === 'swap' && acc.type !== 'AF') return fail('Swappar kan bara handlas på AF-konto.');
   const newQty = held + qty;
   if (newQty < 0 && (kind === 'bond' || kind === 'fund')) return fail('Obligationer och fonder kan inte blankas.');
@@ -182,7 +182,9 @@ export function tradeDeriv(w: World, accountId: string, key: string, qty: number
   const half = Math.max(q.mid * q.spread, q.minSpread) / 2;
   // Swappens värde kan vara negativt.
   const px = kind === 'swap' ? q.mid : Math.max(0, q.mid + Math.sign(qty) * half);
-  const next = applyFill(acc, key, kind, qty, px);
+  const filled = applyFill(acc, key, kind, qty, px);
+  // I ett aktiebolag beskattas vinst på instrument med bolagsskatt.
+  const next = acc.type === 'HOLDING' ? { ...filled, taxableYTD: filled.taxableYTD + (filled.realizedGainsYTD - acc.realizedGainsYTD) } : filled;
   if (qty > 0 && next.cashSEK < 0 && acc.type !== 'AF') return fail(`Otillräcklig täckning: ordern kostar ${Math.round(qty * px).toLocaleString('sv-SE')} kr.`);
   const riskUp = Math.abs(newQty) > Math.abs(held) || Math.sign(newQty) !== Math.sign(held);
   if (riskUp && (next.cashSEK < 0 || accountMargin({ ...w, accounts: w.accounts.map((a) => (a.id === acc.id ? next : a)) }, next).call)) return fail('Säkerheten räcker inte.');
