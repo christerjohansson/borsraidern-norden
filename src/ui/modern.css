@@ -259,3 +259,4 @@
 @media (max-width: 820px) { .live-grid { grid-template-columns: 1fr; } .live-board { display: block; overflow-x: auto; } }
 .live-speed button[aria-pressed='true'] { background: var(--mx-green); border-color: var(--mx-green); color: #fff; }
 :where(.theme-modern) .newgame-head .slogan { font-family: inherit; font-style: normal; font-weight: 600; color: var(--mx-green); font-size: 1.15rem; }
+.mx-disclaimer { margin: 0; padding: 2px 12px; font-size: .7rem; opacity: .7; }

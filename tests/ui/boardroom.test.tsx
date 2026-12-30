@@ -8,7 +8,7 @@ import { createWorld } from '../../src/engine/world';
 import { applyAction } from '../../src/engine/world';
 import { ALL_COMPANIES } from '../../src/data/companies';
 import { GLOSSARY } from '../../src/data/glossary';
-import { TABS_FOR } from '../../src/ui/App';
+import { navFor } from '../../src/ui/App';
 
 afterEach(cleanup);
 const base = createWorld({ mode: 'sandlåda', seed: 1, startCapitalSEK: 1e9, aiCount: 0, aiDifficulty: 'normal', eventFrequency: 0, antitrust: true, playerName: 'T' }, ALL_COMPANIES.filter((c) => c.country === 'SE').slice(120, 125));
@@ -18,8 +18,8 @@ const controlled = { ...base, companies: base.companies.map((x) => (x.id === c.i
 
 describe('Styrelserum', () => {
   it('fliken visas bara när spelaren kontrollerar ett bolag', () => {
-    expect(TABS_FOR(buildView(base, 0)).some((t) => t.id === 'styrelse')).toBe(false);
-    expect(TABS_FOR(buildView(controlled, 0)).some((t) => t.id === 'styrelse')).toBe(true);
+    expect(navFor(buildView(base, 0)).some((t) => t.id === 'styrelse')).toBe(false);
+    expect(navFor(buildView(controlled, 0)).some((t) => t.id === 'styrelse')).toBe(true);
   });
   it('FoU-reglaget skickar en styrelseåtgärd med valt värde', () => {
     const onAction = vi.fn();

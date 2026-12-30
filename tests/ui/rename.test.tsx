@@ -3,7 +3,6 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/preact';
 import { NewGame } from '../../src/ui/NewGame';
 import { APP_NAME, SLOGAN } from '../../src/ui/brand';
-import { readTheme, saveTheme } from '../../src/ui/theme';
 import { saveFileName } from '../../src/ui/Saves';
 import { createWorld } from '../../src/engine/world';
 import { ALL_COMPANIES } from '../../src/data/companies';
@@ -19,11 +18,11 @@ describe('Maktspelet', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Maktspelet');
     expect(screen.getByText(SLOGAN)).toBeTruthy();
   });
-  it('temat sparas och läses under maktspelet-tema', () => {
-    expect(readTheme()).toBe('modern');
-    saveTheme('klassisk');
-    expect(localStorage.getItem('maktspelet-tema')).toBe('klassisk');
-    expect(readTheme()).toBe('klassisk');
+  it('spelet har bara det moderna utseendet', async () => {
+    const { existsSync, readFileSync } = await import('node:fs');
+    for (const f of ['theme.ts', 'LeftPane.tsx', 'TimeControls.tsx', 'PictureView.tsx']) expect(existsSync(`src/ui/${f}`), f).toBe(false);
+    for (const f of ['src/ui/App.tsx', 'src/ui/modern/Shell.tsx', 'src/main.tsx', 'src/ui/styles.css']) expect(readFileSync(f, 'utf8'), f).not.toMatch(/klassisk|Klassiskt tema|\.masthead|\.leftpane/);
+    expect(readFileSync('src/main.tsx', 'utf8')).toContain("classList.add('theme-modern')");
   });
   it('inget i koden refererar till det gamla namnet', async () => {
     const { readdirSync, readFileSync, statSync } = await import('node:fs');

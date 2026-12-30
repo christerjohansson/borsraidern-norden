@@ -33,7 +33,7 @@ const SPEEDS: { v: Speed; label: string; title: string; icon?: string }[] = [
 
 export function Shell(props: {
   view: WorldView; page: string; nav: NavItem[]; onPage: (p: string) => void; onBack: () => void; onForward: () => void; canBack: boolean; canForward: boolean;
-  onSpeed: (s: Speed) => void; onSkip: () => void; onSave?: () => void; onNew: () => void; onTheme: () => void; onSelect: (id: string) => void;
+  onSpeed: (s: Speed) => void; onSkip: () => void; onSave?: () => void; onNew: () => void; onSelect: (id: string) => void;
   unreadNews: number; openTips: number; children: ComponentChildren; footer?: ComponentChildren;
 }) {
   const { view, page } = props;
@@ -72,7 +72,6 @@ export function Shell(props: {
         <p class="mx-side-label">Inställningar</p>
         <nav class="mx-nav">
           <button type="button" class={page === 'ordlista' ? 'mx-nav-item active' : 'mx-nav-item'} onClick={() => props.onPage('ordlista')}><Icon name="ordlista" /><span>Ordlista</span></button>
-          <button type="button" class="mx-nav-item" onClick={props.onTheme}><Icon name="tema" /><span>Klassiskt tema</span></button>
           <button type="button" class="mx-nav-item" onClick={props.onNew}><Icon name="nytt" /><span>Nytt spel</span></button>
         </nav>
       </aside>

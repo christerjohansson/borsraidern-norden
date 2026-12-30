@@ -33,7 +33,7 @@ Välkommen till Maktspelet – makt kostar, vad är du beredd att betala? Den h�
 25. [Historiska kriser](#25-historiska-kriser)
 26. [Tillsyn och kontakter](#26-tillsyn-och-kontakter)
 27. [Lärande, prestationer och utmaningar](#27-lärande-prestationer-och-utmaningar)
-28. [Modernt och klassiskt tema](#28-modernt-och-klassiskt-tema)
+28. [Skärmens delar](#28-skärmens-delar)
 29. [Riksbanken och räntan](#29-riksbanken-och-räntan)
 30. [Fastighetsbolag](#30-fastighetsbolag)
 31. [Swappar och konvertibler](#31-swappar-och-konvertibler)
@@ -62,30 +62,15 @@ Välkommen till Maktspelet – makt kostar, vad är du beredd att betala? Den h�
 
 <img src="images/oversikt.png" alt="Översikten i det moderna temat" width="100%">
 
-Spelet startar i det **moderna temat** med en sidomeny till vänster och sidor i stället för flikar – se [kapitel 28](#28-modernt-och-klassiskt-tema). Beskrivningen nedan gäller det **klassiska temat**, som du väljer under *Inställningar → Klassiskt tema*. Innehållet i flikarna är detsamma i båda.
-
-<img src="images/oversikt-klassisk.png" alt="Spelvyn i det klassiska temat" width="100%">
+Spelet har en sidomeny till vänster och sidor i stället för flikar, se [kapitel 28](#28-skärmens-delar).
 
 Kvartalsrapporterna publiceras under **rapportsäsongen**, de första 15 börsdagarna i varje kvartal. *Rapportkalendern* under *Marknad* och på *Översikten* visar vilka bolag som rapporterar och vad marknaden väntar sig. Ett bolag vars kurs legat under en krona i 21 börsdagar **lägger samman** sina aktier, till exempel tio till en; värdet på ditt innehav är detsamma.
 
-- **Tidningshuvudet** visar datum (år, kvartal, börsdag), tidskontrollerna och din förmögenhet.
-- **Vänstervyn** växlar var 15:e sekund mellan tre lägen (bocka ur *Växla automatiskt* för att låsa ett läge):
-  - *Tidning* – förstasidan av *Börsposten* med dagens största nyhet, tre kortare notiser, ett citat och en marknadsruta. Vädret i hörnet visar stämningen på börsen.
-  - *Bilder* – dagens nyheter som illustrationer i gammal gravyrstil.
-  - *Karta* – Nordenkartan över hela Norden. Varje huvudstad visar sin börs (Nasdaq Stockholm, Oslo Børs, Nasdaq Copenhagen, Nasdaq Helsinki och Nasdaq Iceland), hur många bolag som är noterade där, deras sammanlagda börsvärde och dagens rörelse. Klicka på en huvudstad så öppnas *Marknad* med just det landets bolag; där köper och säljer du som vanligt. Du kan byta land eller välja *Hela Norden* i listan *Land*.
+- **Toppfältet** visar datum och klocka, tidskontrollerna, pilar för att gå tillbaka och framåt, genvägar till ordlistan, kontakterna och nyheterna samt knappen *Spara*.
+- **Sidomenyn** har en sökruta för bolag och alla sidor. *Börsposten* visar förstasidan med dagens största nyhet, och *Nordenkarta* visar alla fem börser; klicka på en huvudstad för att öppna landets börs.
 
 <img src="images/karta.png" alt="Nordenkartan med huvudstäderna och deras börser" width="80%">
 
-- **Terminalen** till höger har nio flikar (tio när du kontrollerar ett bolag):
-  - *Marknad* – alla bolag, med filter och sortering
-  - *Bolag* – graf, nyckeltal, ägarlista, handel och bud för valt bolag
-  - *Portfölj* – konton, innehav, lån, instrument och ställningen
-  - *Derivat* – optionskedja, strategier och terminer
-  - *Räntor* – avkastningskurvor och obligationer
-  - *Fonder* – index-, sektor-, ränte- och hävstångsfonder samt din egen fond
-  - *Uppköp* – alla bud på marknaden och eventuell budplikt
-  - *Nyheter* – händelser, rapporter, flaggningar
-  - *Ordlista* – alla begrepp
 - **Nyhetsremsan** längst ned rullar de senaste nyheterna. Under den visar **kurstavlan** (*LIVE*) Nordenindex, de största bolagen, dagens största rörelser, valutor, räntor, olja och guld – allt direkt från simuleringen.
 
 **Tid:** *Paus* stoppar tiden. *1×*, *5×* och *20×* kör så många börsdagar **per minut** – på 1× tar ett spelår fyra timmar. Börsen är öppen 09:00–17:30; klockan står bredvid datumet. Dagens nyheter och AI-motspelarnas beslut kommer när börsen öppnar, och under dagen rör sig kurserna mot dagens stängningskurs. Order under dagen genomförs till aktuell kurs. *Nästa kvartal* hoppar 63 börsdagar. Ett år har 252 börsdagar.
@@ -419,13 +404,11 @@ Första gången du närmar dig budplikt, passerar en flaggningsgräns, blankar, 
 
 **Kapitalförsäkring (KF)** fungerar som ISK med schablonskatt. Den skattefria nivån på 300 000 kr gäller sammanlagt för ISK och KF. Aktierna i en KF ägs formellt av försäkringsbolaget, så du får inga röster och innehavet räknas inte för flaggning, budplikt eller kontroll.
 
-## 28. Modernt och klassiskt tema
+## 28. Skärmens delar
 
-Det **moderna temat** är standard. Sidomenyn till vänster har en sökruta för bolag och alla sidor: *Översikt*, *Marknad*, *Bolag*, *Portfölj*, *Derivat*, *Räntor*, *Fonder*, *Kapitalmarknad*, *Styrelserum* (när du kontrollerar ett bolag), *Uppköp*, *Tillsyn*, *Lärande*, *Börsposten* och *Nordenkarta* (klicka på en huvudstad för att öppna landets börs). I toppfältet finns pilar för att gå tillbaka och framåt mellan sidor, datum och klocka, tidskontrollerna, genvägar till ordlistan, kontakterna och nyheterna samt knappen *Spara*.
+Sidomenyn till vänster har en sökruta för bolag och alla sidor: *Översikt*, *Marknad*, *Bolag*, *Portfölj*, *Derivat*, *Räntor*, *Fonder*, *Kapitalmarknad*, *Styrelserum* (när du kontrollerar ett bolag), *Uppköp*, *Tillsyn*, *Lärande*, *Börsposten* och *Nordenkarta* (klicka på en huvudstad för att öppna landets börs). I toppfältet finns pilar för att gå tillbaka och framåt mellan sidor, datum och klocka, tidskontrollerna, genvägar till ordlistan, kontakterna och nyheterna samt knappen *Spara*.
 
 *Översikten* visar fyra nyckeltal (förmögenhet, NORDENINDEX, kassa och tillsyn), ett diagram över din förmögenhet mot index, ditt AF-konto med belåningsutrymme och dina senaste affärer.
-
-Vill du hellre ha det gamla tidningsutseendet med Börsposten bredvid terminalen väljer du *Klassiskt tema* i sidomenyn. Tillbaka kommer du med knappen *Modernt tema* i tidningshuvudet. Valet sparas i webbläsaren.
 
 ## 29. Riksbanken och räntan
 

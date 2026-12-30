@@ -43,7 +43,7 @@ Maktspelet är en realistisk börs- och uppköpssimulator som körs direkt i web
 - **Klassrumsläge.** Läraren skapar en startkod, hela klassen spelar samma marknad och lämnar in en resultatfil. Lärarvyn spelar om varje elevs beslut för att kontrollera resultatet och visar en topplista som kan exporteras till Excel. Se [lärarhandledningen](docs/LARARHANDLEDNING.md).
 - **Live-klassrum.** `npm run klassrum` startar ett spelrum i skolans nät. Eleverna ansluter med en rumskod och spelar i samma marknad samtidigt, med egna konton, tips och dilemman. Läraren styr tiden och följer topplistan i en livevy.
 - **Egna bolag.** Importera en modd – en JSON-fil med egna bolag – och spela med dem bland de riktiga eller ensamma. Se [moddguiden](docs/MODDAR.md).
-- **Modernt eller klassiskt utseende.** Spelet öppnar i en instrumentpanel med sidomeny, sökfält, nyckeltal och nyhetsremsa. Vill du hellre ha det klassiska tidningsutseendet väljer du *Klassiskt tema* längst ned i sidomenyn.
+- **En överskådlig instrumentpanel.** Sidomeny med alla sidor, sökfält, nyckeltal och en rullande nyhetsremsa med kurstavla.
 - **Spel eller sandlåda.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – eller låt marknaden rulla i evighet.
 
 ## Så spelar du
@@ -200,7 +200,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 ## Teknik
 
 - **Motor:** deterministisk simulering i ren TypeScript som körs i en Web Worker eller som lokal server (Node, HTTP och Server-Sent Events). Samma startfrö ger samma marknad. Flera mänskliga spelare i samma värld (världsversion 7), med en ögonblicksbild per spelare.
-- **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
+- **Gränssnitt:** Preact med typsnittet Outfit och Börspostens typsnitt Newsreader och IBM Plex Sans, alla inbäddade.
 - **Media:** Börsposten och bildvy, och en Nordenkarta ritad ur Natural Earth (`scripts/karta/`) och inbyggd i spelet, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
 - **Tester:** Vitest – 805 tester (och 31 pytest-tester för Windows-startaren, byggflödet och webbsidan), bland annat ett realismtest som simulerar tio år med alla bolag.

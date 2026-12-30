@@ -2,7 +2,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/preact';
 import { NordicMap, nordicMarkets } from '../../src/ui/NordicMap';
-import { LeftPane } from '../../src/ui/LeftPane';
 import { Overview } from '../../src/ui/modern/Overview';
 import { ILLUSTRATIONS } from '../../src/media/illustrations';
 import { createWorld } from '../../src/engine/world';
@@ -44,9 +43,5 @@ describe('med bara svenska bolag', () => {
     render(<Overview view={v} onSelect={() => {}} onGo={() => {}} />);
     expect(screen.getByText('Stockholmsbörsen')).toBeTruthy();
     expect(screen.queryByText('Nordens börser')).toBeNull();
-  });
-  it('har vänsterpanelen inget kartläge', () => {
-    render(<LeftPane view={v} onSelect={() => {}} onOpenCountry={() => {}} />);
-    expect(screen.queryByRole('tab', { name: 'Karta' })).toBeNull();
   });
 });
