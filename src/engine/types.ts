@@ -198,6 +198,8 @@ export interface CompanyState extends CompanySeed {
   chairId?: string | null;
   /** Bolaget har fusionerats in i ett annat bolag (status bankrupt men ägarna fick aktier) (v0.12). */
   mergedInto?: string;
+  /** Senaste dag då en ägare krävde greenmail (v0.12). */
+  greenmailDay?: number;
 }
 
 export interface QuarterlyReport {
@@ -340,7 +342,7 @@ export type ActionBody =
   | { type: 'removeAlert'; id: string }
   | { type: 'startChallenge'; id: string }
   | { type: 'convert'; accountId: string; bondId: string; qty: number }
-  | { type: 'dirty'; kind: 'rykte' | 'stamning' | 'blankningsrapport'; companyId: string; dir?: 1 | -1 }
+  | { type: 'dirty'; kind: 'rykte' | 'stamning' | 'blankningsrapport' | 'greenmail'; companyId: string; dir?: 1 | -1 }
   | { type: 'agmNominate'; companyId: string; on: boolean }
   | { type: 'agmVote'; companyId: string; motion: 'extraUtdelning'; yes: boolean }
   | { type: 'strategy'; accountId: string; underlying: string; kind: import('./instruments/strategies').StrategyKind; expiryDay: number; qty: number };

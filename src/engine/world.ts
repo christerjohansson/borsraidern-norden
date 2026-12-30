@@ -38,7 +38,7 @@ import { rightsIssueWorld } from './capital/emission';
 import { lboLoanFor, settleLboLoans } from './capital/lbo';
 import { openCaseIfNeeded, stepAntitrust } from './capital/antitrust';
 import { payCeos } from './capital/ceo';
-import { applyChoice, rollDilemmas, discoverReserves, karmaOf, expireDilemmas } from './capital/ethics';
+import { applyChoice, rollDilemmas, discoverReserves, karmaOf, expireDilemmas, aiGreenmail } from './capital/ethics';
 import { HUMAN_ID, actorOf, emptyLearning, humans, isHuman, isMultiplayer, learningOf, withLearning } from './humans';
 import { PHYSICAL, physicalSEK } from './instruments/crypto';
 import { settleBonds, creditSpread, convertBond, autoCallBonds, initCompanyBonds } from './instruments/bonds';
@@ -580,7 +580,7 @@ export function stepDay(w0: World): World {
       if (createRng((w.day * 613 + hashStr(c.id)) >>> 0).next() < p) w = discoverReserves(w, c.id);
     }
   }
-  w = rollDilemmas(expireDilemmas(w));
+  w = aiGreenmail(rollDilemmas(expireDilemmas(w)));
   w = stepChains(w);
   w = stepSupervision(w);
   w = stepTips(w);

@@ -7,7 +7,9 @@ import { creditSpread } from './instruments/bonds';
 import { shiftPrice } from './priceShock';
 import { ultimateOwner } from './group';
 import { seeConcept } from './learning';
-import { fromSEK } from './money';
+import { fromSEK, toSEK } from './money';
+import { totalShares } from './company';
+import { capitalShare, holdingsFromAccounts } from './ownership';
 import { HUMAN_ID, humans, learningOf, withLearning } from './humans';
 
 export const RUMOUR_DRIFT = 0.06;
@@ -26,7 +28,45 @@ export const REPORT_REBUTTAL_DAYS = 21;
 export const REPORT_FALSE_HEAT = 35;
 export const REPORT_COOLDOWN = 63;
 
-export type DirtyKind = 'rykte' | 'stamning' | 'blankningsrapport';
+/** Minsta kapitalandel för greenmail. */
+export const GREENMAIL_MIN = 0.05;
+/** Premien när styrelsen köper tillbaka posten. */
+export const GREENMAIL_PREMIUM = 0.2;
+/** Tillsynsmätaren stiger så här mycket när affären görs. */
+export const GREENMAIL_HEAT = 40;
+export const GREENMAIL_REFUSED_HEAT = 10;
+export const GREENMAIL_COOLDOWN = 126;
+
+/** Betalar styrelsen? Större post ger större chans; kassan måste räcka. */
+export function greenmailPays(w: World, c: CompanyState, capital: number, roll: number): boolean {
+  const qty = Math.floor(capital * totalShares(c));
+  if (c.cash < qty * c.price * (1 + GREENMAIL_PREMIUM)) return false;
+  return roll < Math.min(0.8, 0.2 + 2 * capital);
+}
+
+/** Bolaget köper tillbaka en ägares hela post med premie; aktierna makuleras. */
+export function buyBackStake(w: World, companyId: string, owner: string, premium: number): World {
+  const c = w.companies.find((x) => x.id === companyId)!;
+  const px = c.price * (1 + premium);
+  const pxSEK = toSEK(px, c.currency, w.macro);
+  const sold = new Map<string, number>();
+  const accounts = w.accounts.map((a) => {
+    if (a.ownerId !== owner) return a;
+    const mine = a.positions.filter((p) => p.companyId === c.id && p.qty > 0);
+    if (!mine.length) return a;
+    for (const p of mine) sold.set(p.cls, (sold.get(p.cls) ?? 0) + p.qty);
+    const cash = mine.reduce((s, p) => s + p.qty * pxSEK, 0);
+    const gain = mine.reduce((s, p) => s + p.qty * (pxSEK - p.avgCost), 0);
+    return { ...a, cashSEK: a.cashSEK + cash, realizedGainsYTD: a.realizedGainsYTD + gain, positions: a.positions.filter((p) => !mine.includes(p)) };
+  });
+  const total = [...sold.values()].reduce((s, q) => s + q, 0);
+  return {
+    ...w, accounts,
+    companies: w.companies.map((x) => (x.id === c.id ? { ...x, cash: x.cash - total * px, equity: x.equity - total * px, shareClasses: x.shareClasses.map((s) => ({ ...s, shares: s.shares - (sold.get(s.cls) ?? 0) })) } : x)),
+  };
+}
+
+export type DirtyKind = 'rykte' | 'stamning' | 'blankningsrapport' | 'greenmail';
 export interface DirtyAction { kind: DirtyKind; companyId: string; dir?: 1 | -1 }
 
 /** Ett bolag med verkliga svagheter: hög kreditspread, förlust, brutna lånevillkor eller dolda reserver. */
@@ -44,7 +84,8 @@ const payHuman = (w: World, who: string, sek: number): World => {
 const payCompany = (w: World, id: string, sek: number): World =>
   ({ ...w, companies: w.companies.map((c) => (c.id === id ? { ...c, cash: c.cash + fromSEK(sek, c.currency, w.macro) } : c)) });
 
-export function dirtyTrick(w: World, a: DirtyAction, HUMAN = HUMAN_ID): { world: World; error?: string } {
+/** `pays` kan injiceras i tester; annars avgör styrelsen med en deterministisk slump. */
+export function dirtyTrick(w: World, a: DirtyAction, HUMAN = HUMAN_ID, pays?: boolean): { world: World; error?: string } {
   const L = learningOf(w, HUMAN);
   const fail = (error: string) => ({ world: w, error });
   const c = w.companies.find((x) => x.id === a.companyId);
@@ -74,6 +115,22 @@ export function dirtyTrick(w: World, a: DirtyAction, HUMAN = HUMAN_ID): { world:
       ww = news(ww, `${c.name} stäms av en aktieägare`, 'Stämningen gäller ledningens beslut och kan ta ett halvår att avgöra. Bolaget kallar den grundlös.', 'negativ', c.id, 'stamning');
       const id = `ls-${w.nextId}`;
       return { world: withLearning({ ...ww, nextId: w.nextId + 1 }, HUMAN, (l) => ({ lawsuits: [...l.lawsuits, { id, companyId: c.id, startDay: w.day, rulingDay: w.day + LAWSUIT_DAYS }] })) };
+    }
+    case 'greenmail': {
+      const h = holdingsFromAccounts(w.accounts);
+      const cap = capitalShare(h, HUMAN, c);
+      if (cap < GREENMAIL_MIN) return fail(`Greenmail kräver att du äger minst ${Math.round(GREENMAIL_MIN * 100)} % av kapitalet i ${c.name}.`);
+      if (c.greenmailDay !== undefined && w.day - c.greenmailDay < GREENMAIL_COOLDOWN) return fail(`${c.name} fick ett krav nyligen. Vänta ${GREENMAIL_COOLDOWN - (w.day - c.greenmailDay)} börsdagar.`);
+      let ww: World = { ...w, companies: w.companies.map((x) => (x.id === c.id ? { ...x, greenmailDay: w.day } : x)) };
+      const roll = createRng((w.day * 7919 + hashStr(`greenmail:${c.id}`)) >>> 0).next();
+      if (!(pays ?? greenmailPays(w, c, cap, roll))) {
+        ww = news(ww, `Styrelsen i ${c.name} säger nej till krav på återköp`, 'En storägare har krävt att bolaget köper tillbaka posten till överpris. Styrelsen svarar att ett återköp bara får ske på börsen eller genom ett erbjudande till alla ägare.', 'negativ', c.id);
+        return { world: addHeat(ww, HUMAN, GREENMAIL_REFUSED_HEAT, `krav på återköp av egen post i ${c.name}`) };
+      }
+      ww = buyBackStake(ww, c.id, HUMAN, GREENMAIL_PREMIUM);
+      ww = news(ww, `Hemlig uppgörelse med ${c.name}`, `Styrelsen köpte tillbaka din post med ${Math.round(GREENMAIL_PREMIUM * 100)} % premie. Affären bryter mot reglerna om återköp och kan granskas av Finansinspektionen.`, 'neutral', c.id, undefined, HUMAN);
+      ww = addKarma(ww, HUMAN, -20);
+      return { world: seeConcept(addHeat(ww, HUMAN, GREENMAIL_HEAT, `greenmail i ${c.name}`), 'greenmail', HUMAN) };
     }
     case 'blankningsrapport': {
       const net = w.accounts.filter((x) => x.ownerId === HUMAN).flatMap((x) => x.positions).filter((p) => p.companyId === c.id).reduce((s, p) => s + p.qty, 0);
