@@ -1,6 +1,7 @@
 import { openDB, type IDBPDatabase } from 'idb';
 import type { World } from '../engine/types';
 import { validateWorld } from './validate';
+import { keepStorage } from '../ui/webbapp';
 
 const DB = 'maktspelet';
 const STORE = 'saves';
@@ -10,6 +11,7 @@ const db = () => (dbp ??= openDB(DB, 1, { upgrade(d) { d.createObjectStore(STORE
 export interface SaveInfo { slot: string; savedAt: string; day: number; mode: string; playerName: string }
 
 export async function saveWorld(slot: string, w: World): Promise<void> {
+  keepStorage();
   await (await db()).put(STORE, { savedAt: new Date().toISOString(), world: w }, slot);
 }
 

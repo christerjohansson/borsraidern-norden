@@ -9,6 +9,7 @@ import { Explain } from './Explain';
 import { validateMod, modHash, MAX_MOD_BYTES, type ModFile } from '../mods/schema';
 import { HOTSEAT_COLORS, HOTSEAT_IDS, hotseatError } from '../engine/hotseat';
 import { decodeCode, codeToConfig } from '../classroom/code';
+import { InstallApp } from './InstallApp';
 import { FULLVERSION_URL } from './WebbSlut';
 
 export const DISCLAIMER = 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.';
@@ -85,6 +86,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
         {webb
           ? <p class="lede">Köp, sälj och ta över riktiga bolag på Stockholmsbörsen – med svenska regler för flaggning, budplikt och tvångsinlösen.</p>
           : <p class="lede">Köp, sälj och ta över riktiga nordiska börsbolag – med svenska, finska, danska, norska och isländska regler för flaggning, budplikt och tvångsinlösen.</p>}
+        <InstallApp />
       </header>
       {webb && (
         <div class="notice webb-notice">
