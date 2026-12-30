@@ -97,6 +97,8 @@ export interface BoardroomRow {
   fixedShare: number;
   /** Bolagets obligationer, med dag då de kan lösas in i förtid. */
   bonds: { id: string; coupon: number; maturityDay: number; outstanding: number; callableFromDay?: number; convertible: boolean }[];
+  /** Aktier som bolaget äger på sitt investeringskonto och kan dela ut till sina ägare. */
+  subsidiaries: { companyId: string; name: string; qty: number; listed: boolean }[];
 }
 export interface CompanyDetail {
   company: CompanyState; history: number[]; fairValue: number; report?: QuarterlyReport;
@@ -209,6 +211,10 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
         hiddenPct: c.policy.hiddenPct ?? 0, hiddenReserves: c.hiddenReserves ?? 0, canDirected: voteShare(h, viewer, c, ctrlMap) >= 2 / 3,
         antitrustReview: (w.antitrustCases ?? []).some((x) => x.companyId === c.id && x.status === 'utreds'),
         fixedShare: c.property?.fixedShare ?? (c.rateFix && w.macro.day < c.rateFix.untilDay ? c.rateFix.share : 0),
+        subsidiaries: (() => {
+          const inv = c.investAccountId ? w.accounts.find((a) => a.id === c.investAccountId) : undefined;
+          return inv ? inv.positions.filter((p) => p.qty > 0).map((p) => { const t = w.companies.find((x) => x.id === p.companyId); return { companyId: p.companyId, name: t?.name ?? p.companyId, qty: p.qty, listed: t?.status === 'listed' }; }).filter((x, i, a) => a.findIndex((y) => y.companyId === x.companyId) === i) : [];
+        })(),
         bonds: w.bonds.filter((b) => b.issuer === c.id).map((b) => ({ id: b.id, coupon: b.coupon, maturityDay: b.maturityDay, outstanding: b.outstanding, ...(b.callableFromDay !== undefined ? { callableFromDay: b.callableFromDay } : {}), convertible: !!b.convertPrice })),
       };
     }),

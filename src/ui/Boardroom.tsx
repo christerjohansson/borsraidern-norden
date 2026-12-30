@@ -90,6 +90,18 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
         <button type="button" onClick={() => op({ kind: 'replaceCeo', style: 'intern' })}>Byt <Explain term="vd">VD</Explain> (internt)</button>
         <button type="button" onClick={() => op({ kind: 'replaceCeo', style: 'stjärna' })}>Rekrytera stjärn-VD</button>
       </div>
+      {b.subsidiaries.length > 0 && (
+        <>
+          <h3><Explain term="sakutdelning">Dela ut aktier till ägarna</Explain></h3>
+          <ul class="bond-list">
+            {b.subsidiaries.map((x) => (
+              <li>{x.name} ({x.listed ? 'noterat' : 'onoterat'}){' '}
+                <button type="button" onClick={() => op({ kind: 'distributeShares', subsidiaryId: x.companyId })}>Dela ut aktierna i {x.name}{x.listed ? '' : ' och notera bolaget'}</button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <h3><Explain term="fusion">Fusion</Explain></h3>
       {(() => {
         const me = view.companies.find((c) => c.id === b.companyId);

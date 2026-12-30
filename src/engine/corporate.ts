@@ -3,7 +3,7 @@ import { newCompanyBond, callBond } from './instruments/bonds';
 import { merge } from './capital/merger';
 import { scheduleIpo } from './capital/ipo';
 import { rightsIssueWorld, directedIssueWorld } from './capital/emission';
-import { spinOff, liquidate } from './capital/restructure';
+import { spinOff, liquidate, distributeShares } from './capital/restructure';
 import { appointSelf } from './capital/ceo';
 import { ultimateOwner } from './group';
 import { restoreRng } from './rng';
@@ -46,7 +46,8 @@ export type CorpOp =
   | { kind: 'buyProperty'; amountLocal: number }
   | { kind: 'rateHedge'; share: number; years: 2 | 5 | 10 }
   | { kind: 'callBond'; bondId: string }
-  | { kind: 'merge'; targetId: string; ratio: number };
+  | { kind: 'merge'; targetId: string; ratio: number }
+  | { kind: 'distributeShares'; subsidiaryId: string };
 
 export const MAX_BUDGET = 0.3;
 /** Kovenant: räntebärande skuld högst 4 × rörelseresultatet. */
@@ -237,6 +238,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
         { title: `${c.name} ger ut ${op.convertible ? 'konvertibler' : 'obligationer'}`, body: `${fmt(op.amountLocal / 1e6)} M${c.currency} på ${op.years} år med ${(issue.coupon * 100).toFixed(2).replace('.', ',')} % kupong.` });
     }
     case 'merge': return merge(w, actor, c.id, op.targetId, op.ratio);
+    case 'distributeShares': return distributeShares(w, c.id, op.subsidiaryId);
     case 'callBond': {
       const b = w.bonds.find((x) => x.id === op.bondId);
       if (!b || b.issuer !== c.id) return fail(`Obligationen är inte utgiven av ${c.name}.`);
