@@ -5,6 +5,8 @@ import { ALL_COMPANIES } from '../data/companies';
 import { SECTORS } from '../data/sectors';
 import { AI_STYLES, type Persona } from '../data/personas';
 import type { AiStyle } from '../engine/types';
+import type { EventTemplate } from '../engine/events';
+import { validateEvents, validateScenario, type Scenario } from './scenario';
 
 export const MAX_MOD_BYTES = 1_048_576;
 export const MAX_MOD_COMPANIES = 200;
@@ -12,13 +14,18 @@ export const MAX_MOD_PERSONAS = 12;
 
 export interface ModFile {
   format: 'maktspelet-modd';
-  version: 1;
+  /** 2 krävs för egna händelser och scenarier. */
+  version: 1 | 2;
   name: string;
   author?: string;
   description?: string;
   companies: CompanySeed[];
   /** v0.13: egna motspelare. De läggs först bland motspelarna. */
   personas?: Persona[];
+  /** v0.15: egna händelser som blandas med spelets. */
+  events?: EventTemplate[];
+  /** v0.15: ett eget scenario med mål och steg. */
+  scenario?: Scenario;
 }
 
 const CURRENCY_OF: Record<Country, Currency> = { SE: 'SEK', FI: 'EUR', DK: 'DKK', NO: 'NOK', IS: 'ISK' };
@@ -37,7 +44,8 @@ export function validateMod(x: unknown): { mod: ModFile; warnings: string[] } | 
   if (!x || typeof x !== 'object' || Array.isArray(x)) return { errors: ['Filen är inte ett JSON-objekt.'] };
   const o = x as Record<string, unknown>;
   if (o.format !== 'maktspelet-modd') return { errors: ['Fel format: fältet format ska vara "maktspelet-modd".'] };
-  if (o.version !== 1) return { errors: ['Fel version: den här versionen av spelet läser moddar med version 1.'] };
+  if (o.version !== 1 && o.version !== 2) return { errors: ['Fel version: den här versionen av spelet läser moddar med version 1 och 2.'] };
+  if (o.version === 1 && (o.events !== undefined || o.scenario !== undefined)) return { errors: ['Egna händelser och scenarier kräver "version": 2.'] };
   const errors: string[] = [];
   const warnings: string[] = [];
   if (!str(o.name, 60)) errors.push('Modden måste ha ett namn (högst 60 tecken).');
@@ -46,8 +54,9 @@ export function validateMod(x: unknown): { mod: ModFile; warnings: string[] } | 
   const hasPersonas = Array.isArray(o.personas) && o.personas.length > 0;
   if (o.personas !== undefined && !Array.isArray(o.personas)) return { errors: [...errors, 'Fältet personas måste vara en lista.'] };
   if (hasPersonas && (o.personas as unknown[]).length > MAX_MOD_PERSONAS) return { errors: [`En modd får innehålla högst ${MAX_MOD_PERSONAS} motspelare (filen har ${(o.personas as unknown[]).length}).`] };
-  const list = o.companies === undefined && hasPersonas ? [] : o.companies;
-  if (!Array.isArray(list) || (list.length === 0 && !hasPersonas)) return { errors: [...errors, 'Modden måste innehålla minst ett bolag i listan companies eller en motspelare i listan personas.'] };
+  const hasMore = hasPersonas || (Array.isArray(o.events) && o.events.length > 0) || o.scenario !== undefined;
+  const list = o.companies === undefined && hasMore ? [] : o.companies;
+  if (!Array.isArray(list) || (list.length === 0 && !hasMore)) return { errors: [...errors, 'Modden måste innehålla minst ett bolag i listan companies, en motspelare i listan personas, en händelse i listan events eller ett scenario.'] };
   if (list.length > MAX_MOD_COMPANIES) return { errors: [`En modd får innehålla högst ${MAX_MOD_COMPANIES} bolag (filen har ${list.length}).`] };
 
   const seen = new Set<string>();
@@ -103,13 +112,17 @@ export function validateMod(x: unknown): { mod: ModFile; warnings: string[] } | 
     });
   });
   const personas = hasPersonas ? validatePersonas(o.personas as unknown[], errors) : [];
+  const events = validateEvents(o.events, errors);
+  const scenario = validateScenario(o.scenario, errors, new Set([...REAL_IDS, ...companies.map((c) => c.id)]));
   if (errors.length) return { errors };
   return {
     mod: {
-      format: 'maktspelet-modd', version: 1, name: (o.name as string).trim(),
+      format: 'maktspelet-modd', version: o.version, name: (o.name as string).trim(),
       ...(typeof o.author === 'string' ? { author: o.author } : {}), ...(typeof o.description === 'string' ? { description: o.description } : {}),
       companies,
       ...(personas.length ? { personas } : {}),
+      ...(events.length ? { events } : {}),
+      ...(scenario ? { scenario } : {}),
     },
     warnings,
   };

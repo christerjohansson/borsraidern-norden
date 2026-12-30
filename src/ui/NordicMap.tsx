@@ -1,7 +1,8 @@
 import type { Country } from '../engine/types';
-import type { CompanyRow } from '../worker/protocol';
+import type { CompanyRow, MapEvent } from '../worker/protocol';
 import mapUrl from '../media/norden.webp';
 import CAPITALS from '../media/norden-huvudstader.json';
+import LANDER from '../media/norden-lander.json';
 import { big, pct } from './format';
 
 /** Börsen i varje land, dess huvudstad och var etiketten ligger i förhållande till huvudstadens prick. */
@@ -31,12 +32,43 @@ export function nordicMarkets(companies: CompanyRow[]): Record<Country, MarketSu
   return out;
 }
 
-/** Karta över Norden: ett klick på en huvudstad öppnar landets börs. */
-export function NordicMap({ companies, onOpenCountry }: { companies: CompanyRow[]; onOpenCountry: (c: Country) => void }) {
+/** Landets färg efter dagens rörelse: grönt upp, rött ned, starkare vid större rörelser (full styrka vid 2 %). */
+export function moveFill(change: number): { fill: string; opacity: number } {
+  if (!Number.isFinite(change) || Math.abs(change) < 0.0005) return { fill: '#8a938c', opacity: 0.12 };
+  return { fill: change > 0 ? '#13824a' : '#d13a3f', opacity: 0.18 + 0.47 * Math.min(1, Math.abs(change) / 0.02) };
+}
+
+const EVENT_POS: Record<Exclude<MapEvent['kind'], 'val'>, [number, number]> = { storm: [53, 78], olja: [46.5, 64], el: [69, 40], hamn: [62.5, 72.5] };
+const ELECTION_POS: Record<Country, [number, number]> = { SE: [67, 52], NO: [59.5, 56], DK: [58.2, 80], FI: [80, 47], IS: [14, 28.5] };
+const EVENT_NAME: Record<MapEvent['kind'], string> = { storm: 'Storm', olja: 'Oljepriset', el: 'Elpriset', hamn: 'Hamnstrejk', val: 'Val' };
+const EVENT_ICON: Record<MapEvent['kind'], string> = {
+  storm: 'M4 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M5 16h6a2.5 2.5 0 1 1-2.5 2.5',
+  olja: 'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',
+  el: 'M13 2 5 13h6l-1 9 8-12h-6z',
+  hamn: 'M12 7v14M12 7a2.2 2.2 0 1 0 0-4.4A2.2 2.2 0 0 0 12 7zM8 10h8M4 14c0 4 4 7 8 7s8-3 8-7',
+  val: 'M4 11h16v10H4zM8 11l2-8h7l-2 8M8 15h8',
+};
+
+/** Karta över Norden: länderna färgas efter dagens rörelse, och ett klick på en huvudstad öppnar landets börs. */
+export function NordicMap({ companies, onOpenCountry, events = [] }: { companies: CompanyRow[]; onOpenCountry: (c: Country) => void; events?: MapEvent[] }) {
   const markets = nordicMarkets(companies);
   return (
     <div class="nmap">
       <img class="nmap-img" src={mapUrl} width={1600} height={1200} alt="Karta över Norden med huvudstäderna Stockholm, Oslo, Köpenhamn, Helsingfors och Reykjavik" draggable={false} />
+      <svg class="nmap-land" viewBox="0 0 1600 1200" aria-hidden="true">
+        {ORDER.map((c) => markets[c].count > 0 && <path key={c} data-country={c} d={LANDER[c]} {...(({ fill, opacity }) => ({ fill, 'fill-opacity': opacity }))(moveFill(markets[c].change1d))} />)}
+      </svg>
+      {events.length > 0 && <ul class="nmap-events" aria-label="Händelser på kartan">
+        {events.map((e) => {
+          const [x, y] = e.kind === 'val' && e.country ? ELECTION_POS[e.country] : EVENT_POS[e.kind as Exclude<MapEvent['kind'], 'val'>];
+          return (
+            <li key={`${e.kind}-${e.country ?? ''}`} class={`nmap-event nmap-e-${e.kind}`} style={{ left: `${x}%`, top: `${y}%` }} title={e.title}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={EVENT_ICON[e.kind]} /></svg>
+              <span class="nmap-e-text"><b>{EVENT_NAME[e.kind]}</b><span class="sr-only">: {e.title}</span></span>
+            </li>
+          );
+        })}
+      </ul>}
       {ORDER.map((c) => {
         const e = EXCHANGES[c], m = markets[c], p = CAPITALS[c];
         return (
@@ -50,6 +82,7 @@ export function NordicMap({ companies, onOpenCountry }: { companies: CompanyRow[
           </div>
         );
       })}
+      <span class="nmap-legend" aria-hidden="true"><i class="down" />Nedgång <i class="flat" />Stilla <i class="up" />Uppgång i dag</span>
       <span class="nmap-src">Kartdata: Natural Earth</span>
     </div>
   );

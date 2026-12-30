@@ -1,6 +1,8 @@
 import { portfolioValueSEK } from '../engine/accounts';
 import { defaultAssumptions, type Assumptions } from '../engine/valuation';
 import { processGrade } from '../engine/grade';
+import { ELECTION_COUNTRIES, nextElection } from '../engine/elections';
+import { beginScenario, type ScenarioResult } from '../engine/scenario';
 import { endTurn, hotseatAwards, hotseatError, turnOrder, type HotseatAward } from '../engine/hotseat';
 import { CHAPTERS, chapterEndDay, type CampaignResult } from '../engine/campaign';
 import { holdingValueSEK, ownCompaniesOf, minCapitalSEK, OWN_MIN_HOLDING_SEK, OWN_MIN_CAPITAL_SEK, LIST_MIN_EQUITY_SEK, type OwnKind } from '../engine/ownCompanies';
@@ -82,6 +84,10 @@ export interface WorldView {
   ownership: { rows: import('./agarmaktView').OwnershipRow[]; spheres: import('./agarmaktView').Sphere[] };
   offers: (Offer & { companyName: string; bidderName: string })[];
   news: NewsItem[];
+  /** v0.15: aktuella händelser på Nordenkartan. */
+  mapEvents: MapEvent[];
+  /** v0.15: scenariot ur modden. */
+  scenario?: { title: string; intro: string; goalText: string; endDay: number; lesson?: string; result?: ScenarioResult };
   /** v0.15: turordningen vid samma dator. `last` är sann när tiden går efter den här spelaren. */
   hotseat?: { active: string; next: string; last: boolean; round: number; turnDays: number; endDay: number; awards?: HotseatAward[] };
   /** v0.14: sparläget. */
@@ -206,6 +212,32 @@ function robotView(w: World, viewer: string): { robot?: WorldView['robot'] } {
   return { robot: { strategy: r.strategy, strategyName: STRATEGY_NAMES[r.strategy], active: r.active, cashShare: r.cashShare, stopLoss: r.stopLoss, capitalSEK: r.capitalSEK, valueSEK: value, returnPct: r.capitalSEK > 0 ? value / r.capitalSEK - 1 : 0, indexPct: indexLevelOf(w) / r.startIndex - 1, feesPaidSEK: r.feesPaidSEK, trades: r.log.slice(-8).reverse().map((t) => ({ day: t.day, name: nameOf(t.key), qty: t.qty, valueSEK: t.valueSEK, reason: t.reason })) } };
 }
 
+export interface MapEvent { kind: 'storm' | 'olja' | 'el' | 'hamn' | 'val'; country?: Country; title: string; day: number }
+const MAP_KIND: Record<string, MapEvent['kind']> = { 'forsakring-storm': 'storm', 'oljechock-upp': 'olja', 'oljechock-ned': 'olja', 'elpris-upp': 'el', 'strejk-hamn': 'hamn' };
+/** Händelser de senaste 15 börsdagarna och val inom 20 dagar; den senaste av varje slag. */
+function mapEvents(w: World): MapEvent[] {
+  const out = new Map<string, MapEvent>();
+  for (const n of w.news) {
+    if (!n.event || w.day - n.day > 15) continue;
+    const val = n.event.startsWith('val-');
+    const kind = val ? 'val' as const : Object.hasOwn(MAP_KIND, n.event) ? MAP_KIND[n.event] : undefined;
+    if (kind) out.set(val ? n.event : kind, { kind, title: n.title, day: n.day, ...(val ? { country: n.event.slice(4) as Country } : {}) });
+  }
+  if (w.config.eventFrequency > 0) for (const c of ELECTION_COUNTRIES) {
+    const d = nextElection(c, w.day + 1);
+    if (d - w.day <= 20 && w.companies.some((x) => x.country === c && x.status === 'listed')) out.set(`val-${c}`, { kind: 'val', country: c, title: `Val om ${d - w.day} ${d - w.day === 1 ? 'börsdag' : 'börsdagar'}`, day: d });
+  }
+  return [...out.values()];
+}
+
+function scenarioView(w: World): { scenario?: WorldView['scenario'] } {
+  const s = w.config.scenario ? w.modFile?.scenario : undefined;
+  if (!s) return {};
+  const g = s.goal;
+  const goalText = g.kind === 'index' ? 'Slå NORDENINDEX' : g.kind === 'formogenhet' ? `Nå en förmögenhet på ${Math.round(g.valueSEK).toLocaleString('sv-SE')} kr` : `Ta kontroll över ${w.companies.find((c) => c.id === g.companyId)?.name ?? g.companyId}`;
+  return { scenario: { title: s.title, intro: s.intro, goalText, endDay: s.days, ...(s.lesson ? { lesson: s.lesson } : {}), ...(w.scenarioState?.result ? { result: w.scenarioState.result } : {}) } };
+}
+
 function hotseatView(w: World): { hotseat?: WorldView['hotseat'] } {
   const cfg = w.config.hotseat;
   if (!cfg || !w.hotseat) return {};
@@ -288,7 +320,9 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     news: w.news.filter((n) => !n.to || n.to === viewer).slice(-50).reverse(),
     ...robotView(w, viewer),
     ...ownView(w, viewer),
+    mapEvents: mapEvents(w),
     ...hotseatView(w),
+    ...scenarioView(w),
     ...(w.config.saver ? { saver: { ...w.config.saver, depositedSEK: w.saverState?.depositedSEK ?? 0, valueSEK: (() => { const a = w.accounts.find((x) => x.ownerId === viewer && x.type === 'ISK'); return a ? portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a) : 0; })() } } : {}),
     ...(w.config.campaign ? { campaign: { chapter: w.config.campaign.chapter, title: CHAPTERS.find((c) => c.id === w.config.campaign!.chapter)?.title ?? '', era: CHAPTERS.find((c) => c.id === w.config.campaign!.chapter)?.era ?? '', endDay: chapterEndDay(w.config.campaign.chapter), ...(w.campaignResult ? { result: w.campaignResult } : {}) } } : {}),
     ...indexFields(w),
@@ -372,18 +406,24 @@ export function newWorld(cfg0: GameConfig, mod: unknown, seeds: CompanySeed[]): 
   const seatError = hotseatError(cfg.hotseat);
   if (seatError) return { error: seatError };
   const withLog = (w: World): World => (cfg.classroom ? { ...w, log: [] } : w);
+  if (cfg.scenario && (mod === undefined || mod === null)) return { error: 'Ett scenario kräver en modd.' };
   if (mod === undefined || mod === null) return { world: withLog(createWorld(cfg, seeds)) };
   if (JSON.stringify(mod).length > MAX_MOD_BYTES) return { error: 'Modden är för stor (högst 1 MB).' };
   const v = validateMod(mod);
   if ('errors' in v) return { error: `Modden kan inte användas: ${v.errors.slice(0, 3).join(' ')}${v.errors.length > 3 ? ` (och ${v.errors.length - 3} fel till)` : ''}` };
   // Utan egna bolag spelas modden med spelets vanliga bolag.
   const only = !!wanted?.only && v.mod.companies.length > 0;
-  const full: GameConfig = { ...cfg, mod: { name: v.mod.name, hash: modHash(v.mod), only } };
+  const sc = cfg.scenario && !cfg.hotseat && !cfg.classroom && !cfg.campaign && !cfg.saver && !cfg.room ? v.mod.scenario : undefined;
+  if (cfg.scenario && !sc) return { error: 'Scenariot kan inte spelas: modden saknar scenario, eller så är ett annat spelläge valt.' };
+  const world0 = only ? v.mod.companies : [...seeds, ...v.mod.companies];
+  const need = sc?.goal.kind === 'kontroll' ? sc.goal.companyId : undefined;
+  if (need && !world0.some((c) => c.id === need)) return { error: 'Scenariots målbolag finns inte i spelet. Spela med spelets vanliga bolag också.' };
+  const full: GameConfig = { ...cfg, ...(sc ? { mode: 'sandlåda' as const, goal: undefined, startCapitalSEK: sc.startCapitalSEK, aiCount: sc.aiCount, eventFrequency: sc.eventFrequency } : {}), mod: { name: v.mod.name, hash: modHash(v.mod), only } };
   const pool = v.mod.personas ?? [];
   // Moddens motspelare kommer först; resten av platserna fylls med de valda eller de första i poolen.
   const picked = [...pool.map((p) => p.id), ...(full.personas ?? []).filter((id) => !pool.some((p) => p.id === id))];
-  const world = createWorld(pool.length ? { ...full, personas: picked } : full, only ? v.mod.companies : [...seeds, ...v.mod.companies], undefined, pool);
-  return { world: withLog({ ...world, modFile: v.mod }) };
+  const world = createWorld(pool.length ? { ...full, personas: picked } : full, world0, undefined, pool);
+  return { world: withLog(beginScenario({ ...world, modFile: v.mod })) };
 }
 
 /** `opts.snapshots: false` hoppar över ögonblicksbilden (spelrummet bygger egna, en per spelare). */

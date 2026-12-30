@@ -10,6 +10,8 @@ import { stepRivals, recordGrudges } from './rivals';
 import { stepPress, logRivalAction } from './press';
 import { robotAction, stepRobots } from './robot';
 import { stepCampaign } from './campaign';
+import { stepScenario } from './scenario';
+import { stepElections } from './elections';
 import { saverBlock, saverSettings, stepSaver } from './saver';
 import { formCompany, stepLicenses, licensed, listOwnCompany } from './ownCompanies';
 import { hireCeo, setBoard, stepOwnCompanies } from './ownBoard';
@@ -603,14 +605,14 @@ export function stepDay(w0: World): World {
     }
   }
   w = aiGreenmail(rollDilemmas(expireDilemmas(w)));
-  w = stepChains(w);
+  w = stepElections(stepChains(w));
   w = stepSupervision(w);
   w = stepTips(w);
   w = stepDirty(w);
   w = stepAgms(w);
   w = stepAiMergers(w);
   w = stepPress(stepRivals(w));
-  w = stepSaver(stepCampaign(stepRobots(stepSolvency(stepOwnCompanies(stepLicenses(w))))));
+  w = stepSaver(stepScenario(stepCampaign(stepRobots(stepSolvency(stepOwnCompanies(stepLicenses(w)))))));
   w = stepAiDistributions(w);
 
   { const b = w; w = corpInstrumentTax(b, autoCallBonds(settleBonds(w).world)); }

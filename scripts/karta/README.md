@@ -10,6 +10,7 @@ Båda filerna är incheckade, så spelet behöver inte skriptet för att byggas.
 ```bash
 pip install shapely pyproj matplotlib pillow
 python scripts/karta/rita_norden.py
+python scripts/karta/landsformer.py   # ländernas konturer till den färgade kartan
 ```
 
 Första gången hämtas Natural Earths GeoJSON-filer från GitHub till `.cache/natural-earth/` (cirka 70 MB, ignoreras av git).

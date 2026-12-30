@@ -385,6 +385,8 @@ export interface NewsItem {
   tone: 'neutral' | 'positiv' | 'negativ' | 'regel';
   /** Bild-id i illustrationstabellen. */
   image?: string;
+  /** v0.15: händelsen bakom nyheten, för markeringen på Nordenkartan. */
+  event?: string;
   /** Händelsekedjan som nyheten hör till. */
   chainId?: string;
   /** v0.13: motspelaren som nyheten handlar om (spelar-id); tidningen visar porträttet. */
@@ -426,6 +428,8 @@ export interface GameConfig {
   campaign?: { chapter: string };
   /** v0.14: sparläge för nybörjare: månadssparande och eventuell fond. */
   saver?: { monthlySEK: number; fund?: string };
+  /** v0.15: spela moddens scenario. */
+  scenario?: boolean;
   /** v0.15: 2–4 spelare turas om vid samma dator. turnDays är börsdagar per runda. */
   hotseat?: { seats: { id: string; name: string; color: string }[]; years: number; turnDays: number };
   /** v7: spelrum på servern (flerspelare även med en enda elev). */
@@ -527,6 +531,8 @@ export interface World {
   modFile?: import('../mods/schema').ModFile;
   /** v0.13: motspelarnas stora affärer och bud, som Börsposten skriver ur. */
   rivalLog?: import('./press').RivalLogEntry[];
+  /** v0.15: scenariots utgångsläge och resultat. */
+  scenarioState?: { worthStart: number; indexStart: number; banned?: boolean; result?: import('./scenario').ScenarioResult };
   /** v0.15: vems tur det är vid samma dator. */
   hotseat?: { active: string; round: number };
   /** v0.14: sparlägets insättningar hittills. */

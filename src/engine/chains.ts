@@ -23,7 +23,7 @@ export const CHAIN_BY_ID = new Map(CHAINS.map((c) => [c.id, c]));
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const patch = (w: World, id: string, f: (c: CompanyState) => CompanyState): World => ({ ...w, companies: w.companies.map((c) => (c.id === id ? f(c) : c)) });
 
-function applyEffect(w0: World, e: ChainEffect | undefined): World {
+export function applyEffect(w0: World, e: ChainEffect | undefined): World {
   if (!e) return w0;
   let w = w0;
   if (e.gdp || e.rate || e.sentiment) {
@@ -110,8 +110,8 @@ function advance(w0: World): World {
 export function stepChains(w0: World): World {
   let w = advance(w0);
   const chains = w.chains ?? [];
-  // I kampanjen kommer bara kapitlets egen kris.
-  if (chains.some((c) => !c.done) || w.config.eventFrequency <= 0 || w.config.campaign) return w;
+  // I kampanjen kommer bara kapitlets egen kris, och i ett scenario bara moddens steg.
+  if (chains.some((c) => !c.done) || w.config.eventFrequency <= 0 || w.config.campaign || w.config.scenario) return w;
   const used = new Set(chains.map((c) => c.id));
   const eligible = CHAINS.filter((d) => !used.has(d.id) && w.day >= d.minDay);
   if (!eligible.length) return w;

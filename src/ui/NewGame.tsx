@@ -59,6 +59,9 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
   const pool = [...(mod?.personas ?? []), ...PERSONAS];
   const personas = [...new Set([...(mod?.personas ?? []).map((p) => p.id), ...pickPersonas(seed + draw * 7919, ai)])].slice(0, ai);
 
+  /** Scenariot bestämmer startkapital, motspelare och händelser; resten är standard. */
+  const playScenario = () => onStart({ mode: 'sandlåda', seed, startCapitalSEK: mod!.scenario!.startCapitalSEK, aiCount: mod!.scenario!.aiCount, personas: pickPersonas(seed, mod!.scenario!.aiCount), aiDifficulty: diff, eventFrequency: mod!.scenario!.eventFrequency, antitrust: true, playerName: name.trim() || 'Du', playerDifficulty: level, scenario: true, mod: { name: mod!.name, hash: '', only: modOnly } }, mod!);
+
   const start = (e: Event) => {
     e.preventDefault();
     if (mode === 'sparläge') {
@@ -194,7 +197,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
           <input type="number" value={seed} onInput={(e) => setSeed(Number((e.target as HTMLInputElement).value) || 0)} />
         </label>
         {!webb && <fieldset class="field mod-import">
-          <legend>Egna bolag (modd)</legend>
+          <legend>Egna bolag och scenarier (modd)</legend>
           <label class="field"><span>Importera modd</span>
             <input type="file" accept=".json,application/json" aria-label="Importera modd" onChange={(e) => void readMod(e.target as HTMLInputElement)} />
           </label>
@@ -207,13 +210,18 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
           )}
           {mod && (
             <div class="mod-preview">
-              <p><strong>{mod.name}</strong> – {mod.companies.length} bolag{mod.personas?.length ? `, ${mod.personas.length} motspelare` : ''}{mod.author ? `, av ${mod.author}` : ''}.</p>
+              <p><strong>{mod.name}</strong> – {mod.companies.length} bolag{mod.personas?.length ? `, ${mod.personas.length} motspelare` : ''}{mod.events?.length ? `, ${mod.events.length} händelser` : ''}{mod.author ? `, av ${mod.author}` : ''}.</p>
+              {mod.scenario && <div class="mod-scenario">
+                <h3>{mod.scenario.title}</h3>
+                <p>{mod.scenario.intro}</p>
+                <button type="button" class="primary" onClick={playScenario}>Spela scenariot</button>
+              </div>}
               <p class="hint">{mod.companies.slice(0, 6).map((c) => c.name).join(', ')}{mod.companies.length > 6 ? ' …' : ''}</p>
               {modWarnings.length > 0 && <ul class="hint">{modWarnings.slice(0, 5).map((m) => <li>{m}</li>)}</ul>}
               {mod.companies.length > 0 && <label class="check"><input type="checkbox" checked={modOnly} aria-label="Bara moddens bolag" onChange={() => setModOnly(!modOnly)} /> Spela bara med moddens bolag</label>}
             </div>
           )}
-          <p class="hint">En modd är en JSON-fil med egna bolag. Se <code>docs/MODDAR.md</code> för formatet.</p>
+          <p class="hint">En modd är en JSON-fil med egna bolag, motspelare, händelser eller ett scenario. Se <code>docs/MODDAR.md</code> för formatet.</p>
         </fieldset>}
         <div class="actions">
           <button type="submit" class="primary">Starta spelet</button>

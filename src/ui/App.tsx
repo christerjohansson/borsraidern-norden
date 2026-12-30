@@ -23,6 +23,7 @@ import { Motspelare } from './Motspelare';
 import { MittBolag } from './MittBolag';
 import { CampaignEnd } from './CampaignEnd';
 import { SaverPanel } from './SaverPanel';
+import { ScenarioEnd, ScenarioGoal } from './Scenario';
 import { Handover, HotseatEnd, seatKey } from './Hotseat';
 import { WEBB, WEBB_DAGAR } from '../edition';
 import { News } from './News';
@@ -210,7 +211,7 @@ export function App() {
       case 'larande': return <Larande view={view} onAction={act} />;
       case 'nyheter': return <News news={view.news} onSelect={select} />;
       case 'borsposten': return <div class="mx-paper"><div class="mx-card mx-paper-main"><Newspaper view={view} onSelect={select} /></div><div class="mx-card"><News news={view.news} onSelect={select} /></div></div>;
-      case 'karta': return <div class="mx-card mx-map"><NordicMap companies={view.companies} onOpenCountry={openCountry} /></div>;
+      case 'karta': return <div class="mx-card mx-map"><NordicMap companies={view.companies} onOpenCountry={openCountry} events={view.mapEvents} /></div>;
       case 'ordlista': return <Glossary />;
       default: return null;
     }
@@ -219,9 +220,10 @@ export function App() {
     <>
       <ClassroomEnd view={view} onDownload={() => void downloadResult()} />
       {WEBB && view.isHost !== false && !view.config.room && <WebbSlut view={view} slutDag={WEBB_DAGAR} />}
+      <ScenarioEnd view={view} onContinue={() => send({ t: 'continue' })} />
       <HotseatEnd view={view} onContinue={() => send({ t: 'continue' })} onNew={newGame} />
       <CampaignEnd view={view} onStart={(cfg) => send({ t: 'new', cfg })} />
-      {over && view.status !== 'slut' && !view.campaign?.result && !view.hotseat && (
+      {over && view.status !== 'slut' && !view.campaign?.result && !view.hotseat && !view.scenario && (
         <div class="banner" role="status">
           <h2>{view.status === 'mål_uppnått' ? 'Målet är nått!' : 'Spelet är slut'}</h2>
           <p>{view.news[0]?.body}</p>
@@ -247,6 +249,7 @@ export function App() {
         onSave={WEBB ? undefined : openSaves} onNew={newGame}
         unreadNews={view.news.filter((n) => n.day > seenNewsDay).length} openTips={view.contacts.tips.filter((t) => !t.resolved).length}
         footer={<><LowerThird view={view} /><p class="mx-disclaimer">{DISCLAIMER}</p></>}>
+        <ScenarioGoal view={view} />
         <ClassroomBar view={view} onDownload={() => void downloadResult()} />
         <div class={`mx-page mx-page-${page}`}>{page === 'oversikt' || page === 'borsposten' || page === 'karta' ? panel(page) : <div class="mx-card mx-panel">{panel(page)}</div>}</div>
       </Shell>
