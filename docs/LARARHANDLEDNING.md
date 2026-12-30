@@ -119,7 +119,17 @@ I ett live-klassrum spelar alla i **samma värld samtidigt**. En elevs köp påv
 3. Lägg ett lågt bud på ett annat bolag och läs styrelsens besked i Börsposten. Varför får styrelsen inte stoppa budet själv (passivitetsregeln)? Vad gör en vit riddare?
 4. Avsluta med greenmail: varför är det förbjudet för ett svenskt bolag att köpa tillbaka en enskild ägares aktier till överpris?
 
+### 5. Gymnasiet och högskolan – robot mot index (2 × 60 minuter)
+
+1. Eleverna startar ett holdingbolag, skjuter till pengar och köper en handelsrobot. Gruppen delas i tre: trendföljare, värdejägare och balanserare.
+2. Spela ett år i högsta takt. Läs robotens månadsrapporter och anteckna hur den gick mot Nordenindex.
+3. Jämför grupperna. Vilken strategi slog index efter avgifter och skatt? Hur ofta sålde stoppförlusten precis före en uppgång?
+4. Diskutera: om en enkel regel slår marknaden, varför gör inte alla likadant? Varför kräver högfrekvenshandel tillstånd men inte en robot som handlar några gånger i veckan?
+
 ## Diskussionsfrågor
+
+- Vilken av motspelarna var svårast att möta, och varför? Hur påverkade deras etik dina beslut?
+- En robot följer reglerna även när de är dåliga. När är det en fördel, och när är det en nackdel?
 
 - En aktiesplit ger fler aktier men samma värde. Varför gör bolag det ändå?
 - Varför kan ett bolag vilja lösa in sina obligationer i förtid, och vem förlorar på det?
