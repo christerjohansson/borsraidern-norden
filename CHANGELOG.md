@@ -5,8 +5,8 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och pr
 ## [Kommande]
 
 ### Nytt
-- En webbsida om spelet på GitHub Pages, i spelets färger och typsnitt. Den har aktuella skärmbilder, de sju kriserna, fyra sätt att spela, ett urval ur ordlistan och ett reglage som visar när flaggning, budplikt och tvångsinlösen inträffar i Sverige och Norge. Sidan publiceras från `main`.
-- En lättare webbversion av spelet går att prova direkt på webbsidan, under `/spela/`. Den har bara Stockholmsbörsen, varar ett spelår och sparar inte. När året är slut visas resultatet och en länk till fullversionen. Webbversionen byggs med `npm run build:webb`.
+- En webbsida om spelet på GitHub Pages, i spelets färger och typsnitt. Den har aktuella skärmbilder, de sju kriserna, fyra sätt att spela, ett urval ur ordlistan och ett reglage som visar när flaggning, budplikt och tvångsinlösen inträffar i Sverige och Norge. Sidan bor i grenen `gh-pages` och publiceras därifrån.
+- En lättare webbversion av spelet går att prova direkt på webbsidan, under `/spela/`. Den har bara Stockholmsbörsen, varar ett spelår och sparar inte. När året är slut visas resultatet och en länk till fullversionen. Webbversionen byggs med `npm run build:webb`, och `scripts/uppdatera-webbsida.sh` lägger den i `gh-pages` vid varje release.
 - Marknad visar bara länder som har bolag i spelet, och Nordenkartan visas bara när bolagen finns i flera länder. Startups hamnar bara i länder som finns i spelet.
 
 ### Ändrat
