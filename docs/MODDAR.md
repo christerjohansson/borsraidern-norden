@@ -10,7 +10,7 @@ Ett färdigt exempel finns i [moddar/exempel-modd.json](moddar/exempel-modd.json
 
 ```json
 {
-  "format": "borsraidern-modd",
+  "format": "maktspelet-modd",
   "version": 1,
   "name": "Västkustens bolag",
   "author": "Ditt namn",
@@ -42,7 +42,7 @@ Ett färdigt exempel finns i [moddar/exempel-modd.json](moddar/exempel-modd.json
 
 | Fält | Krav |
 |---|---|
-| `format` | Exakt `"borsraidern-modd"` (namnet är kvar från spelets tidigare namn, så att äldre moddar fungerar). |
+| `format` | Exakt `"maktspelet-modd"`. |
 | `version` | `1`. |
 | `name` | 1–60 tecken. |
 | `companies` | 1–200 bolag. |

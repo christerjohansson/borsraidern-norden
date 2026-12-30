@@ -6,9 +6,7 @@
 
 Bli Nordens mest fruktade raider – eller dess klokaste investerare.
 
-Maktspelet (tidigare *Börsraidern Norden*) är en realistisk börs- och uppköpssimulator som körs direkt i webbläsaren. Du får ett startkapital, 435 riktiga börsbolag från Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik och åtta påhittade bolag som spelar huvudrollen i historiska kriser. Köp aktier, blanka övervärderade bolag, belåna portföljen och lägg uppköpsbud. Följ marknaden i spelets egen tidning *Börsposten*, på kartor över fem huvudstäder och i en tickande nyhetsremsa – och lär dig samtidigt hur marknaden, skatterna och de nordiska uppköpsreglerna fungerar på riktigt.
-
-Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, men byggt från grunden för den nordiska marknaden.
+Maktspelet är en realistisk börs- och uppköpssimulator som körs direkt i webbläsaren. Du får ett startkapital, 435 riktiga börsbolag från Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik och åtta påhittade bolag som spelar huvudrollen i historiska kriser. Köp aktier, blanka övervärderade bolag, belåna portföljen och lägg uppköpsbud. Följ marknaden i spelets egen tidning *Börsposten*, på kartor över fem huvudstäder och i en tickande nyhetsremsa – och lär dig samtidigt hur marknaden, skatterna och de nordiska uppköpsreglerna fungerar på riktigt.
 
 <p align="center"><img src="docs/images/oversikt.png" alt="Översikten i det moderna temat: sidomeny, nyckeltal, förmögenhet mot index, kontokort och nyhetsremsa" width="100%"></p>
 
@@ -195,7 +193,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten och bildvy, och en Nordenkarta ritad ur Natural Earth (`scripts/karta/`) och inbyggd i spelet, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 619 tester (och 22 pytest-tester för Windows-startaren och byggflödet), bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 620 tester (och 22 pytest-tester för Windows-startaren och byggflödet), bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
@@ -237,4 +235,4 @@ Projektet följer **git flow**:
 
 ## Ansvarsfriskrivning
 
-Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd. Spelet är fristående och har ingen koppling till *Wall Street Raider* eller till de bolag som förekommer.
+Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd. Spelet har ingen koppling till de bolag som förekommer.

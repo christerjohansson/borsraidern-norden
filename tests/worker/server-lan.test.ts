@@ -12,7 +12,7 @@ let dist = '';
 beforeAll(() => {
   dist = mkdtempSync(join(tmpdir(), 'br-dist-'));
   mkdirSync(join(dist, 'assets'));
-  writeFileSync(join(dist, 'index.html'), '<!doctype html><title>Börsraidern</title>');
+  writeFileSync(join(dist, 'index.html'), '<!doctype html><title>Maktspelet</title>');
   writeFileSync(join(dist, 'assets', 'app.js'), 'console.log(1)');
   writeFileSync(join(dist, '..', 'hemlig.txt'), 'hemligt');
 });

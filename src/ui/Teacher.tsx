@@ -127,7 +127,7 @@ export function Teacher({ verify, onBack }: { verify: (file: unknown, code: stri
 
         <article class="teacher-card">
           <h2>Elevernas resultat</h2>
-          <label class="field"><span>Startkod att jämföra med</span><input aria-label="Startkod att jämföra med" value={expected} placeholder="BR8-XXXX-XXXX-XXXX" onInput={(e) => setExpected((e.target as HTMLInputElement).value)} /></label>
+          <label class="field"><span>Startkod att jämföra med</span><input aria-label="Startkod att jämföra med" value={expected} placeholder="MS1-XXXX-XXXX-XXXX" onInput={(e) => setExpected((e.target as HTMLInputElement).value)} /></label>
           {expected.trim() !== '' && !codeOk && <p role="alert">{(expectedParams as { error: string }).error}</p>}
           {needsMod && <label class="field"><span>Moddens kontrollsumma (8 tecken, visas när du skapar koden)</span><input aria-label="Moddens kontrollsumma" value={expectedMod} placeholder="XXXXXXXX" onInput={(e) => setExpectedMod((e.target as HTMLInputElement).value)} /></label>}
           <label class="field"><span>Läs in resultatfiler</span><input type="file" multiple accept=".json,application/json" aria-label="Läs in resultatfiler" disabled={!codeOk || !!busy} onChange={(e) => void readResults(e.target as HTMLInputElement)} /></label>

@@ -1,6 +1,6 @@
-# Bildprompter för Börsposten
+# Bildprompter för Maktspelet
 
-Prompter för att ta fram tidningens bilder med NanoBanana. Filen fylls på efter hand. När en bild är klar läggs den i `src/assets/img/` med filnamnet nedan – mer behövs inte.
+Prompter för att ta fram tidningens bilder och motspelarnas porträtt med NanoBanana. Filen fylls på efter hand. När en bild är klar läggs den i `src/assets/img/` med filnamnet nedan – mer behövs inte.
 
 ## Så används filen
 
@@ -43,6 +43,7 @@ Subject: <vad som händer, vem, var>. Mood: <stämning>. Foreground: <detalj>. B
 | Avsnitt A: borsgolv, fabrik, hamn, plattform, labb, stad | `<id>.jpg` | Klar (de kodritade bilderna används bara om en fil saknas) |
 | Avsnitt B: telekom, it, spel, detaljhandel, livsmedel, bygg, skog, forsvar, transport, media, energi, fordon, gruva, forsakring | `<id>.jpg` | Klar (`gruva.jpg` levererades stående och är beskuren till 3:2) |
 | Avsnitt C och framåt | – | Ej påbörjade |
+| Avsnitt I: porträtt av motspelarna | `src/assets/portratt/<id>.jpg` | Ej påbörjade (används från v0.13) |
 
 Bilder som levereras större än 1400 px skalas ned till 1400 × 933 (JPG, kvalitet 82). Originalen sparas i `bildoriginal/`, som inte versionshanteras.
 
@@ -615,4 +616,102 @@ Subject: a row of terraced houses with small blank viewing signs in the gardens,
 ```
 Landscape, aspect ratio 3:2.
 Subject: at a bank counter an investor hands over a bond certificate with coupons and receives a stack of share certificates from a clerk behind a brass grille. Mood: satisfied.
+```
+
+## I. Porträtt av motspelarna (v0.13)
+
+Realistiska fotografier av **påhittade** personer, en per motspelare. Porträtten visas i spelarlistan, i Börsposten och på motspelarens sida. De har en egen stil: kopiera **porträttstilen** nedan i stället för stilblocket ovan, lägg till formatraden och sedan personens beskrivning.
+
+Spara som JPG, 1024 × 1024 px, med filnamnet `src/assets/portratt/<id>.jpg`. Personen ska vara centrerad med plats runt huvudet, eftersom bilden även visas som en rund miniatyr.
+
+Generera några varianter per person och välj den som inte liknar någon känd person. Ta inte med verkliga namn, företagsnamn eller logotyper i prompten.
+
+### Porträttstil (samma för alla porträtt)
+
+```
+Photorealistic editorial portrait photograph of a fictional person, as for a business magazine profile. Shot on a full-frame camera with an 85 mm lens at f/2.8, natural soft key light from one side, subtle rim light, shallow depth of field, true-to-life skin texture without retouching artefacts. Head and shoulders, the person looks into the camera, face centred with clear space above the head and on both sides. Muted, slightly cool Scandinavian colour grading. The person is entirely invented and must not resemble any real, famous or public person. No text, no logos, no brand names, no jewellery with symbols, no watermark.
+```
+
+### Format
+
+`Square portrait, aspect ratio 1:1.`
+
+### Mall för ett nytt porträtt
+
+```
+[Porträttstil]
+Square portrait, aspect ratio 1:1.
+Person: <ålder, utseende, hår, klädsel>. Expression: <uttryck>. Setting: <bakgrund, oskarp>.
+```
+
+### person-baronessan – Baronessan von Börs (raider, Sverige)
+```
+Square portrait, aspect ratio 1:1.
+Person: a Swedish woman in her early sixties with silver hair in a sharp short bob, high cheekbones, a tailored black blazer over a white silk blouse, a single pearl earring. Expression: confident, faintly amused, one eyebrow slightly raised. Setting: a dark wood-panelled boardroom softly out of focus.
+```
+
+### person-norrsken – Ingrid Norrsken (värdeinvesterare, Sverige)
+```
+Square portrait, aspect ratio 1:1.
+Person: a Swedish woman around fifty-five with shoulder-length ash-blonde hair, reading glasses pushed up on her head, a grey wool cardigan over a navy shirt. Expression: calm and attentive, a patient slight smile. Setting: a quiet study with bookshelves and annual reports, out of focus.
+```
+
+### person-sixten – Sixten Spekulant (spekulant, Sverige)
+```
+Square portrait, aspect ratio 1:1.
+Person: a Swedish man in his late thirties with tousled dark blond hair, a trimmed stubble beard, an open-collared light blue shirt under a slim dark suit jacket. Expression: restless energy, a quick grin, eyes slightly narrowed. Setting: a trading room with blurred screens glowing in green and red.
+```
+
+### person-fjallhojd – Gunnar Fjällhöjd (industriell, Sverige)
+```
+Square portrait, aspect ratio 1:1.
+Person: a broad-shouldered Swedish man in his mid-sixties with close-cropped grey hair, weathered face, a dark grey suit with an open-collared white shirt and no tie. Expression: serious, steady, a firm closed mouth. Setting: a factory floor with machinery softly out of focus behind a glass wall.
+```
+
+### person-lindqvist – Saga Lindqvist (tillväxt, Sverige)
+```
+Square portrait, aspect ratio 1:1.
+Person: a Swedish woman around thirty-two with long straight light-brown hair, minimal make-up, a cream knitted sweater and a thin gold necklace without pendant. Expression: open, curious, an easy smile. Setting: a bright startup office with plants and a whiteboard, out of focus.
+```
+
+### person-brekke – Olav Brekke (industriell, Norge)
+```
+Square portrait, aspect ratio 1:1.
+Person: a Norwegian man in his late fifties with a full reddish-grey beard and thinning hair, ruddy cheeks, a navy wool sweater over a collared shirt. Expression: genial but shrewd, crinkles around the eyes. Setting: a harbour office window with ships and grey sea blurred behind him.
+```
+
+### person-kjaer – Mette Kjær (aktivist, Danmark)
+```
+Square portrait, aspect ratio 1:1.
+Person: a Danish woman in her mid-forties with a dark pixie haircut, strong eyebrows, a black turtleneck and a camel coat over her shoulders. Expression: direct, challenging, chin slightly raised. Setting: a modern meeting room with concrete and glass, out of focus.
+```
+
+### person-virtanen – Aino Virtanen (pensionsförvaltare, Finland)
+```
+Square portrait, aspect ratio 1:1.
+Person: a Finnish woman around sixty with straight white-blonde hair in a low ponytail, light blue eyes, a charcoal suit jacket over a pale grey blouse. Expression: composed and thoughtful, a reserved hint of a smile. Setting: a calm Nordic office with birch wood and soft daylight, out of focus.
+```
+
+### person-thorsson – Einar Thorsson (bankir, Island)
+```
+Square portrait, aspect ratio 1:1.
+Person: an Icelandic man in his mid-forties with slicked-back dark hair, a neatly trimmed beard, a sharp navy three-piece suit and a crisp white shirt with a dark tie. Expression: self-assured, a slightly too confident smile. Setting: a sleek bank lobby with dark stone and a volcanic landscape painting, out of focus.
+```
+
+### person-stjernskold – Familjen Stjernsköld (ägarsfär, Sverige)
+```
+Square portrait, aspect ratio 1:1.
+Person: the family patriarch, a distinguished Swedish man in his mid-seventies with swept-back white hair, a tweed jacket, a pale blue shirt and a dark green knitted tie. Expression: dignified, quietly assessing, lips pressed together. Setting: a manor-house library with old portraits on the walls, out of focus.
+```
+
+### person-aberg – Kim Åberg (algoritmhandlare, Sverige)
+```
+Square portrait, aspect ratio 1:1.
+Person: a Swedish person in their late twenties with short dark hair, rimless glasses, a plain black hoodie under a dark bomber jacket. Expression: neutral and focused, a faint distracted look. Setting: a dim room lit by several monitors with blurred code and charts.
+```
+
+### person-dahl – Ragnhild Dahl (blankare, Norge)
+```
+Square portrait, aspect ratio 1:1.
+Person: a Norwegian woman around forty with auburn hair tied back, freckles, a dark green blazer over a black top. Expression: sceptical, a knowing half-smile, arms crossed just below the frame. Setting: a cluttered research desk with stacks of reports and a laptop, out of focus.
 ```

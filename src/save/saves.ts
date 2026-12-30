@@ -2,7 +2,7 @@ import { openDB, type IDBPDatabase } from 'idb';
 import type { World } from '../engine/types';
 import { validateWorld } from './validate';
 
-const DB = 'borsraidern';
+const DB = 'maktspelet';
 const STORE = 'saves';
 let dbp: Promise<IDBPDatabase> | null = null;
 const db = () => (dbp ??= openDB(DB, 1, { upgrade(d) { d.createObjectStore(STORE); } }));

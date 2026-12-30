@@ -18,14 +18,21 @@ describe('Maktspelet', () => {
     render(<NewGame onStart={() => {}} />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Maktspelet');
     expect(screen.getByText(SLOGAN)).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/Börsraidern/);
   });
-  it('temat från Börsraidern följer med och sparas under det nya namnet', () => {
-    localStorage.setItem('borsraidern-tema', 'klassisk');
-    expect(readTheme()).toBe('klassisk');
-    saveTheme('modern');
-    expect(localStorage.getItem('maktspelet-tema')).toBe('modern');
+  it('temat sparas och läses under maktspelet-tema', () => {
     expect(readTheme()).toBe('modern');
+    saveTheme('klassisk');
+    expect(localStorage.getItem('maktspelet-tema')).toBe('klassisk');
+    expect(readTheme()).toBe('klassisk');
+  });
+  it('inget i koden refererar till det gamla namnet', async () => {
+    const { readdirSync, readFileSync, statSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+    const old = new RegExp(['bors', 'raidern'].join(''), 'i');
+    const hits = [...walk('src'), ...walk('server'), ...walk('docs'), 'README.md', 'CHANGELOG.md', 'index.html', 'package.json']
+      .filter((p) => /\.(ts|tsx|md|json|html|css)$/.test(p) && old.test(readFileSync(p, 'utf8').normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
+    expect(hits).toEqual([]);
   });
   it('exporterade spel får det nya namnet', () => {
     expect(saveFileName(42)).toBe('maktspelet-dag-42.json');
