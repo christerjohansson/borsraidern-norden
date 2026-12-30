@@ -21,6 +21,7 @@ import { Stamma } from './Stamma';
 import { Agarkarta } from './Agarkarta';
 import { Motspelare } from './Motspelare';
 import { MittBolag } from './MittBolag';
+import { CampaignEnd } from './CampaignEnd';
 import { WEBB, WEBB_DAGAR } from '../edition';
 import { News } from './News';
 import { Glossary } from './Glossary';
@@ -110,6 +111,8 @@ export function App() {
     client.onRoom(setRoom);
     client.onKicked(() => { clearSeat(); setKicked(true); });
   }, [client]);
+  // Kampanjkapitlen har ett eget färgtema efter sin tid.
+  useEffect(() => { document.documentElement.dataset.era = view?.campaign?.chapter ?? ''; }, [view?.campaign?.chapter]);
   const joinedRef = useRef(joined);
   joinedRef.current = joined;
   const onJoined = (j: Joined) => { client?.close(); saveSeat(j); setNotice(''); setJoined(j); setJoining(false); setView(null); setClient(new EngineClient(j.server, j.key)); };
@@ -202,7 +205,8 @@ export function App() {
     <>
       <ClassroomEnd view={view} onDownload={() => void downloadResult()} />
       {WEBB && view.isHost !== false && !view.config.room && <WebbSlut view={view} slutDag={WEBB_DAGAR} />}
-      {over && view.status !== 'slut' && (
+      <CampaignEnd view={view} onStart={(cfg) => send({ t: 'new', cfg })} />
+      {over && view.status !== 'slut' && !view.campaign?.result && (
         <div class="banner" role="status">
           <h2>{view.status === 'mål_uppnått' ? 'Målet är nått!' : 'Spelet är slut'}</h2>
           <p>{view.news[0]?.body}</p>

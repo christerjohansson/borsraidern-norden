@@ -421,6 +421,8 @@ export interface GameConfig {
   mod?: { name: string; hash: string; only: boolean };
   /** Klassrumsspel: startkod och längd i år. Alla beslut loggas. */
   classroom?: { code: string; years: number };
+  /** v0.14: kapitel i den historiska kampanjen. */
+  campaign?: { chapter: string };
   /** v7: spelrum på servern (flerspelare även med en enda elev). */
   room?: boolean;
 }
@@ -520,6 +522,8 @@ export interface World {
   modFile?: import('../mods/schema').ModFile;
   /** v0.13: motspelarnas stora affärer och bud, som Börsposten skriver ur. */
   rivalLog?: import('./press').RivalLogEntry[];
+  /** v0.14: kampanjkapitlets resultat. */
+  campaignResult?: import('./campaign').CampaignResult;
   /** v0.13: holdingbolagens handelsrobotar. */
   robots?: import('./robot').Robot[];
   /** v0.13: budstrider som tidningen redan skrivit om. */

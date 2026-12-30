@@ -1,3 +1,4 @@
+import { CHAPTERS, chapterEndDay, type CampaignResult } from '../engine/campaign';
 import { holdingValueSEK, ownCompaniesOf, minCapitalSEK, OWN_MIN_HOLDING_SEK, OWN_MIN_CAPITAL_SEK, LIST_MIN_EQUITY_SEK, type OwnKind } from '../engine/ownCompanies';
 import { ceoCandidates, type CeoCandidate, type Board } from '../engine/ownBoard';
 import { robotValueSEK, STRATEGY_NAMES, type RobotStrategy } from '../engine/robot';
@@ -75,6 +76,8 @@ export interface WorldView {
   ownership: { rows: import('./agarmaktView').OwnershipRow[]; spheres: import('./agarmaktView').Sphere[] };
   offers: (Offer & { companyName: string; bidderName: string })[];
   news: NewsItem[];
+  /** v0.14: kampanjkapitlet. */
+  campaign?: { chapter: string; title: string; era: string; endDay: number; result?: CampaignResult };
   /** v0.14: Mitt bolag – holdingbolagets egna bolag. */
   own?: { holdingValueSEK: number; minHoldingSEK: number; listMinEquitySEK: number; minCapitalSEK: Record<OwnKind, number>; companies: { id: string; name: string; kind: OwnKind; sector: string; listed: boolean; equitySEK: number; valueSEK: number; licenseDay?: number; ceo: { name: string; skill: number; salarySEK?: number }; candidates: CeoCandidate[]; board?: Board; ipoOpen: boolean }[] };
   /** v0.13: holdingbolagets handelsrobot. */
@@ -262,6 +265,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     news: w.news.filter((n) => !n.to || n.to === viewer).slice(-50).reverse(),
     ...robotView(w, viewer),
     ...ownView(w, viewer),
+    ...(w.config.campaign ? { campaign: { chapter: w.config.campaign.chapter, title: CHAPTERS.find((c) => c.id === w.config.campaign!.chapter)?.title ?? '', era: CHAPTERS.find((c) => c.id === w.config.campaign!.chapter)?.era ?? '', endDay: chapterEndDay(w.config.campaign.chapter), ...(w.campaignResult ? { result: w.campaignResult } : {}) } } : {}),
     ...indexFields(w),
     pendingMandatory: w.pendingMandatory.filter((p) => p.owner === viewer).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
     instruments: buildInstrumentsView(w, chainFor, viewer),

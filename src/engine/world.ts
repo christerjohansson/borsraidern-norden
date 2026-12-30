@@ -9,6 +9,7 @@ import { stepAiMergers } from './capital/merger';
 import { stepRivals, recordGrudges } from './rivals';
 import { stepPress, logRivalAction } from './press';
 import { robotAction, stepRobots } from './robot';
+import { stepCampaign } from './campaign';
 import { formCompany, stepLicenses, licensed, listOwnCompany } from './ownCompanies';
 import { hireCeo, setBoard, stepOwnCompanies } from './ownBoard';
 import { corpInstrumentTax, isCorporate, FUND_SCHABLON, fundValueSEK } from './holdingInvest';
@@ -596,7 +597,7 @@ export function stepDay(w0: World): World {
   w = stepAgms(w);
   w = stepAiMergers(w);
   w = stepPress(stepRivals(w));
-  w = stepRobots(stepSolvency(stepOwnCompanies(stepLicenses(w))));
+  w = stepCampaign(stepRobots(stepSolvency(stepOwnCompanies(stepLicenses(w)))));
   w = stepAiDistributions(w);
 
   { const b = w; w = corpInstrumentTax(b, autoCallBonds(settleBonds(w).world)); }

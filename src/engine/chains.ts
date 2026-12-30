@@ -110,7 +110,8 @@ function advance(w0: World): World {
 export function stepChains(w0: World): World {
   let w = advance(w0);
   const chains = w.chains ?? [];
-  if (chains.some((c) => !c.done) || w.config.eventFrequency <= 0) return w;
+  // I kampanjen kommer bara kapitlets egen kris.
+  if (chains.some((c) => !c.done) || w.config.eventFrequency <= 0 || w.config.campaign) return w;
   const used = new Set(chains.map((c) => c.id));
   const eligible = CHAINS.filter((d) => !used.has(d.id) && w.day >= d.minDay);
   if (!eligible.length) return w;

@@ -1,4 +1,6 @@
 import { PERSONAS, pickPersonas, personaById, lowerFirst } from '../data/personas';
+import { CHAPTERS } from '../engine/campaign';
+import { passedChapters, chapterConfig } from './campaignProgress';
 import { PlayerMark } from './PlayerMark';
 import { APP_NAME, SLOGAN } from './brand';
 import { useState } from 'preact/hooks';
@@ -47,6 +49,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
   const [freq, setFreq] = useState(1);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e6));
   const [draw, setDraw] = useState(0);
+  const [passed] = useState(passedChapters);
   // Moddens motspelare kommer först, resten dras ur spelets tolv personer.
   const pool = [...(mod?.personas ?? []), ...PERSONAS];
   const personas = [...new Set([...(mod?.personas ?? []).map((p) => p.id), ...pickPersonas(seed + draw * 7919, ai)])].slice(0, ai);
@@ -177,6 +180,18 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
         </div>
         <p class="hint">Nytt på börsen? Börja med <Explain term="aktie" />, <Explain term="budplikt" /> och <Explain term="isk" />.</p>
       </form>
+      {!webb && (
+        <section class="ng-campaign">
+          <h2>Kampanj</h2>
+          <p class="hint">Sju kapitel ur nordisk börshistoria. Slå NORDENINDEX utan att få handelsförbud för att öppna nästa kapitel.</p>
+          <ol aria-label="Kampanjens kapitel">
+            {CHAPTERS.map((c, i) => {
+              const open = i === 0 || passed.includes(CHAPTERS[i - 1].id);
+              return <li><button type="button" disabled={!open} onClick={() => onStart(chapterConfig(c.id, name.trim()))}>{passed.includes(c.id) ? '✓ ' : ''}{c.title} <small>{c.era}</small></button></li>;
+            })}
+          </ol>
+        </section>
+      )}
       <p class="disclaimer">{DISCLAIMER}</p>
     </div>
   );
