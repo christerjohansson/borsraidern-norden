@@ -39,14 +39,16 @@ export function Market({ companies, onSelect, selectedId, onWatch, initialCountr
     </th>
   );
 
+  // Bara länder som har bolag i spelet (webbversionen har bara Sverige).
+  const countries = [...new Set(companies.map((c) => c.country as string))];
   return (
     <section class="market">
       <div class="filters">
         <input type="search" placeholder="Sök bolag eller kortnamn" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} aria-label="Sök bolag" />
-        <select aria-label="Land" value={country} onChange={(e) => setCountry((e.target as HTMLSelectElement).value)}>
+        {countries.length > 1 && <select aria-label="Land" value={country} onChange={(e) => setCountry((e.target as HTMLSelectElement).value)}>
           <option value="alla">Hela Norden</option>
-          {Object.entries(COUNTRY_NAMES).map(([k, v]) => <option value={k}>{v}</option>)}
-        </select>
+          {Object.entries(COUNTRY_NAMES).filter(([k]) => countries.includes(k)).map(([k, v]) => <option value={k}>{v}</option>)}
+        </select>}
         <select aria-label="Lista" value={list} onChange={(e) => setList((e.target as HTMLSelectElement).value)}>
           <option value="alla">Alla listor</option>
           {Object.entries(LIST_NAMES).map(([k, v]) => <option value={k}>{v}</option>)}

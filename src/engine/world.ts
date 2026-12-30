@@ -27,7 +27,7 @@ import { controllersOf, ultimateOwner } from './group';
 import { toSEK, fromSEK } from './money';
 import { ALL_COMPANIES } from '../data/companies';
 import { initBonds, initFunds, initBank } from './instruments/init';
-import { initStartups } from './capital/init';
+import { initStartups, countriesIn } from './capital/init';
 import { stepStartups, invest, startupValueSEK } from './capital/startups';
 import { settleIpos, subscribe } from './capital/ipo';
 import { rightsIssueWorld } from './capital/emission';
@@ -96,7 +96,7 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
     offers: [], news: [{ day: 0, title: `Välkommen till ${APP_NAME}`, body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
     status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
     bonds: initBonds(macro), funds: initFunds(companies, macro),
-    startups: initStartups(cfg.seed), ipos: [], antitrustCases: [], dilemmas: [],
+    startups: initStartups(cfg.seed, countriesIn(companies)), ipos: [], antitrustCases: [], dilemmas: [],
     chains: [], centralBanks: initCentralBanks(macro, 0),
   };
   const iv = indexValue(w);

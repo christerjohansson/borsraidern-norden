@@ -1,6 +1,6 @@
 name: Webbsida
 
-# Webbsidan publiceras på GitHub Pages när main uppdateras. main är produktionsgrenen.
+# Webbsidan och webbversionen av spelet (under /spela/) publiceras på GitHub Pages när main uppdateras. main är produktionsgrenen.
 on:
   push:
     branches: [main]
@@ -19,6 +19,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Installera beroenden
+        run: npm ci
+      - name: Bygg webbversionen av spelet
+        run: npm run build:webb
       - name: Bygg webbsidan
         run: bash scripts/bygg-sajt.sh _site
       - uses: actions/upload-pages-artifact@v4

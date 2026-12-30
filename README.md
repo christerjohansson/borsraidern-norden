@@ -6,6 +6,8 @@
 
 Bli Nordens mest fruktade raider – eller dess klokaste investerare.
 
+**[Prova i webbläsaren](https://christerjohansson.github.io/maktspelet/spela/)** (ett år på Stockholmsbörsen) · [Webbsidan](https://christerjohansson.github.io/maktspelet/) · [Ladda ner för Windows](https://github.com/christerjohansson/maktspelet/releases/latest)
+
 Maktspelet är en realistisk börs- och uppköpssimulator som körs direkt i webbläsaren. Du får ett startkapital, 435 riktiga börsbolag från Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik och åtta påhittade bolag som spelar huvudrollen i historiska kriser. Köp aktier, blanka övervärderade bolag, belåna portföljen och lägg uppköpsbud. Följ marknaden i spelets egen tidning *Börsposten*, på kartor över fem huvudstäder och i en tickande nyhetsremsa – och lär dig samtidigt hur marknaden, skatterna och de nordiska uppköpsreglerna fungerar på riktigt.
 
 <p align="center"><img src="docs/images/oversikt.png" alt="Översikten i det moderna temat: sidomeny, nyckeltal, förmögenhet mot index, kontokort och nyhetsremsa" width="100%"></p>
@@ -193,7 +195,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten och bildvy, och en Nordenkarta ritad ur Natural Earth (`scripts/karta/`) och inbyggd i spelet, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 630 tester (och 25 pytest-tester för Windows-startaren, byggflödet och webbsidan), bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 649 tester (och 26 pytest-tester för Windows-startaren, byggflödet och webbsidan), bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
@@ -217,7 +219,7 @@ docs/         handbok, design, plan och bilder
 Projektet följer **git flow**:
 
 - `main` är produktionsgrenen. Den får bara nya versioner: varje release slås ihop dit och taggas (`v0.1.0`, …), och bara då byggs `Maktspelet.exe` och releasen på GitHub.
-- Webbsidan i `site/` publiceras på GitHub Pages varje gång `main` uppdateras. Skärmbilderna hämtas från `docs/images/`. Bygg den lokalt med `bash scripts/bygg-sajt.sh dist-sajt`.
+- Webbsidan i `site/` och webbversionen av spelet under `/spela/` publiceras på GitHub Pages varje gång `main` uppdateras. Skärmbilderna hämtas från `docs/images/`. Bygg dem lokalt med `npm run build:webb && bash scripts/bygg-sajt.sh dist-sajt`. Webbversionen byggs med `vite build --mode webb` och har bara Stockholmsbörsen, varar ett spelår och sparar inte.
 - `develop` är utvecklingsgrenen. Allt arbete görs i `feature/*`-grenar som slås ihop dit, och det är dit vanliga pushar går. Commit-meddelanden följer [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `build:` …).
 
 ### Färdplan
