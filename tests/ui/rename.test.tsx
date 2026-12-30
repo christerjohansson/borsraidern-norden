@@ -30,8 +30,8 @@ describe('Maktspelet', () => {
     const { join } = await import('node:path');
     const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
     const old = new RegExp(['bors', 'raidern'].join(''), 'i');
-    const hits = [...walk('src'), ...walk('server'), ...walk('docs'), 'README.md', 'CHANGELOG.md', 'index.html', 'package.json']
-      .filter((p) => /\.(ts|tsx|md|json|html|css)$/.test(p) && old.test(readFileSync(p, 'utf8').normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
+    const hits = [...walk('src'), ...walk('server'), ...walk('docs'), ...walk('site'), 'README.md', 'CHANGELOG.md', 'index.html', 'package.json']
+      .filter((p) => /\.(ts|tsx|md|json|html|css|js)$/.test(p) && old.test(readFileSync(p, 'utf8').normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
     expect(hits).toEqual([]);
   });
   it('exporterade spel får det nya namnet', () => {
