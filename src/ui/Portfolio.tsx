@@ -5,6 +5,7 @@ import type { WorldView } from '../worker/protocol';
 import { kr, pct, share, trend, big, smallShare, meOf } from './format';
 import { Explain } from './Explain';
 import { HoldingPanel } from './HoldingPanel';
+import { RobotPanel } from './RobotPanel';
 import { MoneyMove } from './MoneyMove';
 import { InstrumentPositions } from './InstrumentPositions';
 
@@ -40,6 +41,7 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
       {error && <p class="error" role="alert">{error}</p>}
 
       <HoldingPanel view={view} onAction={onAction} />
+      <RobotPanel view={view} onAction={onAction} />
 
       <h3>Innehav</h3>
       {view.myAccounts.every((a) => a.positions.length === 0) ? (

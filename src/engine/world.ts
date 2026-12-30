@@ -8,6 +8,7 @@ import { stepAgms, nominate, castVote, keepsChair } from './agm';
 import { stepAiMergers } from './capital/merger';
 import { stepRivals, recordGrudges } from './rivals';
 import { stepPress, logRivalAction } from './press';
+import { robotAction, stepRobots } from './robot';
 import { corpInstrumentTax, isCorporate, FUND_SCHABLON, fundValueSEK } from './holdingInvest';
 import { stepAiDistributions } from './capital/restructure';
 import { stepHousing } from './housing';
@@ -375,6 +376,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       const r = fundTrade(w, owner, a.fundId, a.companyId, a.cls, a.qty);
       return !r.error && isHuman(w, owner) ? { world: humanTipCheck(r.world, owner, a.companyId, Math.sign(a.qty)) } : r;
     }
+    case 'robot': return robotAction(w, a);
     case 'foundHolding':
     case 'holdingContribution':
     case 'holdingDividend':
@@ -588,6 +590,7 @@ export function stepDay(w0: World): World {
   w = stepAgms(w);
   w = stepAiMergers(w);
   w = stepPress(stepRivals(w));
+  w = stepRobots(w);
   w = stepAiDistributions(w);
 
   { const b = w; w = corpInstrumentTax(b, autoCallBonds(settleBonds(w).world)); }

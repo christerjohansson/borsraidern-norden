@@ -337,6 +337,7 @@ export type ActionBody =
   | { type: 'squeezeOut'; owner: string; companyId: string }
   | { type: 'corp'; actor: string; companyId: string; op: import('./corporate').CorpOp }
   | { type: 'foundHolding'; name: string }
+  | import('./robot').RobotAction
   | { type: 'holdingContribution'; amountSEK: number }
   | { type: 'holdingDividend'; amountSEK: number }
   | { type: 'deriv'; accountId: string; key: string; qty: number }
@@ -502,6 +503,8 @@ export interface World {
   modFile?: import('../mods/schema').ModFile;
   /** v0.13: motspelarnas stora affärer och bud, som Börsposten skriver ur. */
   rivalLog?: import('./press').RivalLogEntry[];
+  /** v0.13: holdingbolagens handelsrobotar. */
+  robots?: import('./robot').Robot[];
   /** v0.13: budstrider som tidningen redan skrivit om. */
   rivalries?: string[];
   /** Logg över beslut i klassrumsspel. */

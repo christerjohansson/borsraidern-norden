@@ -1,3 +1,4 @@
+import { robotValueSEK, STRATEGY_NAMES, type RobotStrategy } from '../engine/robot';
 import { PERSONAS, personaById } from '../data/personas';
 import type { Account, Action, CompanySeed, LogEntry, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
 import { startDay, advanceIntraday, finishDay, clockLabel } from '../engine/intraday';
@@ -72,6 +73,8 @@ export interface WorldView {
   ownership: { rows: import('./agarmaktView').OwnershipRow[]; spheres: import('./agarmaktView').Sphere[] };
   offers: (Offer & { companyName: string; bidderName: string })[];
   news: NewsItem[];
+  /** v0.13: holdingbolagets handelsrobot. */
+  robot?: { strategy: RobotStrategy; strategyName: string; active: boolean; cashShare: number; stopLoss: number; capitalSEK: number; valueSEK: number; returnPct: number; indexPct: number; feesPaidSEK: number; trades: { day: number; name: string; qty: number; valueSEK: number; reason: string }[] };
   index: number[];
   /** NORDENINDEX-nivå (bas 1000) och dagsförändring från motorn. */
   indexLevel: number;
@@ -158,6 +161,14 @@ export function leaderboard(w: World, online: Record<string, boolean> = {}): Lea
 }
 
 /** Ögonblicksbild för en spelare. Allt som heter "mitt" och "mina" räknas för `viewer`. */
+function robotView(w: World, viewer: string): { robot?: WorldView['robot'] } {
+  const r = w.robots?.find((x) => x.owner === viewer);
+  if (!r) return {};
+  const nameOf = (key: string) => (key.startsWith('FND:') ? w.funds.find((f) => f.id === key.slice(4))?.name : w.companies.find((c) => c.id === key)?.name) ?? key;
+  const value = robotValueSEK(w, r);
+  return { robot: { strategy: r.strategy, strategyName: STRATEGY_NAMES[r.strategy], active: r.active, cashShare: r.cashShare, stopLoss: r.stopLoss, capitalSEK: r.capitalSEK, valueSEK: value, returnPct: r.capitalSEK > 0 ? value / r.capitalSEK - 1 : 0, indexPct: indexLevelOf(w) / r.startIndex - 1, feesPaidSEK: r.feesPaidSEK, trades: r.log.slice(-8).reverse().map((t) => ({ day: t.day, name: nameOf(t.key), qty: t.qty, valueSEK: t.valueSEK, reason: t.reason })) } };
+}
+
 /** Personens namn, kännetecken och citat, ur spelets personer eller moddens. */
 function personaText(w: World, id: string | undefined): { person?: string; trait?: string; quote?: string } {
   const ps = id ? personaById(id, [...(w.modFile?.personas ?? []), ...PERSONAS]) : undefined;
@@ -229,6 +240,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
     // Personliga nyheter (tips, larm, tillsyn) visas bara för spelaren de gäller.
     news: w.news.filter((n) => !n.to || n.to === viewer).slice(-50).reverse(),
+    ...robotView(w, viewer),
     ...indexFields(w),
     pendingMandatory: w.pendingMandatory.filter((p) => p.owner === viewer).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
     instruments: buildInstrumentsView(w, chainFor, viewer),
