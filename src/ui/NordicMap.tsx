@@ -40,12 +40,12 @@ export function NordicMap({ companies, onOpenCountry }: { companies: CompanyRow[
       {ORDER.map((c) => {
         const e = EXCHANGES[c], m = markets[c], p = CAPITALS[c];
         return (
-          <div class={`nmap-place nmap-${e.side}`} style={{ left: `${p.x}%`, top: `${p.y}%` }} key={c}>
+          <div class={`nmap-place nmap-${e.side} nmap-c-${c.toLowerCase()}`} style={{ left: `${p.x}%`, top: `${p.y}%` }} key={c}>
             <span class="nmap-dot" aria-hidden="true" />
             <button type="button" class="nmap-cap" aria-label={`Öppna ${e.exchange}, ${e.city}`} onClick={() => onOpenCountry(c)}>
               <b>{e.city}</b>
               <span class="nmap-ex">{e.exchange}</span>
-              <span class="nmap-num">{m.count} bolag · {big(m.capSEK)} kr <em class={m.change1d < 0 ? 'down' : 'up'}>{pct(m.change1d)}</em></span>
+              <span class="nmap-num">{m.count} bolag<span class="nmap-sek"> · {big(m.capSEK)} kr</span> <em class={m.change1d < 0 ? 'down' : 'up'}>{pct(m.change1d)}</em></span>
             </button>
           </div>
         );
@@ -53,4 +53,11 @@ export function NordicMap({ companies, onOpenCountry }: { companies: CompanyRow[
       <span class="nmap-src">Kartdata: Natural Earth</span>
     </div>
   );
+}
+
+/** Marknadens landsfilter: ett klick på kartan väljer landet; går man till Marknad på annat sätt visas hela Norden igen.
+ *  n ändras när filtret ska sättas om, och används som nyckel så att Marknad startar om med det nya filtret. */
+export function marketAfter(prev: { country: string; n: number }, country?: Country): { country: string; n: number } {
+  if (country) return { country, n: prev.n + 1 };
+  return prev.country === 'alla' ? prev : { country: 'alla', n: prev.n + 1 };
 }

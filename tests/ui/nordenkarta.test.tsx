@@ -70,3 +70,14 @@ describe('Marknad öppnad från kartan', () => {
     expect(screen.queryAllByText('Alfa AB').length).toBeGreaterThan(1);
   });
 });
+
+import { marketAfter } from '../../src/ui/NordicMap';
+describe('landsfiltret i Marknad', () => {
+  it('sätts av kartan och återställs när Marknad öppnas på vanligt sätt', () => {
+    const fromMap = marketAfter({ country: 'alla', n: 0 }, 'SE');
+    expect(fromMap).toEqual({ country: 'SE', n: 1 });
+    expect(marketAfter(fromMap)).toEqual({ country: 'alla', n: 2 });
+    const plain = { country: 'alla', n: 5 };
+    expect(marketAfter(plain)).toBe(plain);
+  });
+});

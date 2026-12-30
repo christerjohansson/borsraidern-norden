@@ -35,7 +35,7 @@ import { Larande } from './Larande';
 import { ReflectionDialog } from './ReflectionDialog';
 import { ConceptCard } from './ConceptCard';
 import { Newspaper } from './Newspaper';
-import { NordicMap } from './NordicMap';
+import { NordicMap, marketAfter } from './NordicMap';
 import type { Country } from '../engine/types';
 import { Shell, type NavItem } from './modern/Shell';
 import { Overview } from './modern/Overview';
@@ -121,10 +121,10 @@ export function App() {
   const act = (a: Action) => { setError(undefined); send({ t: 'action', a }); if (a.type === 'order') setToast(a.qty > 0 ? 'Köporder skickad' : 'Säljorder skickad'); if (a.type === 'offer') setToast('Bud skickat'); if (a.type === 'deriv') setToast(a.qty > 0 ? 'Köp skickat' : 'Sälj skickat'); };
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(undefined), 2200); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { if (!error) return; const t = setTimeout(() => setError(undefined), 8000); return () => clearTimeout(t); }, [error]);
-  const go = (p: string) => { if (p === page) return; setBack([...back.slice(-30), page]); setFwd([]); setPage(p); setError(undefined); };
+  const go = (p: string) => { if (p === 'marknad') setMarket((m) => marketAfter(m)); if (p === page) return; setBack([...back.slice(-30), page]); setFwd([]); setPage(p); setError(undefined); };
   // Klick på en huvudstad: Marknad med landets bolag (nyckeln gör att filtret sätts även om sidan redan är öppen).
   const [market, setMarket] = useState<{ country: string; n: number }>({ country: 'alla', n: 0 });
-  const openCountry = (c: Country) => { setMarket((m) => ({ country: c, n: m.n + 1 })); setTab('marknad'); go('marknad'); setError(undefined); };
+  const openCountry = (c: Country) => { setTab('marknad'); go('marknad'); setMarket((m) => marketAfter(m, c)); setError(undefined); };
   const select = (id: string) => { setSelected(id); setTab('bolag'); go('bolag'); setError(undefined); send({ t: 'company', id }); };
   const start = (cfg: GameConfig, mod?: ModFile) => send(mod ? { t: 'new', cfg, mod } : { t: 'new', cfg });
   const load = (w: World) => send({ t: 'load', world: w });
@@ -261,7 +261,7 @@ export function App() {
         <LeftPane view={view} onSelect={select} onOpenCountry={openCountry} />
         <section class="panel">
           <nav class="tabs" role="tablist">
-            {TABS_FOR(view).map((t) => <button type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setError(undefined); }}>{t.label}{t.id === 'uppkop' && view.pendingMandatory.length ? ' !' : ''}{t.id === 'tillsyn' && view.supervision.stage > 0 ? ' !' : ''}</button>)}
+            {TABS_FOR(view).map((t) => <button type="button" role="tab" aria-selected={tab === t.id} onClick={() => { if (t.id === 'marknad') setMarket((m) => marketAfter(m)); setTab(t.id); setError(undefined); }}>{t.label}{t.id === 'uppkop' && view.pendingMandatory.length ? ' !' : ''}{t.id === 'tillsyn' && view.supervision.stage > 0 ? ' !' : ''}</button>)}
           </nav>
           <div class="panel-body">{panel(tab)}</div>
         </section>

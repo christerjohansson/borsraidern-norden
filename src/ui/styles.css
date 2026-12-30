@@ -390,7 +390,7 @@ textarea { width: 100%; font: inherit; resize: vertical; }
 .nmap { position: relative; container-type: inline-size; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; background: #c6e2ec; }
 .nmap-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
 .nmap-place { position: absolute; width: 0; height: 0; }
-.nmap-dot { position: absolute; left: -8px; top: -8px; width: 10px; height: 10px; border-radius: 50%; background: #1a9f58; border: 3px solid #fff; box-shadow: 0 0 0 2px #1a9f58; }
+.nmap-dot { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #1a9f58; border: 3px solid #fff; box-shadow: 0 0 0 2px #1a9f58; }
 .nmap-cap { position: absolute; display: block; text-align: left; white-space: nowrap; background: #fff; color: #121814; border: 1px solid #dfe3df; border-radius: 12px; padding: 6px 11px; font: 13px/1.3 'Outfit', system-ui, 'Segoe UI', sans-serif; box-shadow: 0 6px 18px rgba(18, 24, 20, .16); cursor: pointer; }
 .nmap-cap b { display: block; font-size: 15px; font-weight: 600; }
 .nmap-cap .nmap-ex { display: block; color: #6a736c; }
@@ -402,6 +402,10 @@ textarea { width: 100%; font: inherit; resize: vertical; }
 .nmap-above .nmap-cap { left: 0; bottom: 14px; transform: translateX(-60%); }
 .nmap-src { position: absolute; right: 8px; bottom: 6px; font-size: 12px; color: #4f5852; background: rgba(255, 255, 255, .75); padding: 2px 8px; border-radius: 8px; }
 @container (max-width: 760px) { .nmap-cap { font-size: 11px; padding: 4px 8px; border-radius: 10px; } .nmap-cap b { font-size: 12.5px; } .nmap-right .nmap-cap { left: 10px; } .nmap-left .nmap-cap { right: 10px; } }
+/* Smalare karta: börsvärdet döljs så att Stockholms etikett ryms till höger. */
+@container (max-width: 640px) { .nmap-cap .nmap-sek { display: none; } }
 @container (max-width: 480px) { .nmap-cap .nmap-num { display: none; } .nmap-cap { font-size: 10px; padding: 3px 7px; } .nmap-cap b { font-size: 11.5px; } }
+/* Mobil: källraden upp i högra hörnet, där inga etiketter finns. */
+@container (max-width: 400px) { .nmap-src { top: 6px; bottom: auto; font-size: 10px; } .nmap-cap .nmap-ex { display: none; } .nmap-c-se .nmap-cap { left: 0; top: 12px; transform: translateX(-35%); } }
 .lp-map { min-height: 100%; display: grid; align-items: center; background: #c6e2ec; }
 .lp-map .nmap { width: 100%; border-radius: 0; }
