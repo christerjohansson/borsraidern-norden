@@ -426,6 +426,8 @@ export interface GameConfig {
   campaign?: { chapter: string };
   /** v0.14: sparläge för nybörjare: månadssparande och eventuell fond. */
   saver?: { monthlySEK: number; fund?: string };
+  /** v0.15: 2–4 spelare turas om vid samma dator. turnDays är börsdagar per runda. */
+  hotseat?: { seats: { id: string; name: string; color: string }[]; years: number; turnDays: number };
   /** v7: spelrum på servern (flerspelare även med en enda elev). */
   room?: boolean;
 }
@@ -525,6 +527,8 @@ export interface World {
   modFile?: import('../mods/schema').ModFile;
   /** v0.13: motspelarnas stora affärer och bud, som Börsposten skriver ur. */
   rivalLog?: import('./press').RivalLogEntry[];
+  /** v0.15: vems tur det är vid samma dator. */
+  hotseat?: { active: string; round: number };
   /** v0.14: sparlägets insättningar hittills. */
   saverState?: { depositedSEK: number; /** Startkapitalet har investerats i fonden. */ invested?: boolean };
   /** v0.14: spelaren har fått handelsförbud under kampanjkapitlet. */

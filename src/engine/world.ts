@@ -82,7 +82,7 @@ export interface HumanSeat { id: string; name: string; color: string }
 
 export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIES, seats?: HumanSeat[], personaPool?: Persona[]): World {
   const rng = createRng(cfg.seed);
-  const hs = seats?.length ? seats : [{ id: HUMAN_ID, name: cfg.playerName || 'Du', color: '#f6ad55' }];
+  const hs = seats?.length ? seats : cfg.hotseat ? cfg.hotseat.seats : [{ id: HUMAN_ID, name: cfg.playerName || 'Du', color: '#f6ad55' }];
   const players: PlayerInfo[] = hs.map((h) => ({ id: h.id, name: h.name, isHuman: true, color: h.color, karma: 0, heat: 0, heatStage: 0, learning: emptyLearning() }));
   const accounts: Account[] = hs.flatMap((h) => [newAccount(`${h.id}-af`, h.id, 'AF', cfg.saver ? 0 : cfg.startCapitalSEK), newAccount(`${h.id}-isk`, h.id, 'ISK', cfg.saver ? cfg.startCapitalSEK : 0), newAccount(`${h.id}-kf`, h.id, 'KF', 0)]);
   const d = DIFFICULTY[cfg.aiDifficulty];
@@ -107,6 +107,7 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
     bonds: [...initBonds(macro), ...initCompanyBonds(companies, macro)], funds: initFunds(companies, macro),
     startups: initStartups(cfg.seed, countriesIn(companies)), ipos: [], antitrustCases: [], dilemmas: [],
     chains: [], centralBanks: initCentralBanks(macro, 0),
+    ...(cfg.hotseat ? { hotseat: { active: hs[0].id, round: 0 } } : {}),
     ...(cfg.saver ? { saverState: { depositedSEK: cfg.startCapitalSEK } } : {}),
   };
   const iv = indexValue(w);
@@ -185,7 +186,7 @@ function afterTrade(w: World, trader: string, companyId: string, votesBefore: nu
     if (ev.kind === 'flagga') ww = news(ww, { title: `Flaggning: ${name} i ${c.name}`, body: `${name} har ${after > votesBefore ? 'passerat' : 'gått under'} ${(ev.threshold * 100).toFixed(ev.threshold % 0.05 === 0 ? 0 : 1)} % och äger nu ${(after * 100).toFixed(1)} % av rösterna.`, companyId, tone: 'regel' });
     // Passeras gränsen genom ett offentligt bud på alla aktier uppstår ingen ny budplikt.
     if (ev.kind === 'budplikt' && !viaOffer && !ww.offers.some((o) => ultimateOwner(ww, o.bidder) === owner && o.companyId === companyId && o.status === 'öppen')) {
-      ww = { ...ww, pendingMandatory: [...ww.pendingMandatory.filter((p) => !(p.owner === owner && p.companyId === companyId)), { owner, companyId, deadline: ww.day + MANDATORY_DEADLINE }] };
+      ww = { ...ww, pendingMandatory: [...ww.pendingMandatory.filter((p) => !(p.owner === owner && p.companyId === companyId)), { owner, companyId, deadline: ww.day + MANDATORY_DEADLINE + (ww.config.hotseat?.turnDays ?? 0) }] };
       ww = news(ww, { title: `Budplikt uppstår för ${name} i ${c.name}`, body: `Röstandelen ${(after * 100).toFixed(1)} % passerar ${(ev.threshold * 100).toFixed(1)} %. Enligt reglerna i ${RULES[c.country].tillsyn.split(' ')[0] === 'Finansinspektionen' ? 'Sverige' : c.country} måste ett bud på resterande aktier läggas inom fyra veckor, eller innehavet säljas ned under gränsen.`, companyId, tone: 'regel' });
     }
     if (ev.kind === 'tvangsinlosen_ratt') ww = news(ww, { title: `${name} kan påkalla tvångsinlösen i ${c.name}`, body: 'Över 90 % av aktierna och rösterna – resterande aktier kan lösas in.', companyId, tone: 'regel' });

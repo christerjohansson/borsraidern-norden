@@ -158,7 +158,7 @@ export class Room {
       const seats = [...this.seats.values()].filter((s) => !s.kicked);
       if (!seats.length) return { status: 409, error: 'Vänta tills minst en elev har anslutit.' };
       try {
-        const world = createWorld({ ...cfg, mode: 'sandlåda', goal: undefined, room: true, classroom: undefined, mod: undefined, saver: undefined, campaign: undefined, playerName: 'Spelrum' }, this.state.seeds, seats.map(({ id, name, color }) => ({ id, name, color })));
+        const world = createWorld({ ...cfg, mode: 'sandlåda', goal: undefined, room: true, classroom: undefined, mod: undefined, saver: undefined, campaign: undefined, hotseat: undefined, playerName: 'Spelrum' }, this.state.seeds, seats.map(({ id, name, color }) => ({ id, name, color })));
         this.state = { ...this.state, world, speed: 0 };
       } catch (e) { return { status: 422, error: `Spelet kunde inte startas: ${e instanceof Error ? e.message : String(e)}` }; }
       this.lastError = undefined;
@@ -174,7 +174,7 @@ export class Room {
     this.state = r.state;
     if (msg.t === 'load' && this.state.world) {
       // En sparad värld blir ett spelrum, och anslutna elever som saknas får konton. Sparläge och kampanj gäller bara en spelare.
-      let w: World = { ...this.state.world, config: { ...this.state.world.config, room: true, mode: 'sandlåda' as const, saver: undefined, campaign: undefined } };
+      let w: World = { ...this.state.world, hotseat: undefined, config: { ...this.state.world.config, room: true, mode: 'sandlåda' as const, saver: undefined, campaign: undefined, hotseat: undefined } };
       for (const s of this.seats.values()) if (!s.kicked) w = addHuman(w, s);
       this.state = { ...this.state, world: w, speed: 0 };
     }

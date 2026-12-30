@@ -23,6 +23,7 @@ import { Motspelare } from './Motspelare';
 import { MittBolag } from './MittBolag';
 import { CampaignEnd } from './CampaignEnd';
 import { SaverPanel } from './SaverPanel';
+import { Handover, HotseatEnd, seatKey } from './Hotseat';
 import { WEBB, WEBB_DAGAR } from '../edition';
 import { News } from './News';
 import { Glossary } from './Glossary';
@@ -100,6 +101,8 @@ export function App() {
   const [error, setError] = useState<string | undefined>();
   const [toast, setToast] = useState<string | undefined>();
   const [showSaves, setShowSaves] = useState(false);
+  // Vid samma dator: vilken spelare som har bekräftat att hen sitter vid skärmen.
+  const [seated, setSeated] = useState('');
   const [teacher, setTeacher] = useState(false);
   const selRef = useRef(selected);
   selRef.current = selected;
@@ -180,6 +183,12 @@ export function App() {
     );
   }
 
+  const seat = seatKey(view);
+  if (seat && seat !== seated) {
+    // Inget av den förra spelarens val får synas för nästa.
+    return <main class="start"><Handover view={view} onReady={() => { setSeated(seat); setSelected(undefined); setDetail(null); setBack([]); setFwd([]); setPage('oversikt'); setError(undefined); setToast(undefined); setShowSaves(false); }} /></main>;
+  }
+
   const row = selected ? view.companies.find((c) => c.id === selected) : undefined;
   const over = view.status !== 'pågår';
   const panel = (id: string) => {
@@ -210,8 +219,9 @@ export function App() {
     <>
       <ClassroomEnd view={view} onDownload={() => void downloadResult()} />
       {WEBB && view.isHost !== false && !view.config.room && <WebbSlut view={view} slutDag={WEBB_DAGAR} />}
+      <HotseatEnd view={view} onContinue={() => send({ t: 'continue' })} onNew={newGame} />
       <CampaignEnd view={view} onStart={(cfg) => send({ t: 'new', cfg })} />
-      {over && view.status !== 'slut' && !view.campaign?.result && (
+      {over && view.status !== 'slut' && !view.campaign?.result && !view.hotseat && (
         <div class="banner" role="status">
           <h2>{view.status === 'mål_uppnått' ? 'Målet är nått!' : 'Spelet är slut'}</h2>
           <p>{view.news[0]?.body}</p>
@@ -233,7 +243,7 @@ export function App() {
         canBack={back.length > 0} canForward={fwd.length > 0}
         onBack={() => { const p = back[back.length - 1]; if (!p) return; setBack(back.slice(0, -1)); setFwd([page, ...fwd]); setPage(p); }}
         onForward={() => { const p = fwd[0]; if (!p) return; setFwd(fwd.slice(1)); setBack([...back, page]); setPage(p); }}
-        onSpeed={(s: Speed) => send({ t: 'speed', daysPerMinute: s })} onSkip={() => send({ t: 'skipQuarter' })} onSkipYear={view.config.saver ? () => send({ t: 'skipYear' }) : undefined}
+        onSpeed={(s: Speed) => send({ t: 'speed', daysPerMinute: s })} onSkip={() => send({ t: 'skipQuarter' })} onSkipYear={view.config.saver ? () => send({ t: 'skipYear' }) : undefined} onEndTurn={view.hotseat ? () => { setError(undefined); send({ t: 'endTurn' }); } : undefined}
         onSave={WEBB ? undefined : openSaves} onNew={newGame}
         unreadNews={view.news.filter((n) => n.day > seenNewsDay).length} openTips={view.contacts.tips.filter((t) => !t.resolved).length}
         footer={<><LowerThird view={view} /><p class="mx-disclaimer">{DISCLAIMER}</p></>}>

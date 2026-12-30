@@ -272,3 +272,12 @@
 .ng-campaign ol { list-style: none; padding: 0; display: grid; gap: .4em; }
 .ng-campaign button { width: 100%; text-align: left; }
 .ng-campaign small { opacity: .7; margin-left: .4em; }
+
+/* v0.15: flera spelare vid samma dator */
+.handover { text-align: center; }
+.handover .actions { justify-content: center; }
+.mx-time .mx-endturn { background: var(--mx-green); border-color: var(--mx-green); color: #fff; padding: 0 14px; font-weight: 600; }
+.hs-awards { display: grid; gap: 10px; margin: 16px 0; }
+.hs-awards dt { color: var(--mx-muted, #6a736c); font-size: .85rem; }
+.hs-awards dd { margin: 0; }
+.hs-rank { padding-left: 1.2em; }
