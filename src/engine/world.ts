@@ -50,17 +50,12 @@ import { stepFunds, startFund, fundTrade } from './instruments/funds';
 import { applyBankQuarter, paysDividend, defaultLender } from './instruments/banks';
 import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK, OPTION_CONTRACT } from './instruments/trading';
 import { RULES, SE_PERSONAL_TAX } from '../data/rules';
+import { PERSONAS, personaById, type Persona } from '../data/personas';
 
 export { HUMAN_ID } from './humans';
 const MAX_HISTORY = 2520;
 const MAX_NEWS = 500;
 const MANDATORY_DEADLINE = 20; // fyra veckor
-const AI_ROSTER: { name: string; style: AiStyle; color: string }[] = [
-  { name: 'Baronessan von Börs', style: 'raider', color: '#e53e3e' },
-  { name: 'Värdekapital Norrsken', style: 'värdeinvesterare', color: '#38a169' },
-  { name: 'Sixten Spekulant', style: 'spekulant', color: '#d69e2e' },
-  { name: 'Industrigruppen Fjällhöjd', style: 'industriell', color: '#805ad5' },
-];
 const DIFFICULTY = { lätt: { cap: 0.5, aggr: 0.3 }, normal: { cap: 1, aggr: 0.6 }, svår: { cap: 3, aggr: 1 } };
 
 const pushCap = <T>(arr: T[], items: T[], cap: number) => { const out = arr.concat(items); return out.length > cap ? out.slice(out.length - cap) : out; };
@@ -77,16 +72,18 @@ export function emptyV6(m: MacroState, day: number): Pick<LegacyWorld, 'centralB
 /** En mänsklig spelare i en ny värld. */
 export interface HumanSeat { id: string; name: string; color: string }
 
-export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIES, seats?: HumanSeat[]): World {
+export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIES, seats?: HumanSeat[], personaPool?: Persona[]): World {
   const rng = createRng(cfg.seed);
   const hs = seats?.length ? seats : [{ id: HUMAN_ID, name: cfg.playerName || 'Du', color: '#f6ad55' }];
   const players: PlayerInfo[] = hs.map((h) => ({ id: h.id, name: h.name, isHuman: true, color: h.color, karma: 0, heat: 0, heatStage: 0, learning: emptyLearning() }));
   const accounts: Account[] = hs.flatMap((h) => [newAccount(`${h.id}-af`, h.id, 'AF', cfg.startCapitalSEK), newAccount(`${h.id}-isk`, h.id, 'ISK', 0), newAccount(`${h.id}-kf`, h.id, 'KF', 0)]);
   const d = DIFFICULTY[cfg.aiDifficulty];
-  for (let i = 0; i < cfg.aiCount; i++) {
-    const r = AI_ROSTER[i];
+  const pool = [...(personaPool ?? []), ...PERSONAS];
+  const chosen = (cfg.personas?.length ? cfg.personas : pool.map((p) => p.id)).map((id) => personaById(id, pool)).filter((p): p is Persona => !!p);
+  for (let i = 0; i < Math.min(cfg.aiCount, chosen.length); i++) {
+    const r = chosen[i];
     const id = `ai${i + 1}`;
-    const ai: AiPlayer = { id, name: r.name, style: r.style, accountId: `${id}-af`, aggression: d.aggr };
+    const ai: AiPlayer = { id, name: r.name, style: r.style, accountId: `${id}-af`, aggression: d.aggr, personaId: r.id, risk: r.risk, ethics: r.ethics, sectors: r.sectors, home: r.country, grudge: {} };
     players.push({ id, name: r.name, isHuman: false, color: r.color, ai, karma: 0 });
     accounts.push(newAccount(ai.accountId, id, 'AF', cfg.startCapitalSEK * d.cap * (0.8 + 0.4 * rng.next())));
   }

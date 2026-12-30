@@ -1,3 +1,4 @@
+import { pickPersonas } from '../data/personas';
 /** Startkoder för klassrumsspel: alla inställningar som avgör marknaden i tolv tecken med kontrollsiffra. */
 import type { GameConfig } from '../engine/types';
 
@@ -10,7 +11,7 @@ const VERSION = 1;
 export interface CodeParams {
   seed: number;
   capital: (typeof CAPITALS)[number];
-  ai: 0 | 1 | 2 | 3 | 4;
+  ai: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   aiDifficulty: (typeof DIFF)[number];
   playerDifficulty: (typeof DIFF)[number];
   years: number;
@@ -37,7 +38,7 @@ export function encodeCode(p: CodeParams): string {
     version: VERSION, seed: p.seed, capital: CAPITALS.indexOf(p.capital), ai: p.ai, aiDiff: DIFF.indexOf(p.aiDifficulty), playerDiff: DIFF.indexOf(p.playerDifficulty),
     years: p.years, events: EVENTS.indexOf(p.events), hasMod: modChars ? 1 : 0, modOnly: modChars && p.modOnly ? 1 : 0, mod, pad: 0,
   };
-  if (packed.capital < 0 || packed.aiDiff < 0 || packed.playerDiff < 0 || packed.events < 0 || packed.ai < 0 || packed.ai > 4) throw new Error('Ogiltiga inställningar för startkoden.');
+  if (packed.capital < 0 || packed.aiDiff < 0 || packed.playerDiff < 0 || packed.events < 0 || packed.ai < 0 || packed.ai > 6) throw new Error('Ogiltiga inställningar för startkoden.');
   let v = 0n;
   for (const [k, bits] of FIELDS) v = (v << BigInt(bits)) | BigInt(packed[k]);
   const chars: number[] = [];
@@ -64,7 +65,7 @@ export function decodeCode(s: string): CodeParams | { error: string } {
   const p = {} as Packed;
   for (const [k, bits] of [...FIELDS].reverse()) { p[k] = Number(v & ((1n << BigInt(bits)) - 1n)); v >>= BigInt(bits); }
   if (p.version !== VERSION) return { error: 'Startkoden är gjord för en annan version av spelet.' };
-  if (p.capital > 2 || p.aiDiff > 2 || p.playerDiff > 2 || p.events > 2 || p.ai > 4 || p.years < 1 || p.years > 10) return { error: 'Startkoden innehåller ogiltiga värden.' };
+  if (p.capital > 2 || p.aiDiff > 2 || p.playerDiff > 2 || p.events > 2 || p.ai > 6 || p.years < 1 || p.years > 10) return { error: 'Startkoden innehåller ogiltiga värden.' };
   let modHash: string | undefined;
   if (p.hasMod) { let m = p.mod; modHash = ''; for (let i = 0; i < 3; i++) { modHash = B32[m & 31] + modHash; m >>= 5; } }
   return {
@@ -76,7 +77,7 @@ export function decodeCode(s: string): CodeParams | { error: string } {
 /** Inställningarna för ett klassrumsspel med koden. Klassrumsspel körs som sandlåda och slutar efter `years` år. */
 export function codeToConfig(p: CodeParams, code: string, playerName: string): GameConfig {
   return {
-    mode: 'sandlåda', seed: p.seed, startCapitalSEK: p.capital, aiCount: p.ai, aiDifficulty: p.aiDifficulty, eventFrequency: p.events,
+    mode: 'sandlåda', seed: p.seed, startCapitalSEK: p.capital, aiCount: p.ai, personas: pickPersonas(p.seed, p.ai), aiDifficulty: p.aiDifficulty, eventFrequency: p.events,
     antitrust: true, playerName: playerName.trim() || 'Elev', playerDifficulty: p.playerDifficulty, classroom: { code: normalizeCode(code), years: p.years },
     ...(p.modHash ? { mod: { name: '', hash: '', only: !!p.modOnly } } : {}),
   };

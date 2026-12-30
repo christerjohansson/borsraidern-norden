@@ -426,3 +426,6 @@ textarea { width: 100%; font: inherit; resize: vertical; }
 @media (max-width: 760px) { .ak-cols { grid-template-columns: 1fr; } }
 .portrait { display: inline-block; width: 1.6em; height: 1.6em; border-radius: 50%; border: 2px solid; object-fit: cover; vertical-align: middle; margin-right: .3em; }
 .portrait-saknas { display: inline-flex; align-items: center; justify-content: center; background: var(--panel, #f4f4f4); }
+.ng-rivals ul { list-style: none; padding: 0; margin: .4em 0; display: grid; gap: .3em; }
+.ng-rivals li { display: flex; align-items: center; gap: .3em; }
+.ng-rivals small { opacity: .7; }

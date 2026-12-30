@@ -1,3 +1,5 @@
+import { pickPersonas, personaById } from '../data/personas';
+import { PlayerMark } from './PlayerMark';
 import { APP_NAME, SLOGAN } from './brand';
 import { useState } from 'preact/hooks';
 import type { GameConfig } from '../engine/types';
@@ -44,10 +46,12 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
   const [level, setLevel] = useState<NonNullable<GameConfig['playerDifficulty']>>('normal');
   const [freq, setFreq] = useState(1);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e6));
+  const [draw, setDraw] = useState(0);
+  const personas = pickPersonas(seed + draw * 7919, ai);
 
   const start = (e: Event) => {
     e.preventDefault();
-    const cfg: GameConfig = { mode, goal: mode === 'spel' ? goal : undefined, seed, startCapitalSEK: capital, aiCount: ai, aiDifficulty: diff, eventFrequency: freq, antitrust: true, playerName: name.trim() || 'Du', playerDifficulty: level };
+    const cfg: GameConfig = { mode, goal: mode === 'spel' ? goal : undefined, seed, startCapitalSEK: capital, aiCount: ai, personas, aiDifficulty: diff, eventFrequency: freq, antitrust: true, playerName: name.trim() || 'Du', playerDifficulty: level };
     if (mod) onStart({ ...cfg, mod: { name: mod.name, hash: '', only: modOnly } }, mod);
     else onStart(cfg);
   };
@@ -115,7 +119,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
           <label class="field">
             <span>Motspelare</span>
             <select aria-label="Motspelare" value={ai} onChange={(e) => setAi(Number((e.target as HTMLSelectElement).value) as GameConfig['aiCount'])}>
-              {[0, 1, 2, 3, 4].map((n) => <option value={n}>{n}</option>)}
+              {[0, 1, 2, 3, 4, 5, 6].map((n) => <option value={n}>{n}</option>)}
             </select>
           </label>
           <label class="field">
@@ -131,6 +135,12 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
             </select>
           </label>
         </div>
+        {ai > 0 && (
+          <div class="ng-rivals" aria-label="Dina motspelare">
+            <ul>{personas.map((id) => { const p = personaById(id)!; return <li><PlayerMark name={p.name} color={p.color} /> {p.person}<small> {p.trait.toLowerCase()}</small></li>; })}</ul>
+            <button type="button" class="link" onClick={() => setDraw(draw + 1)}>Dra nya motspelare</button>
+          </div>
+        )}
         <label class="field">
           <span>Startfrö (samma frö ger samma marknad)</span>
           <input type="number" value={seed} onInput={(e) => setSeed(Number((e.target as HTMLInputElement).value) || 0)} />
