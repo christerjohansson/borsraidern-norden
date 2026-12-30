@@ -29,11 +29,51 @@ def storage_dir() -> str:
     return path
 
 
-def port_free(port: int) -> bool:
-    """Sant om ingen redan lyssnar på porten (till exempel ett annat Maktspelet-fönster)."""
+def can_bind(port: int) -> bool:
+    """Sant om porten går att ta. Prövar genom att binda (exklusivt på Windows), så att även portar
+    som Windows har reserverat eller som ett annat program håller räknas som upptagna."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.settimeout(0.5)
-        return s.connect_ex(('127.0.0.1', port)) != 0
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        try:
+            s.bind(('127.0.0.1', port))
+        except OSError:
+            return False
+        return True
+
+
+def serves_maktspelet(port: int) -> bool:
+    """Sant om det som svarar på porten är Maktspelet (ett annat fönster av programmet)."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(f'http://127.0.0.1:{port}/index.html', timeout=1) as r:
+            return f'<title>{APP}</title>' in r.read(4096).decode('utf-8', 'replace')
+    except Exception:
+        return False
+
+
+def port_status(port: int) -> str:
+    """'ledig', 'maktspelet' (programmet körs redan) eller 'annat' (porten är reserverad eller används av något annat)."""
+    if can_bind(port):
+        return 'ledig'
+    return 'maktspelet' if serves_maktspelet(port) else 'annat'
+
+
+_mutex = None
+
+
+def single_instance() -> bool:
+    """Sant för det första fönstret. På Windows hindrar en namngiven mutex två starter som sker nästan samtidigt."""
+    global _mutex
+    if sys.platform != 'win32':
+        return True
+    try:
+        import ctypes
+        kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
+        _mutex = kernel32.CreateMutexW(None, False, 'Local\\Maktspelet')
+        return ctypes.get_last_error() != 183  # ERROR_ALREADY_EXISTS
+    except Exception:  # kontrollen får aldrig hindra en fungerande start
+        return True
 
 
 def fix_mimetypes() -> None:
@@ -42,6 +82,11 @@ def fix_mimetypes() -> None:
                       ('.svg', 'image/svg+xml'), ('.woff2', 'font/woff2'), ('.woff', 'font/woff'),
                       ('.webp', 'image/webp'), ('.json', 'application/json'), ('.html', 'text/html')):
         mimetypes.add_type(kind, ext)
+
+
+def port_taken_page() -> str:
+    return (f'<p style="font-family:sans-serif;padding:2em">{APP} behöver port {PORT} på den här datorn, men den används av '
+            'ett annat program eller är reserverad av Windows. Stäng programmet som använder porten och försök igen.</p>')
 
 
 def busy_page() -> str:
@@ -86,7 +131,7 @@ def build_menu(window):
                        MenuAction('Ladda om sidan', lambda: window.evaluate_js('location.reload()'))])]
 
 
-def main(webview=None, port_is_free=port_free, has_webview2=webview2_available) -> int:
+def main(webview=None, port_check=port_status, has_webview2=webview2_available, single_instance=single_instance) -> int:
     if webview is None:
         import webview  # importeras här så att testerna kan köras utan fönstersystem
 
@@ -98,8 +143,13 @@ def main(webview=None, port_is_free=port_free, has_webview2=webview2_available) 
     fix_mimetypes()
     if not os.path.exists(resource('dist', 'index.html')):
         return message(missing_page())
-    if not port_is_free(PORT):
+    if not single_instance():
         return message(busy_page())
+    status = port_check(PORT)
+    if status == 'maktspelet':
+        return message(busy_page())
+    if status == 'annat':
+        return message(port_taken_page())
     if not has_webview2():
         webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True
         return message(webview2_page())

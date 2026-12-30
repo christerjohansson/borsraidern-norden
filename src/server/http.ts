@@ -155,12 +155,14 @@ export function startRoomServer(opts: { port?: number; natverk?: boolean; distDi
   // Datorns adresser läses om när en okänd värd dyker upp (högst en gång per sekund),
   // så att servern fortsätter fungera om lärardatorn byter nätverk eller får en ny adress.
   const readHosts = opts.hosts ?? (() => allowedHosts(natverk));
-  const now = opts.now ?? Date.now;
+  // Monoton klocka: en ändrad systemtid (till exempel efter byte av nätverk) får inte låsa omläsningen.
+  const now = opts.now ?? (() => performance.now());
   let allowed = readHosts();
   let readAt = now();
   const hostAllowed = (h: string) => {
     if (allowed.has(h)) return true;
-    if (now() - readAt < 1000) return false;
+    const since = now() - readAt;
+    if (since >= 0 && since < 1000) return false;
     allowed = readHosts();
     readAt = now();
     return allowed.has(h);

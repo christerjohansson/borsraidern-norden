@@ -111,3 +111,15 @@ describe('lärardatorn byter adress', () => {
     expect((await raw(s.port, '/index.html', { headers: { Host: `evil.example:${s.port}` } })).status).toBe(403);
   });
 });
+
+describe('klockan hoppar bakåt', () => {
+  it('ny adress godtas ändå', async () => {
+    let set = new Set(['localhost', '127.0.0.1', '10.0.0.5']);
+    let t = 100_000;
+    const s = await startRoomServer({ port: 0, distDir: dist, natverk: true, hosts: () => set, now: () => t });
+    close = s.close;
+    set = new Set(['localhost', '127.0.0.1', '10.0.0.7']);
+    t = 50_000;
+    expect((await raw(s.port, '/index.html', { headers: { Host: `10.0.0.7:${s.port}` } })).status).toBe(200);
+  });
+});

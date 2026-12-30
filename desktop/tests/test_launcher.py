@@ -29,7 +29,7 @@ def test_port_free_ar_falsk_nar_porten_anvands():
         s.bind(('127.0.0.1', 0))
         s.listen(1)
         port = s.getsockname()[1]
-        assert m.port_free(port) is False
+        assert m.can_bind(port) is False
     assert m.PORT == 42017
 
 
@@ -84,7 +84,7 @@ def _dist(tmp_path, monkeypatch):
 def test_main_startar_med_fast_port_och_bestaende_lagring(tmp_path, monkeypatch):
     _dist(tmp_path, monkeypatch)
     wv = FakeWebview()
-    assert m.main(webview=wv, port_is_free=lambda p: True, has_webview2=lambda: True) == 0
+    assert m.main(webview=wv, port_check=lambda p: 'ledig', single_instance=lambda: True, has_webview2=lambda: True) == 0
     assert wv.started['http_server'] is True and wv.started['http_port'] == m.PORT
     assert wv.started['private_mode'] is False
     assert wv.started['storage_path'] == os.path.join(str(tmp_path / 'appdata'), 'Maktspelet')
@@ -94,7 +94,7 @@ def test_main_startar_med_fast_port_och_bestaende_lagring(tmp_path, monkeypatch)
 def test_menyn_tar_spelaren_tillbaka_till_eget_spel(tmp_path, monkeypatch):
     _dist(tmp_path, monkeypatch)
     wv = FakeWebview()
-    m.main(webview=wv, port_is_free=lambda p: True, has_webview2=lambda: True)
+    m.main(webview=wv, port_check=lambda p: 'ledig', single_instance=lambda: True, has_webview2=lambda: True)
     menu = wv.started['menu']
     actions = {a.title: a for a in menu[0].items}
     assert 'Till eget spel' in actions
@@ -105,12 +105,56 @@ def test_menyn_tar_spelaren_tillbaka_till_eget_spel(tmp_path, monkeypatch):
 def test_utan_webview2_visas_hur_man_installerar(tmp_path, monkeypatch):
     _dist(tmp_path, monkeypatch)
     wv = FakeWebview()
-    assert m.main(webview=wv, port_is_free=lambda p: True, has_webview2=lambda: False) == 1
+    assert m.main(webview=wv, port_check=lambda p: 'ledig', single_instance=lambda: True, has_webview2=lambda: False) == 1
     assert 'WebView2' in wv.windows[0].html and 'http_port' not in (wv.started or {})
 
 
 def test_upptagen_port_visar_besked(tmp_path, monkeypatch):
     _dist(tmp_path, monkeypatch)
     wv = FakeWebview()
-    assert m.main(webview=wv, port_is_free=lambda p: False, has_webview2=lambda: True) == 1
+    assert m.main(webview=wv, port_check=lambda p: 'maktspelet', single_instance=lambda: True, has_webview2=lambda: True) == 1
     assert 'redan' in wv.windows[0].html
+
+
+def test_port_status_skiljer_eget_spel_fran_annat_program(monkeypatch):
+    monkeypatch.setattr(m, 'can_bind', lambda port: False)
+    monkeypatch.setattr(m, 'serves_maktspelet', lambda port: True)
+    assert m.port_status(m.PORT) == 'maktspelet'
+    monkeypatch.setattr(m, 'serves_maktspelet', lambda port: False)
+    assert m.port_status(m.PORT) == 'annat'
+    monkeypatch.setattr(m, 'can_bind', lambda port: True)
+    assert m.port_status(m.PORT) == 'ledig'
+
+
+def test_can_bind_ar_falsk_nar_porten_ar_upptagen():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(('127.0.0.1', 0))
+        s.listen(1)
+        assert m.can_bind(s.getsockname()[1]) is False
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(('127.0.0.1', 0))
+        free = s.getsockname()[1]
+    assert m.can_bind(free) is True
+
+
+def test_annat_program_pa_porten_ger_eget_besked(tmp_path, monkeypatch):
+    _dist(tmp_path, monkeypatch)
+    wv = FakeWebview()
+    assert m.main(webview=wv, port_check=lambda p: 'annat', has_webview2=lambda: True, single_instance=lambda: True) == 1
+    assert 'ett annat program' in wv.windows[0].html and 'redan igång' not in wv.windows[0].html
+
+
+def test_andra_samtidiga_start_stoppas_av_mutex(tmp_path, monkeypatch):
+    _dist(tmp_path, monkeypatch)
+    wv = FakeWebview()
+    assert m.main(webview=wv, port_check=lambda p: 'ledig', has_webview2=lambda: True, single_instance=lambda: False) == 1
+    assert 'redan igång' in wv.windows[0].html
+
+
+def test_releasetexten_tas_ur_andringsloggen(tmp_path):
+    import release_notes
+    log = tmp_path / 'CHANGELOG.md'
+    log.write_text('# Ändringslogg\n\n## [0.10.1] – 2026-12-30\n\nRättningar.\n\n### Rättat\n- A\n\n## [0.10.0] – 2026-12-29\n\nGammalt.\n', encoding='utf-8')
+    text = release_notes.section(str(log), 'v0.10.1')
+    assert text.startswith('## [0.10.1]') and '- A' in text and '0.10.0' not in text
+    assert release_notes.section(str(log), 'v9.9.9') == ''
