@@ -194,7 +194,8 @@ export function reconcileControl(w: World, companyId: string): World {
   let controllerId: string | null, chairId: string | null;
   if (major) {
     controllerId = c.controllerId && ultimateOwner(w, c.controllerId) === major ? c.controllerId : major;
-    chairId = c.chairId && ultimateOwner(w, c.chairId) === major ? c.chairId : null;
+    // Majoritetsägaren väljer ordförande själv, så den blir ordförande direkt.
+    chairId = c.chairId && ultimateOwner(w, c.chairId) === major ? c.chairId : major;
   } else if (c.chairId && (shares.get(ultimateOwner(w, c.chairId)) ?? 0) >= CHAIR_MIN - 1e-9) {
     chairId = c.chairId;
     controllerId = c.chairId;

@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { PlayerMark } from './PlayerMark';
 import type { Action } from '../engine/types';
 import type { WorldView } from '../worker/protocol';
 import { kr, pct, share, trend, big, smallShare, meOf } from './format';
@@ -75,7 +76,7 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
         <thead><tr><th class="txt">Spelare</th><th class="num">Förmögenhet</th><th class="num">Kontrollerar</th></tr></thead>
         <tbody>
           {[...view.players].sort((a, b) => b.netWorthSEK - a.netWorthSEK).map((p) => (
-            <tr class={p.id === meOf(view) ? 'me' : ''}><td class="txt"><span class="swatch" style={{ background: p.color }} /> {p.name}{p.style ? <small> {p.style}</small> : null}</td><td class="num">{kr(p.netWorthSEK)}</td><td class="num">{smallShare(p.controlShare)} av börsvärdet</td></tr>
+            <tr class={p.id === meOf(view) ? 'me' : ''}><td class="txt"><PlayerMark name={p.name} color={p.color} /> {p.name}{p.style ? <small> {p.style}</small> : null}</td><td class="num">{kr(p.netWorthSEK)}</td><td class="num">{smallShare(p.controlShare)} av börsvärdet</td></tr>
           ))}
         </tbody>
       </table>

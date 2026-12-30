@@ -424,3 +424,5 @@ textarea { width: 100%; font: inherit; resize: vertical; }
 .agm h4 { margin: 0 0 .25rem; }
 .bond-list { margin: .5rem 0; padding-inline-start: 1.1rem; }
 @media (max-width: 760px) { .ak-cols { grid-template-columns: 1fr; } }
+.portrait { display: inline-block; width: 1.6em; height: 1.6em; border-radius: 50%; border: 2px solid; object-fit: cover; vertical-align: middle; margin-right: .3em; }
+.portrait-saknas { display: inline-flex; align-items: center; justify-content: center; background: var(--panel, #f4f4f4); }

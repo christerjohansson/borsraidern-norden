@@ -42,8 +42,9 @@ Subject: <vad som händer, vem, var>. Mood: <stämning>. Foreground: <detalj>. B
 | taget | `taget.jpg` (banner) | Klar |
 | Avsnitt A: borsgolv, fabrik, hamn, plattform, labb, stad | `<id>.jpg` | Klar (de kodritade bilderna används bara om en fil saknas) |
 | Avsnitt B: telekom, it, spel, detaljhandel, livsmedel, bygg, skog, forsvar, transport, media, energi, fordon, gruva, forsakring | `<id>.jpg` | Klar (`gruva.jpg` levererades stående och är beskuren till 3:2) |
-| Avsnitt C och framåt | – | Ej påbörjade |
-| Avsnitt I: porträtt av motspelarna | `src/assets/portratt/<id>.jpg` | Ej påbörjade (används från v0.13) |
+| Avsnitt C och D | `<id>.jpg` | Klara (41 bilder) |
+| Avsnitt E och framåt | – | Ej påbörjade |
+| Avsnitt I: porträtt av motspelarna | `src/assets/portratt/<id>.jpg` | 3 av 12 klara (baronessan, norrsken, sixten). Saknade porträtt visas som en platshållare med ikon. Porträtten skalas ned till 512 × 512. |
 
 Bilder som levereras större än 1400 px skalas ned till 1400 × 933 (JPG, kvalitet 82). Originalen sparas i `bildoriginal/`, som inte versionshanteras.
 
