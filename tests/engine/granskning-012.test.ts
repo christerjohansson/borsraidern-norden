@@ -36,14 +36,14 @@ describe('kontroll och ordförande hålls i takt', () => {
     expect(co(r, c.id).controllerId).toBe(HUMAN_ID);
     expect(co(r, c.id).chairId).toBe(HUMAN_ID);
   });
-  it('när en annan part får över hälften försvinner ordföranden och bara majoritetsägaren styr', () => {
+  it('när en annan part får över hälften blir majoritetsägaren både kontrollägare och ordförande', () => {
     const { w0, listed, ais, accOf } = base();
     const c = listed[0];
     let w: World = own({ ...w0, companies: w0.companies.map((x) => (x.id === c.id ? { ...x, chairId: HUMAN_ID, controllerId: HUMAN_ID } : x)) }, 'p-af', stake(c, 0.25));
     w = own(w, accOf(ais[0].id), stake(c, 0.55));
     w = reconcileControl(w, c.id);
     expect(co(w, c.id).controllerId).toBe(ais[0].id);
-    expect(co(w, c.id).chairId ?? null).toBe(null);
+    expect(co(w, c.id).chairId).toBe(ais[0].id);
     expect(controls(w, HUMAN_ID, co(w, c.id))).toBe(false);
   });
   it('controls nekar en gammal ordförande när någon annan har över hälften', () => {

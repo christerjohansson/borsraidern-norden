@@ -27,14 +27,14 @@ describe('illustrationer', () => {
     expect(pickIllustration(n('Oljepriset rusar')).id).toBe('olja');
   });
   it('visar reservbilden när bildfilen saknas', () => {
-    const r = resolveIllustration(pickIllustration(n('Riksbanken höjer styrräntan')));
-    expect(r.id).toBe('valvet');
+    const r = resolveIllustration(illustrationById('insider'));
+    expect(r.id).toBe('teamet');
     expect(r.src).toBeTruthy();
-    expect(resolveIllustration(illustrationById('olja')).id).toBe('plattform');
+    expect(resolveIllustration(illustrationById('olja')).id).toBe('olja');
   });
   it('har alla bilder ur bildprompterna, med foton för avsnitt A och B', () => {
     expect(ILLUSTRATIONS.length).toBe(94);
-    expect(ILLUSTRATIONS.filter((i) => i.src).length).toBe(23);
+    expect(ILLUSTRATIONS.filter((i) => i.src).length).toBe(64);
   });
   const AB = ['borsgolv', 'fabrik', 'hamn', 'plattform', 'labb', 'stad', 'telekom', 'it', 'spel', 'detaljhandel', 'livsmedel', 'bygg', 'skog', 'forsvar', 'transport', 'media', 'energi', 'fordon', 'gruva', 'forsakring'];
   it('visar fotot för varje bild i avsnitt A och B, med en beskrivande alt-text', () => {
@@ -46,6 +46,9 @@ describe('illustrationer', () => {
       // Alt-texten beskriver vad bilden visar, inte bara rubriken.
       expect(r.alt.split(' ').length, id).toBeGreaterThanOrEqual(6);
     }
+  });
+  it('varje foto har en beskrivande alt-text', () => {
+    for (const i of ILLUSTRATIONS.filter((x) => x.src && x.kind === 'photo')) expect(i.alt.split(' ').length, i.id).toBeGreaterThanOrEqual(6);
   });
   it('visar branschens egen bild i stället för reservbilden', () => {
     expect(resolveIllustration(pickIllustration(n('Priskrig på mobilabonnemang', { sector: 'telekom' }))).id).toBe('telekom');
