@@ -7,6 +7,7 @@ import { checkLeverageNews } from './rates';
 import { stepAgms, nominate, castVote, keepsChair } from './agm';
 import { stepAiMergers } from './capital/merger';
 import { stepRivals, recordGrudges } from './rivals';
+import { stepPress, logRivalAction } from './press';
 import { stepAiDistributions } from './capital/restructure';
 import { stepHousing } from './housing';
 import { initPropertyBook, stepProperty, propertyQuarter } from './property';
@@ -489,7 +490,7 @@ export function stepDay(w0: World): World {
     if (!p.ai) continue;
     for (const act of decide(p.ai, w, rng)) {
       const r = applyAction(w, act);
-      if (!r.error) w = r.world;
+      if (!r.error) w = logRivalAction(r.world, p.id, act, w);
     }
   }
 
@@ -585,7 +586,7 @@ export function stepDay(w0: World): World {
   w = stepDirty(w);
   w = stepAgms(w);
   w = stepAiMergers(w);
-  w = stepRivals(w);
+  w = stepPress(stepRivals(w));
   w = stepAiDistributions(w);
 
   w = autoCallBonds(settleBonds(w).world);

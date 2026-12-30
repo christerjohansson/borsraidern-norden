@@ -498,6 +498,10 @@ export interface World {
   reportsToday?: { companyId: string; gap: number }[];
   /** Modden spelet startades med (behövs för resultatfiler och omspelning). */
   modFile?: import('../mods/schema').ModFile;
+  /** v0.13: motspelarnas stora affärer och bud, som Börsposten skriver ur. */
+  rivalLog?: import('./press').RivalLogEntry[];
+  /** v0.13: budstrider som tidningen redan skrivit om. */
+  rivalries?: string[];
   /** Logg över beslut i klassrumsspel. */
   log?: LogEntry[];
 }
