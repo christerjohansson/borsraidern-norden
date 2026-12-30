@@ -88,7 +88,9 @@ export function ownershipView(w: World): { rows: OwnershipRow[]; spheres: Sphere
     }) : [];
     if (!owners.length && !holdings.length && !c.controllerId) continue;
     const marketCapSEK = toSEK(c.price * totalShares(c), c.currency, w.macro);
-    const substansSEK = holdings.length && inv ? portfolioValueSEK(inv, w.companies, w.macro) + toSEK(c.cash - c.debt, c.currency, w.macro) : undefined;
+    // Substansvärde är meningsfullt för investmentbolag och bolag där innehaven är minst halva börsvärdet, inte för rörelsebolag.
+    const holdingsSEK = holdings.length && inv ? portfolioValueSEK(inv, w.companies, w.macro) : 0;
+    const substansSEK = holdingsSEK > 0 && (c.sector === 'investmentbolag' || holdingsSEK >= 0.5 * marketCapSEK) ? holdingsSEK + toSEK(c.cash - c.debt, c.currency, w.macro) : undefined;
     rows.push({
       companyId: c.id, name: c.name,
       controller: c.controllerId ? nameOf(w, ultimateOwner(w, c.controllerId)) : null,

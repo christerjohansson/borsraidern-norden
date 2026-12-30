@@ -22,7 +22,7 @@ function setup(share: number) {
     ...w0, day: agmDay(c) - 5,
     accounts: [...w0.accounts.map((a) => (a.id === 'p-af' ? { ...a, positions: stake(c, share) } : a)),
       { id: 'inv-c', ownerId: `company:${c.id}`, type: 'BOLAG', name: c.name, cashSEK: 1e8, loanSEK: 0, positions: stake(t, 0.08), derivs: [], realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0 }],
-    companies: w0.companies.map((x) => (x.id === c.id ? { ...x, investAccountId: 'inv-c' } : x)),
+    companies: w0.companies.map((x) => (x.id === c.id ? { ...x, investAccountId: 'inv-c', sector: 'investmentbolag' as const } : x)),
   };
   return { w, c, t };
 }
@@ -51,6 +51,12 @@ describe('ägarkartan', () => {
     expect(row.holdings[0].companyId).toBe(t.id);
     expect(row.substansSEK).toBeGreaterThan(0);
     expect(typeof row.discount).toBe('number');
+  });
+  it('räknar inte substansrabatt för ett rörelsebolag med små innehav', () => {
+    const { w, c } = setup(0.12);
+    const op: World = { ...w, companies: w.companies.map((x) => (x.id === c.id ? { ...x, sector: 'verkstad' as const } : x)) };
+    const row = ownershipView(op).rows.find((x) => x.companyId === c.id)!;
+    expect(row.discount).toBeUndefined();
   });
   it('visar ägarsfärer för den som styr bolag', () => {
     const { w, c } = setup(0.12);

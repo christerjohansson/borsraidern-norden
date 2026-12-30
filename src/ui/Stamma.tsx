@@ -7,14 +7,14 @@ import { Explain } from './Explain';
 export function Stamma({ view, onAction }: { view: WorldView; onAction: (a: Action) => void }) {
   return (
     <section class="stammor">
-      <h2><Explain term="arsstamma">Årsstämmor</Explain></h2>
+      <h3><Explain term="arsstamma">Årsstämmor</Explain></h3>
       {view.agms.length === 0 ? (
         <p class="empty">Inga stämmor de närmaste 30 börsdagarna i bolag där du har minst 1 % av rösterna. Stämmorna hålls på våren, före utdelningen.</p>
       ) : (
         <ul class="agm-list">
           {view.agms.map((g) => (
             <li class="agm">
-              <h3>{g.name}</h3>
+              <h4>{g.name}</h4>
               <p class="hint">
                 {g.daysLeft === 0 ? 'Stämman hålls i dag' : `Stämman hålls om ${g.daysLeft} börsdagar (dag ${g.day})`}. Du har {share(g.myVotes)} av rösterna.
                 {g.chair ? ` Ordförande: ${g.chair}.` : ''}
