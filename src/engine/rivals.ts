@@ -1,6 +1,7 @@
 /** Motspelarnas minne och reaktioner: agg, etiska avhopp och rykten. */
 import type { NewsItem, Offer, PlayerInfo, World } from './types';
 import { applyAction } from './world';
+import { logRivalAction } from './press';
 import { ultimateOwner } from './group';
 import { createRng } from './rng';
 import { personaById } from '../data/personas';
@@ -46,10 +47,15 @@ export function ethicalExits(w0: World): World {
         const acc = w.accounts.find((a) => a.id === p.ai!.accountId);
         const held = acc?.positions.filter((q) => q.companyId === c.id && q.qty > 0) ?? [];
         if (!acc || !held.length) continue;
+        let sold = false;
         for (const q of held) {
-          const r = applyAction(w, { type: 'order', accountId: acc.id, companyId: c.id, cls: q.cls, qty: -Math.max(1, Math.floor(q.qty / 2)) });
-          if (!r.error) w = r.world;
+          const act = { type: 'order' as const, accountId: acc.id, companyId: c.id, cls: q.cls, qty: -Math.max(1, Math.floor(q.qty / 2)) };
+          const r = applyAction(w, act);
+          if (r.error) continue;
+          const left = r.world.accounts.find((a) => a.id === acc.id)?.positions.find((x) => x.companyId === c.id && x.cls === q.cls)?.qty ?? 0;
+          if (left < q.qty) { sold = true; w = logRivalAction(r.world, p.id, act, w); } else w = r.world;
         }
+        if (!sold) continue;
         w = pushNews(w, { title: `${personName(p)} säljer i ${c.name}`, body: `${personName(p)} vill inte äga bolag som styrs av ${h.name} och säljer hälften av sina aktier.`, companyId: c.id, tone: 'negativ', person: p.id });
       }
     }
@@ -64,7 +70,7 @@ export function aiRumours(w0: World): World {
   const targets = w0.players.filter((p) => p.isHuman).flatMap((h) => humanControlled(w0, h.id));
   if (!targets.length) return w0;
   for (const p of w0.players.filter((x) => x.ai && (x.ai.ethics ?? 0) <= UNETHICAL_MAX)) {
-    const rng = createRng((w0.day * 92821 + p.id.charCodeAt(p.id.length - 1) * 6007 + 13) >>> 0);
+    const rng = createRng((w0.config.seed * 2654435761 + w0.day * 92821 + p.id.charCodeAt(p.id.length - 1) * 6007 + 13) >>> 0);
     if (rng.next() > 0.5) continue;
     const c = targets[Math.floor(rng.next() * targets.length)];
     w = {

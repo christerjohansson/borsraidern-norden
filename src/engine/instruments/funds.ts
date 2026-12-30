@@ -1,3 +1,4 @@
+import { taxCorpGain } from '../holdingInvest';
 /** Fonder: indexfonder, sektorfonder, räntefond, hävstångs-ETF och spelarens egen fond. */
 import { cleanTitle } from '../humans';
 import type { MacroState, World } from '../types';
@@ -45,7 +46,9 @@ function redeemAll(w: World, f: Fund, nav: number): World {
       const p = a.derivs?.find((x) => x.key === key);
       if (!p) return a;
       const cash = p.qty * nav;
-      return { ...a, derivs: a.derivs.filter((x) => x.key !== key), cashSEK: a.cashSEK + cash, realizedGainsYTD: a.realizedGainsYTD + cash - p.qty * p.avgCost };
+      const gain = cash - p.qty * p.avgCost;
+      // I ett bolag är vinsten skattepliktig.
+      return taxCorpGain({ ...a, derivs: a.derivs.filter((x) => x.key !== key), cashSEK: a.cashSEK + cash, realizedGainsYTD: a.realizedGainsYTD + gain }, gain);
     }),
   };
 }

@@ -1,3 +1,4 @@
+import { taxCorpGain } from '../holdingInvest';
 /** Avknoppning och likvidation av kontrollerade bolag. */
 import type { CompanySeed, World } from '../types';
 import { initCompany, totalShares } from '../company';
@@ -68,7 +69,7 @@ export function liquidate(w: World, companyId: string): { world: World; error?: 
     if (held.length) {
       const cash = held.reduce((s, d) => s + d.qty * 1000 * recovery, 0);
       const gain = held.reduce((s, d) => s + d.qty * (1000 * recovery - d.avgCost), 0);
-      a = { ...a, derivs: a.derivs.filter((d) => !bondIds.has(d.key)), cashSEK: a.cashSEK + cash, realizedGainsYTD: a.realizedGainsYTD + gain };
+      a = taxCorpGain({ ...a, derivs: a.derivs.filter((d) => !bondIds.has(d.key)), cashSEK: a.cashSEK + cash, realizedGainsYTD: a.realizedGainsYTD + gain }, gain);
     }
     if (invest && a.id === invest.id) return { ...a, cashSEK: 0 };
     const mine = a.positions.filter((p) => p.companyId === c.id);
