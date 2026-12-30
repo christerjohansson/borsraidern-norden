@@ -1,4 +1,25 @@
+# Alla beroenden låsta, även de indirekta, så att två byggen av samma tagg ger samma Maktspelet.exe.
+# Upplöst för Windows x64 med Python 3.12 (det GitHub Actions bygger med).
 pywebview==6.2.1
 pyinstaller==6.22.3
 pillow==13.0.0
 pytest==9.1.1
+
+# Indirekta beroenden
+bottle==0.13.5
+proxy_tools==0.1.0
+typing_extensions==4.16.0
+pythonnet==3.2.1; sys_platform == "win32"
+clr_loader==0.3.1; sys_platform == "win32"
+cffi==2.1.1; sys_platform == "win32"
+pycparser==3.12; sys_platform == "win32"
+altgraph==0.17.5
+packaging==26.4
+setuptools==84.2.1
+pyinstaller-hooks-contrib==2026.11
+pefile==2024.8.26; sys_platform == "win32"
+pywin32-ctypes==0.2.3; sys_platform == "win32"
+iniconfig==2.3.1
+pluggy==1.7.0
+pygments==2.21.1
+colorama==0.4.6; sys_platform == "win32"

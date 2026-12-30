@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/banner.png" alt="Maktspelet – makt kostar. Vad är du beredd att betala? Med spelets egen tidning Börsposten" width="100%"></p>
+<p align="center"><img src="docs/images/banner.png" alt="Maktspelet – Makt kostar. Vad är du beredd att betala? Bredvid namnet syns översikten i spelets moderna gränssnitt." width="100%"></p>
 
 # Maktspelet
 
@@ -84,11 +84,11 @@ Längst ned på varje sida rullar *Börsposten*s senaste rubriker och kurstavlan
 
 11. **Spela i klassrummet.** Har du fått en startkod av läraren skriver du in den på startsidan under *Klassrumsspel*. När tiden är slut laddar du ner resultatet och lämnar in det. Läraren öppnar *Lärarvy* på startsidan, skapar koder och läser in resultatfilerna.
 
-<p align="center"><img src="docs/images/larare.png" alt="Lärarvyn med en ny startkod och en topplista där elevens resultat är verifierat" width="100%"></p>
+<p align="center"><img src="docs/images/larare.png" alt="Lärarvyn med inställningar för klassens spel, en färdig startkod och plats för elevernas resultatfiler" width="100%"></p>
 
 12. **Spela tillsammans i ett spelrum.** Läraren startar `npm run klassrum` och skriver upp adressen och rumskoden. Eleverna öppnar adressen, skriver in koden och sitt namn och spelar i samma marknad samtidigt. Läraren styr tiden och ser topplistan i sin livevy.
 
-<p align="center"><img src="docs/images/larare-live.png" alt="Lärarens livevy med rumskod, hastighet och en topplista med tre elever" width="49%"> <img src="docs/images/spelrum.png" alt="En elevs portfölj i spelrummet, med spelarlistan i sidomenyn och tidsknapparna låsta" width="49%"></p>
+<p align="center"><img src="docs/images/larare-live.png" alt="Lärarens livevy med rumskod, hastighet och en topplista med tre elever" width="49%"> <img src="docs/images/spelrum.png" alt="En elevs översikt i spelrummet, med spelarlistan i sidomenyn och tidsknapparna låsta" width="49%"></p>
 
 Den fullständiga guiden för nya spelare finns i **[Handboken](docs/HANDBOK.md)**. Lärare hittar lektionsupplägg i **[Lärarhandledningen](docs/LARARHANDLEDNING.md)**.
 
@@ -195,7 +195,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten, bildvy och stadskartor ritade i SVG, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 617 tester (och 11 pytest-tester för Windows-startaren), bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 618 tester (och 19 pytest-tester för Windows-startaren), bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
