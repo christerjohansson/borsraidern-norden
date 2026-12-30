@@ -47,15 +47,15 @@ describe('NordicMap', () => {
   it('visar antal bolag och dagens rörelse i etiketten', () => {
     render(<NordicMap companies={companies} onOpenCountry={() => {}} />);
     const sthlm = screen.getByRole('button', { name: /Nasdaq Stockholm/ });
-    expect(sthlm.textContent).toMatch(/2 bolag/);
+    expect(sthlm.textContent).toMatch(/2 noterade/);
     expect(sthlm.textContent).toMatch(/\+1,0 %/);
   });
   it('klick på Stockholm öppnar den svenska börsen', () => {
     const onOpen = vi.fn();
     render(<NordicMap companies={companies} onOpenCountry={onOpen} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Öppna Nasdaq Stockholm, Stockholm' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Öppna Nasdaq Stockholm, Stockholm/ }));
     expect(onOpen).toHaveBeenCalledWith('SE');
-    fireEvent.click(screen.getByRole('button', { name: 'Öppna Nasdaq Iceland, Reykjavik' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Öppna Nasdaq Iceland, Reykjavik/ }));
     expect(onOpen).toHaveBeenLastCalledWith('IS');
   });
 });

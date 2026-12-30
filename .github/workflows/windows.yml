@@ -86,7 +86,9 @@ jobs:
 
       - name: Releasetext ur ändringsloggen
         if: startsWith(github.ref, 'refs/tags/')
-        run: python desktop/release_notes.py ${{ github.ref_name }} CHANGELOG.md > release-notes.md
+        env:
+          TAGG: ${{ github.ref_name }}
+        run: python desktop/release_notes.py "$env:TAGG" CHANGELOG.md --out release-notes.md
 
       - name: Bifoga till releasen
         if: startsWith(github.ref, 'refs/tags/')
