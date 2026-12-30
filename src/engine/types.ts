@@ -290,6 +290,12 @@ export interface Offer {
   financing?: 'kassa' | 'lbo';
   /** Förvärvslån i SEK som togs när budet lades. */
   lboLoanSEK?: number;
+  /** Målbolagets styrelse rekommenderar budet (v0.12). */
+  boardRecommends?: boolean;
+  /** Budet kom från en vit riddare som styrelsen sökte upp (v0.12). */
+  whiteKnight?: boolean;
+  /** Styrelsen har letat efter en vit riddare för det här budet (v0.12). */
+  knightSought?: boolean;
   /** Lånet har flyttats ned i målbolaget. */
   lboPushed?: boolean;
 }

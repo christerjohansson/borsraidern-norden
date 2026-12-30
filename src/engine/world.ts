@@ -13,7 +13,7 @@ import { initCompany, stepFundamentals, applyQuarter, totalShares, marketCapLoca
 import { fairValuePerShare, stepPrice } from './pricing';
 import { newAccount, placeOrder, portfolioValueSEK, yearEndTax, schablonBase } from './accounts';
 import { holdingsFromAccounts, voteShare, capitalShare, checkThresholds } from './ownership';
-import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptcy } from './takeover';
+import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptcy, seekWhiteKnight } from './takeover';
 import { rollEvents } from './events';
 import { stepChains } from './chains';
 import { stepTips, onHumanTrade } from './contacts';
@@ -660,6 +660,7 @@ export function stepDay(w0: World): World {
       if (w.offers.find((x) => x.id === o.id)?.status === 'fullföljd') w = openCaseIfNeeded(w, ultimateOwner(w, o.bidder), o.companyId);
     }
   }
+  w = seekWhiteKnight(w);
   w = stepAntitrust(w);
   w = settleMandatory(w);
   // LBO: förvärvslån flyttas ned i helägda målbolag, annars blir de vanliga lån.
