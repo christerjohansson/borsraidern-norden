@@ -28,12 +28,14 @@ Maktspelet är en realistisk börs- och uppköpssimulator som körs direkt i web
 - **Från startup till börs.** Investera i startuprundor, teckna aktier i börsintroduktioner, gör nyemissioner, LBO:er, avknoppningar och likvidationer – och möt Konkurrensverket när du blir för stor.
 - **Bli VD – och välj din moral.** Utse dig själv till VD med lön, bonus och personaloptioner. Etiska dilemman ger snabba vinster eller ett gott rykte; insiderhandel och mutor kan ge böter och näringsförbud.
 - **Motspelare med personlighet.** Tolv påhittade personer med porträtt, hemland, riskvilja och etik. De minns om du tagit ett bolag från dem, säljer av när du fuskar eller sprider rykten om dina bolag, och *Börsposten* skriver om deras affärer.
+- **Mitt bolag.** När holdingbolaget är värt 25 Mkr bildar du egna investmentbolag, operativa bolag, banker och försäkringsbolag. Anställ vd, utse styrelse, styr underwriting, återförsäkring och solvens – och notera bolaget när det är stort nog.
+- **Historisk kampanj.** Sju kapitel ur nordisk börshistoria, från Tändsticksimperiet till Noteringsboomen, var och en med egen färgsättning. Slå index utan handelsförbud för att klara kapitlet.
 - **Holdingbolaget som investerare.** Låt holdingbolaget äga fonder, obligationer, optioner, terminer och krypto med rätt bolagsskatt, och köp en handelsrobot som handlar efter en av tre strategier inom gränser du ställer in.
-- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 228 begrepp.
+- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 236 begrepp.
 - **En levande nyhetsvärld.** Tidningen *Börsposten* trycker förstasidan efter det som händer i spelet, med illustrationer i gammal gravyrstil. *Nordenkartan* visar hela Norden med de fem huvudstäderna och deras börser – klicka på Stockholm så öppnas den svenska börsen, på Oslo den norska. Längst ned rullar nyheter och kurser i realtid.
 - **Historiska kriser i fritt spel.** Sju kriser ur nordisk börshistoria kan slå till: Tändsticksimperiet, Räntan 500 procent, IT-bubblan, Finanskrisen, Tvättade miljarder, Räntechocken och Noteringsboomen. De spelas ut i flera steg med påhittade bolag och får en egen extra upplaga av *Börsposten*.
 - **Finansinspektionen ser dig.** Handlar du på ett tips från en kontakt, i ditt eget bolag under stängd period eller väntar med dåliga nyheter stiger tillsynsmätaren: först ett brev, sedan utredning, sanktionsavgift och handelsförbud.
-- **Lär dig av dina beslut.** Efter varje kris jämförs din avkastning med NORDENINDEX och du får tre frågor att reflektera över. Spelet mäter ditt beteende – säljer du vinnare för tidigt och köper du efter uppgångar? – och förklarar begrepp första gången du stöter på dem. Tolv prestationer och tre utmaningar.
+- **Lär dig av dina beslut.** Efter varje kris jämförs din avkastning med NORDENINDEX och du får tre frågor att reflektera över. Spelet mäter ditt beteende – säljer du vinnare för tidigt och köper du efter uppgångar? – och förklarar begrepp första gången du stöter på dem. Ett processbetyg bedömer spridning, risk, regler och reflektion i stället för vinst, och verktyget *Värdera bolaget* räknar ett värde per aktie med kassaflödesvärdering. Tolv prestationer och tre utmaningar.
 - **Kapitalförsäkring, bevakning och larm.** ISK och KF delar den skattefria nivån på 300 000 kr. Stjärnmärk bolag, sätt kurslarm och använd färdiga filter som *hög belåning och fallande kurs*.
 - **Riksbanken och räntan.** Fem centralbanker fattar räntebeslut åtta gånger per år och publicerar en räntebana. Marknaden prisar in banan – det är överraskningarna som flyttar kurserna. Bostadspriserna följer räntan och slår mot bankernas bolån.
 - **Fastighetsbolag på riktigt.** Fastighetsvärde, belåningsgrad, räntetäckningsgrad, lånevillkor och lån som förfaller. Stiger räntan faller värdena; stängs obligationsmarknaden måste bolagen sälja fastigheter med rabatt.
@@ -44,7 +46,7 @@ Maktspelet är en realistisk börs- och uppköpssimulator som körs direkt i web
 - **Live-klassrum.** `npm run klassrum` startar ett spelrum i skolans nät. Eleverna ansluter med en rumskod och spelar i samma marknad samtidigt, med egna konton, tips och dilemman. Läraren styr tiden och följer topplistan i en livevy.
 - **Egna bolag.** Importera en modd – en JSON-fil med egna bolag – och spela med dem bland de riktiga eller ensamma. Se [moddguiden](docs/MODDAR.md).
 - **En överskådlig instrumentpanel.** Sidomeny med alla sidor, sökfält, nyckeltal och en rullande nyhetsremsa med kurstavla.
-- **Spel eller sandlåda.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – eller låt marknaden rulla i evighet.
+- **Spel, sandlåda eller sparläge.** Spela mot ett mål i tio år – och fortsätt sedan om du vill – låt marknaden rulla i evighet, eller börja i sparläget med månadssparande i fonder och se ränta på ränta år för år.
 
 ## Så spelar du
 
@@ -59,6 +61,10 @@ Maktspelet är en realistisk börs- och uppköpssimulator som körs direkt i web
 6. **Styr ditt bolag.** Med över 50 % av rösterna dyker *Styrelserum* upp i sidomenyn. Ändra budgetar, byt VD, gör återköp eller flytta bolagets kassa till ett investeringskonto och låt bolaget köpa aktier åt dig.
 
 <p align="center"><img src="docs/images/styrelserum.png" alt="Styrelserummet för Orexo med reglage för utdelning, FoU och marknadsföring samt åtgärder" width="49%"> <img src="docs/images/holding.png" alt="Holdingbolaget i portföljen med förhandsvisning av 3:12-skatt, innehav och ställning mot motspelarna" width="49%"></p>
+
+<p align="center"><img src="docs/images/mitt-bolag.png" alt="Sidan Mitt bolag med holdingbolagets värde, formuläret Bilda ett bolag och vd-kandidater för Verkstaden AB" width="49%"> <img src="docs/images/sparlage.png" alt="Sparläget på fondsidan med insatt belopp, värde på ISK, månadssparande och vald fond" width="49%"></p>
+
+<p align="center"><img src="docs/images/kampanj.png" alt="Börsposten i kampanjkapitlet Tändsticksimperiet med epokens färger och datumrad" width="98%"></p>
 
 <p align="center"><img src="docs/images/motspelare.png" alt="Sidan Motspelarna med porträtt, hemland, stil, kännetecken, förmögenhet, riskvilja och etik för sex motspelare" width="98%"></p>
 
@@ -203,7 +209,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact med typsnittet Outfit och Börspostens typsnitt Newsreader och IBM Plex Sans, alla inbäddade.
 - **Media:** Börsposten och bildvy, och en Nordenkarta ritad ur Natural Earth (`scripts/karta/`) och inbyggd i spelet, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 805 tester (och 31 pytest-tester för Windows-startaren, byggflödet och webbsidan), bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 862 tester (och 31 pytest-tester för Windows-startaren, byggflödet och webbsidan), bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
@@ -245,7 +251,8 @@ Projektet följer **git flow**:
 - **Nordenkartan (v0.11):** en realistisk karta över hela Norden ersätter stadskartorna; klicka på en huvudstad för att handla på landets börs. ✅
 - **Ägarmakt och företagsaffärer (v0.12):** årsstämma och ordförandeval, ägarkarta, budstrider och vit riddare, fusioner, sakutdelning, aktiesplit, inlösen av obligationer, greenmail och dyrare skuld; webbsida med en lättare webbversion av spelet. ✅
 - **Motspelare med personlighet (v0.13):** tolv motspelare med porträtt, stil, minne och etik, Börsposten om motspelarna, egna motspelare i moddar, holdingbolaget som äger alla instrument och en handelsrobot med tre strategier. ✅
-- **Kommande:** kampanj och lärande (0.14), spela överallt (0.15), mot 1.0 med white label och signerat Windows-program.
+- **Mitt bolag, kampanj och lärande (v0.14):** egna bolag med vd och styrelse, egen bank och eget försäkringsbolag med solvenskrav, historisk kampanj, processbetyg, värderingsverktyg och sparläge för nybörjare; det klassiska utseendet är borttaget. ✅
+- **Kommande:** spela överallt (0.15), mot 1.0 med white label och signerat Windows-program.
 
 ## Ansvarsfriskrivning
 

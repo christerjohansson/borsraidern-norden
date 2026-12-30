@@ -84,7 +84,7 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
   const rng = createRng(cfg.seed);
   const hs = seats?.length ? seats : [{ id: HUMAN_ID, name: cfg.playerName || 'Du', color: '#f6ad55' }];
   const players: PlayerInfo[] = hs.map((h) => ({ id: h.id, name: h.name, isHuman: true, color: h.color, karma: 0, heat: 0, heatStage: 0, learning: emptyLearning() }));
-  const accounts: Account[] = hs.flatMap((h) => [newAccount(`${h.id}-af`, h.id, 'AF', cfg.startCapitalSEK), newAccount(`${h.id}-isk`, h.id, 'ISK', 0), newAccount(`${h.id}-kf`, h.id, 'KF', 0)]);
+  const accounts: Account[] = hs.flatMap((h) => [newAccount(`${h.id}-af`, h.id, 'AF', cfg.saver ? 0 : cfg.startCapitalSEK), newAccount(`${h.id}-isk`, h.id, 'ISK', cfg.saver ? cfg.startCapitalSEK : 0), newAccount(`${h.id}-kf`, h.id, 'KF', 0)]);
   const d = DIFFICULTY[cfg.aiDifficulty];
   const pool = [...(personaPool ?? []), ...PERSONAS];
   const chosen = (cfg.personas?.length ? cfg.personas : pool.map((p) => p.id)).map((id) => personaById(id, pool)).filter((p): p is Persona => !!p);
@@ -107,6 +107,7 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
     bonds: [...initBonds(macro), ...initCompanyBonds(companies, macro)], funds: initFunds(companies, macro),
     startups: initStartups(cfg.seed, countriesIn(companies)), ipos: [], antitrustCases: [], dilemmas: [],
     chains: [], centralBanks: initCentralBanks(macro, 0),
+    ...(cfg.saver ? { saverState: { depositedSEK: cfg.startCapitalSEK } } : {}),
   };
   const iv = indexValue(w);
   return { ...w, indexHistory: [iv], indexBase: iv };

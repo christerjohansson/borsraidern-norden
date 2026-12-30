@@ -15,7 +15,7 @@ export function SaverPanel({ view, onAction }: { view: WorldView; onAction: (a: 
     <section class="saver" aria-label="Månadssparande">
       <h3>Ditt sparande</h3>
       <p>Insatt hittills {kr(s.depositedSEK)}. Värde på ISK {kr(s.valueSEK)}{s.depositedSEK > 0 ? ` (${pct(gain)})` : ''}.</p>
-      <p class="hint">Varje månad sätts beloppet in på ditt <Explain term="isk">ISK</Explain> och köper fonden du väljer. Avkastningen ger i sin tur avkastning, <Explain term="ranta-pa-ranta">ränta på ränta</Explain>. Hoppa ett år i taget och se hur sparandet växer.</p>
+      <p class="hint"><Explain term="manadssparande">Varje månad</Explain> sätts beloppet in på ditt <Explain term="isk">ISK</Explain> och köper fonden du väljer. Avkastningen ger i sin tur avkastning, <Explain term="ranta_pa_ranta">ränta på ränta</Explain>. Hoppa ett år i taget och se hur sparandet växer.</p>
       <div class="field-row">
         <label class="field"><span>Månadssparande (kr)</span><input aria-label="Månadssparande (kr)" type="number" min={0} max={50000} step={100} value={monthly} onInput={(e) => setMonthly(Number((e.target as HTMLInputElement).value))} /></label>
         <label class="field"><span>Fond</span><select aria-label="Fond" value={fund} onChange={(e) => setFund((e.target as HTMLSelectElement).value)}>

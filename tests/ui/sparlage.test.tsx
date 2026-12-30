@@ -30,7 +30,7 @@ describe('sparläget i gränssnittet', () => {
   it('sparpanelen visar insatt och värde och ändrar månadsbeloppet', () => {
     const onAction = vi.fn();
     const v = buildView(createWorld(cfg), 0);
-    expect(v.saver).toMatchObject({ monthlySEK: 1000, fund: 'FND:fnd-norden', depositedSEK: 0 });
+    expect(v.saver).toMatchObject({ monthlySEK: 1000, fund: 'FND:fnd-norden', depositedSEK: 10_000 });
     render(<SaverPanel view={v} onAction={onAction} />);
     fireEvent.input(screen.getByLabelText('Månadssparande (kr)'), { target: { value: '2000' } });
     fireEvent.change(screen.getByLabelText('Fond'), { target: { value: 'FND:fnd-ranta' } });

@@ -7,20 +7,26 @@ const cfg: GameConfig = { mode: 'sandlåda', seed: 81, startCapitalSEK: 10_000, 
 const isk = (w: World) => w.accounts.find((a) => a.id === 'p-isk')!;
 
 describe('sparläge', () => {
+  it('startkapitalet ligger på ISK och räknas som insatt', () => {
+    const w = createWorld(cfg);
+    expect(isk(w).cashSEK).toBe(10_000);
+    expect(w.accounts.find((a) => a.id === 'p-af')!.cashSEK).toBe(0);
+    expect(w.saverState!.depositedSEK).toBe(10_000);
+  });
   it('sätter in månadsbeloppet på ISK och köper fonden', () => {
     let w = createWorld(cfg);
     for (let d = 0; d < SAVER_MONTH; d++) w = stepDay(w);
-    expect(w.saverState!.depositedSEK).toBe(1000);
+    expect(w.saverState!.depositedSEK).toBe(11_000);
     const units = isk(w).derivs!.find((p) => p.key === 'FND:fnd-norden')?.qty ?? 0;
     expect(units).toBeGreaterThan(0);
-    expect(isk(w).cashSEK).toBeLessThan(1000);
+    expect(isk(w).cashSEK).toBeLessThan(1000); // startkapital och insättning köper fonden
     for (let d = 0; d < SAVER_MONTH * 11; d++) w = stepDay(w);
-    expect(w.saverState!.depositedSEK).toBe(12_000);
+    expect(w.saverState!.depositedSEK).toBe(22_000);
   });
   it('utan vald fond stannar pengarna på kontot', () => {
     let w = createWorld({ ...cfg, saver: { monthlySEK: 500 } });
     for (let d = 0; d < SAVER_MONTH; d++) w = stepDay(w);
-    expect(isk(w).cashSEK).toBeCloseTo(500, 0); // plus lite ränta på kassan
+    expect(isk(w).cashSEK).toBeCloseTo(10_500, -2); // startkapital, insättning och lite ränta
   });
   it('har inga uppköp, ingen belåning och inga derivat', () => {
     const w = createWorld(cfg);
@@ -31,7 +37,8 @@ describe('sparläge', () => {
     expect(applyAction(w, { type: 'deriv', accountId: 'p-af', key: 'CRY:BTC', qty: 1 }).error).toMatch(/fonder/);
     const cls = c.shareClasses.find((s) => s.listed)!.cls;
     expect(applyAction(w, { type: 'order', accountId: 'p-af', companyId: c.id, cls, qty: Math.ceil(20_000 / c.price) }).error).toMatch(/låna|kassa|Otillräcklig/i);
-    expect(applyAction(w, { type: 'deriv', accountId: 'p-af', key: 'FND:fnd-norden', qty: 10 }).error).toBeUndefined();
+    expect(applyAction(w, { type: 'deriv', accountId: 'p-af', key: 'FND:fnd-norden', qty: 10 }).error).toMatch(/låna|kassa|Otillräcklig|Säkerheten/i); // AF är tomt i sparläget
+    expect(applyAction(w, { type: 'deriv', accountId: 'p-isk', key: 'FND:fnd-norden', qty: 10 }).error).toBeUndefined();
   });
   it('månadsbeloppet och fonden kan ändras', () => {
     const w = createWorld(cfg);

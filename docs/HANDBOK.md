@@ -596,3 +596,86 @@ Holdingbolaget kan äga samma instrument som du: aktier, fondandelar, obligation
 
 Roboten handlar var femte börsdag och gör högst fem affärer åt gången. Den lägger högst 10 % av robotkapitalet i ett bolag, blankar aldrig och köper aldrig så mycket att du tillsammans äger 5 % eller mer av ett bolag, så du behöver aldrig flagga. Varje månad får du en rapport som jämför roboten med Nordenindex. Reglerna mot marknadsmissbruk gäller även robotens affärer.
 
+
+## 41. Mitt bolag
+
+När ditt holdingbolag är värt minst 25 Mkr öppnas sidan *Mitt bolag*. Där bildar du egna bolag som holdingbolaget äger helt, och styr dem som de bolag du tagit över.
+
+| Bolagstyp | Vad det gör | Krav |
+| --- | --- | --- |
+| Investmentbolag | Äger aktier och andra instrument via ett eget bolagskonto | 1 Mkr i kapital |
+| Operativt bolag | Driver verksamhet i den bransch du väljer | 1 Mkr i kapital |
+| Bank | Lånar ut och tar emot inlåning | 5 miljoner euro och tillstånd |
+| Försäkringsbolag | Säljer försäkringar och placerar premierna | 4 miljoner euro och tillstånd |
+
+Banken och försäkringsbolaget behöver tillstånd. Tillståndet tar 60 börsdagar, och bolaget gör ingen affär innan det är klart. Kravet på 4 miljoner euro för försäkringsbolag är en spelregel.
+
+- **Vd.** Varje kvartal får du tre kandidater med olika skicklighet och lön. En skicklig vd ger bättre marginal men kostar mer. Lönen dras från bolaget varje kvartal.
+- **Styrelse.** Välj 3–7 ledamöter och om du själv eller en oberoende ledamot ska vara ordförande. En kunnig styrelse höjer marginalen lite. En oberoende ordförande avsätter vd:n efter fyra förlustkvartal i rad; sitter du själv som ordförande bestämmer du.
+- **Notering.** Ett bolag med minst 250 Mkr i eget kapital kan noteras. Du väljer hur stor andel som säljs (10–50 %), och bolaget går till börsen som en vanlig nyemission. Därefter handlas det som alla andra bolag.
+
+Vinst som förs upp till holdingbolaget som utdelning från ett näringsbetingat innehav är skattefri. Det är därför man i Sverige ofta äger aktier genom ett aktiebolag.
+
+## 42. Egen bank och eget försäkringsbolag
+
+Bankens och försäkringsbolagets inställningar finns på bolagets sida i *Styrelserummet*.
+
+**Banken** styr inlåningsräntan: upp till en procentenhet över eller under det vanliga. Högre ränta lockar mer inlåning men kostar mer.
+
+**Försäkringsbolaget** har fem inställningar:
+
+| Inställning | Intervall | Effekt |
+| --- | --- | --- |
+| Underwriting-takt | 0–30 % per år | Hur snabbt bolaget tecknar nya försäkringar. Snabb tillväxt ger fler premier men sämre risker. |
+| Premienivå | 80–120 % | Högre premier ger bättre marginal men färre kunder. |
+| Återförsäkring | 0–60 % | Andelen risk som säljs vidare. Minskar både skador och vinst. |
+| Aktieandel | 0–40 % | Hur mycket av placeringarna som ligger i aktier. |
+| Reservernas försiktighet | 90–120 % | Hur mycket bolaget sätter av för framtida skador. |
+
+**Solvenskvoten** är det egna kapitalet delat med solvenskapitalkravet. Kravet växer med försäkringsrisken efter återförsäkring och med aktieandelen. Under 1,0 stoppar tillsynen utdelningen. Ligger kvoten under 0,5 två kvartal i rad likvideras bolaget.
+
+## 43. Historisk kampanj
+
+Under *Nytt spel* finns en kampanj med sju kapitel ur nordisk börshistoria. Varje kapitel startar med 10 Mkr, tre motspelare och alla regler påslagna. Kapitlets kris börjar dag 20, och kapitlet slutar 60 börsdagar efter krisens sista steg.
+
+Du klarar kapitlet om du slår NORDENINDEX utan att få handelsförbud. Klarade kapitel markeras, och varje kapitel har sin egen färgsättning och tidningens datumrad visar epoken.
+
+| Kapitel | Epok | Lärdom |
+| --- | --- | --- |
+| Tändsticksimperiet | 1929–1932 | Ett imperium byggt på lån rasar när krediterna stramas åt. |
+| Räntan 500 procent | 1990–1994 | Belåning och stigande räntor är en farlig kombination. |
+| IT-bubblan | 1999–2002 | Värdering spelar roll även när alla tror på framtiden. |
+| Finanskrisen | 2007–2009 | Likviditet kan försvinna över en natt. |
+| Tvättade miljarder | 2019 | Insiderinformation ska offentliggöras utan dröjsmål. |
+| Räntechocken | 2022–2023 | Räntetäckning och förfallostruktur avgör vem som klarar sig. |
+| Noteringsboomen | 2025 | En övertecknad emission är ingen garanti för att aktien stiger. |
+
+## 44. Processbetyg
+
+Under *Lärande* får du ett betyg på hur du fattar beslut, inte på hur mycket du tjänar. Betyget väger fyra delar:
+
+- **Spridning.** Hur väl innehaven är spridda.
+- **Risk.** Hur hög belåningen är och hur djupt det värsta raset har varit.
+- **Regler.** Tillsynens uppmärksamhet, eventuella varningar och hur etiskt du har agerat.
+- **Reflektion.** Hur många av reflektionsfrågorna efter kriserna du har svarat på.
+
+Under betyget visas mönster som är vanliga bland investerare: att sälja vinnare för tidigt och behålla förlorare (dispositionseffekten), att jaga det som just har gått upp och att handla för ofta. Läraren ser processbetyget i lärarvyn och i CSV-filen.
+
+## 45. Värdera bolaget
+
+På varje bolagssida med intäkter finns verktyget *Värdera bolaget*. Det räknar ett värde per aktie med en kassaflödesvärdering över fem år:
+
+1. Ange tillväxt per år, rörelsemarginal och avkastningskrav. Verktyget startar med bolagets egna siffror.
+2. Kassaflödet varje år är rörelseresultatet efter skatt minus det som återinvesteras (30 %).
+3. Efter fem år antas en evig tillväxt på 2 %.
+4. Summan diskonteras med avkastningskravet och jämförs med kursen.
+
+Prova att ändra en siffra i taget. Du ser snabbt hur känsligt värdet är för avkastningskravet.
+
+## 46. Sparläge för nybörjare
+
+Sparläget är ett enklare spel för den som vill förstå långsiktigt sparande. Välj *Sparläge* under *Nytt spel*.
+
+- Du startar med 10 000 kr på ett ISK och sparar 1 000 kr i månaden i Norden Index. Belopp (0–50 000 kr) och fond ändrar du på sidan *Fonder*.
+- Du kan köpa aktier och fonder men inte låna, köpa upp bolag eller använda derivat.
+- Knappen *Hoppa ett år* spolar fram ett helt år, så du ser hur ränta på ränta får sparandet att växa.
