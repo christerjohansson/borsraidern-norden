@@ -167,7 +167,7 @@ Terminalen visar rumskoden, länken för eleverna och länken till lärarens liv
 - Programmet använder Microsoft Edge WebView2, som finns i de flesta Windows 10- och 11-datorer.
 - Programmet är inte kodsignerat, så Windows SmartScreen kan varna första gången. Välj *Mer information* och *Kör ändå*. Ett antivirusprogram kan också varna felaktigt för okända program. Kontrollsumman (`Maktspelet.exe.sha256`) ligger bredvid programmet i releasen.
 
-Programmet byggs automatiskt av GitHub Actions (`.github/workflows/windows.yml`) när en versionstagg pushas, och bifogas till releasen. Bygga själv på Windows (kräver Python 3.12):
+Programmet byggs automatiskt av GitHub Actions (`.github/workflows/windows.yml`) när en versionstagg på `main` pushas, och bifogas till releasen. Taggar på andra grenar bygger ingenting. Bygga själv på Windows (kräver Python 3.12):
 
 ```bash
 pip install -r desktop/requirements.txt
@@ -195,7 +195,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten och bildvy, och en Nordenkarta ritad ur Natural Earth (`scripts/karta/`) och inbyggd i spelet, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 619 tester (och 19 pytest-tester för Windows-startaren), bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 619 tester (och 22 pytest-tester för Windows-startaren och byggflödet), bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
@@ -216,7 +216,10 @@ docs/         handbok, design, plan och bilder
 
 ## Utveckling
 
-Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-grenar, och varje release slås ihop till `main` och taggas (`v0.1.0`, …). Commit-meddelanden följer [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `build:` …).
+Projektet följer **git flow**:
+
+- `main` är produktionsgrenen. Den får bara nya versioner: varje release slås ihop dit och taggas (`v0.1.0`, …), och bara då byggs `Maktspelet.exe` och releasen på GitHub.
+- `develop` är utvecklingsgrenen. Allt arbete görs i `feature/*`-grenar som slås ihop dit, och det är dit vanliga pushar går. Commit-meddelanden följer [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `build:` …).
 
 ### Färdplan
 

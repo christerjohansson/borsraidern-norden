@@ -1,5 +1,6 @@
 # Bygger Maktspelet.exe för Windows och bifogar programmet till releasen för taggen.
-# Körs när en versionstagg (v*) pushas, och manuellt under fliken Actions.
+# main är produktionsgrenen: bygget och releasen görs bara när versionstaggen (v*) ligger på main.
+# En tagg på develop eller en annan gren hoppas över. Manuell körning under fliken Actions fungerar bara från main.
 name: Windows-program
 
 on:
@@ -11,7 +12,32 @@ permissions:
   contents: write
 
 jobs:
+  kontroll:
+    runs-on: ubuntu-latest
+    outputs:
+      main: ${{ steps.main.outputs.main }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Ligger versionen på main?
+        id: main
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          git fetch --no-tags origin main
+          if [ "$REF" = "refs/heads/main" ] || { [ "${REF#refs/tags/}" != "$REF" ] && git merge-base --is-ancestor "$GITHUB_SHA" origin/main; }; then
+            echo "main=true" >> "$GITHUB_OUTPUT"
+            echo "Versionen ligger på main – bygger och släpper."
+          else
+            echo "main=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$REF ligger inte på main. Releaser görs bara från main, så inget byggs."
+          fi
+
   windows:
+    needs: kontroll
+    if: needs.kontroll.outputs.main == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6

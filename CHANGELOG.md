@@ -2,6 +2,11 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [Kommande]
+
+### Ändrat
+- `main` är produktionsgrenen och `develop` utvecklingsgrenen. Byggflödet för Windows-programmet bygger och släpper bara när versionstaggen ligger på `main`; en tagg på en annan gren hoppas över, och manuell körning fungerar bara från `main`.
+
 ## [0.11.0] – 2026-12-30
 
 Nordenkartan.
