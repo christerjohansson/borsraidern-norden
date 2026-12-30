@@ -32,7 +32,7 @@ export function Rantor({ view, onAction, error }: { view: WorldView; onAction: (
   const [qty, setQty] = useState(10);
   const [acc, setAcc] = useState(`${meOf(view)}-af`);
   const bonds = ins.bonds.filter((b) => type === 'alla' || b.type === type).sort((a, b) => a.type.localeCompare(b.type) || a.issuerName.localeCompare(b.issuerName, 'sv') || a.yearsLeft - b.yearsLeft);
-  const accounts = view.myAccounts.filter((a) => a.type === 'AF' || a.type === 'ISK');
+  const accounts = view.myAccounts.filter((a) => a.type === 'AF' || a.type === 'ISK' || a.type === 'HOLDING');
   const convertible = new Set(ins.bonds.filter((b) => b.convertible).map((b) => b.key));
   return (
     <section class="rantor">

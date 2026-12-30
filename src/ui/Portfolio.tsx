@@ -5,6 +5,7 @@ import type { WorldView } from '../worker/protocol';
 import { kr, pct, share, trend, big, smallShare, meOf } from './format';
 import { Explain } from './Explain';
 import { HoldingPanel } from './HoldingPanel';
+import { RobotPanel } from './RobotPanel';
 import { MoneyMove } from './MoneyMove';
 import { InstrumentPositions } from './InstrumentPositions';
 
@@ -40,6 +41,7 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
       {error && <p class="error" role="alert">{error}</p>}
 
       <HoldingPanel view={view} onAction={onAction} />
+      <RobotPanel view={view} onAction={onAction} />
 
       <h3>Innehav</h3>
       {view.myAccounts.every((a) => a.positions.length === 0) ? (
@@ -76,7 +78,7 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
         <thead><tr><th class="txt">Spelare</th><th class="num">Förmögenhet</th><th class="num">Kontrollerar</th></tr></thead>
         <tbody>
           {[...view.players].sort((a, b) => b.netWorthSEK - a.netWorthSEK).map((p) => (
-            <tr class={p.id === meOf(view) ? 'me' : ''}><td class="txt"><PlayerMark name={p.name} color={p.color} /> {p.name}{p.style ? <small> {p.style}</small> : null}</td><td class="num">{kr(p.netWorthSEK)}</td><td class="num">{smallShare(p.controlShare)} av börsvärdet</td></tr>
+            <tr class={p.id === meOf(view) ? 'me' : ''}><td class="txt"><PlayerMark name={p.name} color={p.color} rival={!p.isHuman} /> {p.name}{p.style ? <small> {p.style}</small> : null}</td><td class="num">{kr(p.netWorthSEK)}</td><td class="num">{smallShare(p.controlShare)} av börsvärdet</td></tr>
           ))}
         </tbody>
       </table>

@@ -251,6 +251,8 @@ export interface Account {
   iskCapitalSamples: number[];
   /** Skattepliktiga vinster och utdelningar i år (bolagskonton). */
   taxableYTD: number;
+  /** v0.13: bolagskontots fondandelar värderade vid årets början (underlag för schablonintäkt). */
+  fundBaseSEK?: number;
   /** Utdelning från holdingbolaget till ägaren i år (för 3:12). */
   ownerDividendYTD?: number;
 }
@@ -306,13 +308,21 @@ export interface Offer {
   lboPushed?: boolean;
 }
 
-export type AiStyle = 'värdeinvesterare' | 'raider' | 'spekulant' | 'industriell';
+export type AiStyle = 'värdeinvesterare' | 'raider' | 'spekulant' | 'industriell' | 'tillväxt' | 'aktivist' | 'pensionsförvaltare' | 'bankir' | 'ägarsfär' | 'algoritmhandlare' | 'blankare';
 export interface AiPlayer {
   id: string;
   name: string;
   style: AiStyle;
   accountId: string;
   aggression: number;
+  /** v0.13: personen bakom motspelaren och dess personlighet. */
+  personaId?: string;
+  risk?: number;
+  ethics?: number;
+  sectors?: SectorId[];
+  home?: Country;
+  /** Agg mot andra spelare (spelar-id → 0–3), ökar när någon tar ett bolag från motspelaren. */
+  grudge?: Record<string, number>;
 }
 
 /** Åtgärd från en människa. `actor` sätts av servern i flerspelare; standard är 'p'. Klienten väljer aldrig själv. */
@@ -327,6 +337,7 @@ export type ActionBody =
   | { type: 'squeezeOut'; owner: string; companyId: string }
   | { type: 'corp'; actor: string; companyId: string; op: import('./corporate').CorpOp }
   | { type: 'foundHolding'; name: string }
+  | import('./robot').RobotAction
   | { type: 'holdingContribution'; amountSEK: number }
   | { type: 'holdingDividend'; amountSEK: number }
   | { type: 'deriv'; accountId: string; key: string; qty: number }
@@ -358,6 +369,8 @@ export interface NewsItem {
   image?: string;
   /** Händelsekedjan som nyheten hör till. */
   chainId?: string;
+  /** v0.13: motspelaren som nyheten handlar om (spelar-id); tidningen visar porträttet. */
+  person?: string;
   /** v7: personlig nyhet till en viss spelare (tips, larm, tillsyn). Saknas: alla ser den. */
   to?: string;
 }
@@ -378,7 +391,9 @@ export interface GameConfig {
   goal?: 'kontroll50' | 'rikast10ar';
   seed: number;
   startCapitalSEK: number;
-  aiCount: 0 | 1 | 2 | 3 | 4;
+  aiCount: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  /** v0.13: vilka personer som är motspelare (id ur personas). Saknas: de första i poolen. */
+  personas?: string[];
   aiDifficulty: 'lätt' | 'normal' | 'svår';
   eventFrequency: number;
   antitrust: boolean;
@@ -486,6 +501,12 @@ export interface World {
   reportsToday?: { companyId: string; gap: number }[];
   /** Modden spelet startades med (behövs för resultatfiler och omspelning). */
   modFile?: import('../mods/schema').ModFile;
+  /** v0.13: motspelarnas stora affärer och bud, som Börsposten skriver ur. */
+  rivalLog?: import('./press').RivalLogEntry[];
+  /** v0.13: holdingbolagens handelsrobotar. */
+  robots?: import('./robot').Robot[];
+  /** v0.13: budstrider som tidningen redan skrivit om. */
+  rivalries?: string[];
   /** Logg över beslut i klassrumsspel. */
   log?: LogEntry[];
 }

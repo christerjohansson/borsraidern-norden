@@ -584,3 +584,32 @@ Under *Portfölj* finns panelen *Flytta pengar*. Välj konto i *Från* och *Till
 - Mellan AF-konto, ISK och kapitalförsäkring flyttas pengarna direkt.
 - Till holdingbolaget blir det ett aktieägartillskott, och det går bara från AF-kontot.
 - Från holdingbolaget blir det en utdelning till AF-kontot. Skatten enligt 3:12-reglerna visas innan du flyttar.
+
+## 39. Motspelarna
+
+Spelet har tolv påhittade motspelare, och du väljer hur många som är med (0–6) när du startar ett nytt spel. *Dra nya motspelare* ger andra personer. Under *Motspelare* ser du vilka de är: porträtt, hemland, stil, kännetecken, förmögenhet, hur många bolag de styr, riskvilja och etik.
+
+- **Stilen styr affärerna.** Raidern lägger fientliga bud, värdeinvesteraren köper billigt och väntar, tillväxtinvesteraren köper bolag med stark trend, aktivisten bygger 10–12 % i undervärderade bolag och driver förslag på stämman, pensionsförvaltaren äger storbolag och röstar nej till fusioner med över 50 % premie, bankiren köper banker, ägarsfären köper A-aktier och säljer aldrig, algoritmhandlaren gör små affärer på kursrörelser och blankaren blankar övervärderade bolag.
+- **Riskvilja och favoriter.** Hög riskvilja ger större poster. Varje motspelare letar oftare i sina favoritbranscher och på sin hemmamarknad.
+- **De minns dig.** Tar du ett bolag där en motspelare hade en post eller ett eget bud blir den arg. En arg raider bjuder emot dina bud även utan stor post och med högre premie.
+- **Etik.** En etisk motspelare säljer hälften av sina aktier i bolag som du styr om ditt rykte är dåligt eller Finansinspektionen utreder dig. En oetisk motspelare kan sprida rykten mot dina bolag, men riskerar då själv tillsyn.
+
+*Börsposten* skriver om motspelarna: veckans affär var femte börsdag, en intervju och en maktlista varje kvartal och en artikel när två parter slåss om samma bolag. Motspelare utan klart porträtt visas med en platshållare. I en modd kan du lägga till egna motspelare (se *MODDAR.md*).
+
+## 40. Holdingbolaget som investerare och handelsroboten
+
+Holdingbolaget kan äga samma instrument som du: aktier, fondandelar, obligationer, köpta optioner, terminer och krypto. Välj holdingbolaget som konto under *Derivat*, *Fonder* och *Räntor*. Bolaget får inte blanka, utfärda optioner eller handla ränteswappar, och terminer kräver säkerhet i kassan eftersom bolaget inte får låna.
+
+- **Skatt i bolaget.** Vinst på instrument och obligationsräntor beskattas med 20,6 % bolagsskatt. Fondandelar ger dessutom en schablonintäkt på 0,4 % av värdet vid årets början. Näringsbetingade aktier är fortfarande skattefria.
+- **ISK och kapitalförsäkring** kan inte ägas av ett aktiebolag.
+
+**Handelsroboten** köps under *Portfölj* för 250 000 kr och kostar 50 000 kr per år. Du väljer strategi, hur stor andel av holdingbolagets kassa roboten får använda och en stoppförlust.
+
+| Strategi | Köper | Säljer |
+| --- | --- | --- |
+| Trendföljaren | Aktier vars kurs går över sitt 50-dagarssnitt | När kursen faller under snittet |
+| Värdejägaren | Aktier med minst 20 % uppsida mot verkligt värde | När uppsidan är under 5 % |
+| Balanseraren | 60 % Norden Index och 40 % Nordisk Räntefond | Balanserar om varje kvartal |
+
+Roboten handlar var femte börsdag och gör högst fem affärer åt gången. Den lägger högst 10 % av robotkapitalet i ett bolag, blankar aldrig och köper aldrig så mycket att du tillsammans äger 5 % eller mer av ett bolag, så du behöver aldrig flagga. Varje månad får du en rapport som jämför roboten med Nordenindex. Reglerna mot marknadsmissbruk gäller även robotens affärer.
+

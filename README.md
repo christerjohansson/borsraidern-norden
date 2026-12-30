@@ -27,7 +27,9 @@ Maktspelet är en realistisk börs- och uppköpssimulator som körs direkt i web
 - **Styr banker.** Kontrollerar du en bank bestämmer du allokering, utlåningsmarginal och vem som får låna – du kan säga upp raiderns lån. Håll kärnprimärkapitalet över 10 % eller förlora utdelningen.
 - **Från startup till börs.** Investera i startuprundor, teckna aktier i börsintroduktioner, gör nyemissioner, LBO:er, avknoppningar och likvidationer – och möt Konkurrensverket när du blir för stor.
 - **Bli VD – och välj din moral.** Utse dig själv till VD med lön, bonus och personaloptioner. Etiska dilemman ger snabba vinster eller ett gott rykte; insiderhandel och mutor kan ge böter och näringsförbud.
-- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 222 begrepp.
+- **Motspelare med personlighet.** Tolv påhittade personer med porträtt, hemland, riskvilja och etik. De minns om du tagit ett bolag från dem, säljer av när du fuskar eller sprider rykten om dina bolag, och *Börsposten* skriver om deras affärer.
+- **Holdingbolaget som investerare.** Låt holdingbolaget äga fonder, obligationer, optioner, terminer och krypto med rätt bolagsskatt, och köp en handelsrobot som handlar efter en av tre strategier inom gränser du ställer in.
+- **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 228 begrepp.
 - **En levande nyhetsvärld.** Tidningen *Börsposten* trycker förstasidan efter det som händer i spelet, med illustrationer i gammal gravyrstil. *Nordenkartan* visar hela Norden med de fem huvudstäderna och deras börser – klicka på Stockholm så öppnas den svenska börsen, på Oslo den norska. Längst ned rullar nyheter och kurser i realtid.
 - **Historiska kriser i fritt spel.** Sju kriser ur nordisk börshistoria kan slå till: Tändsticksimperiet, Räntan 500 procent, IT-bubblan, Finanskrisen, Tvättade miljarder, Räntechocken och Noteringsboomen. De spelas ut i flera steg med påhittade bolag och får en egen extra upplaga av *Börsposten*.
 - **Finansinspektionen ser dig.** Handlar du på ett tips från en kontakt, i ditt eget bolag under stängd period eller väntar med dåliga nyheter stiger tillsynsmätaren: först ett brev, sedan utredning, sanktionsavgift och handelsförbud.
@@ -57,6 +59,8 @@ Maktspelet är en realistisk börs- och uppköpssimulator som körs direkt i web
 6. **Styr ditt bolag.** Med över 50 % av rösterna dyker *Styrelserum* upp i sidomenyn. Ändra budgetar, byt VD, gör återköp eller flytta bolagets kassa till ett investeringskonto och låt bolaget köpa aktier åt dig.
 
 <p align="center"><img src="docs/images/styrelserum.png" alt="Styrelserummet för Orexo med reglage för utdelning, FoU och marknadsföring samt åtgärder" width="49%"> <img src="docs/images/holding.png" alt="Holdingbolaget i portföljen med förhandsvisning av 3:12-skatt, innehav och ställning mot motspelarna" width="49%"></p>
+
+<p align="center"><img src="docs/images/motspelare.png" alt="Sidan Motspelarna med porträtt, hemland, stil, kännetecken, förmögenhet, riskvilja och etik för sex motspelare" width="98%"></p>
 
 <p align="center"><img src="docs/images/agarkarta.png" alt="Ägarkartan med ägarsfärer, kontrollkedjan för NCC, större ägare och innehav nedåt" width="49%"> <img src="docs/images/stamma.png" alt="Avsnittet Årsstämmor med kommande stämmor, knappen Kandidera som ordförande och din röstandel" width="49%"></p>
 
@@ -199,7 +203,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten och bildvy, och en Nordenkarta ritad ur Natural Earth (`scripts/karta/`) och inbyggd i spelet, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 743 tester (och 29 pytest-tester för Windows-startaren, byggflödet och webbsidan), bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 795 tester (och 29 pytest-tester för Windows-startaren, byggflödet och webbsidan), bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
@@ -240,7 +244,8 @@ Projektet följer **git flow**:
 - **Maktspelet (v0.10):** nytt namn och slogan, Windows-program som byggs i GitHub Actions, rättningar för spelrummet. ✅
 - **Nordenkartan (v0.11):** en realistisk karta över hela Norden ersätter stadskartorna; klicka på en huvudstad för att handla på landets börs. ✅
 - **Ägarmakt och företagsaffärer (v0.12):** årsstämma och ordförandeval, ägarkarta, budstrider och vit riddare, fusioner, sakutdelning, aktiesplit, inlösen av obligationer, greenmail och dyrare skuld; webbsida med en lättare webbversion av spelet. ✅
-- **Kommande:** motspelare med personlighet och holdingbolaget som investerare med handelsrobot (0.13), kampanj och lärande (0.14), spela överallt (0.15), mot 1.0 med white label och signerat Windows-program.
+- **Motspelare med personlighet (v0.13):** tolv motspelare med porträtt, stil, minne och etik, Börsposten om motspelarna, egna motspelare i moddar, holdingbolaget som äger alla instrument och en handelsrobot med tre strategier. ✅
+- **Kommande:** kampanj och lärande (0.14), spela överallt (0.15), mot 1.0 med white label och signerat Windows-program.
 
 ## Ansvarsfriskrivning
 

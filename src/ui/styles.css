@@ -426,3 +426,19 @@ textarea { width: 100%; font: inherit; resize: vertical; }
 @media (max-width: 760px) { .ak-cols { grid-template-columns: 1fr; } }
 .portrait { display: inline-block; width: 1.6em; height: 1.6em; border-radius: 50%; border: 2px solid; object-fit: cover; vertical-align: middle; margin-right: .3em; }
 .portrait-saknas { display: inline-flex; align-items: center; justify-content: center; background: var(--panel, #f4f4f4); }
+.ng-rivals ul { list-style: none; padding: 0; margin: .4em 0; display: grid; gap: .3em; }
+.ng-rivals li { display: flex; align-items: center; gap: .3em; }
+.ng-rivals small { opacity: .7; }
+
+.rivals { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; }
+.rival { display: flex; gap: .8rem; border-left: 4px solid; padding: .6rem .8rem; background: var(--panel-2, rgba(0,0,0,.03)); }
+.rival-photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex: none; }
+.rival-missing { display: inline-flex; align-items: center; justify-content: center; background: var(--panel, #eee); border: 2px solid currentColor; }
+.rival h3 { margin: 0; }
+.rival-firm { margin: 0; opacity: .75; }
+.rival blockquote { margin: .4em 0; font-style: italic; }
+.rival-facts { display: grid; grid-template-columns: auto 1fr; gap: .1em .6em; margin: .4em 0; }
+.rival-facts dt { opacity: .7; }
+.rival-facts dd { margin: 0; }
+.rival-grudge { font-weight: 600; color: var(--neg, #c53030); }
+.np-person { display: flex; align-items: center; gap: .3em; margin: .2em 0; font-style: italic; }
