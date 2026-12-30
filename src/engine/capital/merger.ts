@@ -37,6 +37,8 @@ export function mergeVote(w: World, actor: string, acquirerId: string, targetId:
     if (p.id === party) yes += v;
     // Andra människor kan inte rösta här, så deras röster räknas som nej; motspelare säger ja vid minst 25 % premie.
     else if (p.isHuman) no += v;
+    // Pensionsförvaltaren röstar nej till dyra affärer, där köparen betalar mer än 50 % premie.
+    else if (p.ai?.style === 'pensionsförvaltare' && premium > 0.5) no += v;
     else if (premium >= 0.25) yes += v; else no += v;
   }
   const free = Math.max(0, 1 - held) * MERGE_ATTENDANCE;

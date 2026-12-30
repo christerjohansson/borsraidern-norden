@@ -34,7 +34,8 @@ export function decide(ai: AiPlayer, w: World, rng: Rng): Action[] {
   const actions: Action[] = [];
   const listed = w.companies.filter((c) => c.status === 'listed');
   const pos = (cid: string) => acc.positions.filter((p) => p.companyId === cid).reduce((s, p) => s + p.qty, 0);
-  const budget = acc.cashSEK * (0.03 + 0.05 * ai.aggression);
+  // Riskviljan skalar hur stora poster motspelaren tar (0,5–1,5 gånger).
+  const budget = acc.cashSEK * (0.03 + 0.05 * ai.aggression) * (0.5 + (ai.risk ?? 0.5));
 
   const buy = (c: CompanyState, valueSEK: number, preferVotes = false) => {
     const sc = listedClass(c, preferVotes);
@@ -136,7 +137,9 @@ export function decide(ai: AiPlayer, w: World, rng: Rng): Action[] {
 
   // Handla bara ibland – annars blir AI:n överaktiv.
   if (rng.next() > 0.25 + 0.5 * ai.aggression) return actions;
-  const sample = Array.from({ length: Math.min(12, listed.length) }, () => listed[Math.floor(rng.next() * listed.length)]);
+  // Varannan dragning görs bland favoritbranscherna och hemmamarknaden.
+  const fav = listed.filter((c) => ai.sectors?.includes(c.sector) || c.country === ai.home);
+  const sample = Array.from({ length: Math.min(12, listed.length) }, (_, k) => { const from = k % 2 === 0 && fav.length ? fav : listed; return from[Math.floor(rng.next() * from.length)]; });
 
   switch (ai.style) {
     case 'värdeinvesterare': {
@@ -167,6 +170,76 @@ export function decide(ai: AiPlayer, w: World, rng: Rng): Action[] {
         if (p.qty / totalShares(c) > 0.03 && rng.next() < 0.004 * ai.aggression) {
           const price = c.price * (1.3 + 0.1 * rng.next());
           if (toSEK((totalShares(c) - p.qty) * price, c.currency, w.macro) <= acc.cashSEK) actions.push({ type: 'offer', offer: { bidder: ai.id, accountId: acc.id, companyId: c.id, pricePerShare: price, consideration: 'kontant', minAcceptance: 0.9, durationDays: 30 } });
+        }
+      }
+      break;
+    }
+    case 'tillväxt': {
+      // Köper bolaget med starkast trend över 60 börsdagar och säljer det som börjat falla.
+      const trend = (c: CompanyState) => (c.history.length > 60 ? c.history[c.history.length - 1] / c.history[c.history.length - 61] - 1 : 0);
+      const best = listed.filter((c) => trend(c) > 0.1).sort((a, b) => trend(b) - trend(a))[0];
+      if (best) buy(best, budget);
+      for (const c of listed) if (pos(c.id) > 0 && trend(c) < 0) sell(c, 0.5);
+      break;
+    }
+    case 'aktivist': {
+      // Bygger en post på 10–12 % i undervärderade bolag för att kunna driva förslag på stämman.
+      for (const c of listed) {
+        const stake = pos(c.id) / totalShares(c);
+        if (c.price / fairValuePerShare(c, w.macro) < 0.8 && stake < 0.12) {
+          const room = toSEK((0.12 - stake) * totalShares(c) * c.price, c.currency, w.macro);
+          buy(c, Math.min(budget * 2, room));
+        }
+      }
+      break;
+    }
+    case 'pensionsförvaltare': {
+      // Köper de största bolagen brett och säljer nästan aldrig.
+      const cap = (c: CompanyState) => toSEK(marketCapLocal(c), c.currency, w.macro);
+      const top = [...listed].sort((a, b) => cap(b) - cap(a)).slice(0, Math.min(10, Math.ceil(listed.length * 0.4)));
+      for (const c of top) if (c.price / fairValuePerShare(c, w.macro) < 1.3) buy(c, budget * 0.5);
+      break;
+    }
+    case 'bankir': {
+      for (const c of listed.filter((x) => x.sector === 'bank' || x.sector === 'forsakring')) {
+        const r = c.price / fairValuePerShare(c, w.macro);
+        if (r < 1.2) buy(c, budget * 1.5);
+        else if (r > 1.6 && pos(c.id) > 0) sell(c, 0.3);
+      }
+      break;
+    }
+    case 'ägarsfär': {
+      // Köper röststarka aktier i sina branscher och säljer aldrig.
+      const pref = ai.sectors?.length ? listed.filter((c) => ai.sectors!.includes(c.sector)) : listed;
+      for (const c of pref.length ? pref : listed) if (c.price < fairValuePerShare(c, w.macro)) buy(c, budget, true);
+      break;
+    }
+    case 'algoritmhandlare': {
+      // Små affärer på kursrörelser över fem börsdagar.
+      for (const c of listed) {
+        const h = c.history;
+        if (h.length < 6) continue;
+        const r5 = h[h.length - 1] / h[h.length - 6] - 1;
+        if (r5 < -0.05) buy(c, budget * 0.3);
+        else if (r5 > 0.05 && pos(c.id) > 0) sell(c, 0.5);
+      }
+      break;
+    }
+    case 'blankare': {
+      // Blankar övervärderade bolag och täcker när kursen närmat sig verkligt värde.
+      for (const c of listed) {
+        const r = c.price / fairValuePerShare(c, w.macro);
+        const p = pos(c.id);
+        const liq = Math.floor(c.dailyLiquidity * totalShares(c) * 0.3);
+        const sc = listedClass(c);
+        if (r > 1.4 && p >= 0 && isShortable(c)) {
+          const qty = Math.min(liq, Math.floor((budget * 0.5) / toSEK(c.price, c.currency, w.macro)));
+          if (qty > 0) actions.push({ type: 'order', accountId: acc.id, companyId: c.id, cls: sc.cls, qty: -qty });
+        } else if (r < 1.1 && p < 0) {
+          for (const q of acc.positions.filter((x) => x.companyId === c.id && x.qty < 0)) {
+            const qty = Math.min(-q.qty, Math.max(1, liq));
+            if (qty > 0) actions.push({ type: 'order', accountId: acc.id, companyId: c.id, cls: q.cls, qty });
+          }
         }
       }
       break;
