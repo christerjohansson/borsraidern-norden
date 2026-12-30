@@ -6,6 +6,8 @@ import { termPremium } from './init';
 import { blackScholes, historicalVol } from './options';
 import { toSEK, fromSEK } from '../money';
 import { coveredSpread } from '../housing';
+import { ultimateOwner } from '../group';
+import { isHuman } from '../humans';
 
 /** Återvinning per nominellt belopp vid konkurs. */
 export const RECOVERY = 0.4;
@@ -77,7 +79,7 @@ export function newCompanyBond(w: World, c: CompanyState, amountLocal: number, y
   return {
     id: `${c.id}-b${w.nextId}`, issuer: c.id, currency: c.currency, coupon: Math.max(0.0025, convertible ? y * 0.5 : y),
     issueDay: w.day, maturityDay: w.day + years * TRADING_DAYS_PER_YEAR, faceSEK: 1000,
-    outstanding: Math.round(toSEK(amountLocal, c.currency, w.macro) / 1000), ...(convertible ? { convertPrice: c.price * 1.25 } : {}),
+    outstanding: Math.round(toSEK(amountLocal, c.currency, w.macro) / 1000), ...(convertible ? { convertPrice: c.price * 1.25 } : { callableFromDay: w.day + CALL_AFTER_DAYS }),
   };
 }
 
@@ -195,4 +197,82 @@ export function autoConvert(w0: World): World {
     }
   }
   return w;
+}
+
+/** Bolagsobligationer kan lösas in i förtid efter två år. */
+export const CALL_AFTER_DAYS = 2 * TRADING_DAYS_PER_YEAR;
+/** Innehavaren får nominellt belopp plus en procent vid inlösen. */
+export const CALL_PREMIUM = 0.01;
+/** Inlösen lönar sig när en ny obligation skulle få så här mycket lägre ränta än kupongen. */
+export const CALL_GAIN = 0.015;
+
+/** Räntan bolaget skulle betala på en ny obligation med samma återstående löptid. */
+function refinanceRate(w: World, b: BondIssue, c: CompanyState): number {
+  return w.macro.perCountry[c.country].policyRate + termPremium(Math.max(1, yearsLeft(w, b))) + creditSpread(c);
+}
+
+/** Om bolaget tjänar på att lösa in obligationen nu. */
+export function shouldCall(w: World, b: BondIssue): boolean {
+  const c = issuerCompany(w, b);
+  if (!c || c.status === 'bankrupt' || b.convertPrice || b.callableFromDay === undefined) return false;
+  if (w.day < b.callableFromDay || w.day >= b.maturityDay - 63) return false;
+  return refinanceRate(w, b, c) <= b.coupon - CALL_GAIN;
+}
+
+/** Bolaget löser in obligationen: innehavarna får nominellt belopp plus premie, och lånet refinansieras i banken. */
+export function callBond(w: World, bondId: string): { world: World; error?: string } {
+  const b = w.bonds.find((x) => x.id === bondId);
+  const c = b && issuerCompany(w, b);
+  if (!b || !c) return { world: w, error: 'Obligationen finns inte.' };
+  if (b.convertPrice || b.callableFromDay === undefined) return { world: w, error: 'Den här obligationen kan inte lösas in i förtid.' };
+  if (w.day < b.callableFromDay) return { world: w, error: `Obligationen kan lösas in först dag ${b.callableFromDay}.` };
+  const pay = b.faceSEK * (1 + CALL_PREMIUM);
+  const key = `BND:${b.id}`;
+  const accounts = w.accounts.map((a) => {
+    const held = (a.derivs ?? []).filter((d) => d.key === key);
+    if (!held.length) return a;
+    const cash = held.reduce((s, d) => s + d.qty * pay, 0);
+    const gain = held.reduce((s, d) => s + d.qty * (pay - d.avgCost), 0);
+    return { ...a, derivs: a.derivs.filter((d) => d.key !== key), cashSEK: a.cashSEK + cash, realizedGainsYTD: a.realizedGainsYTD + gain };
+  });
+  const premiumLocal = fromSEK(b.outstanding * b.faceSEK * CALL_PREMIUM, c.currency, w.macro);
+  return {
+    world: {
+      ...w, accounts,
+      bonds: w.bonds.filter((x) => x.id !== b.id),
+      companies: w.companies.map((x) => (x.id === c.id ? { ...x, cash: x.cash - premiumLocal } : x)),
+      news: [...w.news, {
+        day: w.day, title: `${c.name} löser in obligationer i förtid`, companyId: c.id, tone: 'neutral' as const,
+        body: `Räntorna har fallit, så ${c.name} lånar billigare i banken och löser in obligationen med ${(b.coupon * 100).toFixed(2).replace('.', ',')} % kupong. Innehavarna får tillbaka nominellt belopp plus ${Math.round(CALL_PREMIUM * 100)} %, men förlorar den höga räntan.`,
+      }].slice(-500),
+    },
+  };
+}
+
+/** Månadsvis: bolag som ingen människa styr löser in obligationer när det lönar sig. */
+export function autoCallBonds(w0: World): World {
+  if (w0.day % 21 !== 0) return w0;
+  let w = w0;
+  for (const b of w0.bonds) {
+    const c = issuerCompany(w, b);
+    if (!c) continue;
+    const ctrl = c.controllerId ? ultimateOwner(w, c.controllerId) : null;
+    if (ctrl && isHuman(w, ctrl)) continue;
+    if (shouldCall(w, b)) { const r = callBond(w, b.id); if (!r.error) w = r.world; }
+  }
+  return w;
+}
+
+/** Några stora bolag har obligationer från start: utgivna för två år sedan, inlösenbara inom ett halvår. */
+export function initCompanyBonds(companies: CompanyState[], m: import('../types').MacroState): BondIssue[] {
+  const pick = companies
+    .filter((c) => c.status === 'listed' && c.list === 'Large' && c.debt > 0 && !c.bank && c.sector !== 'forsakring')
+    .sort((a, b) => toSEK(b.debt, b.currency, m) - toSEK(a.debt, a.currency, m))
+    .slice(0, 12);
+  return pick.map((c, i) => {
+    const issueDay = -CALL_AFTER_DAYS + (i * 11) % 126;
+    const coupon = Math.max(0.0025, m.perCountry[c.country].policyRate + termPremium(5) + creditSpread(c) + 0.005);
+    const outstanding = Math.max(1000, Math.round((toSEK(c.debt, c.currency, m) * 0.15) / 1000));
+    return { id: `${c.id}-b0`, issuer: c.id, currency: c.currency, coupon, issueDay, maturityDay: issueDay + 5 * TRADING_DAYS_PER_YEAR, faceSEK: 1000, outstanding, callableFromDay: issueDay + CALL_AFTER_DAYS };
+  });
 }

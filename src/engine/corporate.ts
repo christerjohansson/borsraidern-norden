@@ -1,5 +1,5 @@
 import type { Account, CompanyState, MacroState, World } from './types';
-import { newCompanyBond } from './instruments/bonds';
+import { newCompanyBond, callBond } from './instruments/bonds';
 import { scheduleIpo } from './capital/ipo';
 import { rightsIssueWorld, directedIssueWorld } from './capital/emission';
 import { spinOff, liquidate } from './capital/restructure';
@@ -43,7 +43,8 @@ export type CorpOp =
   | { kind: 'bankLoanPolicy'; ownerId: string; action: 'vägra' | 'säg_upp' }
   | { kind: 'sellProperty'; share: number }
   | { kind: 'buyProperty'; amountLocal: number }
-  | { kind: 'rateHedge'; share: number; years: 2 | 5 | 10 };
+  | { kind: 'rateHedge'; share: number; years: 2 | 5 | 10 }
+  | { kind: 'callBond'; bondId: string };
 
 export const MAX_BUDGET = 0.3;
 /** Kovenant: räntebärande skuld högst 4 × rörelseresultatet. */
@@ -230,6 +231,11 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       const issue = newCompanyBond(w, c, op.amountLocal, op.years, op.convertible);
       return set({ debt: c.debt + op.amountLocal, cash: c.cash + op.amountLocal }, { bonds: [...w.bonds, issue], nextId: w.nextId + 1 },
         { title: `${c.name} ger ut ${op.convertible ? 'konvertibler' : 'obligationer'}`, body: `${fmt(op.amountLocal / 1e6)} M${c.currency} på ${op.years} år med ${(issue.coupon * 100).toFixed(2).replace('.', ',')} % kupong.` });
+    }
+    case 'callBond': {
+      const b = w.bonds.find((x) => x.id === op.bondId);
+      if (!b || b.issuer !== c.id) return fail(`Obligationen är inte utgiven av ${c.name}.`);
+      return callBond(w, op.bondId);
     }
     case 'sellProperty': {
       if (!c.property) return fail(`${c.name} äger inga förvaltningsfastigheter.`);

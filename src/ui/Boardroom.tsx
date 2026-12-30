@@ -95,6 +95,18 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
         <label class="check"><input type="checkbox" checked={conv} onChange={() => setConv(!conv)} /> <Explain term="konvertibel">Konvertibel</Explain></label>
         <button type="button" onClick={() => op({ kind: 'issueBond', amountLocal: amount, years, convertible: conv })}>Ge ut {conv ? 'konvertibler' : 'obligationer'} för beloppet</button>
       </div>
+      {b.bonds.length > 0 && (
+        <ul class="bond-list">
+          {b.bonds.map((x) => (
+            <li>
+              {x.convertible ? 'Konvertibel' : 'Obligation'} {(x.coupon * 100).toFixed(2).replace('.', ',')} % till dag {x.maturityDay}, {(x.outstanding * 1000 / 1e6).toLocaleString('sv-SE', { maximumFractionDigits: 0 })} Mkr{' '}
+              {!x.convertible && x.callableFromDay !== undefined && (view.day >= x.callableFromDay
+                ? <button type="button" onClick={() => op({ kind: 'callBond', bondId: x.id })}><Explain term="inlosen">Lös in i förtid</Explain></button>
+                : <span class="hint">kan lösas in från dag {x.callableFromDay}</span>)}
+            </li>
+          ))}
+        </ul>
+      )}
       {HEDGEABLE.includes(b.sector) && (
         <div class="field-row">
           <label class="field"><span><Explain term="sakring">Säkring</Explain> av råvarupris: {hedge} %</span><input type="range" min={0} max={100} step={10} value={hedge} aria-label="Säkringsandel (%)" onInput={(e) => setHedge(Number((e.target as HTMLInputElement).value))} /></label>

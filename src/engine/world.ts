@@ -37,7 +37,7 @@ import { payCeos } from './capital/ceo';
 import { applyChoice, rollDilemmas, discoverReserves, karmaOf, expireDilemmas } from './capital/ethics';
 import { HUMAN_ID, actorOf, emptyLearning, humans, isHuman, isMultiplayer, learningOf, withLearning } from './humans';
 import { PHYSICAL, physicalSEK } from './instruments/crypto';
-import { settleBonds, creditSpread, convertBond } from './instruments/bonds';
+import { settleBonds, creditSpread, convertBond, autoCallBonds, initCompanyBonds } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { settleSwaps } from './instruments/swaps';
 import { strategyLegs } from './instruments/strategies';
@@ -95,7 +95,7 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
     version: 7, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
     offers: [], news: [{ day: 0, title: `Välkommen till ${APP_NAME}`, body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
     status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
-    bonds: initBonds(macro), funds: initFunds(companies, macro),
+    bonds: [...initBonds(macro), ...initCompanyBonds(companies, macro)], funds: initFunds(companies, macro),
     startups: initStartups(cfg.seed, countriesIn(companies)), ipos: [], antitrustCases: [], dilemmas: [],
     chains: [], centralBanks: initCentralBanks(macro, 0),
   };
@@ -575,7 +575,7 @@ export function stepDay(w0: World): World {
   w = stepTips(w);
   w = stepDirty(w);
 
-  w = settleBonds(w).world;
+  w = autoCallBonds(settleBonds(w).world);
   w = stepStartups(w);
   w = settleIpos(w);
   {

@@ -90,6 +90,8 @@ export interface BoardroomRow {
   ceoIsPlayer: boolean; ceoPay?: { salarySEK: number; bonusPct: number }; hiddenPct: number; hiddenReserves: number; canDirected: boolean; antitrustReview: boolean;
   /** Andel av skulden med bunden ränta just nu. */
   fixedShare: number;
+  /** Bolagets obligationer, med dag då de kan lösas in i förtid. */
+  bonds: { id: string; coupon: number; maturityDay: number; outstanding: number; callableFromDay?: number; convertible: boolean }[];
 }
 export interface CompanyDetail {
   company: CompanyState; history: number[]; fairValue: number; report?: QuarterlyReport;
@@ -202,6 +204,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
         hiddenPct: c.policy.hiddenPct ?? 0, hiddenReserves: c.hiddenReserves ?? 0, canDirected: voteShare(h, viewer, c, ctrlMap) >= 2 / 3,
         antitrustReview: (w.antitrustCases ?? []).some((x) => x.companyId === c.id && x.status === 'utreds'),
         fixedShare: c.property?.fixedShare ?? (c.rateFix && w.macro.day < c.rateFix.untilDay ? c.rateFix.share : 0),
+        bonds: w.bonds.filter((b) => b.issuer === c.id).map((b) => ({ id: b.id, coupon: b.coupon, maturityDay: b.maturityDay, outstanding: b.outstanding, ...(b.callableFromDay !== undefined ? { callableFromDay: b.callableFromDay } : {}), convertible: !!b.convertPrice })),
       };
     }),
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
