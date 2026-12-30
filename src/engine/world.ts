@@ -4,6 +4,7 @@ import { initCentralBanks, stepCentralBanks } from './centralBank';
 import { deferReport, publishReports, reportForDividend } from './reports';
 import { checkReverseSplits, checkSplits } from './split';
 import { checkLeverageNews } from './rates';
+import { stepAgms, nominate, castVote, keepsChair } from './agm';
 import { stepHousing } from './housing';
 import { initPropertyBook, stepProperty, propertyQuarter } from './property';
 import { DAYS_PER_QUARTER, TRADING_DAYS_PER_YEAR } from './types';
@@ -185,8 +186,12 @@ function afterTrade(w: World, trader: string, companyId: string, votesBefore: nu
   const firstT = RULES[c.country].mandatoryBidThresholds[0];
   if (after < firstT) ww = { ...ww, pendingMandatory: ww.pendingMandatory.filter((p) => !(p.owner === owner && p.companyId === companyId)) };
   const direct = trader !== owner ? voteShare(h, trader, c, {}) : after;
-  const ctrl = direct > 0.5 ? trader : after > 0.5 ? owner : c.controllerId && ultimateOwner(ww, c.controllerId) === owner ? null : c.controllerId;
-  if (ctrl !== c.controllerId) ww = { ...ww, companies: ww.companies.map((x) => (x.id === companyId ? { ...x, controllerId: ctrl } : x)) };
+  // En ordförande vald på stämman behåller kontrollen så länge innehavet är minst 20 % av rösterna.
+  const chairKeeps = keepsChair(ww, c, owner, after);
+  const ctrl = direct > 0.5 ? trader : after > 0.5 ? owner : chairKeeps ? c.controllerId : c.controllerId && ultimateOwner(ww, c.controllerId) === owner ? null : c.controllerId;
+  const chairGone = !!c.chairId && ultimateOwner(ww, c.chairId) === owner && !chairKeeps && after <= 0.5;
+  const otherTook = !!c.chairId && !!ctrl && ultimateOwner(ww, ctrl) !== ultimateOwner(ww, c.chairId);
+  if (ctrl !== c.controllerId || chairGone || otherTook) ww = { ...ww, companies: ww.companies.map((x) => (x.id === companyId ? { ...x, controllerId: ctrl, ...(chairGone || otherTook ? { chairId: null } : {}) } : x)) };
   return ww;
 }
 
@@ -271,6 +276,8 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       if (err) return { world: w, error: err };
       return { world: { ...registerOffer({ ...wf, nextId: w.nextId + 1 }, o), pendingMandatory: w.pendingMandatory.filter((p) => !(p.owner === party && p.companyId === o.companyId)) } };
     }
+    case 'agmNominate': return nominate(w, actorOf(a), a.companyId, a.on);
+    case 'agmVote': return castVote(w, actorOf(a), a.companyId, a.yes);
     case 'withdraw': {
       const o = w.offers.find((x) => x.id === a.offerId);
       if (!o || o.status !== 'öppen') return { world: w, error: 'Budet är inte öppet.' };
@@ -576,6 +583,7 @@ export function stepDay(w0: World): World {
   w = stepSupervision(w);
   w = stepTips(w);
   w = stepDirty(w);
+  w = stepAgms(w);
 
   w = autoCallBonds(settleBonds(w).world);
   w = stepStartups(w);

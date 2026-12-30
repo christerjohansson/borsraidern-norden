@@ -56,10 +56,12 @@ const LAST = ['Lindqvist', 'Holmberg', 'Sandström', 'Ekdahl', 'Bergkvist', 'Nys
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const fmt = (v: number) => Math.round(v).toLocaleString('sv-SE');
 
-/** Får aktören styra bolaget? Kräver över 50 % av rösterna, direkt eller via koncern. */
+/** Får aktören styra bolaget? Kräver över 50 % av rösterna, direkt eller via koncern, eller ordförandeposten och minst 20 %. */
 export function controls(w: World, actor: string, c: CompanyState): boolean {
   const ctrl = controllersOf(w);
-  return voteShare(holdingsFromAccounts(w.accounts), actor, c, ctrl) > 0.5;
+  const v = voteShare(holdingsFromAccounts(w.accounts), actor, c, ctrl);
+  // En ordförande vald på årsstämman styr med minst 20 % av rösterna.
+  return v > 0.5 || (!!c.chairId && ultimateOwner(w, c.chairId) === ultimateOwner(w, actor) && v >= 0.2 - 1e-9);
 }
 
 /** Gemensam rutin: betala ett belopp per aktie till alla innehavare (långa får, blankare betalar). */

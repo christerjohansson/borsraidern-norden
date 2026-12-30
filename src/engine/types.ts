@@ -194,6 +194,8 @@ export interface CompanyState extends CompanySeed {
   splitBase?: number;
   /** Börsposten har skrivit att skulderna tynger bolaget (v0.12). */
   leverageWarned?: boolean;
+  /** Ordförande vald på årsstämman (v0.12). */
+  chairId?: string | null;
 }
 
 export interface QuarterlyReport {
@@ -337,6 +339,8 @@ export type ActionBody =
   | { type: 'startChallenge'; id: string }
   | { type: 'convert'; accountId: string; bondId: string; qty: number }
   | { type: 'dirty'; kind: 'rykte' | 'stamning' | 'blankningsrapport'; companyId: string; dir?: 1 | -1 }
+  | { type: 'agmNominate'; companyId: string; on: boolean }
+  | { type: 'agmVote'; companyId: string; motion: 'extraUtdelning'; yes: boolean }
   | { type: 'strategy'; accountId: string; underlying: string; kind: import('./instruments/strategies').StrategyKind; expiryDay: number; qty: number };
 
 export interface NewsItem {
@@ -456,6 +460,8 @@ export interface World {
   nextId: number;
   /** Obligationslån (stat, bostad och bolag). */
   bonds: import('./instruments/types').BondIssue[];
+  /** Årsstämmor: nomineringar, röster och förslag inför stämman (v0.12). */
+  agm?: { nominations: { companyId: string; owner: string }[]; votes: { companyId: string; owner: string; motion: 'extraUtdelning'; yes: boolean }[]; motions: { companyId: string; by: string; perShare: number }[] };
   funds: import('./instruments/types').Fund[];
   startups: import('./capital/types').Startup[];
   ipos: import('./capital/types').IpoOffer[];
