@@ -192,6 +192,8 @@ export interface CompanyState extends CompanySeed {
   aboveLimitDays?: number;
   /** Utgångskurs för split: kursen måste fördubblas härifrån och ligga över gränsen (v0.12). */
   splitBase?: number;
+  /** Börsposten har skrivit att skulderna tynger bolaget (v0.12). */
+  leverageWarned?: boolean;
 }
 
 export interface QuarterlyReport {
