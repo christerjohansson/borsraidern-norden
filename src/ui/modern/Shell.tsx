@@ -19,6 +19,7 @@ export const PAGE_TEXT: Record<string, { title: string; sub: string }> = {
   styrelse: { title: 'Styrelserum', sub: 'Styr bolagen du kontrollerar.' },
   uppkop: { title: 'Uppköp', sub: 'Bud, budplikt, tvångsinlösen och årsstämmor.' },
   agarkarta: { title: 'Ägarkarta', sub: 'Vem styr vad: ägarsfärer, kontrollkedjor och substansrabatt.' },
+  motspelare: { title: 'Motspelarna', sub: 'Vilka du slåss mot, hur de gör affärer och vad de tycker om dig.' },
   tillsyn: { title: 'Tillsyn och kontakter', sub: 'Finansinspektionens intresse och tipsen från dina kontakter.' },
   larande: { title: 'Lärande', sub: 'Ditt beteende, prestationer, utmaningar och reflektioner.' },
   borsposten: { title: 'Börsposten', sub: 'Dagens tidning och alla nyheter.' },

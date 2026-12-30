@@ -1,3 +1,4 @@
+import { pickPersonas } from '../data/personas';
 import { useState } from 'preact/hooks';
 import type { RoomInfo } from '../worker/client';
 import type { LeaderRow, ToWorker } from '../worker/protocol';
@@ -30,7 +31,7 @@ export function TeacherLive({ info, send, error }: { info: RoomInfo | null; send
   if (!info) return <div class="teacher live"><p role="status">Ansluter till spelrummet …</p></div>;
   const rows = info.leaderboard ?? [];
   const online = info.players.filter((p) => p.online).length;
-  const start = () => send({ t: 'new', cfg: { mode: 'sandlåda', seed, startCapitalSEK: capital, aiCount: ai, aiDifficulty: 'normal', eventFrequency: events, antitrust: true, playerName: 'Spelrum' } });
+  const start = () => send({ t: 'new', cfg: { mode: 'sandlåda', seed, startCapitalSEK: capital, aiCount: ai, personas: pickPersonas(seed, ai), aiDifficulty: 'normal', eventFrequency: events, antitrust: true, playerName: 'Spelrum' } });
   const kick = (r: { id: string; name: string }) => { if (confirm(`Ta bort ${r.name} från spelrummet? Eleven kopplas från och kan inte längre handla.`)) send({ t: 'kick', playerId: r.id }); };
 
   return (
@@ -59,7 +60,7 @@ export function TeacherLive({ info, send, error }: { info: RoomInfo | null; send
                 </select></label>
               <label class="field"><span>Motspelare (datorn)</span>
                 <select aria-label="Motspelare" value={ai} onChange={(e) => setAi(Number((e.target as HTMLSelectElement).value) as GameConfig['aiCount'])}>
-                  {[0, 1, 2, 3, 4].map((n) => <option value={n}>{n}</option>)}
+                  {[0, 1, 2, 3, 4, 5, 6].map((n) => <option value={n}>{n}</option>)}
                 </select></label>
               <label class="field"><span>Händelser</span>
                 <select aria-label="Händelser" value={events} onChange={(e) => setEvents(Number((e.target as HTMLSelectElement).value))}>

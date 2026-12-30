@@ -52,3 +52,24 @@ describe('porträtt av motspelarna', () => {
     for (const id of PORTRAIT_IDS) expect(doc, id).toContain(`### ${id} `);
   });
 });
+
+import { fireEvent, screen } from '@testing-library/preact';
+import { vi } from 'vitest';
+import { NewGame } from '../../src/ui/NewGame';
+describe('motspelare i Nytt spel', () => {
+  it('visar de dragna motspelarna, kan dra nya och skickar dem med i konfigurationen', () => {
+    const onStart = vi.fn();
+    render(<NewGame onStart={onStart} />);
+    fireEvent.change(screen.getByLabelText('Motspelare'), { target: { value: '5' } });
+    const list = () => Array.from(screen.getByLabelText('Dina motspelare').querySelectorAll('li')).map((li) => li.textContent);
+    expect(list()).toHaveLength(5);
+    const first = list().join();
+    let changed = false;
+    for (let i = 0; i < 5 && !changed; i++) { fireEvent.click(screen.getByText('Dra nya motspelare')); changed = list().join() !== first; }
+    expect(changed).toBe(true);
+    fireEvent.click(screen.getByText('Starta spelet'));
+    const cfg = onStart.mock.calls[0][0];
+    expect(cfg.aiCount).toBe(5);
+    expect(cfg.personas).toHaveLength(5);
+  });
+});

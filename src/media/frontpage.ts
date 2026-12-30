@@ -5,7 +5,7 @@ import { gameDate } from './calendar';
 import { COUNTRY_NAMES } from '../ui/format';
 import { CHAIN_BY_ID } from '../engine/chains';
 
-export interface Article { headline: string; subhead?: string; body: string[]; image: Illustration; companyId?: string; tone: NewsItem['tone']; chainId?: string }
+export interface Article { headline: string; subhead?: string; body: string[]; image: Illustration; companyId?: string; tone: NewsItem['tone']; chainId?: string; person?: string }
 export interface FrontPage {
   masthead: string; city: string; date: string; price: string; weather: string;
   /** Extra upplaga när en historisk kris är huvudnyhet. */
@@ -62,7 +62,7 @@ function toArticle(n: NewsItem, view: WorldView): Article {
   const ctx = CONTEXT[n.tone];
   const body = [n.body, pick(ctx, n.title)];
   if (company) body.push(`${company.name} handlas till ${company.price.toFixed(2).replace('.', ',')} ${company.currency}, ${company.change1d >= 0 ? 'upp' : 'ned'} ${Math.abs(company.change1d * 100).toFixed(1).replace('.', ',')} procent idag.`);
-  return { headline: n.title.toUpperCase(), body, image, companyId: n.companyId, tone: n.tone, ...(n.chainId ? { chainId: n.chainId } : {}) };
+  return { headline: n.title.toUpperCase(), body, image, companyId: n.companyId, tone: n.tone, ...(n.chainId ? { chainId: n.chainId } : {}), ...(n.person ? { person: n.person } : {}) };
 }
 
 /** Bygger Börspostens förstasida av de senaste nyheterna och marknadsläget. */

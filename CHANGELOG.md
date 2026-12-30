@@ -2,6 +2,22 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.13.0] – 2026-12-30
+
+### Tillagt
+- Tolv påhittade motspelare med porträtt, hemland, stil, riskvilja, etik och favoritbranscher. Välj 0–6 motspelare i Nytt spel och dra nya om du vill möta andra.
+- Sju nya spelstilar: tillväxtinvesterare, aktivist, pensionsförvaltare, bankir, ägarsfär, algoritmhandlare och blankare.
+- Motspelarna minns: den som förlorat ett bolag till dig bjuder emot dina bud med högre premie. Etiska motspelare säljer av när du fuskar, och oetiska sprider rykten om dina bolag och riskerar själva tillsyn.
+- Börsposten om motspelarna: veckans affär, intervju och maktlista varje kvartal och artiklar om budstrider, med porträtt.
+- Sidan Motspelare med porträtt, stil, kännetecken, förmögenhet och vad de tycker om dig. Porträtt som inte är klara visas med en platshållare.
+- Egna motspelare i moddar (fältet `personas`).
+- Holdingbolaget kan äga fondandelar, obligationer, köpta optioner, terminer och krypto. Vinster och räntor beskattas med bolagsskatt, och fondandelar ger schablonintäkt på 0,4 % av värdet vid årets början.
+- Handelsrobot i holdingbolaget med tre strategier (Trendföljaren, Värdejägaren och Balanseraren), stoppförlust, fasta gränser och månadsrapport mot Nordenindex.
+- Sex nya begrepp i ordlistan, handboken avsnitt 39 och 40 och en ny lektion i lärarhandledningen.
+
+### Ändrat
+- Samma startkod ger en annan marknad än i 0.12, eftersom motspelarnas personlighet påverkar deras beslut.
+
 ## [0.12.1] – 2026-12-30
 
 ### Tillagt

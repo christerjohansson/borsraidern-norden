@@ -24,7 +24,7 @@ describe('krypto', () => {
   });
   it('spot bara på AF, ingen blankning, vinst bokas', () => {
     const isk = { ...base, accounts: base.accounts.map((a) => (a.id === 'p-isk' ? { ...a, cashSEK: 1e7 } : a)) };
-    expect(trade(isk, 'p-isk', 'CRY:BTC', 10).error).toBe('Krypto kan bara handlas på AF-konto.');
+    expect(trade(isk, 'p-isk', 'CRY:BTC', 10).error).toBe('Krypto kan bara handlas på AF-konto och i holdingbolaget.');
     expect(trade(base, 'p-af', 'CRY:BTC', -1).error).toBe('Krypto kan inte blankas.');
     let w = trade(base, 'p-af', 'CRY:BTC', 100).world;
     expect(af(w).derivs[0]).toMatchObject({ kind: 'crypto', qty: 100 });

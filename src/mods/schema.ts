@@ -2,9 +2,13 @@
 import type { CompanySeed, Country, Currency, ListName, SectorId, ShareClass } from '../engine/types';
 import { SECTOR_BY_ID } from '../data/sectors';
 import { ALL_COMPANIES } from '../data/companies';
+import { SECTORS } from '../data/sectors';
+import { AI_STYLES, type Persona } from '../data/personas';
+import type { AiStyle } from '../engine/types';
 
 export const MAX_MOD_BYTES = 1_048_576;
 export const MAX_MOD_COMPANIES = 200;
+export const MAX_MOD_PERSONAS = 12;
 
 export interface ModFile {
   format: 'maktspelet-modd';
@@ -13,6 +17,8 @@ export interface ModFile {
   author?: string;
   description?: string;
   companies: CompanySeed[];
+  /** v0.13: egna motspelare. De läggs först bland motspelarna. */
+  personas?: Persona[];
 }
 
 const CURRENCY_OF: Record<Country, Currency> = { SE: 'SEK', FI: 'EUR', DK: 'DKK', NO: 'NOK', IS: 'ISK' };
@@ -37,7 +43,11 @@ export function validateMod(x: unknown): { mod: ModFile; warnings: string[] } | 
   if (!str(o.name, 60)) errors.push('Modden måste ha ett namn (högst 60 tecken).');
   if (o.author !== undefined && !str(o.author, 60)) errors.push('Fältet author får vara högst 60 tecken.');
   if (o.description !== undefined && !(typeof o.description === 'string' && o.description.length <= 500)) errors.push('Fältet description får vara högst 500 tecken.');
-  if (!Array.isArray(o.companies) || o.companies.length === 0) return { errors: [...errors, 'Modden måste innehålla minst ett bolag i listan companies.'] };
+  const hasPersonas = Array.isArray(o.personas) && o.personas.length > 0;
+  if (o.personas !== undefined && !Array.isArray(o.personas)) return { errors: [...errors, 'Fältet personas måste vara en lista.'] };
+  if (hasPersonas && (o.personas as unknown[]).length > MAX_MOD_PERSONAS) return { errors: [`En modd får innehålla högst ${MAX_MOD_PERSONAS} motspelare (filen har ${(o.personas as unknown[]).length}).`] };
+  if (o.companies === undefined && hasPersonas) o.companies = [];
+  if (!Array.isArray(o.companies) || (o.companies.length === 0 && !hasPersonas)) return { errors: [...errors, 'Modden måste innehålla minst ett bolag i listan companies eller en motspelare i listan personas.'] };
   if (o.companies.length > MAX_MOD_COMPANIES) return { errors: [`En modd får innehålla högst ${MAX_MOD_COMPANIES} bolag (filen har ${o.companies.length}).`] };
 
   const seen = new Set<string>();
@@ -92,12 +102,14 @@ export function validateMod(x: unknown): { mod: ModFile; warnings: string[] } | 
       netDebt: c.netDebt as number, dividendPerShare: c.dividendPerShare as number, dataQuality: 'fiktiv', fictional: true,
     });
   });
+  const personas = hasPersonas ? validatePersonas(o.personas as unknown[], errors) : [];
   if (errors.length) return { errors };
   return {
     mod: {
       format: 'maktspelet-modd', version: 1, name: (o.name as string).trim(),
       ...(typeof o.author === 'string' ? { author: o.author } : {}), ...(typeof o.description === 'string' ? { description: o.description } : {}),
       companies,
+      ...(personas.length ? { personas } : {}),
     },
     warnings,
   };
@@ -125,3 +137,31 @@ export function hash40(s: string): string {
   return out;
 }
 export const modHash = (mod: ModFile) => hash40(canonicalJson(mod));
+
+const SECTOR_IDS = new Set(SECTORS.map((x) => x.id));
+const COUNTRY_IDS: Country[] = ['SE', 'FI', 'DK', 'NO', 'IS'];
+
+/** Kontrollerar moddens motspelare och ger dem id:n mod-person-1, mod-person-2 och så vidare. */
+function validatePersonas(list: unknown[], errors: string[]): Persona[] {
+  const out: Persona[] = [];
+  list.forEach((raw, i) => {
+    const who = `Motspelare ${i + 1}`;
+    if (!raw || typeof raw !== 'object') { errors.push(`${who}: måste vara ett objekt.`); return; }
+    const p = raw as Record<string, unknown>;
+    const before = errors.length;
+    const bad = (m: string) => errors.push(`${who}${typeof p.name === 'string' && p.name.trim() ? ` (${p.name.trim()})` : ''}: ${m}`);
+    if (!str(p.name, 40)) bad('namn måste vara 1–40 tecken.');
+    if (!COUNTRY_IDS.includes(p.country as Country)) bad('land måste vara SE, FI, DK, NO eller IS.');
+    if (!AI_STYLES.includes(p.style as AiStyle)) bad(`stil måste vara en av: ${AI_STYLES.join(', ')}.`);
+    if (typeof p.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(p.color)) bad('färg måste skrivas som #rrggbb.');
+    if (!num(p.risk) || p.risk < 0 || p.risk > 1) bad('riskvilja (risk) måste vara mellan 0 och 1.');
+    if (!num(p.ethics) || p.ethics < -1 || p.ethics > 1) bad('etik (ethics) måste vara mellan −1 och 1.');
+    if (!Array.isArray(p.sectors) || p.sectors.length > 5 || p.sectors.some((x) => !SECTOR_IDS.has(x as SectorId))) bad('branscher (sectors) måste vara högst fem kända bransch-id.');
+    if (!str(p.trait, 80)) bad('kännetecken (trait) måste vara 1–80 tecken.');
+    if (!str(p.quote, 140)) bad('citat (quote) måste vara 1–140 tecken.');
+    if (errors.length > before) return;
+    const name = (p.name as string).trim();
+    out.push({ id: `mod-person-${i + 1}`, name, person: name, country: p.country as Country, style: p.style as AiStyle, color: p.color as string, risk: p.risk as number, ethics: p.ethics as number, sectors: p.sectors as SectorId[], trait: (p.trait as string).trim(), quote: (p.quote as string).trim() });
+  });
+  return out;
+}

@@ -1,3 +1,5 @@
+import { robotValueSEK, STRATEGY_NAMES, type RobotStrategy } from '../engine/robot';
+import { PERSONAS, personaById } from '../data/personas';
 import type { Account, Action, CompanySeed, LogEntry, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
 import { startDay, advanceIntraday, finishDay, clockLabel } from '../engine/intraday';
 import { createWorld, stepDay, applyAction, netWorthSEK, controlledMarketCapShare, continueGame, HUMAN_ID } from '../engine/world';
@@ -62,7 +64,7 @@ export interface WorldView {
   day: number; dateLabel: string; clock: string; status: WorldStatus; continuedAfterGoal: boolean; config: GameConfig; speed: Speed;
   macro: { rates: Record<Country, number>; gdp: Record<Country, number>; inflation: Record<Country, number>; sentiment: number; fx: Record<Currency, number>; oil: number; gold: number };
   companies: CompanyRow[];
-  players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string; online?: boolean }[];
+  players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string; online?: boolean; personaId?: string; person?: string; trait?: string; quote?: string; risk?: number; ethics?: number; home?: string; grudge?: number; controlled?: number }[];
   myAccounts: (Account & { label: string; valueSEK: number; ltv: number; maxLtv: number; marginCall: boolean; borrowRoom: number })[];
   boardroom: BoardroomRow[];
   /** Kommande årsstämmor där spelaren har minst 1 % av rösterna (v0.12). */
@@ -71,6 +73,8 @@ export interface WorldView {
   ownership: { rows: import('./agarmaktView').OwnershipRow[]; spheres: import('./agarmaktView').Sphere[] };
   offers: (Offer & { companyName: string; bidderName: string })[];
   news: NewsItem[];
+  /** v0.13: holdingbolagets handelsrobot. */
+  robot?: { strategy: RobotStrategy; strategyName: string; active: boolean; cashShare: number; stopLoss: number; capitalSEK: number; valueSEK: number; returnPct: number; indexPct: number; feesPaidSEK: number; trades: { day: number; name: string; qty: number; valueSEK: number; reason: string }[] };
   index: number[];
   /** NORDENINDEX-nivå (bas 1000) och dagsförändring från motorn. */
   indexLevel: number;
@@ -157,6 +161,20 @@ export function leaderboard(w: World, online: Record<string, boolean> = {}): Lea
 }
 
 /** Ögonblicksbild för en spelare. Allt som heter "mitt" och "mina" räknas för `viewer`. */
+function robotView(w: World, viewer: string): { robot?: WorldView['robot'] } {
+  const r = w.robots?.find((x) => x.owner === viewer);
+  if (!r) return {};
+  const nameOf = (key: string) => (key.startsWith('FND:') ? w.funds.find((f) => f.id === key.slice(4))?.name : w.companies.find((c) => c.id === key)?.name) ?? key;
+  const value = robotValueSEK(w, r);
+  return { robot: { strategy: r.strategy, strategyName: STRATEGY_NAMES[r.strategy], active: r.active, cashShare: r.cashShare, stopLoss: r.stopLoss, capitalSEK: r.capitalSEK, valueSEK: value, returnPct: r.capitalSEK > 0 ? value / r.capitalSEK - 1 : 0, indexPct: indexLevelOf(w) / r.startIndex - 1, feesPaidSEK: r.feesPaidSEK, trades: r.log.slice(-8).reverse().map((t) => ({ day: t.day, name: nameOf(t.key), qty: t.qty, valueSEK: t.valueSEK, reason: t.reason })) } };
+}
+
+/** Personens namn, kännetecken och citat, ur spelets personer eller moddens. */
+function personaText(w: World, id: string | undefined): { person?: string; trait?: string; quote?: string } {
+  const ps = id ? personaById(id, [...(w.modFile?.personas ?? []), ...PERSONAS]) : undefined;
+  return ps ? { person: ps.person, trait: ps.trait, quote: ps.quote } : {};
+}
+
 export function buildView(w: World, speed: Speed, chainFor: string | null = null, viewer = HUMAN_ID, opts: { isHost?: boolean; online?: Record<string, boolean> } = {}): WorldView {
   const h = holdingsFromAccounts(w.accounts);
   const ctrlMap = controllersOf(w);
@@ -191,7 +209,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     day: w.day, dateLabel: dateLabel(w.day), clock: w.intraday ? clockLabel(w.intraday.f) : '17:30', status: w.status, continuedAfterGoal: w.continuedAfterGoal, config: w.config, speed,
     macro: { rates: pick('policyRate'), gdp: pick('gdpGrowth'), inflation: pick('inflation'), sentiment: m.sentiment, fx: m.fx, oil: m.commodities.oil, gold: m.commodities.gold },
     companies,
-    players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style, ...(opts.online && p.isHuman ? { online: !!opts.online[p.id] } : {}) })),
+    players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style, ...(p.ai ? { personaId: p.ai.personaId, ...personaText(w, p.ai.personaId), risk: p.ai.risk, ethics: p.ai.ethics, home: p.ai.home, grudge: p.ai.grudge?.[viewer] ?? 0, controlled: w.companies.filter((c) => c.status === 'listed' && c.controllerId && ultimateOwnerOf(w, c.controllerId) === p.id).length } : {}), ...(opts.online && p.isHuman ? { online: !!opts.online[p.id] } : {}) })),
     myAccounts: w.accounts.filter((a) => a.ownerId === viewer || (a.ownerId.startsWith('company:') && ctrlMap[a.ownerId.slice(8)] === viewer)).map((a) => {
       const ms = accountMargin(w, a);
       const value = derivMarketValueSEK(w, a) + a.cashSEK - a.loanSEK - (a.acquisitionLoanSEK ?? 0) + a.positions.reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(p.qty * c.price, c.currency, w.macro) : s; }, 0);
@@ -222,6 +240,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
     // Personliga nyheter (tips, larm, tillsyn) visas bara för spelaren de gäller.
     news: w.news.filter((n) => !n.to || n.to === viewer).slice(-50).reverse(),
+    ...robotView(w, viewer),
     ...indexFields(w),
     pendingMandatory: w.pendingMandatory.filter((p) => p.owner === viewer).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
     instruments: buildInstrumentsView(w, chainFor, viewer),
@@ -305,9 +324,13 @@ export function newWorld(cfg0: GameConfig, mod: unknown, seeds: CompanySeed[]): 
   if (JSON.stringify(mod).length > MAX_MOD_BYTES) return { error: 'Modden är för stor (högst 1 MB).' };
   const v = validateMod(mod);
   if ('errors' in v) return { error: `Modden kan inte användas: ${v.errors.slice(0, 3).join(' ')}${v.errors.length > 3 ? ` (och ${v.errors.length - 3} fel till)` : ''}` };
-  const only = !!wanted?.only;
+  // Utan egna bolag spelas modden med spelets vanliga bolag.
+  const only = !!wanted?.only && v.mod.companies.length > 0;
   const full: GameConfig = { ...cfg, mod: { name: v.mod.name, hash: modHash(v.mod), only } };
-  const world = createWorld(full, only ? v.mod.companies : [...seeds, ...v.mod.companies]);
+  const pool = v.mod.personas ?? [];
+  // Moddens motspelare kommer först; resten av platserna fylls med de valda eller de första i poolen.
+  const picked = [...pool.map((p) => p.id), ...(full.personas ?? []).filter((id) => !pool.some((p) => p.id === id))];
+  const world = createWorld(pool.length ? { ...full, personas: picked } : full, only ? v.mod.companies : [...seeds, ...v.mod.companies], undefined, pool);
   return { world: withLog({ ...world, modFile: v.mod }) };
 }
 

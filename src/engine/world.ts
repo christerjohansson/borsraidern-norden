@@ -6,6 +6,10 @@ import { checkReverseSplits, checkSplits } from './split';
 import { checkLeverageNews } from './rates';
 import { stepAgms, nominate, castVote, keepsChair } from './agm';
 import { stepAiMergers } from './capital/merger';
+import { stepRivals, recordGrudges } from './rivals';
+import { stepPress, logRivalAction } from './press';
+import { robotAction, stepRobots } from './robot';
+import { corpInstrumentTax, isCorporate, FUND_SCHABLON, fundValueSEK } from './holdingInvest';
 import { stepAiDistributions } from './capital/restructure';
 import { stepHousing } from './housing';
 import { initPropertyBook, stepProperty, propertyQuarter } from './property';
@@ -50,17 +54,12 @@ import { stepFunds, startFund, fundTrade } from './instruments/funds';
 import { applyBankQuarter, paysDividend, defaultLender } from './instruments/banks';
 import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK, OPTION_CONTRACT } from './instruments/trading';
 import { RULES, SE_PERSONAL_TAX } from '../data/rules';
+import { PERSONAS, personaById, type Persona } from '../data/personas';
 
 export { HUMAN_ID } from './humans';
 const MAX_HISTORY = 2520;
 const MAX_NEWS = 500;
 const MANDATORY_DEADLINE = 20; // fyra veckor
-const AI_ROSTER: { name: string; style: AiStyle; color: string }[] = [
-  { name: 'Baronessan von Börs', style: 'raider', color: '#e53e3e' },
-  { name: 'Värdekapital Norrsken', style: 'värdeinvesterare', color: '#38a169' },
-  { name: 'Sixten Spekulant', style: 'spekulant', color: '#d69e2e' },
-  { name: 'Industrigruppen Fjällhöjd', style: 'industriell', color: '#805ad5' },
-];
 const DIFFICULTY = { lätt: { cap: 0.5, aggr: 0.3 }, normal: { cap: 1, aggr: 0.6 }, svår: { cap: 3, aggr: 1 } };
 
 const pushCap = <T>(arr: T[], items: T[], cap: number) => { const out = arr.concat(items); return out.length > cap ? out.slice(out.length - cap) : out; };
@@ -77,16 +76,18 @@ export function emptyV6(m: MacroState, day: number): Pick<LegacyWorld, 'centralB
 /** En mänsklig spelare i en ny värld. */
 export interface HumanSeat { id: string; name: string; color: string }
 
-export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIES, seats?: HumanSeat[]): World {
+export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIES, seats?: HumanSeat[], personaPool?: Persona[]): World {
   const rng = createRng(cfg.seed);
   const hs = seats?.length ? seats : [{ id: HUMAN_ID, name: cfg.playerName || 'Du', color: '#f6ad55' }];
   const players: PlayerInfo[] = hs.map((h) => ({ id: h.id, name: h.name, isHuman: true, color: h.color, karma: 0, heat: 0, heatStage: 0, learning: emptyLearning() }));
   const accounts: Account[] = hs.flatMap((h) => [newAccount(`${h.id}-af`, h.id, 'AF', cfg.startCapitalSEK), newAccount(`${h.id}-isk`, h.id, 'ISK', 0), newAccount(`${h.id}-kf`, h.id, 'KF', 0)]);
   const d = DIFFICULTY[cfg.aiDifficulty];
-  for (let i = 0; i < cfg.aiCount; i++) {
-    const r = AI_ROSTER[i];
+  const pool = [...(personaPool ?? []), ...PERSONAS];
+  const chosen = (cfg.personas?.length ? cfg.personas : pool.map((p) => p.id)).map((id) => personaById(id, pool)).filter((p): p is Persona => !!p);
+  for (let i = 0; i < Math.min(cfg.aiCount, chosen.length); i++) {
+    const r = chosen[i];
     const id = `ai${i + 1}`;
-    const ai: AiPlayer = { id, name: r.name, style: r.style, accountId: `${id}-af`, aggression: d.aggr };
+    const ai: AiPlayer = { id, name: r.name, style: r.style, accountId: `${id}-af`, aggression: d.aggr, personaId: r.id, risk: r.risk, ethics: r.ethics, sectors: r.sectors, home: r.country, grudge: {} };
     players.push({ id, name: r.name, isHuman: false, color: r.color, ai, karma: 0 });
     accounts.push(newAccount(ai.accountId, id, 'AF', cfg.startCapitalSEK * d.cap * (0.8 + 0.4 * rng.next())));
   }
@@ -375,6 +376,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       const r = fundTrade(w, owner, a.fundId, a.companyId, a.cls, a.qty);
       return !r.error && isHuman(w, owner) ? { world: humanTipCheck(r.world, owner, a.companyId, Math.sign(a.qty)) } : r;
     }
+    case 'robot': return robotAction(w, a);
     case 'foundHolding':
     case 'holdingContribution':
     case 'holdingDividend':
@@ -491,7 +493,7 @@ export function stepDay(w0: World): World {
     if (!p.ai) continue;
     for (const act of decide(p.ai, w, rng)) {
       const r = applyAction(w, act);
-      if (!r.error) w = r.world;
+      if (!r.error) w = logRivalAction(r.world, p.id, act, w);
     }
   }
 
@@ -587,9 +589,11 @@ export function stepDay(w0: World): World {
   w = stepDirty(w);
   w = stepAgms(w);
   w = stepAiMergers(w);
+  w = stepPress(stepRivals(w));
+  w = stepRobots(w);
   w = stepAiDistributions(w);
 
-  w = autoCallBonds(settleBonds(w).world);
+  { const b = w; w = corpInstrumentTax(b, autoCallBonds(settleBonds(w).world)); }
   w = stepStartups(w);
   w = settleIpos(w);
   {
@@ -597,14 +601,13 @@ export function stepDay(w0: World): World {
     if (w.lastRateNews === undefined) w = { ...w, lastRateNews: y0 };
     else if (Math.abs(y1 - y0) >= 0.0025) w = { ...news(w, { title: `Räntan på tioåringen ${y1 > y0 ? 'stiger' : 'faller'} till ${(y1 * 100).toFixed(2).replace('.', ',')} %`, body: 'Den svenska tioåriga statsobligationen följer förväntningarna på Riksbankens styrränta.', tone: y1 > y0 ? 'negativ' : 'positiv' }), lastRateNews: y1 };
   }
-  w = markToMarket(w);
-  w = settleSwaps(w);
+  { const b = w; w = corpInstrumentTax(b, settleSwaps(markToMarket(w))); }
 
   // Optioner som förfaller avräknas; fysisk leverans kan ändra ägarandelar.
   if (w.accounts.some((a) => a.derivs?.length)) {
     const before = w;
     const s = settleExpiries(w);
-    w = s.world;
+    w = corpInstrumentTax(before, s.world);
     for (const t of s.touched) { const c = before.companies.find((x) => x.id === t.companyId)!; w = afterTrade(w, t.owner, t.companyId, partyVotes(before, t.owner, c)); }
   }
 
@@ -670,6 +673,7 @@ export function stepDay(w0: World): World {
       }) };
       w = afterTrade(w, o.bidder, o.companyId, votesBefore, true);
       if (w.offers.find((x) => x.id === o.id)?.status === 'fullföljd') w = openCaseIfNeeded(w, ultimateOwner(w, o.bidder), o.companyId);
+      w = recordGrudges(before, w, o);
     }
   }
   w = seekWhiteKnight(w);
@@ -722,9 +726,11 @@ export function stepDay(w0: World): World {
         const company = a.type === 'BOLAG' ? w.companies.find((c) => `company:${c.id}` === a.ownerId) : undefined;
         const sum = schablonSum.get(a.ownerId) ?? 0;
         const free = a.type === 'ISK' || a.type === 'KF' ? (sum > 0 ? (SE_PERSONAL_TAX.iskFreeLevel * schablonBase(a)) / sum : SE_PERSONAL_TAX.iskFreeLevel) : undefined;
-        const tax = yearEndTax(a, slr, company ? RULES[company.country].corporateTax : RULES.SE.corporateTax, free);
+        // Fondandelar i bolag: schablonintäkt på värdet vid årets början.
+        const a2 = isCorporate(a) && a.fundBaseSEK ? { ...a, taxableYTD: a.taxableYTD + a.fundBaseSEK * FUND_SCHABLON } : a;
+        const tax = yearEndTax(a2, slr, company ? RULES[company.country].corporateTax : RULES.SE.corporateTax, free);
         if (isHuman(w, a.ownerId)) humanTax.set(a.ownerId, (humanTax.get(a.ownerId) ?? 0) + tax);
-        return { ...a, cashSEK: a.cashSEK - tax, realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0, ownerDividendYTD: 0 };
+        return { ...a, cashSEK: a.cashSEK - tax, realizedGainsYTD: 0, dividendsYTD: 0, iskCapitalSamples: [], taxableYTD: 0, ownerDividendYTD: 0, ...(isCorporate(a) ? { fundBaseSEK: fundValueSEK(w, a) } : {}) };
       }),
     };
     for (const h of humans(w)) w = news(w, { title: `Årsskifte år ${w.day / TRADING_DAYS_PER_YEAR}`, body: `Skatt för året: ${Math.round(humanTax.get(h.id) ?? 0).toLocaleString('sv-SE')} kr har dragits från dina konton.`, tone: 'neutral', to: h.id });
