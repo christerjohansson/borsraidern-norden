@@ -149,7 +149,7 @@ describe('klassiskt tema', () => {
   it('visar Spelare i rummet med vem som är ansluten', () => {
     const w = createWorld(cfg, ALL_COMPANIES, H);
     const v = buildView(w, 0, null, 'e1', { isHost: false, online: { e1: true, e2: false } });
-    render(<LeftPane view={v} onSelect={() => {}} />);
+    render(<LeftPane view={v} onSelect={() => {}} onOpenCountry={() => {}} />);
     const list = screen.getByRole('list', { name: 'Spelare i rummet' });
     expect(list.textContent).toMatch(/Anna \(du\)/);
     expect(list.textContent).toMatch(/Bo/);
@@ -157,7 +157,7 @@ describe('klassiskt tema', () => {
   });
   it('visar ingen spelarlista i enspelarläget', () => {
     const w = createWorld({ ...cfg, room: undefined }, ALL_COMPANIES);
-    render(<LeftPane view={buildView(w, 0, null)} onSelect={() => {}} />);
+    render(<LeftPane view={buildView(w, 0, null)} onSelect={() => {}} onOpenCountry={() => {}} />);
     expect(screen.queryByRole('list', { name: 'Spelare i rummet' })).toBeNull();
   });
 });

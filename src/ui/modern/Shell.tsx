@@ -21,7 +21,7 @@ export const PAGE_TEXT: Record<string, { title: string; sub: string }> = {
   tillsyn: { title: 'Tillsyn och kontakter', sub: 'Finansinspektionens intresse och tipsen från dina kontakter.' },
   larande: { title: 'Lärande', sub: 'Ditt beteende, prestationer, utmaningar och reflektioner.' },
   borsposten: { title: 'Börsposten', sub: 'Dagens tidning och alla nyheter.' },
-  karta: { title: 'Stadskarta', sub: 'Huvudkontoren i de nordiska huvudstäderna.' },
+  karta: { title: 'Nordenkarta', sub: 'Klicka på en huvudstad för att öppna landets börs och handla med dess bolag.' },
   ordlista: { title: 'Ordlista', sub: 'Begrepp från börsen förklarade.' },
 };
 const SPEEDS: { v: Speed; label: string; title: string; icon?: string }[] = [

@@ -81,7 +81,7 @@ Subject: a pharmaceutical research laboratory, scientists in white coats at micr
 ```
 
 ### stad – Stadens hjärta
-Används för: huvudkontor; branschen fastighet.
+Används för: branschen fastighet.
 ```
 Subject: a Nordic capital skyline at dawn, church spires and copper roofs beside new modernist office blocks, a waterfront, trams and pedestrians in the foreground. Mood: calm, prosperous.
 ```
