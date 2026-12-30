@@ -2,6 +2,21 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.10.1] – 2026-12-30
+
+Småsakerna som sköts upp i 0.10.0, och en ny banner.
+
+### Ändrat
+- Ny banner i README i spelets moderna stil, med översikten bredvid namnet. Källan finns i `docs/images/kalla/banner.html`.
+- Alt-texterna i README och handboken beskriver de nya skärmbilderna.
+- Releasen som GitHub Actions skapar får namnet *Maktspelet vX.Y.Z* och versionens text ur ändringsloggen.
+- Alla Python-beroenden till Windows-programmet är låsta, även de indirekta, så att två byggen av samma tagg ger samma program.
+
+### Rättat
+- Windows-programmet kontrollerar porten genom att binda den. En port som Windows reserverat eller som ett annat program använder ger ett eget besked i stället för en felsida, och två starter nästan samtidigt öppnar bara ett fönster.
+- Spelrummets server använder en monoton klocka när den läser om datorns adresser, så att en ändrad systemtid inte fördröjer en ny adress.
+- `npm run desktop` anropar `python -m PyInstaller` och fungerar även när PyInstaller inte ligger i PATH.
+
 ## [0.10.0] – 2026-12-29
 
 Maktspelet. Makt kostar. Vad är du beredd att betala?

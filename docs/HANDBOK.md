@@ -510,7 +510,7 @@ I ett **spelrum** spelar alla i klassen i samma marknad samtidigt. Läraren star
 2. Skriv in rumskoden och ditt namn och klicka *Anslut*. Du väntar tills läraren startar spelet.
 3. Spela som vanligt. Dina konton, tips, dilemman och din tillsynsmätare är dina egna. De andra ser bara ditt namn, din förmögenhet och dina affärer på börsen, till exempel en flaggning.
 
-<img src="images/spelrum.png" alt="Portföljen i ett spelrum, med listan Spelare i rummet i sidomenyn och tidsknapparna låsta" width="100%">
+<img src="images/spelrum.png" alt="Översikten i ett spelrum, med listan Spelare i rummet i sidomenyn och tidsknapparna låsta" width="100%">
 
 Skillnader mot ett vanligt spel:
 
