@@ -1,6 +1,7 @@
 """Skriver avsnittet för en version ur CHANGELOG.md, som text till GitHub-releasen.
 
-Användning: python desktop/release_notes.py v0.10.1 [CHANGELOG.md] > release-notes.md
+Användning: python desktop/release_notes.py v0.10.1 [CHANGELOG.md] [--out release-notes.md]
+Med --out skrivs filen direkt i UTF-8, oberoende av skalets teckenkodning.
 """
 import re
 import sys
@@ -15,6 +16,16 @@ def section(changelog: str, tag: str) -> str:
 
 
 if __name__ == '__main__':
-    out = section(sys.argv[2] if len(sys.argv) > 2 else 'CHANGELOG.md', sys.argv[1])
-    sys.stdout.reconfigure(encoding='utf-8')
-    sys.stdout.write(out or f'Maktspelet {sys.argv[1]}\n')
+    args = sys.argv[1:]
+    target = None
+    if '--out' in args:
+        i = args.index('--out')
+        target = args[i + 1]
+        del args[i:i + 2]
+    text = section(args[1] if len(args) > 1 else 'CHANGELOG.md', args[0]) or f'Maktspelet {args[0]}\n'
+    if target:
+        with open(target, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+    else:
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stdout.write(text)

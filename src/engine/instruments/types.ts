@@ -24,6 +24,8 @@ export interface BondIssue {
   outstanding: number;
   /** Konvertibel: konverteringskurs i bolagets valuta. */
   convertPrice?: number;
+  /** Bolaget får lösa in obligationen i förtid från den här dagen (inte konvertibler). */
+  callableFromDay?: number;
 }
 
 export type FundKind = 'index' | 'sektor' | 'ranta' | 'bull3' | 'bear3' | 'egen';

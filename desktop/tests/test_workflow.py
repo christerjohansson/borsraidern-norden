@@ -31,3 +31,11 @@ def test_bygget_kraver_att_taggen_ligger_pa_main():
 def test_manuell_korning_bara_fran_main():
     steps = ' '.join(s.get('run', '') for s in load()['jobs']['kontroll']['steps'])
     assert 'refs/heads/main' in steps
+
+
+def test_taggnamnet_kommer_via_miljovariabel_inte_direkt_i_skalet():
+    steps = load()['jobs']['windows']['steps']
+    notes = next(s for s in steps if s.get('name') == 'Releasetext ur ändringsloggen')
+    assert '${{' not in notes['run']
+    assert notes['env']['TAGG'] == '${{ github.ref_name }}'
+    assert '--out release-notes.md' in notes['run']

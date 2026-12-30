@@ -21,8 +21,9 @@ export function DirtyTricks({ row, onAction }: { row: CompanyRow; onAction: (a: 
       <div class="actions wrap">
         <button type="button" onClick={() => onAction({ type: 'dirty', kind: 'stamning', companyId: row.id })}>Stäm bolaget</button>
         <button type="button" onClick={() => onAction({ type: 'dirty', kind: 'blankningsrapport', companyId: row.id })}>Publicera rapporten</button>
+        <button type="button" onClick={() => onAction({ type: 'dirty', kind: 'greenmail', companyId: row.id })}>Kräv att bolaget köper tillbaka din post</button>
       </div>
-      <p class="hint">Ett rykte flyttar kursen en tid men höjer tillsynsmätaren, och handel i aktien runt ryktet räknas som <Explain term="marknadsmanipulation">marknadsmanipulation</Explain>. En <Explain term="trakasserande-stamning">trakasserande stämning</Explain> kostar 2 miljoner kronor och avgörs efter ett halvår. En <Explain term="blankningsrapport">blankningsrapport</Explain> kräver att du blankar aktien – den är laglig om den är sann.</p>
+      <p class="hint">Ett rykte flyttar kursen en tid men höjer tillsynsmätaren, och handel i aktien runt ryktet räknas som <Explain term="marknadsmanipulation">marknadsmanipulation</Explain>. En <Explain term="trakasserande-stamning">trakasserande stämning</Explain> kostar 2 miljoner kronor och avgörs efter ett halvår. En <Explain term="blankningsrapport">blankningsrapport</Explain> kräver att du blankar aktien – den är laglig om den är sann. <Explain term="greenmail">Greenmail</Explain> kräver minst 5 % av kapitalet: betalar styrelsen får du 20 % premie, men affären är otillåten och tillsynsmätaren stiger kraftigt.</p>
     </section>
   );
 }

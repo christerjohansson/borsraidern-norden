@@ -74,7 +74,21 @@ export function decide(ai: AiPlayer, w: World, rng: Rng): Action[] {
         actions.push({ type: 'order', accountId: acc.id, companyId: c.id, cls: listedClass(c).cls, qty: -qty });
       }
     }
+  }  // Budstrid mellan motspelare: en raider med en post bjuder över andra motspelares bud.
+  if (ai.style === 'raider') for (const o of w.offers.filter((x) => x.status === 'öppen' && x.bidder !== ai.id && !w.players.some((p) => p.id === x.bidder && p.isHuman))) {
+    const c = w.companies.find((x) => x.id === o.companyId);
+    if (!c || c.status !== 'listed') continue;
+    // Bjud bara över det högsta öppna budet, aldrig när det egna budet redan leder, och aldrig långt över verkligt värde.
+    const open = w.offers.filter((x) => x.companyId === c.id && x.status === 'öppen');
+    if (open.some((x) => x.bidder === ai.id) || open.some((x) => x.pricePerShare > o.pricePerShare)) continue;
+    if (o.pricePerShare * 1.05 > fairValuePerShare(c, w.macro) * 1.5) continue;
+    if (pos(c.id) / totalShares(c) >= 0.1 && rng.next() < ai.aggression) {
+      const price = o.pricePerShare * (1.05 + 0.05 * rng.next());
+      const cost = toSEK((totalShares(c) - pos(c.id)) * price, c.currency, w.macro);
+      if (cost <= acc.cashSEK) actions.push({ type: 'offer', offer: { bidder: ai.id, accountId: acc.id, companyId: c.id, pricePerShare: price, consideration: 'kontant', minAcceptance: 0.5, durationDays: 25 } });
+    }
   }
+
 
   // Instrument (egen slumpström så att aktiehandeln är oförändrad): raider och spekulant köper köpoptioner,
   // försiktiga AI köper skyddande indexsäljoptioner när stämningen är dålig.

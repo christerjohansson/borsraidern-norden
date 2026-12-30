@@ -188,6 +188,18 @@ export interface CompanyState extends CompanySeed {
   consensus?: number;
   /** Börsdagar i rad med kurs under 1 kr (v6). */
   belowOneDays?: number;
+  /** Börsdagar i rad med kurs över gränsen för split (v0.12). */
+  aboveLimitDays?: number;
+  /** Utgångskurs för split: kursen måste fördubblas härifrån och ligga över gränsen (v0.12). */
+  splitBase?: number;
+  /** Börsposten har skrivit att skulderna tynger bolaget (v0.12). */
+  leverageWarned?: boolean;
+  /** Ordförande vald på årsstämman (v0.12). */
+  chairId?: string | null;
+  /** Bolaget har fusionerats in i ett annat bolag (status bankrupt men ägarna fick aktier) (v0.12). */
+  mergedInto?: string;
+  /** Senaste dag då en ägare krävde greenmail (v0.12). */
+  greenmailDay?: number;
 }
 
 export interface QuarterlyReport {
@@ -284,6 +296,12 @@ export interface Offer {
   financing?: 'kassa' | 'lbo';
   /** Förvärvslån i SEK som togs när budet lades. */
   lboLoanSEK?: number;
+  /** Målbolagets styrelse rekommenderar budet (v0.12). */
+  boardRecommends?: boolean;
+  /** Budet kom från en vit riddare som styrelsen sökte upp (v0.12). */
+  whiteKnight?: boolean;
+  /** Styrelsen har letat efter en vit riddare för det här budet (v0.12). */
+  knightSought?: boolean;
   /** Lånet har flyttats ned i målbolaget. */
   lboPushed?: boolean;
 }
@@ -324,7 +342,9 @@ export type ActionBody =
   | { type: 'removeAlert'; id: string }
   | { type: 'startChallenge'; id: string }
   | { type: 'convert'; accountId: string; bondId: string; qty: number }
-  | { type: 'dirty'; kind: 'rykte' | 'stamning' | 'blankningsrapport'; companyId: string; dir?: 1 | -1 }
+  | { type: 'dirty'; kind: 'rykte' | 'stamning' | 'blankningsrapport' | 'greenmail'; companyId: string; dir?: 1 | -1 }
+  | { type: 'agmNominate'; companyId: string; on: boolean }
+  | { type: 'agmVote'; companyId: string; motion: 'extraUtdelning'; yes: boolean }
   | { type: 'strategy'; accountId: string; underlying: string; kind: import('./instruments/strategies').StrategyKind; expiryDay: number; qty: number };
 
 export interface NewsItem {
@@ -444,6 +464,8 @@ export interface World {
   nextId: number;
   /** Obligationslån (stat, bostad och bolag). */
   bonds: import('./instruments/types').BondIssue[];
+  /** Årsstämmor: nomineringar, röster och förslag inför stämman (v0.12). */
+  agm?: { nominations: { companyId: string; owner: string }[]; votes: { companyId: string; owner: string; motion: 'extraUtdelning'; yes: boolean }[]; motions: { companyId: string; by: string; perShare: number }[] };
   funds: import('./instruments/types').Fund[];
   startups: import('./capital/types').Startup[];
   ipos: import('./capital/types').IpoOffer[];

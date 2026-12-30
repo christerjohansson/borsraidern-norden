@@ -37,7 +37,9 @@ NORDIC = {'SWE', 'NOR', 'DNK', 'FIN', 'ISL', 'ALD', 'FRO'}
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CACHE = os.path.join(ROOT, '.cache', 'natural-earth')
-SOURCE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson'
+# En fast version av Natural Earth, så att kartan blir densamma varje gång den ritas.
+NE_VERSION = 'v5.1.2'
+SOURCE = f'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/{NE_VERSION}/geojson'
 
 
 def load(name, keep=None):
@@ -45,7 +47,10 @@ def load(name, keep=None):
     if not os.path.exists(path):
         os.makedirs(CACHE, exist_ok=True)
         print('hämtar', name)
-        urllib.request.urlretrieve(f'{SOURCE}/{name}.geojson', path)
+        # Atomärt: hämta till en temporär fil och byt namn först när hämtningen är klar.
+        part = path + '.part'
+        urllib.request.urlretrieve(f'{SOURCE}/{name}.geojson', part)
+        os.replace(part, path)
     with open(path, encoding='utf-8') as f:
         data = json.load(f)
     out = []

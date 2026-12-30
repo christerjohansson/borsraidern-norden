@@ -1,8 +1,9 @@
 import type { Account, CompanyState, MacroState, World } from './types';
-import { newCompanyBond } from './instruments/bonds';
+import { newCompanyBond, callBond } from './instruments/bonds';
+import { merge } from './capital/merger';
 import { scheduleIpo } from './capital/ipo';
 import { rightsIssueWorld, directedIssueWorld } from './capital/emission';
-import { spinOff, liquidate } from './capital/restructure';
+import { spinOff, liquidate, distributeShares } from './capital/restructure';
 import { appointSelf } from './capital/ceo';
 import { ultimateOwner } from './group';
 import { restoreRng } from './rng';
@@ -43,7 +44,10 @@ export type CorpOp =
   | { kind: 'bankLoanPolicy'; ownerId: string; action: 'vägra' | 'säg_upp' }
   | { kind: 'sellProperty'; share: number }
   | { kind: 'buyProperty'; amountLocal: number }
-  | { kind: 'rateHedge'; share: number; years: 2 | 5 | 10 };
+  | { kind: 'rateHedge'; share: number; years: 2 | 5 | 10 }
+  | { kind: 'callBond'; bondId: string }
+  | { kind: 'merge'; targetId: string; ratio: number }
+  | { kind: 'distributeShares'; subsidiaryId: string };
 
 export const MAX_BUDGET = 0.3;
 /** Kovenant: räntebärande skuld högst 4 × rörelseresultatet. */
@@ -55,10 +59,15 @@ const LAST = ['Lindqvist', 'Holmberg', 'Sandström', 'Ekdahl', 'Bergkvist', 'Nys
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const fmt = (v: number) => Math.round(v).toLocaleString('sv-SE');
 
-/** Får aktören styra bolaget? Kräver över 50 % av rösterna, direkt eller via koncern. */
+/** Får aktören styra bolaget? Kräver över 50 % av rösterna, direkt eller via koncern, eller ordförandeposten och minst 20 %. */
 export function controls(w: World, actor: string, c: CompanyState): boolean {
   const ctrl = controllersOf(w);
-  return voteShare(holdingsFromAccounts(w.accounts), actor, c, ctrl) > 0.5;
+  const h = holdingsFromAccounts(w.accounts);
+  const v = voteShare(h, actor, c, ctrl);
+  if (v > 0.5) return true;
+  // En ordförande vald på årsstämman styr med minst 20 % av rösterna, om ingen annan har över hälften.
+  if (!c.chairId || ultimateOwner(w, c.chairId) !== ultimateOwner(w, actor) || v < 0.2 - 1e-9) return false;
+  return !w.players.some((p) => p.id !== ultimateOwner(w, actor) && voteShare(h, p.id, c, ctrl) > 0.5);
 }
 
 /** Gemensam rutin: betala ett belopp per aktie till alla innehavare (långa får, blankare betalar). */
@@ -78,7 +87,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
   const c = w.companies.find((x) => x.id === companyId);
   if (!c) return { world: w, error: 'Okänt bolag.' };
   if (c.status === 'bankrupt') return { world: w, error: `${c.name} är i konkurs.` };
-  if (!controls(w, actor, c)) return { world: w, error: `Du kontrollerar inte ${c.name}. Styrelseåtgärder kräver mer än 50 % av rösterna.` };
+  if (!controls(w, actor, c)) return { world: w, error: `Du kontrollerar inte ${c.name}. Styrelseåtgärder kräver mer än 50 % av rösterna, eller att du är vald ordförande och har minst 20 %.` };
   const fail = (error: string) => ({ world: w, error });
   const ban = w.players.find((p) => p.id === ultimateOwner(w, actor))?.banUntilDay;
   if (ban !== undefined && w.day <= ban) return fail(`Du har näringsförbud och får inte styra bolag förrän efter dag ${ban}.`);
@@ -230,6 +239,13 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       const issue = newCompanyBond(w, c, op.amountLocal, op.years, op.convertible);
       return set({ debt: c.debt + op.amountLocal, cash: c.cash + op.amountLocal }, { bonds: [...w.bonds, issue], nextId: w.nextId + 1 },
         { title: `${c.name} ger ut ${op.convertible ? 'konvertibler' : 'obligationer'}`, body: `${fmt(op.amountLocal / 1e6)} M${c.currency} på ${op.years} år med ${(issue.coupon * 100).toFixed(2).replace('.', ',')} % kupong.` });
+    }
+    case 'merge': return merge(w, actor, c.id, op.targetId, op.ratio);
+    case 'distributeShares': return distributeShares(w, c.id, op.subsidiaryId);
+    case 'callBond': {
+      const b = w.bonds.find((x) => x.id === op.bondId);
+      if (!b || b.issuer !== c.id) return fail(`Obligationen är inte utgiven av ${c.name}.`);
+      return callBond(w, op.bondId, true);
     }
     case 'sellProperty': {
       if (!c.property) return fail(`${c.name} äger inga förvaltningsfastigheter.`);

@@ -66,6 +66,8 @@ export interface Dilemma {
   createdDay: number;
   /** v7: spelaren som ska välja. */
   owner?: string;
+  /** Motspelaren som ställer kravet (greenmail, v0.12). */
+  by?: string;
   /** v7: i flerspelare väljs det lagliga alternativet automatiskt denna dag. */
   deadline?: number;
 }

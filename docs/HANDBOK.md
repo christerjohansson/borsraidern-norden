@@ -42,6 +42,8 @@ Välkommen till Maktspelet – makt kostar, vad är du beredd att betala? Den h�
 34. [Klassrumsspel](#34-klassrumsspel)
 35. [Egna bolag (moddar)](#35-egna-bolag-moddar)
 36. [Spelrum: hela klassen samtidigt](#36-spelrum-hela-klassen-samtidigt)
+37. [Ägarmakt: stämman, ägarkartan och företagsaffärerna](#37-ägarmakt-stämman-ägarkartan-och-företagsaffärerna)
+38. [Flytta pengar mellan konton](#38-flytta-pengar-mellan-konton)
 
 ---
 
@@ -521,3 +523,64 @@ Skillnader mot ett vanligt spel:
 - **Listan *Spelare i rummet*** i sidomenyn visar vilka som är med och om de är anslutna.
 - Laddar du om sidan kommer du tillbaka till samma plats. Stänger du fliken behöver du ansluta igen, och då blir du en ny spelare.
 - Spelet sparas på lärarens dator, inte i din webbläsare.
+
+## 37. Ägarmakt: stämman, ägarkartan och företagsaffärerna
+
+Du behöver inte äga hälften av rösterna för att styra ett bolag. Den här delen förklarar hur du får makt i bolag och vilka affärer du kan göra med den.
+
+### Årsstämman
+
+Varje bolag håller årsstämma en gång om året, på våren före utdelningen. Under *Uppköp* finns avsnittet *Årsstämmor* med de stämmor de närmaste 30 börsdagarna där du har minst 1 % av rösterna.
+
+- **Kandidera som ordförande.** Med minst 20 % av rösterna kan du kandidera. På stämman röstar de stora ägarna med sina aktier. Av de små ägarna kommer bara 30 %, och de röstar med den sittande styrelsen. Med 25 % av rösterna kan du därför vinna, och du slipper budplikten som kommer vid 30 %.
+- **Kontroll som ordförande.** Den som väljs till ordförande styr bolaget och får styrelserummet, även utan hälften av rösterna. Du behåller kontrollen så länge du har minst 20 % av rösterna, eller tills nästa stämma väljer någon annan.
+- **Aktivister.** En motspelare med minst 10 % i ett bolag du styr kan kräva en extra utdelning. Förslaget syns tio börsdagar före stämman, och du röstar ja eller nej.
+
+<img src="images/stamma.png" alt="Avsnittet Årsstämmor med knappen Kandidera som ordförande och ett aktivistförslag att rösta om" width="100%">
+
+### Ägarkartan
+
+Sidan *Ägarkarta* visar vem som styr vad:
+
+- **Ägarsfärer.** Varje spelare och de bolag den styr, med dotterbolag indragna.
+- **Kontrollkedjan uppåt.** Vem som styr bolaget, och vem som i sin tur styr den ägaren.
+- **Större ägare.** Röster och kapital skiljer sig när bolaget har A- och B-aktier.
+- **Innehav nedåt och substansrabatt.** För ett bolag som äger aktier räknas substansvärdet ut, det vill säga innehaven plus kassan minus skulden, och jämförs med börsvärdet.
+
+<img src="images/agarkarta.png" alt="Ägarkartan med ägarsfärer till vänster och ett valt bolags kontrollkedja, ägare och innehav till höger" width="100%">
+
+### Budstrider och styrelsens försvar
+
+När någon lägger bud på ett bolag utan kontrollägare uttalar sig styrelsen. Vid minst 30 % premie rekommenderar den budet, annars avråder den. Rekommendationen höjer acceptansen. Enligt **passivitetsregeln** får styrelsen inte stoppa ett bud på egen hand, men den kan söka en **vit riddare**. Fem börsdagar efter ett bud som styrelsen avråder från lägger den minst aggressiva motspelaren som har råd ett högre bud. Det gamla budet blir då överbjudet, och du kan höja ditt bud. Motspelare med en egen post bjuder också över varandra.
+
+### Fusion
+
+I styrelserummet kan du slå ihop ditt bolag med ett annat noterat bolag genom aktiebyte. Du väljer bolaget och premien. Ägarna i målbolaget röstar på en extrastämma, och fusionen kräver två tredjedelar av rösterna. Går den igenom får målbolagets ägare nya aktier i ditt bolag. Bolagen läggs ihop och målbolaget avnoteras. Din andel späds ut, och Konkurrensverket prövar affären om ni blir för stora i branschen. Motspelare slår ibland ihop sina bolag i samma bransch.
+
+### Sakutdelning med notering
+
+Äger ditt bolag aktier i ett annat bolag på investeringskontot kan du dela ut dem till ägarna. Varje ägare får aktier i proportion till sitt kapital, och ett onoterat dotterbolag noteras med egen kurs. Enligt **Lex Asea** är utdelningen skattefri; anskaffningsvärdet delas mellan aktierna efter marknadsvärde.
+
+### Aktiesplit
+
+När kursen har fördubblats och legat över 1 000 kronor (100 euro) i 21 börsdagar delar bolaget upp aktierna, 1:2, 1:5 eller 1:10. Du får fler aktier till lägre kurs, men värdet är detsamma. Pennyaktier läggs fortfarande samman.
+
+### Inlösen av obligationer
+
+Bolagsobligationer kan lösas in i förtid efter två år. När räntan har fallit minst 1,5 procentenheter under kupongen löser motspelarnas bolag och bolag utan ägare in dem. Äger du obligationen får du nominellt belopp plus 1 %, men du förlorar den höga räntan. I bolag du styr väljer du själv med knappen *Lös in i förtid* i styrelserummet.
+
+### Skuld och ränta efter ett LBO
+
+Efter ett LBO bär bolaget förvärvslånet. Är nettoskulden mer än tre gånger rörelseresultatet tar bankerna ut en procentenhet extra ränta per gång, högst sex procentenheter. Ett bolag med förlust och skuld betalar fyra procentenheter extra. Räntekostnaden äter av vinsten. Om eget kapital och kassa blir negativa i två kvartal går bolaget i konkurs.
+
+### Greenmail
+
+Med minst 5 % av kapitalet kan du under *Smutsiga knep* kräva att bolaget köper tillbaka din post. Betalar styrelsen får du 20 % premie och aktierna makuleras. Men i Sverige får ett bolag bara köpa egna aktier på börsen eller genom ett erbjudande till alla ägare. Affären är därför otillåten: tillsynsmätaren stiger med 40 och karman sjunker. Motspelare kan också kräva greenmail av bolag du styr. Då väljer du att betala eller vägra. Vägrar du lägger motspelaren ett bud om den har råd.
+
+## 38. Flytta pengar mellan konton
+
+Under *Portfölj* finns panelen *Flytta pengar*. Välj konto i *Från* och *Till*, skriv ett belopp eller välj 25, 50 eller 100 % av saldot. Knappen säger exakt vad som händer, till exempel *Flytta 250 000 kr från ISK till AF-konto*.
+
+- Mellan AF-konto, ISK och kapitalförsäkring flyttas pengarna direkt.
+- Till holdingbolaget blir det ett aktieägartillskott, och det går bara från AF-kontot.
+- Från holdingbolaget blir det en utdelning till AF-kontot. Skatten enligt 3:12-reglerna visas innan du flyttar.

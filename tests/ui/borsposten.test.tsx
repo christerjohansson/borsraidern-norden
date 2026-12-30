@@ -8,7 +8,7 @@ import { createWorld } from '../../src/engine/world';
 import { ALL_COMPANIES } from '../../src/data/companies';
 
 afterEach(cleanup);
-const w = createWorld({ mode: 'sandlåda', seed: 1, startCapitalSEK: 1e8, aiCount: 0, aiDifficulty: 'normal', eventFrequency: 0, antitrust: true, playerName: 'T' }, ALL_COMPANIES.slice(0, 40));
+const w = createWorld({ mode: 'sandlåda', seed: 1, startCapitalSEK: 1e8, aiCount: 0, aiDifficulty: 'normal', eventFrequency: 0, antitrust: true, playerName: 'T' }, [...ALL_COMPANIES.slice(0, 30), ...ALL_COMPANIES.filter((c) => c.country !== 'SE').slice(0, 10)]);
 const view = buildView({ ...w, news: [{ day: 0, title: 'Riksbanken höjer styrräntan', body: 'Räntan höjs.', tone: 'negativ' }] }, 0);
 
 describe('nyhetsremsa och kurstavla', () => {
@@ -34,7 +34,7 @@ describe('vänstervyn', () => {
     const onOpen = vi.fn();
     render(<LeftPane view={view} onSelect={() => {}} onOpenCountry={onOpen} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Karta' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Öppna Nasdaq Stockholm, Stockholm' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Öppna Nasdaq Stockholm, Stockholm/ }));
     expect(onOpen).toHaveBeenCalledWith('SE');
   });
 });

@@ -42,10 +42,10 @@ export function NordicMap({ companies, onOpenCountry }: { companies: CompanyRow[
         return (
           <div class={`nmap-place nmap-${e.side} nmap-c-${c.toLowerCase()}`} style={{ left: `${p.x}%`, top: `${p.y}%` }} key={c}>
             <span class="nmap-dot" aria-hidden="true" />
-            <button type="button" class="nmap-cap" aria-label={`Öppna ${e.exchange}, ${e.city}`} onClick={() => onOpenCountry(c)}>
+            <button type="button" class="nmap-cap" aria-label={`Öppna ${e.exchange}, ${e.city}: ${m.count} noterade bolag, börsvärde ${big(m.capSEK)} kronor, i dag ${pct(m.change1d)}`} onClick={() => onOpenCountry(c)}>
               <b>{e.city}</b>
               <span class="nmap-ex">{e.exchange}</span>
-              <span class="nmap-num">{m.count} bolag<span class="nmap-sek"> · {big(m.capSEK)} kr</span> <em class={m.change1d < 0 ? 'down' : 'up'}>{pct(m.change1d)}</em></span>
+              <span class="nmap-num">{m.count} noterade<span class="nmap-sek"> · {big(m.capSEK)} kr</span> <em class={m.change1d < 0 ? 'down' : 'up'}>{pct(m.change1d)}</em></span>
             </button>
           </div>
         );

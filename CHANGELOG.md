@@ -2,17 +2,37 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
-## [Kommande]
+## [0.12.0] – 2026-12-30
 
-### Nytt
+Ägarmakt och företagsaffärer.
+
+### Tillagt
+- **Årsstämman:** varje bolag håller stämma på våren före utdelningen. Med minst 20 % av rösterna kandiderar du som ordförande; av de små ägarna kommer 30 %, så 25 % kan räcka. Ordföranden styr bolaget och får styrelserummet utan att äga hälften av rösterna, så länge innehavet är minst 20 %. Motspelare med minst 20 % kandiderar själva, och aktivister med minst 10 % kräver extra utdelning i bolag som du styr. Avsnittet *Årsstämmor* finns under *Uppköp*.
+- **Ägarkartan:** en ny sida med ägarsfärer, kontrollkedjor uppåt, större ägare med röster och kapital, innehav nedåt och substansrabatt för investmentbolag.
+- **Budstrider och styrelsens försvar:** styrelsen rekommenderar bud med minst 30 % premie och avråder annars. Enligt passivitetsregeln får den inte stoppa budet, men den söker en vit riddare: den minst aggressiva motspelaren som har råd bjuder tio procentenheter mer. Motspelare bjuder också över varandra.
+- **Fusion genom aktiebyte:** slå ihop ditt bolag med ett annat noterat bolag. Stämman i målbolaget måste säga ja med två tredjedelar av rösterna. Motspelare slår ibland ihop sina bolag i samma bransch.
+- **Sakutdelning:** dela ut aktierna i ett dotterbolag till ägarna enligt Lex Asea; ett onoterat dotterbolag noteras med egen kurs. Motspelare gör det också.
+- **Aktiesplit:** när kursen har fördubblats och legat över 1 000 kronor (100 euro) i 21 börsdagar delar bolaget upp aktierna 1:2, 1:5 eller 1:10.
+- **Inlösen av obligationer:** bolagsobligationer kan lösas in efter två år. Bolag löser in när räntan har fallit minst 1,5 procentenheter under kupongen; i bolag du styr gör du det själv. Tolv stora bolag har obligationer från start.
+- **Greenmail:** kräv att ett bolag köper tillbaka din post med 20 % premie – en otillåten affär som höjer tillsynsmätaren kraftigt. Motspelare kan kräva greenmail av bolag du styr.
+- **Flytta pengar:** en ny panel under *Portfölj* med *Från*, *Till*, belopp och snabbval. Knappen säger exakt vad som händer; till holdingbolaget blir det tillskott och därifrån utdelning med förhandsvisad 3:12-skatt.
+- Åtta nya begrepp i ordlistan: årsstämma, styrelseordförande, passivitetsregeln, fusion, sakutdelning, Lex Asea, substansrabatt och inlösen. Vit riddare och greenmail har nya förklaringar.
 - En webbsida om spelet på GitHub Pages, i spelets färger och typsnitt. Den har aktuella skärmbilder, de sju kriserna, fyra sätt att spela, ett urval ur ordlistan och ett reglage som visar när flaggning, budplikt och tvångsinlösen inträffar i Sverige och Norge. Sidan bor i grenen `gh-pages` och publiceras därifrån.
 - En lättare webbversion av spelet går att prova direkt på webbsidan, under `/spela/`. Den har bara Stockholmsbörsen, varar ett spelår och sparar inte. När året är slut visas resultatet och en länk till fullversionen. Webbversionen byggs med `npm run build:webb`, och `scripts/uppdatera-webbsida.sh` lägger den i `gh-pages` vid varje release.
 - Marknad visar bara länder som har bolag i spelet, och Nordenkartan visas bara när bolagen finns i flera länder. Startups hamnar bara i länder som finns i spelet.
 
 ### Ändrat
+- **Skuld kostar:** är nettoskulden mer än tre gånger rörelseresultatet tar bankerna ut en procentenhet extra ränta per gång, högst sex. Ett bolag med förlust och skuld betalar fyra procentenheter extra. Börsposten skriver när skulderna tynger ett bolag som en spelare styr, till exempel efter ett LBO.
+- Nordenkartans etiketter säger *noterade*, och skärmläsare får antal bolag, börsvärde och dagens rörelse.
+- Med bara svenska bolag heter indexets nyckeltal *Stockholmsbörsen*, och vänsterpanelen i det klassiska temat har inget kartläge.
 - Spelets tidigare namn är borttaget överallt, även i filformat och lagring. Moddar heter nu `maktspelet-modd` och resultatfiler `maktspelet-resultat`, startkoder börjar med `MS1-` och sparade spel lagras under ett nytt namn. **Moddar, resultatfiler, startkoder och sparade spel från tidigare versioner går inte att använda längre.**
 - README nämner inga förebilder.
 - `main` är produktionsgrenen och `develop` utvecklingsgrenen. Byggflödet för Windows-programmet bygger och släpper bara när versionstaggen ligger på `main`; en tagg på en annan gren hoppas över, och manuell körning fungerar bara från `main`.
+
+### Rättat
+- Releasetexten skrivs direkt som UTF-8-fil, och taggnamnet går via en miljövariabel i stället för direkt i skalkommandot.
+- Kartskriptet hämtar Natural Earth från en fast version (v5.1.2) och laddar ned atomärt.
+- Börspostens bildtext om huvudkontor är ersatt, eftersom stadskartorna är borta.
 
 ## [0.11.0] – 2026-12-30
 

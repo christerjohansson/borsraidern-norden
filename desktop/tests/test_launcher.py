@@ -192,3 +192,14 @@ def test_releasetexten_tas_ur_andringsloggen(tmp_path):
     text = release_notes.section(str(log), 'v0.10.1')
     assert text.startswith('## [0.10.1]') and '- A' in text and '0.10.0' not in text
     assert release_notes.section(str(log), 'v9.9.9') == ''
+
+
+def test_releasetexten_skrivs_som_utf8_med_out(tmp_path):
+    import subprocess, sys as _sys
+    log = tmp_path / 'CHANGELOG.md'
+    log.write_text('# Ändringslogg\n\n## [0.12.0] – 2026-12-30\n\nÄgarmakt – årsstämma och fusion.\n', encoding='utf-8')
+    out = tmp_path / 'notes.md'
+    script = os.path.join(os.path.dirname(__file__), '..', 'release_notes.py')
+    subprocess.run([_sys.executable, script, 'v0.12.0', str(log), '--out', str(out)], check=True)
+    assert out.read_text(encoding='utf-8').startswith('## [0.12.0]')
+    assert 'Ägarmakt – årsstämma' in out.read_text(encoding='utf-8')

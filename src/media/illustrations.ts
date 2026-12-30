@@ -25,7 +25,7 @@ const RAW: Omit<Illustration, 'kind' | 'src'>[] = [
   { id: 'hamn', alt: 'Ett ångdrivet lastfartyg lastas med lyftkranar vid en kaj där hamnarbetare bär lådor', caption: 'Lastningen pågår i hamnen.' },
   { id: 'plattform', alt: 'En oljeplattform i grov sjö där arbetare går ombord från ett försörjningsfartyg', caption: 'Plattformen på Nordsjön.' },
   { id: 'labb', alt: 'Forskare i vita rockar arbetar med mikroskop, kolvar och provrör i ett laboratorium', caption: 'Forskarna i laboratoriet.' },
-  { id: 'stad', alt: 'En spårvagn vid kajen med kyrktorn, kontorshus och promenerande folk i bakgrunden', caption: 'Huvudkontoren i stadens hjärta.' },
+  { id: 'stad', alt: 'En spårvagn vid kajen med kyrktorn, kontorshus och promenerande folk i bakgrunden', caption: 'Affärerna görs upp i stadens hjärta.' },
   { id: 'telekom', alt: 'Telefonister kopplar samtal vid en lång växel, med en radiomast utanför fönstret', caption: 'Linjerna går varma i växeln.', fallback: 'labb' },
   { id: 'it', alt: 'Ingenjörer i slips samlas kring en rumsstor dator med lampor, bandspelare och hålkort', caption: 'Datorhallen räknar dygnet runt.', fallback: 'labb' },
   { id: 'spel', alt: 'Spelare i finkläder lutar sig över ett roulettebord medan en croupier snurrar hjulet', caption: 'Insatserna höjs i spelsalongen.', fallback: 'stad' },

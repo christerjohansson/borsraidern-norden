@@ -54,7 +54,7 @@ export function Overview({ view, onSelect, onGo }: { view: WorldView; onSelect: 
       )}
       <section class="mx-kpis">
         <Kpi icon="portfolj" title="Förmögenhet" sub="Alla dina konton" value={kr(me.netWorthSEK)} delta={prevWorth > 0 ? me.netWorthSEK / prevWorth - 1 : 0} spark={hh.slice(-60)} />
-        <Kpi icon="marknad" title="NORDENINDEX" sub="Nordens börser" value={view.indexLevel.toFixed(0)} delta={view.indexChange1d} spark={view.index.slice(-60)} />
+        <Kpi icon="marknad" title="NORDENINDEX" sub={new Set(view.companies.map((c) => c.country)).size > 1 ? 'Nordens börser' : 'Stockholmsbörsen'} value={view.indexLevel.toFixed(0)} delta={view.indexChange1d} spark={view.index.slice(-60)} />
         <Kpi icon="rantor" title="Kassa" sub={af && af.loanSEK > 0 ? `Lån ${kr(af.loanSEK)}, belåning ${Number.isFinite(af.ltv) ? share(af.ltv) : '–'}` : 'AF-konto, inga lån'} value={kr(af?.cashSEK ?? 0)} bar={af && af.maxLtv > 0 && Number.isFinite(af.ltv) ? af.ltv / af.maxLtv : 0} tone={af?.marginCall ? 'down' : 'up'} />
         <Kpi icon="tillsyn" title="Tillsyn" sub="Finansinspektionens intresse" value={`${s.heat.toFixed(0)} / 100`} bar={s.heat / 100} tone={heatTone} />
       </section>
