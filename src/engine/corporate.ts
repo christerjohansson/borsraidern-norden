@@ -1,3 +1,4 @@
+import { INSURANCE_LIMITS } from './instruments/banks';
 import type { Account, CompanyState, MacroState, World } from './types';
 import { newCompanyBond, callBond } from './instruments/bonds';
 import { merge } from './capital/merger';
@@ -42,6 +43,8 @@ export type CorpOp =
   | { kind: 'directedIssue'; amountLocal: number; toAccountId: string }
   | { kind: 'bankPolicy'; allocation: import('./instruments/types').BankAllocation; lendingMargin: number }
   | { kind: 'bankLoanPolicy'; ownerId: string; action: 'vägra' | 'säg_upp' }
+  | { kind: 'insurancePolicy'; settings: import('./instruments/types').InsuranceSettings }
+  | { kind: 'depositRate'; spread: number }
   | { kind: 'sellProperty'; share: number }
   | { kind: 'buyProperty'; amountLocal: number }
   | { kind: 'rateHedge'; share: number; years: 2 | 5 | 10 }
@@ -191,6 +194,19 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       if (vals.some((v) => !(v >= 0)) || Math.abs(vals.reduce((s, v) => s + v, 0) - 1) > 1e-6) return fail('Allokeringen måste summera till 100 %.');
       if (c.sector === 'bank' ? !(op.lendingMargin >= 0.005 && op.lendingMargin <= 0.06) : !(op.lendingMargin >= 0 && op.lendingMargin <= 0.06)) return fail('Utlåningsmarginalen ska vara mellan 0,5 och 6 %.');
       return set({ bank: { ...c.bank, allocation: { ...op.allocation }, lendingMargin: op.lendingMargin } });
+    }
+    case 'insurancePolicy': {
+      if (!c.bank || c.sector !== 'forsakring') return fail(`${c.name} är inget försäkringsbolag.`);
+      for (const [k, [lo, hi, label]] of Object.entries(INSURANCE_LIMITS) as [keyof typeof INSURANCE_LIMITS, [number, number, string]][]) {
+        const v = op.settings[k];
+        if (!(v >= lo && v <= hi)) return fail(`${label} ska vara mellan ${String(lo).replace('.', ',')} och ${String(hi).replace('.', ',')}.`);
+      }
+      return set({ bank: { ...c.bank, insurance: { ...op.settings } } });
+    }
+    case 'depositRate': {
+      if (!c.bank || c.sector !== 'bank') return fail(`${c.name} är ingen bank.`);
+      if (!(op.spread >= -0.01 && op.spread <= 0.01)) return fail('Inlåningsräntan kan ligga högst 1 procentenhet under eller över styrräntan.');
+      return set({ bank: { ...c.bank, depositSpread: op.spread } });
     }
     case 'bankLoanPolicy': {
       if (c.sector !== 'bank') return fail(`${c.name} är ingen bank.`);

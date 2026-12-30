@@ -209,6 +209,8 @@ export interface CompanyState extends CompanySeed {
   board?: import('./ownBoard').Board;
   /** v0.14: förlustkvartal i rad. */
   lossQuarters?: number;
+  /** v0.14: kvartal i rad med solvenskvot under 50 %. */
+  solvencyLowQuarters?: number;
   /** Senaste dag då en ägare krävde greenmail (v0.12). */
   greenmailDay?: number;
 }

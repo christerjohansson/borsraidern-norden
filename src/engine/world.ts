@@ -53,7 +53,7 @@ import { settleSwaps } from './instruments/swaps';
 import { strategyLegs } from './instruments/strategies';
 import { dirtyTrick, rumourTradeCheck, stepDirty } from './dirty';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
-import { applyBankQuarter, paysDividend, defaultLender } from './instruments/banks';
+import { applyBankQuarter, paysDividend, defaultLender, stepSolvency } from './instruments/banks';
 import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK, OPTION_CONTRACT } from './instruments/trading';
 import { RULES, SE_PERSONAL_TAX } from '../data/rules';
 import { PERSONAS, personaById, type Persona } from '../data/personas';
@@ -596,7 +596,7 @@ export function stepDay(w0: World): World {
   w = stepAgms(w);
   w = stepAiMergers(w);
   w = stepPress(stepRivals(w));
-  w = stepRobots(stepOwnCompanies(stepLicenses(w)));
+  w = stepRobots(stepSolvency(stepOwnCompanies(stepLicenses(w))));
   w = stepAiDistributions(w);
 
   { const b = w; w = corpInstrumentTax(b, autoCallBonds(settleBonds(w).world)); }
