@@ -1,3 +1,5 @@
+import { holdingValueSEK, ownCompaniesOf, minCapitalSEK, OWN_MIN_HOLDING_SEK, OWN_MIN_CAPITAL_SEK, LIST_MIN_EQUITY_SEK, type OwnKind } from '../engine/ownCompanies';
+import { ceoCandidates, type CeoCandidate, type Board } from '../engine/ownBoard';
 import { robotValueSEK, STRATEGY_NAMES, type RobotStrategy } from '../engine/robot';
 import { PERSONAS, personaById } from '../data/personas';
 import type { Account, Action, CompanySeed, LogEntry, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
@@ -73,6 +75,8 @@ export interface WorldView {
   ownership: { rows: import('./agarmaktView').OwnershipRow[]; spheres: import('./agarmaktView').Sphere[] };
   offers: (Offer & { companyName: string; bidderName: string })[];
   news: NewsItem[];
+  /** v0.14: Mitt bolag – holdingbolagets egna bolag. */
+  own?: { holdingValueSEK: number; minHoldingSEK: number; listMinEquitySEK: number; minCapitalSEK: Record<OwnKind, number>; companies: { id: string; name: string; kind: OwnKind; sector: string; listed: boolean; equitySEK: number; valueSEK: number; licenseDay?: number; ceo: { name: string; skill: number; salarySEK?: number }; candidates: CeoCandidate[]; board?: Board; ipoOpen: boolean }[] };
   /** v0.13: holdingbolagets handelsrobot. */
   robot?: { strategy: RobotStrategy; strategyName: string; active: boolean; cashShare: number; stopLoss: number; capitalSEK: number; valueSEK: number; returnPct: number; indexPct: number; feesPaidSEK: number; trades: { day: number; name: string; qty: number; valueSEK: number; reason: string }[] };
   index: number[];
@@ -161,6 +165,22 @@ export function leaderboard(w: World, online: Record<string, boolean> = {}): Lea
 }
 
 /** Ögonblicksbild för en spelare. Allt som heter "mitt" och "mina" räknas för `viewer`. */
+function ownView(w: World, viewer: string): { own?: WorldView['own'] } {
+  if (!w.accounts.some((a) => a.ownerId === viewer && a.type === 'HOLDING')) return {};
+  const h = w.accounts.find((a) => a.ownerId === viewer && a.type === 'HOLDING')!;
+  return { own: {
+    holdingValueSEK: holdingValueSEK(w, viewer), minHoldingSEK: OWN_MIN_HOLDING_SEK, listMinEquitySEK: LIST_MIN_EQUITY_SEK,
+    minCapitalSEK: { invest: OWN_MIN_CAPITAL_SEK, operativ: OWN_MIN_CAPITAL_SEK, bank: minCapitalSEK(w, 'bank'), forsakring: minCapitalSEK(w, 'forsakring') },
+    companies: ownCompaniesOf(w, viewer).map((c) => {
+      const qty = h.positions.filter((p) => p.companyId === c.id).reduce((s2, p) => s2 + p.qty, 0);
+      return { id: c.id, name: c.name, kind: c.ownKind ?? 'operativ', sector: c.sector, listed: c.status === 'listed', equitySEK: toSEK(c.equity, c.currency, w.macro), valueSEK: toSEK(qty * c.price, c.currency, w.macro),
+        ...(c.licenseDay !== undefined && w.day < c.licenseDay ? { licenseDay: c.licenseDay } : {}),
+        ceo: { name: c.ceo.name, skill: c.ceo.skill, ...(c.ceoSalarySEK ? { salarySEK: c.ceoSalarySEK } : {}) }, candidates: ceoCandidates(w, c), ...(c.board ? { board: c.board } : {}),
+        ipoOpen: w.ipos.some((i) => i.companyId === c.id && i.status === 'öppen') };
+    }),
+  } };
+}
+
 function robotView(w: World, viewer: string): { robot?: WorldView['robot'] } {
   const r = w.robots?.find((x) => x.owner === viewer);
   if (!r) return {};
@@ -241,6 +261,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     // Personliga nyheter (tips, larm, tillsyn) visas bara för spelaren de gäller.
     news: w.news.filter((n) => !n.to || n.to === viewer).slice(-50).reverse(),
     ...robotView(w, viewer),
+    ...ownView(w, viewer),
     ...indexFields(w),
     pendingMandatory: w.pendingMandatory.filter((p) => p.owner === viewer).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
     instruments: buildInstrumentsView(w, chainFor, viewer),

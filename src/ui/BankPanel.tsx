@@ -15,8 +15,15 @@ export function BankPanel({ bank, currency, op }: { bank: BankView; currency: st
   const [alloc, setAlloc] = useState<Record<string, number>>({});
   const [margin, setMargin] = useState(2);
   useEffect(() => { setAlloc(Object.fromEntries(CATS.map((c) => [c.id, Math.round(bank.allocation[c.id] * 100)]))); setMargin(+(bank.lendingMargin * 100).toFixed(2)); }, [bank.allocation, bank.lendingMargin]);
+  const [ins, setIns] = useState(bank.insurance);
+  const [spread, setSpread] = useState(+(bank.depositSpread * 100).toFixed(2));
+  useEffect(() => { setIns(bank.insurance); setSpread(+(bank.depositSpread * 100).toFixed(2)); }, [bank.insurance, bank.depositSpread]);
   const sum = CATS.reduce((s, c) => s + (alloc[c.id] ?? 0), 0);
-  const low = bank.ct1 < bank.ct1Min;
+  const low = bank.isInsurer ? bank.solvency < 1 : bank.ct1 < bank.ct1Min;
+  const pctSlider = (label: string, key: keyof typeof ins, min: number, max: number, step: number, term?: string) => (
+    <label class="field"><span>{term ? <Explain term={term}>{label}</Explain> : label}: {Math.round(ins[key] * 100)} %</span>
+      <input type="range" min={min} max={max} step={step} value={Math.round(ins[key] * 100)} aria-label={`${label} (${key === 'pace' ? '% per år' : '%'})`} onInput={(e) => setIns({ ...ins, [key]: Number((e.target as HTMLInputElement).value) / 100 })} /></label>
+  );
   return (
     <section class="bankpanel">
       <h3>{bank.isInsurer ? 'Försäkringsbolagets placeringar' : 'Bankens balansräkning'}</h3>
@@ -25,9 +32,33 @@ export function BankPanel({ bank, currency, op }: { bank: BankView; currency: st
         <div><dt>Kassa</dt><dd>{big(bank.book.cash)} {currency}</dd></div>
         {CATS.map((c) => <div><dt>{c.namn}</dt><dd>{big(bank.book[c.id])} {currency}</dd></div>)}
         <div><dt><Explain term="riskvagda_tillgangar">Riskvägda tillgångar</Explain></dt><dd>{big(bank.rwa)} {currency}</dd></div>
-        <div><dt><Explain term="karnprimarkapital">Kärnprimärkapital</Explain></dt><dd class={low ? 'ned' : 'upp'}>{share(bank.ct1)} (krav {share(bank.ct1Min, 0)})</dd></div>
+        {bank.isInsurer
+          ? <div><dt><Explain term="solvenskvot">Solvenskvot</Explain></dt><dd class={low ? 'ned' : 'upp'}>{Math.round(bank.solvency * 100)} % (krav 100 %)</dd></div>
+          : <div><dt><Explain term="karnprimarkapital">Kärnprimärkapital</Explain></dt><dd class={low ? 'ned' : 'upp'}>{share(bank.ct1)} (krav {share(bank.ct1Min, 0)})</dd></div>}
       </dl>
+      {bank.licenseDay !== undefined && <p class="hint" role="status">Finansinspektionen prövar tillståndet. {bank.isInsurer ? 'Försäkringsbolaget' : 'Banken'} börjar arbeta dag {bank.licenseDay}.</p>}
       {low && <p class="error" role="alert">Kapitalet är under kravet. Finansinspektionen stoppar utdelningen tills kapitalet är återställt.</p>}
+      {bank.isInsurer && (
+        <>
+          <h4>Försäkringsrörelsen</h4>
+          <div class="sliders">
+            {pctSlider('Underwriting-takt', 'pace', 0, 30, 1, 'underwriting')}
+            {pctSlider('Premienivå', 'premium', 80, 120, 1)}
+            {pctSlider('Återförsäkring', 'reinsurance', 0, 60, 5, 'aterforsakring')}
+            {pctSlider('Aktieandel', 'equities', 0, 40, 5)}
+            {pctSlider('Reservernas försiktighet', 'prudence', 90, 120, 1)}
+          </div>
+          <p class="hint">Snabb tillväxt och låga premier ger fler kunder men sämre lönsamhet. Återförsäkring kostar i vanliga år men skyddar vid katastrofer. Aktier ger högre avkastning men höjer kapitalkravet. Försiktiga reserver sänker resultatet nu och släpps senare.</p>
+          <button type="button" class="primary" onClick={() => op({ kind: 'insurancePolicy', settings: { ...ins } })}>Spara försäkringsinställningarna</button>
+        </>
+      )}
+      {!bank.isInsurer && (
+        <div class="field-row">
+          <label class="field"><span>Inlåningsränta mot styrräntan: {spread >= 0 ? '+' : '−'}{Math.abs(spread).toFixed(2).replace('.', ',')} procentenheter</span>
+            <input type="range" min={-1} max={1} step={0.25} value={spread} aria-label="Inlåningsränta mot styrräntan (procentenheter)" onInput={(e) => setSpread(Number((e.target as HTMLInputElement).value))} /></label>
+          <button type="button" onClick={() => op({ kind: 'depositRate', spread: Math.round(spread * 100) / 10000 })}>Spara inlåningsräntan</button>
+        </div>
+      )}
       <h4>Allokering</h4>
       <div class="sliders">
         {CATS.map((c) => (

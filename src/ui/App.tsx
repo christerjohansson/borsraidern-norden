@@ -20,6 +20,7 @@ import { WebbSlut } from './WebbSlut';
 import { Stamma } from './Stamma';
 import { Agarkarta } from './Agarkarta';
 import { Motspelare } from './Motspelare';
+import { MittBolag } from './MittBolag';
 import { WEBB, WEBB_DAGAR } from '../edition';
 import { News } from './News';
 import { Glossary } from './Glossary';
@@ -48,7 +49,8 @@ import { meOf } from './format';
 export function navFor(v: WorldView): NavItem[] {
   const items: NavItem[] = [
     { id: 'oversikt', label: 'Översikt', icon: 'oversikt' }, { id: 'marknad', label: 'Marknad', icon: 'marknad' }, { id: 'bolag', label: 'Bolag', icon: 'bolag' },
-    { id: 'portfolj', label: 'Portfölj', icon: 'portfolj' }, { id: 'derivat', label: 'Derivat', icon: 'derivat' }, { id: 'rantor', label: 'Räntor', icon: 'rantor' },
+    { id: 'portfolj', label: 'Portfölj', icon: 'portfolj' },
+    ...(v.own ? [{ id: 'mittbolag', label: 'Mitt bolag', icon: 'mittbolag' }] : []), { id: 'derivat', label: 'Derivat', icon: 'derivat' }, { id: 'rantor', label: 'Räntor', icon: 'rantor' },
     { id: 'fonder', label: 'Fonder', icon: 'fonder' }, { id: 'kapital', label: 'Kapitalmarknad', icon: 'kapital' },
   ];
   if (v.boardroom.length) items.push({ id: 'styrelse', label: 'Styrelserum', icon: 'styrelse' });
@@ -186,6 +188,7 @@ export function App() {
       case 'uppkop': return <><Takeover view={view} onAction={act} onSelect={select} /><Stamma view={view} onAction={act} /></>;
       case 'agarkarta': return <Agarkarta view={view} onSelect={select} />;
       case 'motspelare': return <Motspelare view={view} />;
+      case 'mittbolag': return <MittBolag view={view} onAction={act} onGo={go} />;
       case 'tillsyn': return <Tillsyn view={view} onSelect={select} />;
       case 'larande': return <Larande view={view} onAction={act} />;
       case 'nyheter': return <News news={view.news} onSelect={select} />;

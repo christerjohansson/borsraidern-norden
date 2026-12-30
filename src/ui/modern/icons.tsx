@@ -30,6 +30,7 @@ const P: Record<string, string> = {
   spela: 'M6.5 4.5v11l9-5.5z',
   hoppa: 'M4.5 4.5v11l7-5.5zM12 4.5v11l6-5.5z',
   meny: 'M5 10h.01M10 10h.01M15 10h.01',
+  mittbolag: 'M4 17V3h8v14M12 8h4v9M3 17h14M6.5 6h3M6.5 9h3M6.5 12h3M14 11h0.5M14 14h0.5',
   person: 'M10 9.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 17c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5',
   stjarna: 'M10 3l2.1 4.4 4.9.7-3.5 3.4.8 4.8L10 14l-4.3 2.3.8-4.8L3 8.1l4.9-.7z',
 };
