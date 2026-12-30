@@ -198,6 +198,11 @@ export interface CompanyState extends CompanySeed {
   chairId?: string | null;
   /** Bolaget har fusionerats in i ett annat bolag (status bankrupt men ägarna fick aktier) (v0.12). */
   mergedInto?: string;
+  /** v0.14: spelaren vars holdingbolag bildade bolaget (Mitt bolag). */
+  founder?: string;
+  ownKind?: import('./ownCompanies').OwnKind;
+  /** v0.14: dagen då bankens eller försäkringsbolagets tillstånd blir klart. */
+  licenseDay?: number;
   /** Senaste dag då en ägare krävde greenmail (v0.12). */
   greenmailDay?: number;
 }
@@ -338,6 +343,7 @@ export type ActionBody =
   | { type: 'corp'; actor: string; companyId: string; op: import('./corporate').CorpOp }
   | { type: 'foundHolding'; name: string }
   | import('./robot').RobotAction
+  | import('./ownCompanies').FormCompany
   | { type: 'holdingContribution'; amountSEK: number }
   | { type: 'holdingDividend'; amountSEK: number }
   | { type: 'deriv'; accountId: string; key: string; qty: number }

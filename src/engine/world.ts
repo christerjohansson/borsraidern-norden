@@ -9,6 +9,7 @@ import { stepAiMergers } from './capital/merger';
 import { stepRivals, recordGrudges } from './rivals';
 import { stepPress, logRivalAction } from './press';
 import { robotAction, stepRobots } from './robot';
+import { formCompany, stepLicenses, licensed } from './ownCompanies';
 import { corpInstrumentTax, isCorporate, FUND_SCHABLON, fundValueSEK } from './holdingInvest';
 import { stepAiDistributions } from './capital/restructure';
 import { stepHousing } from './housing';
@@ -377,6 +378,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       return !r.error && isHuman(w, owner) ? { world: humanTipCheck(r.world, owner, a.companyId, Math.sign(a.qty)) } : r;
     }
     case 'robot': return robotAction(w, a);
+    case 'formCompany': return formCompany(w, a);
     case 'foundHolding':
     case 'holdingContribution':
     case 'holdingDividend':
@@ -535,7 +537,7 @@ export function stepDay(w0: World): World {
       c = { ...c, price, history };
     }
     if (quarter) {
-      if (c.bank) c = applyBankQuarter(c, w.macro, catastrophe);
+      if (c.bank && licensed(w, c)) c = applyBankQuarter(c, w.macro, catastrophe);
       const pre = c;
       const q = applyQuarter(c, w.macro, w.day);
       // v6: bokslutet publiceras först på rapportdagen.
@@ -590,7 +592,7 @@ export function stepDay(w0: World): World {
   w = stepAgms(w);
   w = stepAiMergers(w);
   w = stepPress(stepRivals(w));
-  w = stepRobots(w);
+  w = stepRobots(stepLicenses(w));
   w = stepAiDistributions(w);
 
   { const b = w; w = corpInstrumentTax(b, autoCallBonds(settleBonds(w).world)); }
