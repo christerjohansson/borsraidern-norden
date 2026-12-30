@@ -13,7 +13,7 @@ Småsakerna som sköts upp i 0.10.0, och en ny banner.
 - Alla Python-beroenden till Windows-programmet är låsta, även de indirekta, så att två byggen av samma tagg ger samma program.
 
 ### Rättat
-- Windows-programmet kontrollerar porten genom att binda den. En port som Windows reserverat eller som ett annat program använder ger ett eget besked i stället för en felsida, och två starter nästan samtidigt öppnar bara ett fönster.
+- Windows-programmet kontrollerar porten genom att binda den. En port som Windows reserverat eller som ett annat program använder ger ett eget besked i stället för en felsida, och två starter nästan samtidigt öppnar bara ett spelfönster. En omstart direkt efter att spelet stängts fungerar som vanligt.
 - Spelrummets server använder en monoton klocka när den läser om datorns adresser, så att en ändrad systemtid inte fördröjer en ny adress.
 - `npm run desktop` anropar `python -m PyInstaller` och fungerar även när PyInstaller inte ligger i PATH.
 

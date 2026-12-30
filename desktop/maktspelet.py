@@ -8,6 +8,7 @@ import mimetypes
 import os
 import socket
 import sys
+import urllib.request
 
 APP = 'Maktspelet'
 SLOGAN = 'Makt kostar. Vad är du beredd att betala?'
@@ -29,34 +30,56 @@ def storage_dir() -> str:
     return path
 
 
-def can_bind(port: int) -> bool:
-    """Sant om porten går att ta. Prövar genom att binda (exklusivt på Windows), så att även portar
-    som Windows har reserverat eller som ett annat program håller räknas som upptagna."""
+WSAEACCES = 10013  # porten ligger i ett av Windows reserverade intervall, eller ett annat program håller den exklusivt
+
+
+def bind_error(port: int):
+    """None om porten går att binda exklusivt, annars felkoden (winerror på Windows, errno annars)."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
             s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         try:
             s.bind(('127.0.0.1', port))
-        except OSError:
-            return False
-        return True
+        except OSError as e:
+            return getattr(e, 'winerror', None) or e.errno or -1
+        return None
+
+
+def can_bind(port: int) -> bool:
+    return bind_error(port) is None
+
+
+def listening(port: int) -> bool:
+    """Sant om något tar emot anslutningar på porten."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.5)
+        return s.connect_ex(('127.0.0.1', port)) == 0
 
 
 def serves_maktspelet(port: int) -> bool:
-    """Sant om det som svarar på porten är Maktspelet (ett annat fönster av programmet)."""
-    import urllib.request
+    """Sant om det som svarar på porten är Maktspelet (ett annat fönster av programmet).
+    Frågar direkt, förbi systemets proxy, som annars kan fånga anrop till 127.0.0.1 på skol- och företagsdatorer."""
     try:
-        with urllib.request.urlopen(f'http://127.0.0.1:{port}/index.html', timeout=1) as r:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(f'http://127.0.0.1:{port}/index.html', timeout=1) as r:
             return f'<title>{APP}</title>' in r.read(4096).decode('utf-8', 'replace')
     except Exception:
         return False
 
 
 def port_status(port: int) -> str:
-    """'ledig', 'maktspelet' (programmet körs redan) eller 'annat' (porten är reserverad eller används av något annat)."""
-    if can_bind(port):
+    """'ledig', 'maktspelet' (programmet körs redan) eller 'annat' (porten är reserverad eller används av något annat).
+
+    En nekad exklusiv bindning utan någon som lyssnar är oftast bara TIME_WAIT efter förra körningen;
+    webbservern binder ändå (den tillåter återanvändning), så porten räknas då som ledig."""
+    err = bind_error(port)
+    if err is None:
         return 'ledig'
-    return 'maktspelet' if serves_maktspelet(port) else 'annat'
+    if serves_maktspelet(port):
+        return 'maktspelet'
+    if listening(port) or err == WSAEACCES:
+        return 'annat'
+    return 'ledig'
 
 
 _mutex = None

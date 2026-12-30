@@ -117,13 +117,47 @@ def test_upptagen_port_visar_besked(tmp_path, monkeypatch):
 
 
 def test_port_status_skiljer_eget_spel_fran_annat_program(monkeypatch):
-    monkeypatch.setattr(m, 'can_bind', lambda port: False)
+    monkeypatch.setattr(m, 'bind_error', lambda port: 10048)
     monkeypatch.setattr(m, 'serves_maktspelet', lambda port: True)
     assert m.port_status(m.PORT) == 'maktspelet'
     monkeypatch.setattr(m, 'serves_maktspelet', lambda port: False)
+    monkeypatch.setattr(m, 'listening', lambda port: True)
     assert m.port_status(m.PORT) == 'annat'
-    monkeypatch.setattr(m, 'can_bind', lambda port: True)
+    monkeypatch.setattr(m, 'bind_error', lambda port: None)
     assert m.port_status(m.PORT) == 'ledig'
+
+
+def test_omstart_strax_efter_stangning_ar_ledig(monkeypatch):
+    # TIME_WAIT efter förra körningen: exklusiv bindning nekas (10048) men ingen lyssnar.
+    monkeypatch.setattr(m, 'bind_error', lambda port: 10048)
+    monkeypatch.setattr(m, 'serves_maktspelet', lambda port: False)
+    monkeypatch.setattr(m, 'listening', lambda port: False)
+    assert m.port_status(m.PORT) == 'ledig'
+
+
+def test_reserverad_port_ar_annat(monkeypatch):
+    # Windows reserverade portintervall (Hyper-V/WSL) ger WSAEACCES (10013).
+    monkeypatch.setattr(m, 'bind_error', lambda port: 10013)
+    monkeypatch.setattr(m, 'serves_maktspelet', lambda port: False)
+    monkeypatch.setattr(m, 'listening', lambda port: False)
+    assert m.port_status(m.PORT) == 'annat'
+
+
+def test_kontrollen_gar_forbi_systemets_proxy(monkeypatch):
+    seen = {}
+
+    class Opener:
+        def open(self, url, timeout):
+            raise OSError('ingen server')
+
+    def build_opener(*handlers):
+        seen['handlers'] = handlers
+        return Opener()
+
+    monkeypatch.setattr(m.urllib.request, 'build_opener', build_opener)
+    assert m.serves_maktspelet(1) is False
+    proxy = [h for h in seen['handlers'] if isinstance(h, m.urllib.request.ProxyHandler)]
+    assert proxy and proxy[0].proxies == {}
 
 
 def test_can_bind_ar_falsk_nar_porten_ar_upptagen():
