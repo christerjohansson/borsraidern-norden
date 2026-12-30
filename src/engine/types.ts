@@ -196,6 +196,8 @@ export interface CompanyState extends CompanySeed {
   leverageWarned?: boolean;
   /** Ordförande vald på årsstämman (v0.12). */
   chairId?: string | null;
+  /** Bolaget har fusionerats in i ett annat bolag (status bankrupt men ägarna fick aktier) (v0.12). */
+  mergedInto?: string;
 }
 
 export interface QuarterlyReport {

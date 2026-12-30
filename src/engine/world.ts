@@ -5,6 +5,7 @@ import { deferReport, publishReports, reportForDividend } from './reports';
 import { checkReverseSplits, checkSplits } from './split';
 import { checkLeverageNews } from './rates';
 import { stepAgms, nominate, castVote, keepsChair } from './agm';
+import { stepAiMergers } from './capital/merger';
 import { stepHousing } from './housing';
 import { initPropertyBook, stepProperty, propertyQuarter } from './property';
 import { DAYS_PER_QUARTER, TRADING_DAYS_PER_YEAR } from './types';
@@ -584,6 +585,7 @@ export function stepDay(w0: World): World {
   w = stepTips(w);
   w = stepDirty(w);
   w = stepAgms(w);
+  w = stepAiMergers(w);
 
   w = autoCallBonds(settleBonds(w).world);
   w = stepStartups(w);

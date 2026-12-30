@@ -16,6 +16,7 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
   const [payout, setPayout] = useState(50), [rd, setRd] = useState(0), [mk, setMk] = useState(0);
   const [amount, setAmount] = useState(0), [perShare, setPerShare] = useState(1), [divest, setDivest] = useState(0.2);
   const [hedge, setHedge] = useState(0), [years, setYears] = useState<3 | 5 | 7>(5), [conv, setConv] = useState(false);
+  const [mergeId, setMergeId] = useState(''), [mergePrem, setMergePrem] = useState(25);
   const [fixShare, setFixShare] = useState(50), [fixYears, setFixYears] = useState<2 | 5 | 10>(5), [sellShare, setSellShare] = useState(0.1);
   useEffect(() => {
     if (!b) return;
@@ -28,7 +29,7 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
     setHedge(Math.round((b.policy.hedge ?? 0) * 100));
     setFixShare(Math.round(b.fixedShare * 100));
   }, [b?.companyId, b?.policy.payoutRatio, b?.policy.rdPct, b?.policy.marketingPct, b?.policy.hedge, b?.fixedShare]);
-  if (!b) return <p class="empty">Du kontrollerar inga bolag. Ta över ett bolag med mer än 50 % av rösterna för att öppna styrelserummet.</p>;
+  if (!b) return <p class="empty">Du kontrollerar inga bolag. Ta över ett bolag med mer än 50 % av rösterna, eller bli vald till ordförande på årsstämman, för att öppna styrelserummet.</p>;
   const op = (o: CorpOp) => onAction({ type: 'corp', actor: meOf(view), companyId: b.companyId, op: o });
   const cur = b.currency;
   const deltaCost = ((rd - b.policy.rdPct * 100) + (mk - b.policy.marketingPct * 100)) / 100 * b.revenue;
@@ -89,6 +90,28 @@ export function Boardroom({ view, onAction, error }: { view: WorldView; onAction
         <button type="button" onClick={() => op({ kind: 'replaceCeo', style: 'intern' })}>Byt <Explain term="vd">VD</Explain> (internt)</button>
         <button type="button" onClick={() => op({ kind: 'replaceCeo', style: 'stjärna' })}>Rekrytera stjärn-VD</button>
       </div>
+      <h3><Explain term="fusion">Fusion</Explain></h3>
+      {(() => {
+        const me = view.companies.find((c) => c.id === b.companyId);
+        const targets = view.companies.filter((c) => c.status === 'listed' && c.id !== b.companyId).sort((x, y) => x.name.localeCompare(y.name, 'sv'));
+        const t = targets.find((c) => c.id === mergeId);
+        const ratio = me && t ? (t.price * t.fxToSEK * (1 + mergePrem / 100)) / (me.price * me.fxToSEK) : 0;
+        return (
+          <div class="field-row">
+            <label class="field"><span>Slå ihop med</span>
+              <select value={mergeId} onChange={(e) => setMergeId((e.target as HTMLSelectElement).value)} aria-label="Målbolag för fusion">
+                <option value="">Välj bolag</option>
+                {targets.map((c) => <option value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+            <label class="field"><span>Premie till målbolagets ägare: {mergePrem} %</span><input type="range" min={0} max={80} step={5} value={mergePrem} aria-label="Premie (%)" onInput={(e) => setMergePrem(Number((e.target as HTMLInputElement).value))} /></label>
+            <button type="button" disabled={!t} onClick={() => t && op({ kind: 'merge', targetId: t.id, ratio })}>
+              {t ? `Föreslå fusion: ${ratio.toFixed(3).replace('.', ',')} aktier i ${b.name} per aktie i ${t.name}` : 'Föreslå fusion'}
+            </button>
+            <p class="hint">Stämman i målbolaget måste säga ja med två tredjedelar av rösterna. Ägarna i målbolaget får nya aktier i {b.name}, så din andel späds ut.</p>
+          </div>
+        );
+      })()}
       <h3><Explain term="obligation">Obligationer</Explain> och säkring</h3>
       <div class="field-row">
         <label class="field"><span>Löptid</span><select value={years} onChange={(e) => setYears(Number((e.target as HTMLSelectElement).value) as 3 | 5 | 7)}>{[3, 5, 7].map((y) => <option value={y}>{y} år</option>)}</select></label>
