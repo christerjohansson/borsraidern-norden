@@ -54,8 +54,8 @@ export const MAX_BUDGET = 0.3;
 export const COVENANT_DEBT_EBIT = 4;
 const COST_PROGRAM = { liten: { cost: 0.02, gain: 0.015, strike: 0 }, stor: { cost: 0.05, gain: 0.04, strike: 0.15 } };
 const CEO = { intern: { pct: 0.002, min: 5e6, mu: 0 }, stjärna: { pct: 0.006, min: 15e6, mu: 0.3 } };
-const FIRST = ['Anna', 'Erik', 'Maria', 'Lars', 'Karin', 'Johan', 'Eva', 'Mikael', 'Sara', 'Anders', 'Linnea', 'Fredrik', 'Ingrid', 'Henrik', 'Sofia', 'Magnus'];
-const LAST = ['Lindqvist', 'Holmberg', 'Sandström', 'Ekdahl', 'Bergkvist', 'Nyström', 'Åkerlund', 'Hägg', 'Falk', 'Strand', 'Wikström', 'Lund'];
+export const FIRST = ['Anna', 'Erik', 'Maria', 'Lars', 'Karin', 'Johan', 'Eva', 'Mikael', 'Sara', 'Anders', 'Linnea', 'Fredrik', 'Ingrid', 'Henrik', 'Sofia', 'Magnus'];
+export const LAST = ['Lindqvist', 'Holmberg', 'Sandström', 'Ekdahl', 'Bergkvist', 'Nyström', 'Åkerlund', 'Hägg', 'Falk', 'Strand', 'Wikström', 'Lund'];
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const fmt = (v: number) => Math.round(v).toLocaleString('sv-SE');
 

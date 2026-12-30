@@ -10,6 +10,7 @@ import { stepRivals, recordGrudges } from './rivals';
 import { stepPress, logRivalAction } from './press';
 import { robotAction, stepRobots } from './robot';
 import { formCompany, stepLicenses, licensed } from './ownCompanies';
+import { hireCeo, setBoard, stepOwnCompanies } from './ownBoard';
 import { corpInstrumentTax, isCorporate, FUND_SCHABLON, fundValueSEK } from './holdingInvest';
 import { stepAiDistributions } from './capital/restructure';
 import { stepHousing } from './housing';
@@ -379,6 +380,8 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
     }
     case 'robot': return robotAction(w, a);
     case 'formCompany': return formCompany(w, a);
+    case 'hireCeo': return hireCeo(w, a);
+    case 'setBoard': return setBoard(w, a);
     case 'foundHolding':
     case 'holdingContribution':
     case 'holdingDividend':
@@ -592,7 +595,7 @@ export function stepDay(w0: World): World {
   w = stepAgms(w);
   w = stepAiMergers(w);
   w = stepPress(stepRivals(w));
-  w = stepRobots(stepLicenses(w));
+  w = stepRobots(stepOwnCompanies(stepLicenses(w)));
   w = stepAiDistributions(w);
 
   { const b = w; w = corpInstrumentTax(b, autoCallBonds(settleBonds(w).world)); }

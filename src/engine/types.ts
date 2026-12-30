@@ -203,6 +203,12 @@ export interface CompanyState extends CompanySeed {
   ownKind?: import('./ownCompanies').OwnKind;
   /** v0.14: dagen då bankens eller försäkringsbolagets tillstånd blir klart. */
   licenseDay?: number;
+  /** v0.14: lön per år för en anställd vd i ett eget bolag, och vad som betalats hittills. */
+  ceoSalarySEK?: number;
+  ceoSalaryPaidSEK?: number;
+  board?: import('./ownBoard').Board;
+  /** v0.14: förlustkvartal i rad. */
+  lossQuarters?: number;
   /** Senaste dag då en ägare krävde greenmail (v0.12). */
   greenmailDay?: number;
 }
@@ -344,6 +350,8 @@ export type ActionBody =
   | { type: 'foundHolding'; name: string }
   | import('./robot').RobotAction
   | import('./ownCompanies').FormCompany
+  | import('./ownBoard').HireCeo
+  | import('./ownBoard').SetBoard
   | { type: 'holdingContribution'; amountSEK: number }
   | { type: 'holdingDividend'; amountSEK: number }
   | { type: 'deriv'; accountId: string; key: string; qty: number }
