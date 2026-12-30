@@ -18,6 +18,10 @@ import { ClassroomBar, ClassroomEnd } from './ClassroomEnd';
 import { CompanyView } from './CompanyView';
 import { Portfolio } from './Portfolio';
 import { Takeover } from './Takeover';
+import { WebbSlut } from './WebbSlut';
+import { Stamma } from './Stamma';
+import { Agarkarta } from './Agarkarta';
+import { WEBB, WEBB_DAGAR } from '../edition';
 import { News } from './News';
 import { TimeControls } from './TimeControls';
 import { Glossary } from './Glossary';
@@ -41,11 +45,11 @@ import { Shell, type NavItem } from './modern/Shell';
 import { Overview } from './modern/Overview';
 import { kr, smallShare, meOf } from './format';
 
-type Tab = 'marknad' | 'bolag' | 'portfolj' | 'derivat' | 'rantor' | 'fonder' | 'kapital' | 'styrelse' | 'uppkop' | 'tillsyn' | 'larande' | 'nyheter' | 'ordlista';
+type Tab = 'marknad' | 'bolag' | 'portfolj' | 'derivat' | 'rantor' | 'fonder' | 'kapital' | 'styrelse' | 'uppkop' | 'agarkarta' | 'tillsyn' | 'larande' | 'nyheter' | 'ordlista';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'marknad', label: 'Marknad' }, { id: 'bolag', label: 'Bolag' }, { id: 'portfolj', label: 'Portfölj' },
   { id: 'derivat', label: 'Derivat' }, { id: 'rantor', label: 'Räntor' }, { id: 'fonder', label: 'Fonder' }, { id: 'kapital', label: 'Kapitalmarknad' }, { id: 'styrelse', label: 'Styrelserum' },
-  { id: 'uppkop', label: 'Uppköp' }, { id: 'tillsyn', label: 'Tillsyn' }, { id: 'larande', label: 'Lärande' }, { id: 'nyheter', label: 'Nyheter' }, { id: 'ordlista', label: 'Ordlista' },
+  { id: 'uppkop', label: 'Uppköp' }, { id: 'agarkarta', label: 'Ägarkarta' }, { id: 'tillsyn', label: 'Tillsyn' }, { id: 'larande', label: 'Lärande' }, { id: 'nyheter', label: 'Nyheter' }, { id: 'ordlista', label: 'Ordlista' },
 ];
 /** Flikar som visas: Styrelserum bara när spelaren kontrollerar minst ett bolag. */
 export const TABS_FOR = (v: WorldView) => TABS.filter((t) => t.id !== 'styrelse' || v.boardroom.length > 0);
@@ -60,10 +64,13 @@ export function navFor(v: WorldView): NavItem[] {
   ];
   if (v.boardroom.length) items.push({ id: 'styrelse', label: 'Styrelserum', icon: 'styrelse' });
   items.push(
-    { id: 'uppkop', label: 'Uppköp', icon: 'uppkop', ...(v.pendingMandatory.length ? { badge: '!' } : {}) },
+    { id: 'uppkop', label: 'Uppköp', icon: 'uppkop', ...(v.pendingMandatory.length || v.agms.some((g) => g.motion && g.motion.myVote === undefined) ? { badge: '!' } : {}) },
+    { id: 'agarkarta', label: 'Ägarkarta', icon: 'agarkarta' },
     { id: 'tillsyn', label: 'Tillsyn', icon: 'tillsyn', ...(v.supervision.stage > 0 ? { badge: String(Math.round(v.supervision.heat)) } : {}) },
-    { id: 'larande', label: 'Lärande', icon: 'larande' }, { id: 'borsposten', label: 'Börsposten', icon: 'borsposten' }, { id: 'karta', label: 'Nordenkarta', icon: 'karta' },
+    { id: 'larande', label: 'Lärande', icon: 'larande' }, { id: 'borsposten', label: 'Börsposten', icon: 'borsposten' },
   );
+  // Nordenkartan behövs bara när bolagen finns i flera länder (webbversionen har bara Sverige).
+  if (new Set(v.companies.map((c) => c.country)).size > 1) items.push({ id: 'karta', label: 'Nordenkarta', icon: 'karta' });
   return items;
 }
 
@@ -170,7 +177,7 @@ export function App() {
   if (!view) {
     return (
       <main class="start">
-        <NewGame onStart={start} onOpenSaves={() => setShowSaves(true)} onTeacher={() => setTeacher(true)} onJoinRoom={() => setJoining(true)} />
+        <NewGame onStart={start} onOpenSaves={() => setShowSaves(true)} onTeacher={() => setTeacher(true)} onJoinRoom={() => setJoining(true)} webb={WEBB} />
         {showSaves && <Saves onLoad={load} onClose={() => setShowSaves(false)} />}
       </main>
     );
@@ -190,7 +197,8 @@ export function App() {
       case 'fonder': return <Fonder view={view} onAction={act} error={error} />;
       case 'kapital': return <Kapitalmarknad view={view} onAction={act} error={error} />;
       case 'styrelse': return <Boardroom view={view} onAction={act} error={error} />;
-      case 'uppkop': return <Takeover view={view} onAction={act} onSelect={select} />;
+      case 'uppkop': return <><Takeover view={view} onAction={act} onSelect={select} /><Stamma view={view} onAction={act} /></>;
+      case 'agarkarta': return <Agarkarta view={view} onSelect={select} />;
       case 'tillsyn': return <Tillsyn view={view} onSelect={select} />;
       case 'larande': return <Larande view={view} onAction={act} />;
       case 'nyheter': return <News news={view.news} onSelect={select} />;
@@ -203,6 +211,7 @@ export function App() {
   const overlays = (
     <>
       <ClassroomEnd view={view} onDownload={() => void downloadResult()} />
+      {WEBB && view.isHost !== false && !view.config.room && <WebbSlut view={view} slutDag={WEBB_DAGAR} />}
       {over && view.status !== 'slut' && (
         <div class="banner" role="status">
           <h2>{view.status === 'mål_uppnått' ? 'Målet är nått!' : 'Spelet är slut'}</h2>
@@ -227,7 +236,7 @@ export function App() {
           onBack={() => { const p = back[back.length - 1]; if (!p) return; setBack(back.slice(0, -1)); setFwd([page, ...fwd]); setPage(p); }}
           onForward={() => { const p = fwd[0]; if (!p) return; setFwd(fwd.slice(1)); setBack([...back, page]); setPage(p); }}
           onSpeed={(s: Speed) => send({ t: 'speed', daysPerMinute: s })} onSkip={() => send({ t: 'skipQuarter' })}
-          onSave={openSaves} onNew={newGame} onTheme={() => setTheme('klassisk')}
+          onSave={WEBB ? undefined : openSaves} onNew={newGame} onTheme={() => setTheme('klassisk')}
           unreadNews={view.news.filter((n) => n.day > seenNewsDay).length} openTips={view.contacts.tips.filter((t) => !t.resolved).length}
           footer={<LowerThird view={view} />}>
           <ClassroomBar view={view} onDownload={() => void downloadResult()} />
@@ -251,7 +260,7 @@ export function App() {
         </div>
         <div class="menu">
           {view.config.classroom && <button type="button" onClick={() => void downloadResult()}>Ladda ner resultat</button>}
-          {view.isHost !== false && <button type="button" onClick={openSaves}>Spara / ladda</button>}
+          {view.isHost !== false && !WEBB && <button type="button" onClick={openSaves}>Spara / ladda</button>}
           <button type="button" onClick={() => setTheme('modern')}>Modernt tema</button>
           <button type="button" onClick={newGame}>Nytt spel</button>
         </div>

@@ -1,6 +1,6 @@
 # Lärarhandledning – Maktspelet i klassrummet
 
-Maktspelet (tidigare Börsraidern Norden) är en börs- och uppköpssimulator med riktiga nordiska bolag och nordiska regler. Allt som händer efter start är påhittat. Spelet passar på gymnasiet (till exempel Företagsekonomi, Privatekonomi och Samhällskunskap) och på högskolan (finansiering, corporate finance och beteendefinans).
+Maktspelet är en börs- och uppköpssimulator med riktiga nordiska bolag och nordiska regler. Allt som händer efter start är påhittat. Spelet passar på gymnasiet (till exempel Företagsekonomi, Privatekonomi och Samhällskunskap) och på högskolan (finansiering, corporate finance och beteendefinans).
 
 Den här handledningen beskriver två sätt att låta en hel klass spela **samma marknad**:
 
@@ -112,7 +112,18 @@ I ett live-klassrum spelar alla i **samma värld samtidigt**. En elevs köp påv
   - Hur hanterade de räntechocken och fastighetsbolagen?
   - Vem använde smutsiga knep, och vad kostade det i tillsyn och karma?
 
+### 4. Gymnasiet och högskolan – makt utan majoritet (60 minuter)
+
+1. Eleverna köper 25 % av rösterna i ett bolag med A- och B-aktier och jämför röster med kapital på *Ägarkartan*.
+2. Inför årsstämman kandiderar de som ordförande. Varför räcker 25 %? Diskutera deltagandet på stämman och varför 30 % utlöser budplikt.
+3. Lägg ett lågt bud på ett annat bolag och läs styrelsens besked i Börsposten. Varför får styrelsen inte stoppa budet själv (passivitetsregeln)? Vad gör en vit riddare?
+4. Avsluta med greenmail: varför är det förbjudet för ett svenskt bolag att köpa tillbaka en enskild ägares aktier till överpris?
+
 ## Diskussionsfrågor
+
+- En aktiesplit ger fler aktier men samma värde. Varför gör bolag det ändå?
+- Varför kan ett bolag vilja lösa in sina obligationer i förtid, och vem förlorar på det?
+- En fusion kräver två tredjedelar av rösterna. Varför är kravet högre än för ett vanligt beslut?
 
 - Vad visste du när du köpte, och vad visste marknaden?
 - Varför slog (eller slog inte) din portfölj NORDENINDEX?

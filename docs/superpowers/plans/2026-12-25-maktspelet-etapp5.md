@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript 7 strict, Preact 11, Vitest 5, Vite 8. Inga nya beroenden.
 
-**Spec:** `docs/superpowers/specs/2026-12-24-borsraidern-design.md` §14 (och §5.6, §9).
+**Spec:** `docs/superpowers/specs/2026-12-24-maktspelet-design.md` §14 (och §5.6, §9).
 
 ## Global Constraints
 

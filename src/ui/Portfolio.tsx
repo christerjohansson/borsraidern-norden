@@ -4,14 +4,13 @@ import type { WorldView } from '../worker/protocol';
 import { kr, pct, share, trend, big, smallShare, meOf } from './format';
 import { Explain } from './Explain';
 import { HoldingPanel } from './HoldingPanel';
+import { MoneyMove } from './MoneyMove';
 import { InstrumentPositions } from './InstrumentPositions';
 
 export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView; onAction: (a: Action) => void; onSelect: (id: string) => void; error?: string }) {
   const [amount, setAmount] = useState(1_000_000);
   const byId = new Map(view.companies.map((c) => [c.id, c]));
   const af = view.myAccounts.find((a) => a.type === 'AF')!;
-  const isk = view.myAccounts.find((a) => a.type === 'ISK')!;
-  const kf = view.myAccounts.find((a) => a.type === 'KF');
   return (
     <section class="portfolio">
       <h2>Min portfölj</h2>
@@ -35,11 +34,8 @@ export function Portfolio({ view, onAction, onSelect, error }: { view: WorldView
         <label class="field"><span>Belopp (kr)</span><input type="number" step={100000} value={amount} onInput={(e) => setAmount(Number((e.target as HTMLInputElement).value))} /></label>
         <button type="button" onClick={() => onAction({ type: 'borrow', accountId: af.id, amountSEK: amount })}>Låna till AF ({big(af.borrowRoom)} kr möjligt)</button>
         <button type="button" onClick={() => onAction({ type: 'repayLoan', accountId: af.id, amountSEK: amount })}>Amortera</button>
-        <button type="button" onClick={() => onAction({ type: 'transfer', fromAccountId: af.id, toAccountId: isk.id, amountSEK: amount })}>AF → ISK</button>
-        <button type="button" onClick={() => onAction({ type: 'transfer', fromAccountId: isk.id, toAccountId: af.id, amountSEK: amount })}>ISK → AF</button>
-        {kf && <button type="button" onClick={() => onAction({ type: 'transfer', fromAccountId: af.id, toAccountId: kf.id, amountSEK: amount })}>AF → KF</button>}
-        {kf && <button type="button" onClick={() => onAction({ type: 'transfer', fromAccountId: kf.id, toAccountId: af.id, amountSEK: amount })}>KF → AF</button>}
       </div>
+      <MoneyMove view={view} onAction={onAction} />
       {error && <p class="error" role="alert">{error}</p>}
 
       <HoldingPanel view={view} onAction={onAction} />

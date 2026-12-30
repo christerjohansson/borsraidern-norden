@@ -2,13 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Lägga till optioner, obligationer/konvertibler, terminer, fonder/ETF och styrning av banker och försäkringsbolag i Börsraidern Norden, med UI, ordlista och handbok, och släppa v0.4.0.
+**Goal:** Lägga till optioner, obligationer/konvertibler, terminer, fonder/ETF och styrning av banker och försäkringsbolag i Maktspelet, med UI, ordlista och handbok, och släppa v0.4.0.
 
 **Architecture:** Alla instrument modelleras i motorn (`src/engine/instruments/`) som rena, deterministiska funktioner. Instrumentserier (optioner, terminer, statsobligationer) härleds från dag och marknadsdata och lagras inte; bara positioner, emitterade bolagsobligationer, fonder och bankböcker lagras i `World` (version 3, med migrering). Positioner i instrument ligger i `Account.derivs` bredvid aktiepositionerna. Värdering, marginal och skatt hakar in i befintliga `portfolioValueSEK`, `marginStatus`, `forceLiquidate` och `yearEndTax`.
 
 **Tech Stack:** TypeScript 7 strict, Preact 11, Vitest 5 (jsdom för UI), Vite 8. Inga nya beroenden.
 
-**Spec:** `docs/superpowers/specs/2026-12-24-borsraidern-design.md` §13 (instrument), §5.5, §5.3, §9.
+**Spec:** `docs/superpowers/specs/2026-12-24-maktspelet-design.md` §13 (instrument), §5.5, §5.3, §9.
 
 ## Global Constraints
 

@@ -27,7 +27,7 @@ describe('klassrum i gränssnittet', () => {
   it('en ogiltig kod ger ett felmeddelande', () => {
     const onStart = vi.fn();
     render(<NewGame onStart={onStart} />);
-    fireEvent.input(screen.getByLabelText('Startkod'), { target: { value: 'BR8-AAAA-AAAA-AAAB' } });
+    fireEvent.input(screen.getByLabelText('Startkod'), { target: { value: 'MS1-AAAA-AAAA-AAAB' } });
     fireEvent.click(screen.getByText('Gå med'));
     expect(onStart).not.toHaveBeenCalled();
     expect(screen.getByRole('alert').textContent).toMatch(/kontrollsiffra/);

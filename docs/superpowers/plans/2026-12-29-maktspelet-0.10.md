@@ -14,8 +14,8 @@
 
 - Inga Math.random/Date i motorn; enspelarreferensen `5VWTYMD3` (tests/engine/multiplayer-reference.ts) ska vara oförändrad.
 - Svenska Conventional Commits; git-identitet Christer Johansson <christer.johansson@stenungsund.nu>; ingen push.
-- Format-id `borsraidern-modd`, `borsraidern-resultat`, startkodsprefix `BR8-` och IndexedDB-namnet `borsraidern` behålls (kompatibilitet med befintliga filer, koder och sparade spel).
-- Temanyckeln blir `maktspelet-tema`; `borsraidern-tema` läses om den nya saknas.
+- Format-id `maktspelet-modd`, `maktspelet-resultat`, startkodsprefix `MS1-` och IndexedDB-namnet `maktspelet` behålls (kompatibilitet med befintliga filer, koder och sparade spel).
+- Temanyckeln blir `maktspelet-tema`; `maktspelet-tema` läses om den nya saknas.
 - Historiska planer/specar under docs/superpowers ändras inte.
 - Windows-programmet: fast port 42017, lagring i `%APPDATA%\Maktspelet`, en fil `Maktspelet.exe`.
 
@@ -56,8 +56,8 @@
 
 **Files:** `index.html`, `package.json`(+lock) `name: maktspelet`, `src/ui/**` (synliga namn, `NewGame`/start med slogan, `Saves.tsx` filnamn `maktspelet-dag-N.json`, sessionStorage-nycklar `maktspelet-plats`/`maktspelet-larare`), `src/main.tsx` + `App.tsx` temanyckel, `server/main.ts` utskrift, `README.md`, `docs/HANDBOK.md`, `docs/LARARHANDLEDNING.md`, `CHANGELOG.md`, `docs/images/*` (ny tagning), `public/favicon.svg` vid behov; Test `tests/ui/rename.test.tsx`
 
-- [ ] Tester: startskärmen visar `Maktspelet` och sloganen; `readTheme` läser `borsraidern-tema` när `maktspelet-tema` saknas och sparar i den nya; exportens filnamn börjar med `maktspelet-`. FAIL.
-- [ ] Byt namn i kod och texter (inte format-id/IDB/BR8). PASS; `grep -ri "börsraidern"` utanför historik, format-id och IDB ger inget.
+- [ ] Tester: startskärmen visar `Maktspelet` och sloganen; `readTheme` läser `maktspelet-tema` när `maktspelet-tema` saknas och sparar i den nya; exportens filnamn börjar med `maktspelet-`. FAIL.
+- [ ] Byt namn i kod och texter (inte format-id, IDB eller startkodsprefix). PASS; en sökning efter det gamla namnet utanför historik, format-id och IDB ger inget.
 - [ ] README-länkar och bildadresser till `christerjohansson/maktspelet`; ta om skärmbilderna i README. Commit `feat: spelet heter nu Maktspelet`.
 
 ### Task 5: Windows-program

@@ -8,6 +8,7 @@ import { fairValuePerShare } from '../engine/pricing';
 import { toSEK } from '../engine/money';
 import { holdingsFromAccounts, voteShare, capitalShare } from '../engine/ownership';
 import { ALL_COMPANIES } from '../data/companies';
+import { agmView, ownershipView } from './agarmaktView';
 import { validateWorld } from '../save/validate';
 import { controllersOf, ultimateOwner as ultimateOwnerOf } from '../engine/group';
 import { COVENANT_DEBT_EBIT } from '../engine/corporate';
@@ -64,6 +65,10 @@ export interface WorldView {
   players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string; online?: boolean }[];
   myAccounts: (Account & { label: string; valueSEK: number; ltv: number; maxLtv: number; marginCall: boolean; borrowRoom: number })[];
   boardroom: BoardroomRow[];
+  /** Kommande årsstämmor där spelaren har minst 1 % av rösterna (v0.12). */
+  agms: import('./agarmaktView').AgmRow[];
+  /** Ägarkartan: större ägare, innehav, substansrabatt och ägarsfärer (v0.12). */
+  ownership: { rows: import('./agarmaktView').OwnershipRow[]; spheres: import('./agarmaktView').Sphere[] };
   offers: (Offer & { companyName: string; bidderName: string })[];
   news: NewsItem[];
   index: number[];
@@ -90,6 +95,10 @@ export interface BoardroomRow {
   ceoIsPlayer: boolean; ceoPay?: { salarySEK: number; bonusPct: number }; hiddenPct: number; hiddenReserves: number; canDirected: boolean; antitrustReview: boolean;
   /** Andel av skulden med bunden ränta just nu. */
   fixedShare: number;
+  /** Bolagets obligationer, med dag då de kan lösas in i förtid. */
+  bonds: { id: string; coupon: number; maturityDay: number; outstanding: number; callableFromDay?: number; convertible: boolean }[];
+  /** Aktier som bolaget äger på sitt investeringskonto och kan dela ut till sina ägare. */
+  subsidiaries: { companyId: string; name: string; qty: number; listed: boolean }[];
 }
 export interface CompanyDetail {
   company: CompanyState; history: number[]; fairValue: number; report?: QuarterlyReport;
@@ -104,8 +113,11 @@ export type FromWorker =
   | { t: 'result'; file: ResultFile }
   | { t: 'verified'; index: number; result: VerifyResult };
 
-export interface EngineState { world: World | null; speed: Speed; seeds: CompanySeed[]; chainFor?: string | null }
-export const initialState = (seeds: CompanySeed[] = ALL_COMPANIES): EngineState => ({ world: null, speed: 0, seeds, chainFor: null });
+/** dayLimit: sista börsdagen i webbversionen; tiden stannar där. */
+export interface EngineState { world: World | null; speed: Speed; seeds: CompanySeed[]; chainFor?: string | null; dayLimit?: number }
+export const initialState = (seeds: CompanySeed[] = ALL_COMPANIES, dayLimit?: number): EngineState => ({ world: null, speed: 0, seeds, chainFor: null, ...(dayLimit ? { dayLimit } : {}) });
+const atLimit = (state: EngineState, w: World) => !!state.dayLimit && w.day >= state.dayLimit;
+export const LIMIT_MESSAGE = 'Ditt spelår i webbversionen är slut. Ladda ner fullversionen för att spela vidare.';
 
 export function dateLabel(day: number): string {
   const year = Math.floor(day / 252) + 1;
@@ -199,8 +211,14 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
         hiddenPct: c.policy.hiddenPct ?? 0, hiddenReserves: c.hiddenReserves ?? 0, canDirected: voteShare(h, viewer, c, ctrlMap) >= 2 / 3,
         antitrustReview: (w.antitrustCases ?? []).some((x) => x.companyId === c.id && x.status === 'utreds'),
         fixedShare: c.property?.fixedShare ?? (c.rateFix && w.macro.day < c.rateFix.untilDay ? c.rateFix.share : 0),
+        subsidiaries: (() => {
+          const inv = c.investAccountId ? w.accounts.find((a) => a.id === c.investAccountId) : undefined;
+          return inv ? inv.positions.filter((p) => p.qty > 0).map((p) => { const t = w.companies.find((x) => x.id === p.companyId); return { companyId: p.companyId, name: t?.name ?? p.companyId, qty: p.qty, listed: t?.status === 'listed' }; }).filter((x, i, a) => a.findIndex((y) => y.companyId === x.companyId) === i) : [];
+        })(),
+        bonds: w.bonds.filter((b) => b.issuer === c.id).map((b) => ({ id: b.id, coupon: b.coupon, maturityDay: b.maturityDay, outstanding: b.outstanding, ...(b.callableFromDay !== undefined ? { callableFromDay: b.callableFromDay } : {}), convertible: !!b.convertPrice })),
       };
     }),
+    agms: agmView(w, viewer), ownership: ownershipView(w),
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
     // Personliga nyheter (tips, larm, tillsyn) visas bara för spelaren de gäller.
     news: w.news.filter((n) => !n.to || n.to === viewer).slice(-50).reverse(),
@@ -313,6 +331,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
     case 'load': { const s = { ...state, world: finishDay(validateWorld(msg.world)), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
     case 'speed': {
       const solo = !state.world || !isMultiplayer(state.world);
+      if (msg.daysPerMinute > 0 && state.world && atLimit(state, state.world)) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: LIMIT_MESSAGE }] };
       if (msg.daysPerMinute > 0 && solo && state.world?.dilemmas?.length) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
       if (msg.daysPerMinute > 0 && solo && state.world && learningOf(state.world, HUMAN_ID).reflections.some((r) => r.answers === undefined)) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Besvara eller hoppa över reflektionen efter krisen först.' }] };
       const s = { ...state, speed: msg.daysPerMinute }; return { state: s, out: snap(s) };
@@ -347,9 +366,11 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
     case 'subtick': {
       // Hastighet = börsdagar per minut; en dag är 60 000 / hastighet ms.
       if (!state.world || state.speed === 0 || state.world.status !== 'pågår') return { state, out: [] };
+      if (atLimit(state, state.world) && !state.world.intraday) { const s0 = { ...state, speed: 0 as Speed }; return { state: s0, out: snap(s0) }; }
       let w = state.world;
       let df = (msg.dt * state.speed) / 60000;
       for (let guard = 0; df > 1e-12 && guard < 100 && w.status === 'pågår'; guard++) {
+        if (!w.intraday && atLimit(state, w)) break;
         if (!w.intraday) { w = startDay(w); if (!w.intraday) break; if (w.dilemmas.length && !isMultiplayer(w)) break; }
         const step = Math.min(df, 1 - w.intraday!.f);
         w = advanceIntraday(w, step);
@@ -366,7 +387,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
       const d1 = seDecision(w);
       const rateNews = !!d1 && d1.day !== seDecision(state.world)?.day && (d1.surprise !== 0 || d1.rate !== state.world.macro.perCountry.SE.policyRate);
       // I flerspelare pausar bara spelets slut: dilemman har en tidsfrist, och värden styr tiden.
-      const pause = w.status !== 'pågår' || (!isMultiplayer(w) && (w.dilemmas.length > 0 || openRefl(w) > openRefl(state.world) || rateNews));
+      const pause = w.status !== 'pågår' || (atLimit(state, w) && !w.intraday) || (!isMultiplayer(w) && (w.dilemmas.length > 0 || openRefl(w) > openRefl(state.world) || rateNews));
       const s = { ...state, world: w, speed: pause ? (0 as Speed) : state.speed };
       return { state: s, out: snap(s) };
     }
@@ -377,8 +398,8 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
       let w = checkAlerts(finishDay(state.world));
       const days = msg.t === 'skipQuarter' ? 63 : msg.days;
       // Kurslarm prövas mot stängningen efter varje dag (inte i förväg när dagen börjar).
-      for (let i = 0; i < days && w.status === 'pågår'; i++) w = checkAlerts(stepDay(w));
-      const s = { ...state, world: w, speed: w.status === 'pågår' ? state.speed : (0 as Speed) };
+      for (let i = 0; i < days && w.status === 'pågår' && !atLimit(state, w); i++) w = checkAlerts(stepDay(w));
+      const s = { ...state, world: w, speed: w.status === 'pågår' && !atLimit(state, w) ? state.speed : (0 as Speed) };
       return { state: s, out: snap(s) };
     }
     case 'company': {

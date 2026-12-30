@@ -1,4 +1,4 @@
-# Börsraidern v0.8–v0.9 "Klassrum, moddar och flerspelare" – implementationsplan
+# Maktspelet v0.8–v0.9 "Klassrum, moddar och flerspelare" – implementationsplan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -10,13 +10,13 @@
 
 **Tech Stack:** Vite 8, TypeScript 7, Preact 11, Vitest 5 (jsdom), Node HTTP och SSE.
 
-**Spec:** `docs/superpowers/specs/2026-12-27-borsraidern-etapp8-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-27-maktspelet-etapp8-design.md`
 
 ## Global Constraints
 
 - **Versioner:** Del A behåller världsversion 6, och alla nya fält är valfria. Del B inför världsversion 7 med `toV7`.
 - **Moddfil:** högst 1 MB och 200 bolag. Varje id börjar med `mod-`. Bolagen får `fictional: true` och `dataQuality: 'fiktiv'`.
-- **Startkod:** formen `BR8-XXXX-XXXX-XXXX`, Crockford base32 med kontrollsiffra. Längden är 1–10 år.
+- **Startkod:** formen `MS1-XXXX-XXXX-XXXX`, Crockford base32 med kontrollsiffra. Längden är 1–10 år.
 - **Server:**
   - Den är lokal som standard. Nätläget kräver `--natverk`.
   - Rumskoden har 6 tecken. Nycklarna är 128 bitar från `crypto.randomBytes`.
@@ -49,7 +49,7 @@
 - Test: `tests/data/mods.test.ts`
 
 **Interfaces:**
-- `interface ModFile { format: 'borsraidern-modd'; version: 1; name: string; author?: string; description?: string; companies: CompanySeed[] }`
+- `interface ModFile { format: 'maktspelet-modd'; version: 1; name: string; author?: string; description?: string; companies: CompanySeed[] }`
 - `validateMod(x: unknown): { mod: ModFile; warnings: string[] } | { errors: string[] }`. Kontrollerar:
   - typer och uppräkningar (land, valuta, lista, bransch)
   - att valutan hör till landet
@@ -133,7 +133,7 @@
 **Interfaces:**
 - `encodeCode(p: { seed: number; capital: 1e7 | 1e8 | 1e9; ai: 0–4; aiDifficulty; playerDifficulty; years: 1–10; modHash?: string }): string`
 - `decodeCode(code: string): CodeParams | { error: string }`. Funktionen tolererar gemener och bindestreck och kontrollerar kontrollsiffran.
-- `interface ResultFile { format: 'borsraidern-resultat'; version: 1; app: string; code: string; player: string; finalDay: number; claimed: { wealthSEK: number; hash: string }; log: LogEntry[]; mod?: ModFile }`
+- `interface ResultFile { format: 'maktspelet-resultat'; version: 1; app: string; code: string; player: string; finalDay: number; claimed: { wealthSEK: number; hash: string }; log: LogEntry[]; mod?: ModFile }`
 - `buildResult(w: World, modFile?: ModFile): ResultFile`
 - `verifyResult(r: ResultFile, expectedCode?: string): { status: 'verifierad' | 'avviker' | 'fel kod' | 'ogiltig'; wealthSEK: number; vsIndex: number; karma: number; maxHeatStage: number; trades: number; reason?: string }`. Funktionen spelar om loggen med `replay` och jämför förmögenhet och kontrollsumma.
 

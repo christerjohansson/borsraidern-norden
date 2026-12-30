@@ -17,7 +17,8 @@ export const PAGE_TEXT: Record<string, { title: string; sub: string }> = {
   fonder: { title: 'Fonder', sub: 'Investera i fonder eller starta en egen.' },
   kapital: { title: 'Kapitalmarknad', sub: 'Startups, börsintroduktioner, emissioner och etik.' },
   styrelse: { title: 'Styrelserum', sub: 'Styr bolagen du kontrollerar.' },
-  uppkop: { title: 'Uppköp', sub: 'Bud, budplikt och tvångsinlösen.' },
+  uppkop: { title: 'Uppköp', sub: 'Bud, budplikt, tvångsinlösen och årsstämmor.' },
+  agarkarta: { title: 'Ägarkarta', sub: 'Vem styr vad: ägarsfärer, kontrollkedjor och substansrabatt.' },
   tillsyn: { title: 'Tillsyn och kontakter', sub: 'Finansinspektionens intresse och tipsen från dina kontakter.' },
   larande: { title: 'Lärande', sub: 'Ditt beteende, prestationer, utmaningar och reflektioner.' },
   borsposten: { title: 'Börsposten', sub: 'Dagens tidning och alla nyheter.' },
@@ -31,7 +32,7 @@ const SPEEDS: { v: Speed; label: string; title: string; icon?: string }[] = [
 
 export function Shell(props: {
   view: WorldView; page: string; nav: NavItem[]; onPage: (p: string) => void; onBack: () => void; onForward: () => void; canBack: boolean; canForward: boolean;
-  onSpeed: (s: Speed) => void; onSkip: () => void; onSave: () => void; onNew: () => void; onTheme: () => void; onSelect: (id: string) => void;
+  onSpeed: (s: Speed) => void; onSkip: () => void; onSave?: () => void; onNew: () => void; onTheme: () => void; onSelect: (id: string) => void;
   unreadNews: number; openTips: number; children: ComponentChildren; footer?: ComponentChildren;
 }) {
   const { view, page } = props;
@@ -93,7 +94,7 @@ export function Shell(props: {
             <button type="button" class="mx-iconbtn" aria-label={`Kontakter, ${props.openTips} aktiva tips`} onClick={() => props.onPage('tillsyn')}><Icon name="post" />{props.openTips > 0 && <em class="mx-dot" />}</button>
             <button type="button" class="mx-iconbtn" aria-label={`Nyheter, ${props.unreadNews} olästa`} onClick={() => props.onPage('borsposten')}><Icon name="klocka2" />{props.unreadNews > 0 && <em class="mx-dot" />}</button>
             <span class="mx-avatar" title={me.name}>{me.name.slice(0, 1).toUpperCase()}</span>
-            {view.isHost !== false && <button type="button" class="mx-primary" onClick={props.onSave}><Icon name="spara" size={18} />Spara</button>}
+            {view.isHost !== false && props.onSave && <button type="button" class="mx-primary" onClick={props.onSave}><Icon name="spara" size={18} />Spara</button>}
           </div>
         </header>
         <div class="mx-content">

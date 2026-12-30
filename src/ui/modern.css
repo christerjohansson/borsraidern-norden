@@ -39,8 +39,8 @@
   transition: background-color .15s, border-color .15s;
 }
 :where(.theme-modern) button:hover:not(:disabled) { background: var(--mx-soft); border-color: var(--mx-border-strong); }
-:where(.theme-modern) button.primary, :where(.theme-modern) .mx-primary { background: var(--mx-green); border-color: var(--mx-green); color: #fff; font-weight: 500; }
-:where(.theme-modern) button.primary:hover:not(:disabled), :where(.theme-modern) .mx-primary:hover:not(:disabled) { background: var(--mx-green-dark); border-color: var(--mx-green-dark); }
+:where(.theme-modern) button.primary, :where(.theme-modern) a.button.primary, :where(.theme-modern) .mx-primary { background: var(--mx-green); border-color: var(--mx-green); color: #fff; font-weight: 500; }
+:where(.theme-modern) button.primary:hover:not(:disabled), :where(.theme-modern) a.button.primary:hover, :where(.theme-modern) .mx-primary:hover:not(:disabled) { background: var(--mx-green-dark); border-color: var(--mx-green-dark); }
 :where(.theme-modern) button.buy { background: var(--mx-green); border-color: var(--mx-green); }
 :where(.theme-modern) button.sell { background: var(--mx-red); border-color: var(--mx-red); }
 :where(.theme-modern) button[aria-pressed='true'] { background: var(--mx-green-soft); color: var(--mx-green-dark); border-color: #bfe3cd; }
@@ -197,7 +197,8 @@
 .mx-paper-main { padding: 0; overflow: hidden; container-type: inline-size; }
 .mx-map { padding: 0; overflow: hidden; background: #c6e2ec; display: grid; place-items: center; }
 /* Hela kartan ryms i fönstret: bredden begränsas av höjden som finns kvar under sidhuvudet och remsan. */
-.mx-map .nmap { border-radius: 0; width: min(100%, calc((100dvh - 250px) * 4 / 3)); min-width: min(100%, 520px); }
+.mx-map { --mx-map-chrome: 250px; /* sidhuvud, rubrik och nyhetsremsa ovanför och under kartan */ }
+.mx-map .nmap { border-radius: 0; width: min(100%, calc((100dvh - var(--mx-map-chrome)) * 4 / 3)); min-width: min(100%, 520px); }
 
 /* Tidningen, kartan och remsan behåller sin egen tidningsstil. */
 :where(.theme-modern) .np, :where(.theme-modern) .lower-third { --serif: 'Newsreader', Georgia, 'Times New Roman', serif; --sans: 'IBM Plex Sans', system-ui, sans-serif; }

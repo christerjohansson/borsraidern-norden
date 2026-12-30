@@ -27,7 +27,10 @@ button, .button {
 button:hover:not(:disabled), .button:hover { border-color: var(--navy); }
 button:disabled { opacity: .45; cursor: not-allowed; }
 button[aria-pressed='true'] { background: var(--navy); color: var(--paper-2); border-color: var(--navy); }
-button.primary { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 600; }
+button.primary, a.button.primary { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 600; }
+a.button { display: inline-block; text-decoration: none; color: inherit; }
+.webb-notice { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.webb-notice p { margin: 0; flex: 1 1 22rem; }
 button.buy { background: var(--up); color: #fff; border-color: var(--up); min-width: 7em; font-weight: 600; }
 button.sell { background: var(--down); color: #fff; border-color: var(--down); min-width: 7em; font-weight: 600; }
 button.link { background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; text-underline-offset: 2px; text-align: left; }
@@ -409,3 +412,15 @@ textarea { width: 100%; font: inherit; resize: vertical; }
 @container (max-width: 400px) { .nmap-src { top: 6px; bottom: auto; font-size: 10px; } .nmap-cap .nmap-ex { display: none; } .nmap-c-se .nmap-cap { left: 0; top: 12px; transform: translateX(-35%); } }
 .lp-map { min-height: 100%; display: grid; align-items: center; background: #c6e2ec; }
 .lp-map .nmap { width: 100%; border-radius: 0; }
+
+/* Ägarkartan och årsstämmor (v0.12) */
+.ak-cols { display: grid; grid-template-columns: minmax(14rem, 1fr) 2fr; gap: 1.5rem; align-items: start; }
+.ak-list ul { list-style: none; margin: .25rem 0 1rem; padding: 0; }
+.ak-list li { margin: .15rem 0; }
+.ak-list button[aria-pressed='true'] { font-weight: 600; text-decoration: underline; }
+.ak-companies { max-height: 22rem; overflow: auto; }
+.ak-detail table { margin: .5rem 0 1rem; }
+.agm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.agm h4 { margin: 0 0 .25rem; }
+.bond-list { margin: .5rem 0; padding-inline-start: 1.1rem; }
+@media (max-width: 760px) { .ak-cols { grid-template-columns: 1fr; } }

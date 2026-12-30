@@ -1,12 +1,13 @@
 {
   "name": "maktspelet",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "description": "Maktspelet – makt kostar. Vad är du beredd att betala? En realistisk nordisk börs- och uppköpssimulator i webbläsaren",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:webb": "tsc --noEmit && vite build --mode webb --outDir dist-webb",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

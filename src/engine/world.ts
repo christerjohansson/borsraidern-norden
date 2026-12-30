@@ -2,7 +2,11 @@ import { APP_NAME } from '../brand';
 import type { LegacyWorld, Account, Action, CompanyState, AiPlayer, AiStyle, CompanySeed, GameConfig, MacroState, NewsItem, Offer, PlayerInfo, World } from './types';
 import { initCentralBanks, stepCentralBanks } from './centralBank';
 import { deferReport, publishReports, reportForDividend } from './reports';
-import { checkReverseSplits } from './split';
+import { checkReverseSplits, checkSplits } from './split';
+import { checkLeverageNews } from './rates';
+import { stepAgms, nominate, castVote, keepsChair } from './agm';
+import { stepAiMergers } from './capital/merger';
+import { stepAiDistributions } from './capital/restructure';
 import { stepHousing } from './housing';
 import { initPropertyBook, stepProperty, propertyQuarter } from './property';
 import { DAYS_PER_QUARTER, TRADING_DAYS_PER_YEAR } from './types';
@@ -12,7 +16,7 @@ import { initCompany, stepFundamentals, applyQuarter, totalShares, marketCapLoca
 import { fairValuePerShare, stepPrice } from './pricing';
 import { newAccount, placeOrder, portfolioValueSEK, yearEndTax, schablonBase } from './accounts';
 import { holdingsFromAccounts, voteShare, capitalShare, checkThresholds } from './ownership';
-import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptcy } from './takeover';
+import { validateOffer, registerOffer, resolveOffer, squeezeOut, settleBankruptcy, seekWhiteKnight } from './takeover';
 import { rollEvents } from './events';
 import { stepChains } from './chains';
 import { stepTips, onHumanTrade } from './contacts';
@@ -27,17 +31,17 @@ import { controllersOf, ultimateOwner } from './group';
 import { toSEK, fromSEK } from './money';
 import { ALL_COMPANIES } from '../data/companies';
 import { initBonds, initFunds, initBank } from './instruments/init';
-import { initStartups } from './capital/init';
+import { initStartups, countriesIn } from './capital/init';
 import { stepStartups, invest, startupValueSEK } from './capital/startups';
 import { settleIpos, subscribe } from './capital/ipo';
 import { rightsIssueWorld } from './capital/emission';
 import { lboLoanFor, settleLboLoans } from './capital/lbo';
 import { openCaseIfNeeded, stepAntitrust } from './capital/antitrust';
 import { payCeos } from './capital/ceo';
-import { applyChoice, rollDilemmas, discoverReserves, karmaOf, expireDilemmas } from './capital/ethics';
+import { applyChoice, rollDilemmas, discoverReserves, karmaOf, expireDilemmas, aiGreenmail } from './capital/ethics';
 import { HUMAN_ID, actorOf, emptyLearning, humans, isHuman, isMultiplayer, learningOf, withLearning } from './humans';
 import { PHYSICAL, physicalSEK } from './instruments/crypto';
-import { settleBonds, creditSpread, convertBond } from './instruments/bonds';
+import { settleBonds, creditSpread, convertBond, autoCallBonds, initCompanyBonds } from './instruments/bonds';
 import { markToMarket } from './instruments/futures';
 import { settleSwaps } from './instruments/swaps';
 import { strategyLegs } from './instruments/strategies';
@@ -95,8 +99,8 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
     version: 7, day: 0, config: cfg, rngState: rng.state(), macro, companies, holdings: [], accounts, players,
     offers: [], news: [{ day: 0, title: `Välkommen till ${APP_NAME}`, body: 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.', tone: 'neutral' }],
     status: 'pågår', continuedAfterGoal: false, pendingMandatory: [], filledToday: {}, flowToday: {}, indexHistory: [], nextId: 1,
-    bonds: initBonds(macro), funds: initFunds(companies, macro),
-    startups: initStartups(cfg.seed), ipos: [], antitrustCases: [], dilemmas: [],
+    bonds: [...initBonds(macro), ...initCompanyBonds(companies, macro)], funds: initFunds(companies, macro),
+    startups: initStartups(cfg.seed, countriesIn(companies)), ipos: [], antitrustCases: [], dilemmas: [],
     chains: [], centralBanks: initCentralBanks(macro, 0),
   };
   const iv = indexValue(w);
@@ -184,8 +188,12 @@ function afterTrade(w: World, trader: string, companyId: string, votesBefore: nu
   const firstT = RULES[c.country].mandatoryBidThresholds[0];
   if (after < firstT) ww = { ...ww, pendingMandatory: ww.pendingMandatory.filter((p) => !(p.owner === owner && p.companyId === companyId)) };
   const direct = trader !== owner ? voteShare(h, trader, c, {}) : after;
-  const ctrl = direct > 0.5 ? trader : after > 0.5 ? owner : c.controllerId && ultimateOwner(ww, c.controllerId) === owner ? null : c.controllerId;
-  if (ctrl !== c.controllerId) ww = { ...ww, companies: ww.companies.map((x) => (x.id === companyId ? { ...x, controllerId: ctrl } : x)) };
+  // En ordförande vald på stämman behåller kontrollen så länge innehavet är minst 20 % av rösterna.
+  const chairKeeps = keepsChair(ww, c, owner, after);
+  const ctrl = direct > 0.5 ? trader : after > 0.5 ? owner : chairKeeps ? c.controllerId : c.controllerId && ultimateOwner(ww, c.controllerId) === owner ? null : c.controllerId;
+  const chairGone = !!c.chairId && ultimateOwner(ww, c.chairId) === owner && !chairKeeps && after <= 0.5;
+  const otherTook = !!c.chairId && !!ctrl && ultimateOwner(ww, ctrl) !== ultimateOwner(ww, c.chairId);
+  if (ctrl !== c.controllerId || chairGone || otherTook) ww = { ...ww, companies: ww.companies.map((x) => (x.id === companyId ? { ...x, controllerId: ctrl, ...(chairGone || otherTook ? { chairId: null } : {}) } : x)) };
   return ww;
 }
 
@@ -270,6 +278,8 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       if (err) return { world: w, error: err };
       return { world: { ...registerOffer({ ...wf, nextId: w.nextId + 1 }, o), pendingMandatory: w.pendingMandatory.filter((p) => !(p.owner === party && p.companyId === o.companyId)) } };
     }
+    case 'agmNominate': return nominate(w, actorOf(a), a.companyId, a.on);
+    case 'agmVote': return castVote(w, actorOf(a), a.companyId, a.yes);
     case 'withdraw': {
       const o = w.offers.find((x) => x.id === a.offerId);
       if (!o || o.status !== 'öppen') return { world: w, error: 'Budet är inte öppet.' };
@@ -545,7 +555,8 @@ export function stepDay(w0: World): World {
   });
   w = { ...w, companies, news: pushCap(w.news, reports.slice(0, 5), MAX_NEWS), filledToday: {}, flowToday: {} };
   for (const id of bankrupt) w = settleBankruptcy(w, id);
-  if (v6) w = checkReverseSplits(publishReports(w));
+  if (v6) w = checkSplits(checkReverseSplits(publishReports(w)));
+  if (quarter) w = checkLeverageNews(w);
   if (quarter && v6) {
     const pnews: NewsItem[] = [];
     for (const c of w.companies) {
@@ -569,13 +580,16 @@ export function stepDay(w0: World): World {
       if (createRng((w.day * 613 + hashStr(c.id)) >>> 0).next() < p) w = discoverReserves(w, c.id);
     }
   }
-  w = rollDilemmas(expireDilemmas(w));
+  w = aiGreenmail(rollDilemmas(expireDilemmas(w)));
   w = stepChains(w);
   w = stepSupervision(w);
   w = stepTips(w);
   w = stepDirty(w);
+  w = stepAgms(w);
+  w = stepAiMergers(w);
+  w = stepAiDistributions(w);
 
-  w = settleBonds(w).world;
+  w = autoCallBonds(settleBonds(w).world);
   w = stepStartups(w);
   w = settleIpos(w);
   {
@@ -658,6 +672,7 @@ export function stepDay(w0: World): World {
       if (w.offers.find((x) => x.id === o.id)?.status === 'fullföljd') w = openCaseIfNeeded(w, ultimateOwner(w, o.bidder), o.companyId);
     }
   }
+  w = seekWhiteKnight(w);
   w = stepAntitrust(w);
   w = settleMandatory(w);
   // LBO: förvärvslån flyttas ned i helägda målbolag, annars blir de vanliga lån.

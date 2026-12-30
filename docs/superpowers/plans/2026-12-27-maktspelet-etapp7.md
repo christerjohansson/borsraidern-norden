@@ -1,4 +1,4 @@
-# Börsraidern v0.7 "Fastigheter och räntor" – implementationsplan
+# Maktspelet v0.7 "Fastigheter och räntor" – implementationsplan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -17,7 +17,7 @@
 
 **Tech Stack:** Vite 8, TypeScript 7, Preact 11, Vitest 5 (jsdom för UI-tester), fake-indexeddb.
 
-**Spec:** `docs/superpowers/specs/2026-12-27-borsraidern-etapp7-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-27-maktspelet-etapp7-design.md`
 
 ## Global Constraints
 

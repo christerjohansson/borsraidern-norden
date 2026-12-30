@@ -1,7 +1,10 @@
 /** Etik: karma, etiska dilemman med konsekvenser och dolda reserver. Gäller de mänskliga spelarna, var och en för sig. */
-import type { CompanyState, World } from '../types';
+import type { CompanyState, Offer, World } from '../types';
 import type { Dilemma } from './types';
 import { createRng, hashStr } from '../rng';
+import { buyBackStakeAndReconcile, GREENMAIL_PREMIUM, GREENMAIL_HEAT, GREENMAIL_MIN } from '../dirty';
+import { registerOffer } from '../takeover';
+import { capitalShare, holdingsFromAccounts } from '../ownership';
 import { portfolioValueSEK } from '../accounts';
 import { totalShares } from '../company';
 import { toSEK } from '../money';
@@ -22,7 +25,7 @@ const payFine = (w: World, id: string, amount: number): World => ({ ...w, accoun
 const capLocal = (c: CompanyState) => totalShares(c) * c.price;
 const patchCo = (w: World, id: string, f: (c: CompanyState) => CompanyState): World => ({ ...w, companies: w.companies.map((c) => (c.id === id ? f(c) : c)) });
 
-export type DilemmaKind = 'insider' | 'miljo' | 'nedlaggning' | 'muta' | 'prospekt' | 'publicera';
+export type DilemmaKind = 'insider' | 'miljo' | 'nedlaggning' | 'muta' | 'prospekt' | 'publicera' | 'greenmail';
 interface Template { title: (n: string) => string; text: (n: string) => string; options: { id: string; label: string; legal: boolean }[]; needsOwn: boolean }
 const T: Record<DilemmaKind, Template> = {
   insider: { needsOwn: false, title: (n) => `Ett tips om ${n}`, text: (n) => `En bekant i styrelsen för ${n} berättar i förtroende att ett uppköpsbud kommer nästa vecka. Ingen vet om det ännu.`,
@@ -37,6 +40,8 @@ const T: Record<DilemmaKind, Template> = {
     options: [{ id: 'tona', label: 'Tona ned riskerna', legal: false }, { id: 'arlig', label: 'Var ärlig om riskerna', legal: true }] },
   publicera: { needsOwn: false, title: (n) => `${n}: publicera nu eller vänta?`, text: (n) => `Som storägare i ${n} får du veta att journalister har uppgifter om misstänkt penningtvätt. Styrelsen vill vänta med ett pressmeddelande tills granskningen sänds.`,
     options: [{ id: 'publicera', label: 'Kräv att banken offentliggör uppgifterna direkt', legal: true }, { id: 'vanta', label: 'Vänta och sälj dina aktier i tysthet först', legal: false }] },
+  greenmail: { needsOwn: true, title: (n) => `Krav på återköp i ${n}`, text: (n) => `En motspelare med en stor post i ${n} kräver att bolaget köper tillbaka aktierna med 20 % premie och hotar annars med ett fientligt bud. Ett sådant återköp bryter mot reglerna: bolaget får bara köpa egna aktier på börsen eller genom ett erbjudande till alla ägare.`,
+    options: [{ id: 'betala', label: 'Betala i hemlighet för att bli av med motspelaren', legal: false }, { id: 'vagra', label: 'Vägra', legal: true }] },
 };
 
 const hasOpen = (w: World, who: string) => w.dilemmas.some((d) => (d.owner ?? HUMAN_ID) === who);
@@ -152,8 +157,49 @@ export function applyChoice(w0: World, id: string, choice: string, forceCaught?:
     case 'prospekt:arlig': return addKarma(w, HUMAN, 5);
     case 'publicera:publicera': return c ? news(addKarma(crash(w, c.id, 0.92), HUMAN, 10), `${c.name} offentliggör misstankar om penningtvätt`, 'Banken går ut med uppgifterna innan granskningen sänds. Aktien faller men förtroendet för ledningen består.', 'negativ', c.id) : w;
     case 'publicera:vanta': return addHeat(addKarma(w, HUMAN, -20), HUMAN, 25, 'insiderinformation offentliggjordes inte utan dröjsmål');
+    case 'greenmail:betala': {
+      const by = d.by;
+      if (!c || !by) return w;
+      const qty = w.accounts.filter((a) => a.ownerId === by).reduce((s, a) => s + a.positions.filter((p) => p.companyId === c.id && p.qty > 0).reduce((q, p) => q + p.qty, 0), 0);
+      if (c.cash < qty * c.price * (1 + GREENMAIL_PREMIUM)) return news(w, `${c.name} har inte råd med återköpet`, 'Kassan räcker inte till att köpa tillbaka posten. Storägaren behåller sina aktier.', 'neutral', c.id);
+      w = buyBackStakeAndReconcile(w, c.id, by, GREENMAIL_PREMIUM);
+      w = addKarma(w, HUMAN, -20);
+      return addHeat(w, HUMAN, GREENMAIL_HEAT, `greenmail till en storägare i ${c.name}`);
+    }
+    case 'greenmail:vagra': {
+      w = addKarma(w, HUMAN, 5);
+      const by = d.by;
+      const p = by ? w.players.find((x) => x.id === by) : undefined;
+      const acc = p?.ai ? w.accounts.find((a) => a.id === p.ai!.accountId) : undefined;
+      if (!c || !p || !acc) return w;
+      const price = c.price * 1.25;
+      const own = acc.positions.filter((x) => x.companyId === c.id && x.qty > 0).reduce((s, x) => s + x.qty, 0);
+      if (toSEK((totalShares(c) - own) * price, c.currency, w.macro) > acc.cashSEK || w.offers.some((o) => o.companyId === c.id && o.status === 'öppen')) {
+        return news(w, `Greenmail mot ${c.name} avvisat`, `${p.name} krävde att bolaget skulle köpa tillbaka posten, men styrelsen vägrade. ${p.name} har inte råd med ett bud och backar.`, 'neutral', c.id);
+      }
+      const offer: Offer = { id: `bud${w.nextId}`, bidder: p.id, accountId: acc.id, companyId: c.id, pricePerShare: price, consideration: 'kontant', minAcceptance: 0.5, openDay: w.day, closeDay: w.day + 25, mandatory: false, status: 'öppen' };
+      return registerOffer({ ...w, nextId: w.nextId + 1 }, offer);
+    }
     default: return w0;
   }
+}
+
+/** En gång om året: en motspelare med minst 5 % av kapitalet i ett bolag som en människa styr kräver greenmail. */
+export function aiGreenmail(w0: World): World {
+  if (w0.day % 252 !== 200) return w0;
+  let w = w0;
+  const h = holdingsFromAccounts(w.accounts);
+  for (const c of w0.companies) {
+    if (c.status !== 'listed' || !c.controllerId) continue;
+    const owner = ultimateOwner(w, c.controllerId);
+    if (!w.players.some((p) => p.id === owner && p.isHuman) || hasOpen(w, owner)) continue;
+    const ai = w.players.filter((p) => p.ai).map((p) => ({ p, cap: capitalShare(h, p.id, c) })).filter((x) => x.cap >= GREENMAIL_MIN).sort((a, b) => b.cap - a.cap)[0];
+    if (!ai) continue;
+    w = push(w, owner, 'greenmail', c);
+    const id = w.dilemmas[w.dilemmas.length - 1].id;
+    w = { ...w, dilemmas: w.dilemmas.map((x) => (x.id === id ? { ...x, by: ai.p.id, text: x.text.replace('En motspelare', ai.p.name) } : x)) };
+  }
+  return w;
 }
 
 /** Revisorn upptäcker dolda reserver: böter, kursras och sämre karma för kontrollägaren. */
