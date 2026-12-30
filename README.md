@@ -203,7 +203,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
 - **Media:** Börsposten och bildvy, och en Nordenkarta ritad ur Natural Earth (`scripts/karta/`) och inbyggd i spelet, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
-- **Tester:** Vitest – 795 tester (och 29 pytest-tester för Windows-startaren, byggflödet och webbsidan), bland annat ett realismtest som simulerar tio år med alla bolag.
+- **Tester:** Vitest – 805 tester (och 31 pytest-tester för Windows-startaren, byggflödet och webbsidan), bland annat ett realismtest som simulerar tio år med alla bolag.
 
 ```
 src/engine/   simuleringsmotor (makro, bolag, kurser, konton, ägande, uppköp, bolagsstyrning, holding, händelser, AI, värld)
@@ -227,8 +227,8 @@ docs/         handbok, design, plan och bilder
 Projektet följer **git flow**:
 
 - `main` är produktionsgrenen. Den får bara nya versioner: varje release slås ihop dit och taggas (`v0.1.0`, …), och bara då byggs `Maktspelet.exe` och releasen på GitHub.
-- Webbsidan bor i grenen `gh-pages` och publiceras därifrån av GitHub Pages. Webbsidan redigeras direkt i den grenen. Vid varje release bygger `bash scripts/uppdatera-webbsida.sh` webbversionen av spelet (`npm run build:webb`: bara Stockholmsbörsen, ett spelår och ingen sparning) och lägger den under `spela/`, tillsammans med skärmbilderna från `docs/images/`.
-- `develop` är utvecklingsgrenen. Allt arbete görs i `feature/*`-grenar som slås ihop dit, och det är dit vanliga pushar går. Commit-meddelanden följer [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `build:` …).
+- Webbsidan bor i grenen `gh-pages` och publiceras därifrån av GitHub Pages. Webbsidan redigeras direkt i den grenen. När versionstaggen pushas till `main` uppdaterar GitHub Actions webbsidan med `scripts/uppdatera-webbsida.sh --push`: skriptet bygger webbversionen av spelet (`npm run build:webb`: bara Stockholmsbörsen, ett spelår och ingen sparning) och lägger den under `spela/`, tillsammans med skärmbilderna från `docs/images/`.
+- `develop` är utvecklingsgrenen. Allt arbete görs i `feature/*`-grenar som slås ihop dit, och under utvecklingen pushas bara `develop`. Vid en ny version pushas `main` med taggen; resten (programmet, releasen och webbsidan) sköts av GitHub Actions. Commit-meddelanden följer [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `build:` …).
 
 ### Färdplan
 

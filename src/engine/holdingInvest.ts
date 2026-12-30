@@ -32,3 +32,6 @@ export function fundValueSEK(w: World, a: Account): number {
   }
   return v;
 }
+
+/** Lägg en instrumentvinst till skatteunderlaget om kontot är ett bolagskonto. */
+export const taxCorpGain = (a: Account, gain: number): Account => (isCorporate(a) && gain !== 0 ? { ...a, taxableYTD: a.taxableYTD + gain } : a);

@@ -81,7 +81,8 @@ function managedValueSEK(w: World, acc: Account, r: Robot): number {
   return v;
 }
 
-const check = (cashShare?: number, stopLoss?: number): string | undefined => {
+const check = (cashShare?: number, stopLoss?: number, strategy?: string): string | undefined => {
+  if (strategy !== undefined && !(strategy in STRATEGY_NAMES)) return 'Okänd strategi för roboten. Välj Trendföljaren, Värdejägaren eller Balanseraren.';
   if (cashShare !== undefined && !(cashShare >= 0.1 && cashShare <= 1)) return 'Robotens andel av kassan måste vara mellan 10 och 100 %.';
   if (stopLoss !== undefined && !(stopLoss >= 0.05 && stopLoss <= 0.5)) return 'Robotens stoppförlust måste vara mellan 5 och 50 %.';
   return undefined;
@@ -98,17 +99,18 @@ export function robotAction(w: World, a: RobotAction): { world: World; error?: s
   const upd = (r: Robot, accounts = w.accounts): World => ({ ...w, accounts, robots: robots.some((x) => x.owner === owner) ? robots.map((x) => (x.owner === owner ? r : x)) : [...robots, r] });
   if (a.op === 'buy') {
     if (mine) return fail('Holdingbolaget har redan en handelsrobot. Ändra inställningarna i stället.');
-    const err = check(a.cashShare, a.stopLoss);
+    const err = check(a.cashShare, a.stopLoss, a.strategy);
     if (err) return fail(err);
     if (acc.cashSEK < ROBOT_PRICE) return fail(`Roboten kostar ${ROBOT_PRICE.toLocaleString('sv-SE')} kr och holdingbolaget har inte råd.`);
     const cash = acc.cashSEK - ROBOT_PRICE;
     const capital = cash * a.cashShare;
+    if (capital < 10_000) return fail('Holdingbolaget har inga pengar kvar att handla för efter köpet. Skjut till pengar först.');
     const r: Robot = { owner, accountId: acc.id, strategy: a.strategy, cashShare: a.cashShare, stopLoss: a.stopLoss, active: true, startDay: w.day, capitalSEK: capital, cashSEK: capital, startIndex: indexLevel(w), feesPaidSEK: 0, managed: [], log: [] };
     return { world: upd(r, w.accounts.map((x) => (x.id === acc.id ? { ...x, cashSEK: cash, taxableYTD: x.taxableYTD - ROBOT_PRICE } : x))) };
   }
   if (!mine) return fail('Holdingbolaget har ingen handelsrobot.');
   if (a.op === 'stop') return { world: upd({ ...mine, active: false }) };
-  const err = check(a.cashShare, a.stopLoss);
+  const err = check(a.cashShare, a.stopLoss, a.strategy);
   if (err) return fail(err);
   let r: Robot = { ...mine, active: true, strategy: a.strategy ?? mine.strategy, stopLoss: a.stopLoss ?? mine.stopLoss };
   if (a.cashShare !== undefined && a.cashShare !== mine.cashShare) {
@@ -184,7 +186,7 @@ function runRobot(w0: World, r0: Robot): World {
   const tradeFund = (key: string, units: number, reason: string) => {
     if (trades >= ROBOT_MAX_TRADES || units === 0) return;
     const cash0 = acc().cashSEK;
-    const res = tradeDeriv(w, r.accountId, key, units);
+    const res = applyAction(w, { type: 'deriv', accountId: r.accountId, key, qty: units, actor: r.owner });
     if (res.error) return;
     w = res.world;
     const delta = acc().cashSEK - cash0;
@@ -234,13 +236,13 @@ export function stepRobots(w0: World): World {
   if (!w0.robots?.length) return w0;
   let w = w0;
   for (const r0 of w0.robots) {
-    if (!r0.active) continue;
     let r = r0;
     const age = w.day - r.startDay;
     // Årsavgiften dras från holdingbolaget; räcker inte kassan stängs roboten av.
     if (age > 0 && age % 252 === 0) {
       const acc = w.accounts.find((a) => a.id === r.accountId);
       if (!acc || acc.cashSEK < ROBOT_FEE) {
+        // Utan pengar till avgiften stängs roboten av; avgiften tas igen nästa år.
         r = { ...r, active: false };
         w = { ...w, robots: w.robots!.map((x) => (x.owner === r.owner ? r : x)), news: [...w.news, { day: w.day, title: 'Roboten har stängts av', body: 'Holdingbolaget hade inte råd med robotens årsavgift.', tone: 'negativ' as const, to: r.owner }].slice(-500) };
         continue;
@@ -249,10 +251,12 @@ export function stepRobots(w0: World): World {
       r = { ...r, feesPaidSEK: r.feesPaidSEK + ROBOT_FEE, cashSEK: r.cashSEK - fromRobot };
       w = { ...w, accounts: w.accounts.map((a) => (a.id === r.accountId ? { ...a, cashSEK: a.cashSEK - ROBOT_FEE, taxableYTD: a.taxableYTD - ROBOT_FEE } : a)), robots: w.robots!.map((x) => (x.owner === r.owner ? r : x)) };
     }
+    // Årsavgiften dras även för en avstängd robot, men den handlar och rapporterar inte.
+    if (!r.active) continue;
     if (w.day % ROBOT_EVERY === 0) w = runRobot(w, r);
     r = w.robots!.find((x) => x.owner === r0.owner)!;
     if (age > 0 && age % ROBOT_REPORT_EVERY === 0) {
-      const ret = robotValueSEK(w, r) / r.capitalSEK - 1;
+      const ret = r.capitalSEK > 0 ? robotValueSEK(w, r) / r.capitalSEK - 1 : 0;
       const idx = indexLevel(w) / r.startIndex - 1;
       const pc = (x: number) => `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(1).replace('.', ',')} %`;
       const month = r.log.filter((t) => t.day > w.day - ROBOT_REPORT_EVERY).length;

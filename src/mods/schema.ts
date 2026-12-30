@@ -46,13 +46,13 @@ export function validateMod(x: unknown): { mod: ModFile; warnings: string[] } | 
   const hasPersonas = Array.isArray(o.personas) && o.personas.length > 0;
   if (o.personas !== undefined && !Array.isArray(o.personas)) return { errors: [...errors, 'Fältet personas måste vara en lista.'] };
   if (hasPersonas && (o.personas as unknown[]).length > MAX_MOD_PERSONAS) return { errors: [`En modd får innehålla högst ${MAX_MOD_PERSONAS} motspelare (filen har ${(o.personas as unknown[]).length}).`] };
-  if (o.companies === undefined && hasPersonas) o.companies = [];
-  if (!Array.isArray(o.companies) || (o.companies.length === 0 && !hasPersonas)) return { errors: [...errors, 'Modden måste innehålla minst ett bolag i listan companies eller en motspelare i listan personas.'] };
-  if (o.companies.length > MAX_MOD_COMPANIES) return { errors: [`En modd får innehålla högst ${MAX_MOD_COMPANIES} bolag (filen har ${o.companies.length}).`] };
+  const list = o.companies === undefined && hasPersonas ? [] : o.companies;
+  if (!Array.isArray(list) || (list.length === 0 && !hasPersonas)) return { errors: [...errors, 'Modden måste innehålla minst ett bolag i listan companies eller en motspelare i listan personas.'] };
+  if (list.length > MAX_MOD_COMPANIES) return { errors: [`En modd får innehålla högst ${MAX_MOD_COMPANIES} bolag (filen har ${list.length}).`] };
 
   const seen = new Set<string>();
   const companies: CompanySeed[] = [];
-  o.companies.forEach((raw, i) => {
+  list.forEach((raw, i) => {
     const c = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
     const who = `Bolag ${i + 1}${typeof c.name === 'string' ? ` (${c.name.slice(0, 60)})` : ''}`;
     const bad = (msg: string) => errors.push(`${who}: ${msg}`);
