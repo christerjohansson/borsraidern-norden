@@ -4,6 +4,7 @@ import { toSEK } from './money';
 import { totalShares } from './company';
 import { voteShare, capitalShare, holdingsFromAccounts } from './ownership';
 import { RULES } from '../data/rules';
+import { reconcileControl } from './agm';
 
 const SIX_MONTHS = 126;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -141,6 +142,8 @@ export function resolveOffer(w: World, o: Offer, accept?: (premium: number, comp
     pendingMandatory: ww.pendingMandatory.filter((p) => !(p.companyId === c.id && p.owner === o.bidder)),
     news: [...ww.news, { day: w.day, title: `Budet på ${c.name} fullföljs`, body: `Budgivaren äger nu ${(cap * 100).toFixed(1)} % av kapitalet och ${(votes * 100).toFixed(1)} % av rösterna.`, companyId: c.id, tone: 'regel' }],
   };
+  // Ordförandeposten och kontrollen räknas om tillsammans efter affären.
+  ww = reconcileControl(ww, c.id);
   const sq = RULES[c.country].squeezeOutThreshold;
   if (votes > sq && cap > sq) ww = squeezeOut(ww, o.bidder, c.id, o.pricePerShare, o.accountId);
   return ww;
@@ -182,7 +185,7 @@ export function squeezeOut(w: World, bidder: string, companyId: string, price?: 
   return {
     ...w,
     accounts,
-    companies: w.companies.map((x) => (x.id === c.id ? { ...x, status: 'delisted' as const, controllerId: bidder, price: px } : x)),
+    companies: w.companies.map((x) => (x.id === c.id ? { ...x, status: 'delisted' as const, controllerId: bidder, chairId: null, price: px } : x)),
     offers: w.offers.map((x) => (x.companyId === c.id && x.status === 'öppen' ? { ...x, status: 'återkallad' as const } : x)),
     news: [...w.news, { day: w.day, title: `Tvångsinlösen i ${c.name}`, body: `Resterande aktier löses in till ${px.toFixed(2)} ${c.currency}. Bolaget avnoteras från börsen.`, companyId: c.id, tone: 'regel' }],
   };
@@ -220,7 +223,9 @@ export function seekWhiteKnight(w0: World): World {
     const c = company(w, o.companyId);
     if (!c || c.status !== 'listed' || c.controllerId) continue;
     if (w.offers.some((x) => x.companyId === c.id && x.id !== o.id && x.status === 'öppen')) continue;
-    const price = Math.max(o.pricePerShare * 1.05, c.price * (1 + offerPremium(c, o.pricePerShare) + 0.1));
+    // Kursen har redan dragits upp mot budet; premien räknas från kursen före budet.
+    const base = o.pricePerShare / (1 + offerPremium(c, o.pricePerShare));
+    const price = Math.max(o.pricePerShare * 1.05, base * (1 + offerPremium(c, o.pricePerShare) + 0.1));
     const candidates = w.players
       .filter((p) => p.ai && p.id !== o.bidder)
       .map((p) => ({ p, acc: account(w, p.ai!.accountId) }))
@@ -233,7 +238,7 @@ export function seekWhiteKnight(w0: World): World {
       minAcceptance: 0.5, openDay: w.day, closeDay: Math.max(o.closeDay, w.day + 20), mandatory: false, status: 'öppen', whiteKnight: true, boardRecommends: true,
     };
     w = registerOffer({ ...w, nextId: w.nextId + 1 }, knight);
-    w = { ...w, news: [...w.news, { day: w.day, companyId: c.id, tone: 'regel' as const, title: `${pick.p.name} går in som vit riddare i ${c.name}`, body: `Styrelsen har sökt en vänligare köpare. ${pick.p.name} bjuder ${price.toFixed(2)} ${c.currency} per aktie, och styrelsen rekommenderar det nya budet.` }] };
+    w = { ...w, news: [...w.news, { day: w.day, companyId: c.id, tone: 'regel' as const, title: `${pick.p.name} går in som vit riddare i ${c.name}`, body: `Styrelsen har sökt en vänligare köpare. ${pick.p.name} bjuder ${price.toFixed(2).replace('.', ',')} ${c.currency} per aktie, och styrelsen rekommenderar det nya budet.` }] };
   }
   return w;
 }

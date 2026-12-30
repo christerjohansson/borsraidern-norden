@@ -29,12 +29,12 @@ function setup(share: number) {
 
 describe('vyn för årsstämmor', () => {
   it('visar kommande stämmor där spelaren har minst 1 %', () => {
-    const { w, c } = setup(0.12);
+    const { w, c } = setup(0.25);
     const rows = agmView(w, HUMAN_ID);
     const r = rows.find((x) => x.companyId === c.id)!;
     expect(r.daysLeft).toBe(5);
     expect(r.canNominate).toBe(true);
-    expect(r.myVotes).toBeCloseTo(0.12, 2);
+    expect(r.myVotes).toBeCloseTo(0.25, 2);
   });
   it('inga stämmor utan aktier', () => {
     const { w } = setup(0);

@@ -7,6 +7,7 @@ import { voteShare, holdingsFromAccounts } from '../ownership';
 import { controllersOf, ultimateOwner } from '../group';
 import { acceptanceRate, boardRecommends } from '../takeover';
 import { openCaseIfNeeded } from './antitrust';
+import { reconcileControl } from '../agm';
 import { parseOptionKey, optionValueSEK } from '../instruments/options';
 import { OPTION_CONTRACT } from '../instruments/trading';
 import { createRng, hashStr } from '../rng';
@@ -34,7 +35,9 @@ export function mergeVote(w: World, actor: string, acquirerId: string, targetId:
     if (v < 1e-9) continue;
     held += v;
     if (p.id === party) yes += v;
-    else if (!p.isHuman) { if (premium >= 0.25) yes += v; else no += v; }
+    // Andra människor kan inte rösta här, så deras röster räknas som nej; motspelare säger ja vid minst 25 % premie.
+    else if (p.isHuman) no += v;
+    else if (premium >= 0.25) yes += v; else no += v;
   }
   const free = Math.max(0, 1 - held) * MERGE_ATTENDANCE;
   const rate = acceptanceRate(premium, boardRecommends(premium), false);
@@ -65,7 +68,11 @@ export function merge(w0: World, actor: string, acquirerId: string, targetId: st
   const cls = [...a.shareClasses].filter((s) => s.listed).sort((x, y) => x.votesPerShare - y.votesPerShare)[0] ?? a.shareClasses[a.shareClasses.length - 1];
   const pxA = toSEK(a.price, a.currency, w.macro);
   const pxT = toSEK(t.price, t.currency, w.macro);
+  const selfOwner = `company:${a.id}`;
+  const selfHeld = w.accounts.filter((x) => x.ownerId === selfOwner).reduce((s, x) => s + x.positions.filter((p) => p.companyId === t.id).reduce((q, p) => q + p.qty, 0), 0);
   const exchange = (acc: Account): Account => {
+    // Köparens egna aktier i målbolaget makuleras i stället för att bli egna aktier.
+    if (acc.ownerId === selfOwner) return { ...acc, positions: acc.positions.filter((p) => p.companyId !== t.id) };
     const mine = acc.positions.filter((p) => p.companyId === t.id);
     let cash = acc.cashSEK, gains = acc.realizedGainsYTD;
     const derivs = (acc.derivs ?? []).filter((d) => {
@@ -92,7 +99,7 @@ export function merge(w0: World, actor: string, acquirerId: string, targetId: st
     }
     return { ...acc, positions, derivs, cashSEK: cash, realizedGainsYTD: gains };
   };
-  const issued = Math.floor(totalShares(t) * ratio);
+  const issued = Math.floor(Math.max(0, totalShares(t) - selfHeld) * ratio);
   const k = toSEK(1, t.currency, w.macro) / toSEK(1, a.currency, w.macro); // målbolagets valuta → det överlevande bolagets
   const add = (x: number, y: number) => x + y * k;
   const merged: CompanyState = {
@@ -123,14 +130,8 @@ export function merge(w0: World, actor: string, acquirerId: string, targetId: st
     offers: w.offers.map((o) => (o.companyId === t.id && o.status === 'öppen' ? { ...o, status: 'återkallad' as const } : o)),
     pendingMandatory: w.pendingMandatory.filter((p) => p.companyId !== t.id),
   };
-  // Kontrollen i det överlevande bolaget efter utspädningen.
-  const h = holdingsFromAccounts(w.accounts);
-  const ctrl = controllersOf(w);
-  const cur = w.companies.find((x) => x.id === a.id)!;
-  const major = w.players.find((p) => voteShare(h, p.id, cur, ctrl) > 0.5)?.id;
-  const chairOk = cur.chairId && voteShare(h, ultimateOwner(w, cur.chairId), cur, ctrl) >= 0.2;
-  const controllerId = major ?? (chairOk ? cur.controllerId : cur.controllerId && voteShare(h, ultimateOwner(w, cur.controllerId), cur, ctrl) > 0.5 ? cur.controllerId : null);
-  w = { ...w, companies: w.companies.map((x) => (x.id === a.id ? { ...x, controllerId } : x)) };
+  // Kontrollen och ordförandeposten i det överlevande bolaget efter utspädningen.
+  w = reconcileControl(w, a.id);
   w = news(w, `${a.name} och ${t.name} går samman`,
     `Stämman i ${t.name} sa ja med ${pct} % av rösterna. Aktieägarna i ${t.name} får ${ratio.toFixed(3).replace('.', ',')} aktier i ${a.name} per aktie, en premie på ${Math.round(mergePremium(w0, a, t, ratio) * 100)} %. ${t.name} avnoteras.`, a.id);
   w = openCaseIfNeeded(w, ultimateOwner(w, actor), a.id);

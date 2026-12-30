@@ -36,7 +36,7 @@ export function checkLeverageNews(w: World): World {
     if (high && !c.leverageWarned) {
       // Bara bolag som en spelare styr (till exempel efter ett LBO) får en artikel; övriga flaggas i tysthet.
       if (!c.controllerId) return { ...c, leverageWarned: true };
-      news.push({ day: w.day, title: `Skulderna tynger ${c.name}`, body: `Nettoskulden är mer än sex gånger rörelseresultatet. Bankerna tar ut ${Math.round(leverageMargin(c) * 100)} procentenheter extra i ränta, och räntekostnaden äter av vinsten. Stiger räntan ytterligare kan bolaget hamna i konkurs.`, companyId: c.id, tone: 'negativ' });
+      news.push({ day: w.day, title: `Skulderna tynger ${c.name}`, body: `${c.ttmEbit > 0 ? 'Nettoskulden är mer än sex gånger rörelseresultatet' : 'Bolaget går med förlust och har skulder'}. Bankerna tar ut ${Math.round(leverageMargin(c) * 100)} procentenheter extra i ränta, och räntekostnaden äter av vinsten. Stiger räntan ytterligare kan bolaget hamna i konkurs.`, companyId: c.id, tone: 'negativ' });
       return { ...c, leverageWarned: true };
     }
     if (!high && c.leverageWarned && leverageMargin(c) < 0.01) return { ...c, leverageWarned: false };

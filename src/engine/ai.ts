@@ -78,6 +78,10 @@ export function decide(ai: AiPlayer, w: World, rng: Rng): Action[] {
   if (ai.style === 'raider') for (const o of w.offers.filter((x) => x.status === 'öppen' && x.bidder !== ai.id && !w.players.some((p) => p.id === x.bidder && p.isHuman))) {
     const c = w.companies.find((x) => x.id === o.companyId);
     if (!c || c.status !== 'listed') continue;
+    // Bjud bara över det högsta öppna budet, aldrig när det egna budet redan leder, och aldrig långt över verkligt värde.
+    const open = w.offers.filter((x) => x.companyId === c.id && x.status === 'öppen');
+    if (open.some((x) => x.bidder === ai.id) || open.some((x) => x.pricePerShare > o.pricePerShare)) continue;
+    if (o.pricePerShare * 1.05 > fairValuePerShare(c, w.macro) * 1.5) continue;
     if (pos(c.id) / totalShares(c) >= 0.1 && rng.next() < ai.aggression) {
       const price = o.pricePerShare * (1.05 + 0.05 * rng.next());
       const cost = toSEK((totalShares(c) - pos(c.id)) * price, c.currency, w.macro);

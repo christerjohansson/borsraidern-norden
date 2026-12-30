@@ -13,7 +13,10 @@ const qtyOf = (w: World, accId: string, cid: string) => w.accounts.find((a) => a
 function setup(subStatus: 'listed' | 'delisted' = 'delisted', owner = HUMAN_ID) {
   const w0 = createWorld(cfg);
   const listed = w0.companies.filter((x) => x.status === 'listed' && x.currency === 'SEK' && !x.fictional);
-  const p = listed[0], s = listed[1];
+  // Dotterbolaget måste vara värt mindre än moderbolaget, annars går utdelningen inte att göra.
+  const cap = (x: CompanyState) => x.price * totalShares(x);
+  const p = [...listed].sort((a, b) => cap(b) - cap(a))[0];
+  const s = listed.find((x) => x.id !== p.id && cap(x) < cap(p) / 3)!;
   const ownerAcc = owner === HUMAN_ID ? 'p-af' : w0.players.find((x) => x.id === owner)!.ai!.accountId;
   const w: World = {
     ...w0,

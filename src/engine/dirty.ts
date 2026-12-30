@@ -10,6 +10,7 @@ import { seeConcept } from './learning';
 import { fromSEK, toSEK } from './money';
 import { totalShares } from './company';
 import { capitalShare, holdingsFromAccounts } from './ownership';
+import { reconcileControl } from './agm';
 import { HUMAN_ID, humans, learningOf, withLearning } from './humans';
 
 export const RUMOUR_DRIFT = 0.06;
@@ -65,6 +66,8 @@ export function buyBackStake(w: World, companyId: string, owner: string, premium
     companies: w.companies.map((x) => (x.id === c.id ? { ...x, cash: x.cash - total * px, equity: x.equity - total * px, shareClasses: x.shareClasses.map((s) => ({ ...s, shares: s.shares - (sold.get(s.cls) ?? 0) })) } : x)),
   };
 }
+/** Återköp med kontrollen omräknad, eftersom de makulerade aktierna ändrar alla andras andelar. */
+export const buyBackStakeAndReconcile = (w: World, companyId: string, owner: string, premium: number): World => reconcileControl(buyBackStake(w, companyId, owner, premium), companyId);
 
 export type DirtyKind = 'rykte' | 'stamning' | 'blankningsrapport' | 'greenmail';
 export interface DirtyAction { kind: DirtyKind; companyId: string; dir?: 1 | -1 }
@@ -127,7 +130,7 @@ export function dirtyTrick(w: World, a: DirtyAction, HUMAN = HUMAN_ID, pays?: bo
         ww = news(ww, `Styrelsen i ${c.name} säger nej till krav på återköp`, 'En storägare har krävt att bolaget köper tillbaka posten till överpris. Styrelsen svarar att ett återköp bara får ske på börsen eller genom ett erbjudande till alla ägare.', 'negativ', c.id);
         return { world: addHeat(ww, HUMAN, GREENMAIL_REFUSED_HEAT, `krav på återköp av egen post i ${c.name}`) };
       }
-      ww = buyBackStake(ww, c.id, HUMAN, GREENMAIL_PREMIUM);
+      ww = buyBackStakeAndReconcile(ww, c.id, HUMAN, GREENMAIL_PREMIUM);
       ww = news(ww, `Hemlig uppgörelse med ${c.name}`, `Styrelsen köpte tillbaka din post med ${Math.round(GREENMAIL_PREMIUM * 100)} % premie. Affären bryter mot reglerna om återköp och kan granskas av Finansinspektionen.`, 'neutral', c.id, undefined, HUMAN);
       ww = addKarma(ww, HUMAN, -20);
       return { world: seeConcept(addHeat(ww, HUMAN, GREENMAIL_HEAT, `greenmail i ${c.name}`), 'greenmail', HUMAN) };

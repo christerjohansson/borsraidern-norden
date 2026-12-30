@@ -16,14 +16,14 @@ export function Stamma({ view, onAction }: { view: WorldView; onAction: (a: Acti
             <li class="agm">
               <h4>{g.name}</h4>
               <p class="hint">
-                {g.daysLeft === 0 ? 'Stämman hålls i dag' : `Stämman hålls om ${g.daysLeft} börsdagar (dag ${g.day})`}. Du har {share(g.myVotes)} av rösterna.
+                {g.daysLeft === 0 ? 'Stämman hålls i dag' : `Stämman hålls om ${g.daysLeft} ${g.daysLeft === 1 ? 'börsdag' : 'börsdagar'} (dag ${g.day})`}. Du har {share(g.myVotes)} av rösterna.
                 {g.chair ? ` Ordförande: ${g.chair}.` : ''}
               </p>
               <div class="actions wrap">
                 {g.nominated
                   ? <button type="button" onClick={() => onAction({ type: 'agmNominate', companyId: g.companyId, on: false })}>Dra tillbaka din kandidatur</button>
                   : <button type="button" class="primary" disabled={!g.canNominate} onClick={() => onAction({ type: 'agmNominate', companyId: g.companyId, on: true })}>Kandidera som <Explain term="styrelseordforande">ordförande</Explain></button>}
-                {!g.canNominate && <span class="hint">Du behöver minst 10 % av rösterna för att kandidera.</span>}
+                {!g.canNominate && <span class="hint">Du behöver minst 20 % av rösterna för att kandidera.</span>}
               </div>
               {g.motion && (
                 <div class="notice">

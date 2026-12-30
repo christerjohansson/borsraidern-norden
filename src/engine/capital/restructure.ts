@@ -2,8 +2,10 @@
 import type { CompanySeed, World } from '../types';
 import { initCompany, totalShares } from '../company';
 import { toSEK } from '../money';
-import { voteShare, holdingsFromAccounts } from '../ownership';
-import { controllersOf, ultimateOwner } from '../group';
+import { ultimateOwner } from '../group';
+import { reconcileControl } from '../agm';
+import { parseOptionKey, optionValueSEK } from '../instruments/options';
+import { OPTION_CONTRACT } from '../instruments/trading';
 import { createRng, hashStr } from '../rng';
 
 const scaleBy = (k: number) => (v: number) => v * k;
@@ -86,8 +88,9 @@ export function liquidate(w: World, companyId: string): { world: World; error?: 
 }
 
 /**
- * Sakutdelning (Lex Asea): bolaget delar ut alla sina aktier i ett dotterbolag till sina ägare i proportion till kapitalet.
- * Fria aktieägares del blir fria aktier. Anskaffningsvärdet delas efter marknadsvärde. Ett avnoterat dotterbolag noteras.
+ * Sakutdelning (Lex Asea): bolaget delar ut alla sina aktier i ett dotterbolag till sina ägare i proportion till kapitalet,
+ * aktieslag för aktieslag. Bråkdelar löses in kontant, fonder får sin andel och optioner på moderbolaget löses in.
+ * Anskaffningsvärdet delas efter marknadsvärde, och moderbolagets kurs sjunker med värdet av utdelningen.
  */
 export function distributeShares(w: World, parentId: string, subsidiaryId: string): { world: World; error?: string } {
   const p = w.companies.find((x) => x.id === parentId);
@@ -95,52 +98,76 @@ export function distributeShares(w: World, parentId: string, subsidiaryId: strin
   if (!p || !s) return { world: w, error: 'Bolaget finns inte.' };
   const inv = p.investAccountId ? w.accounts.find((a) => a.id === p.investAccountId) : undefined;
   const subPos = inv ? inv.positions.filter((x) => x.companyId === s.id && x.qty > 0) : [];
-  const subQty = subPos.reduce((a, x) => a + x.qty, 0);
+  const byClass = new Map<string, number>();
+  for (const x of subPos) byClass.set(x.cls, (byClass.get(x.cls) ?? 0) + x.qty);
+  const subQty = [...byClass.values()].reduce((a, q) => a + q, 0);
   if (!inv || subQty === 0) return { world: w, error: `${p.name} äger inga aktier i ${s.name}.` };
   if (s.status === 'bankrupt') return { world: w, error: `${s.name} är i konkurs.` };
   const N = totalShares(p);
   const subPxSEK = toSEK(s.price, s.currency, w.macro);
-  const parentPxSEK = toSEK(p.price, p.currency, w.macro);
   const perParentSEK = (subQty / N) * subPxSEK; // värdet av utdelningen per aktie i moderbolaget
-  const f = parentPxSEK > 0 ? Math.min(0.95, perParentSEK / parentPxSEK) : 0; // andel av värdet som flyttar till dotterbolaget
-  const cls = subPos[0].cls;
+  const perParentLocal = perParentSEK / toSEK(1, p.currency, w.macro);
+  if (perParentLocal >= p.price) return { world: w, error: `Aktierna i ${s.name} är värda mer än hela ${p.name}. Sälj en del av dem först.` };
+  const k = (p.price - perParentLocal) / p.price; // moderbolagets nya kurs i förhållande till den gamla
+  const f = 1 - k; // andel av anskaffningsvärdet som flyttar till dotterbolaget
   const accounts = w.accounts.map((a) => {
     if (a.id === inv.id) return { ...a, positions: a.positions.filter((x) => x.companyId !== s.id) };
     const mine = a.positions.filter((x) => x.companyId === p.id);
     const q = mine.reduce((x, y) => x + y.qty, 0);
-    if (q === 0) return a;
-    const got = Math.trunc((q / N) * subQty);
+    let cash = a.cashSEK, gains = a.realizedGainsYTD;
+    // Optioner på moderbolaget löses in till marknadsvärdet före utdelningen.
+    const derivs = (a.derivs ?? []).filter((d) => {
+      if (d.kind !== 'option' || parseOptionKey(d.key)?.underlying !== p.id) return true;
+      const v = d.qty * optionValueSEK(w, d.key) * OPTION_CONTRACT;
+      cash += v; gains += v - d.qty * d.avgCost * OPTION_CONTRACT;
+      return false;
+    });
+    if (q === 0) return derivs.length === (a.derivs ?? []).length ? a : { ...a, derivs, cashSEK: cash, realizedGainsYTD: gains };
     const cost = mine.reduce((x, y) => x + y.qty * y.avgCost, 0);
-    const positions = a.positions.map((x) => (x.companyId === p.id ? { ...x, avgCost: x.avgCost * (1 - f) } : x));
-    if (got === 0) return { ...a, positions };
-    const ex = positions.find((x) => x.companyId === s.id && x.cls === cls);
-    const basis = cost * f;
-    return {
-      ...a,
-      positions: ex ? positions.map((x) => (x === ex ? { ...x, qty: x.qty + got, avgCost: (x.qty * x.avgCost + basis) / (x.qty + got) } : x))
-        : [...positions, { companyId: s.id, cls, qty: got, avgCost: basis / got }],
-    };
+    let positions = a.positions.map((x) => (x.companyId === p.id ? { ...x, avgCost: x.avgCost * k } : x));
+    const exact = (q / N) * subQty;
+    const got = Math.trunc(exact);
+    // Bråkdelen löses in kontant till dotterbolagets kurs.
+    cash += (exact - got) * subPxSEK;
+    if (got !== 0) {
+      let left = got;
+      const classes = [...byClass.entries()];
+      classes.forEach(([cls, cq], i) => {
+        const part = i === classes.length - 1 ? left : Math.trunc((got * cq) / subQty);
+        left -= part;
+        if (part === 0) return;
+        const basis = (cost * f * part) / got;
+        const ex = positions.find((x) => x.companyId === s.id && x.cls === cls);
+        positions = ex ? positions.map((x) => (x === ex ? { ...x, qty: x.qty + part, avgCost: (x.qty * x.avgCost + basis) / (x.qty + part) } : x))
+          : [...positions, { companyId: s.id, cls, qty: part, avgCost: basis / part }];
+      });
+    }
+    return { ...a, positions, derivs, cashSEK: cash, realizedGainsYTD: gains };
   });
-  const k = 1 - f;
+  // Fonder som äger moderbolaget får sin andel av dotterbolagets aktier.
+  const funds = w.funds.map((fd) => {
+    const held = fd.holdings.filter((h) => h.companyId === p.id).reduce((x, h) => x + h.qty, 0);
+    if (held === 0) return fd;
+    const extra = [...byClass.entries()].map(([cls, cq]) => ({ companyId: s.id, cls, qty: (held / N) * cq }));
+    return { ...fd, holdings: [...fd.holdings, ...extra] };
+  });
   const relist = s.status !== 'listed';
   let ww: World = {
-    ...w, accounts,
+    ...w, accounts, funds,
     companies: w.companies.map((x) => {
-      if (x.id === p.id) return { ...x, price: x.price * k, history: x.history.map((v) => v * k), equity: x.equity - fromLocal(perParentSEK * N, x.currency, w) };
+      if (x.id === p.id) return { ...x, price: x.price * k, history: x.history.map((v) => v * k), equity: x.equity - perParentLocal * N };
       if (x.id === s.id) return { ...x, status: 'listed' as const, controllerId: null, chairId: null };
       return x;
     }),
+    intraday: w.intraday && w.intraday.to[p.id] !== undefined ? { ...w.intraday, from: { ...w.intraday.from, [p.id]: w.intraday.from[p.id] * k }, to: { ...w.intraday.to, [p.id]: w.intraday.to[p.id] * k } } : w.intraday,
     news: [...w.news, {
       day: w.day, title: `${p.name} delar ut aktierna i ${s.name}`, companyId: p.id, tone: 'neutral' as const,
       body: `Ägarna i ${p.name} får ${(subQty / N).toFixed(3).replace('.', ',')} aktier i ${s.name} per aktie. Utdelningen är skattefri enligt Lex Asea, och anskaffningsvärdet delas mellan aktierna efter marknadsvärde.`,
     }].slice(-500),
   };
   if (relist) ww = { ...ww, news: [...ww.news, { day: w.day, title: `${s.name} noteras på börsen`, body: `Aktien får en egen kurs efter utdelningen från ${p.name}.`, companyId: s.id, tone: 'positiv' as const }].slice(-500) };
-  // Kontrollägaren i dotterbolaget räknas om efter utdelningen.
-  const h = holdingsFromAccounts(ww.accounts);
-  const cur = ww.companies.find((x) => x.id === s.id)!;
-  const major = ww.players.find((pl) => voteShare(h, pl.id, cur, controllersOf(ww)) > 0.5)?.id ?? null;
-  return { world: { ...ww, companies: ww.companies.map((x) => (x.id === s.id ? { ...x, controllerId: major } : x)) } };
+  // Kontrollägaren i båda bolagen räknas om efter utdelningen.
+  return { world: reconcileControl(reconcileControl(ww, s.id), p.id) };
 }
 
 const fromLocal = (sek: number, cur: CompanySeed['currency'], w: World) => sek / toSEK(1, cur, w.macro);

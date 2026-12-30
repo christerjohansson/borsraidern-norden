@@ -2,7 +2,7 @@
 import type { CompanyState, Offer, World } from '../types';
 import type { Dilemma } from './types';
 import { createRng, hashStr } from '../rng';
-import { buyBackStake, GREENMAIL_PREMIUM, GREENMAIL_HEAT, GREENMAIL_MIN } from '../dirty';
+import { buyBackStakeAndReconcile, GREENMAIL_PREMIUM, GREENMAIL_HEAT, GREENMAIL_MIN } from '../dirty';
 import { registerOffer } from '../takeover';
 import { capitalShare, holdingsFromAccounts } from '../ownership';
 import { portfolioValueSEK } from '../accounts';
@@ -40,7 +40,7 @@ const T: Record<DilemmaKind, Template> = {
     options: [{ id: 'tona', label: 'Tona ned riskerna', legal: false }, { id: 'arlig', label: 'Var ärlig om riskerna', legal: true }] },
   publicera: { needsOwn: false, title: (n) => `${n}: publicera nu eller vänta?`, text: (n) => `Som storägare i ${n} får du veta att journalister har uppgifter om misstänkt penningtvätt. Styrelsen vill vänta med ett pressmeddelande tills granskningen sänds.`,
     options: [{ id: 'publicera', label: 'Kräv att banken offentliggör uppgifterna direkt', legal: true }, { id: 'vanta', label: 'Vänta och sälj dina aktier i tysthet först', legal: false }] },
-  greenmail: { needsOwn: true, title: (n) => `Krav på återköp i ${n}`, text: (n) => `En motspelare med en stor post i ${n} kräver att bolaget köper tillbaka aktierna med 20 % premie. Annars hotar den med ett fientligt bud. Ett sådant återköp bryter mot reglerna: bolaget får bara köpa egna aktier på börsen eller genom ett erbjudande till alla ägare.`,
+  greenmail: { needsOwn: true, title: (n) => `Krav på återköp i ${n}`, text: (n) => `En motspelare med en stor post i ${n} kräver att bolaget köper tillbaka aktierna med 20 % premie och hotar annars med ett fientligt bud. Ett sådant återköp bryter mot reglerna: bolaget får bara köpa egna aktier på börsen eller genom ett erbjudande till alla ägare.`,
     options: [{ id: 'betala', label: 'Betala i hemlighet för att bli av med motspelaren', legal: false }, { id: 'vagra', label: 'Vägra', legal: true }] },
 };
 
@@ -160,7 +160,9 @@ export function applyChoice(w0: World, id: string, choice: string, forceCaught?:
     case 'greenmail:betala': {
       const by = d.by;
       if (!c || !by) return w;
-      w = buyBackStake(w, c.id, by, GREENMAIL_PREMIUM);
+      const qty = w.accounts.filter((a) => a.ownerId === by).reduce((s, a) => s + a.positions.filter((p) => p.companyId === c.id && p.qty > 0).reduce((q, p) => q + p.qty, 0), 0);
+      if (c.cash < qty * c.price * (1 + GREENMAIL_PREMIUM)) return news(w, `${c.name} har inte råd med återköpet`, 'Kassan räcker inte till att köpa tillbaka posten. Storägaren behåller sina aktier.', 'neutral', c.id);
+      w = buyBackStakeAndReconcile(w, c.id, by, GREENMAIL_PREMIUM);
       w = addKarma(w, HUMAN, -20);
       return addHeat(w, HUMAN, GREENMAIL_HEAT, `greenmail till en storägare i ${c.name}`);
     }

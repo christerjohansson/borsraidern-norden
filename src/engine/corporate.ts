@@ -62,9 +62,12 @@ const fmt = (v: number) => Math.round(v).toLocaleString('sv-SE');
 /** Får aktören styra bolaget? Kräver över 50 % av rösterna, direkt eller via koncern, eller ordförandeposten och minst 20 %. */
 export function controls(w: World, actor: string, c: CompanyState): boolean {
   const ctrl = controllersOf(w);
-  const v = voteShare(holdingsFromAccounts(w.accounts), actor, c, ctrl);
-  // En ordförande vald på årsstämman styr med minst 20 % av rösterna.
-  return v > 0.5 || (!!c.chairId && ultimateOwner(w, c.chairId) === ultimateOwner(w, actor) && v >= 0.2 - 1e-9);
+  const h = holdingsFromAccounts(w.accounts);
+  const v = voteShare(h, actor, c, ctrl);
+  if (v > 0.5) return true;
+  // En ordförande vald på årsstämman styr med minst 20 % av rösterna, om ingen annan har över hälften.
+  if (!c.chairId || ultimateOwner(w, c.chairId) !== ultimateOwner(w, actor) || v < 0.2 - 1e-9) return false;
+  return !w.players.some((p) => p.id !== ultimateOwner(w, actor) && voteShare(h, p.id, c, ctrl) > 0.5);
 }
 
 /** Gemensam rutin: betala ett belopp per aktie till alla innehavare (långa får, blankare betalar). */
@@ -84,7 +87,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
   const c = w.companies.find((x) => x.id === companyId);
   if (!c) return { world: w, error: 'Okänt bolag.' };
   if (c.status === 'bankrupt') return { world: w, error: `${c.name} är i konkurs.` };
-  if (!controls(w, actor, c)) return { world: w, error: `Du kontrollerar inte ${c.name}. Styrelseåtgärder kräver mer än 50 % av rösterna.` };
+  if (!controls(w, actor, c)) return { world: w, error: `Du kontrollerar inte ${c.name}. Styrelseåtgärder kräver mer än 50 % av rösterna, eller att du är vald ordförande och har minst 20 %.` };
   const fail = (error: string) => ({ world: w, error });
   const ban = w.players.find((p) => p.id === ultimateOwner(w, actor))?.banUntilDay;
   if (ban !== undefined && w.day <= ban) return fail(`Du har näringsförbud och får inte styra bolag förrän efter dag ${ban}.`);
@@ -242,7 +245,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
     case 'callBond': {
       const b = w.bonds.find((x) => x.id === op.bondId);
       if (!b || b.issuer !== c.id) return fail(`Obligationen är inte utgiven av ${c.name}.`);
-      return callBond(w, op.bondId);
+      return callBond(w, op.bondId, true);
     }
     case 'sellProperty': {
       if (!c.property) return fail(`${c.name} äger inga förvaltningsfastigheter.`);

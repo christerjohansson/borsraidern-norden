@@ -532,7 +532,7 @@ Du behöver inte äga hälften av rösterna för att styra ett bolag. Den här d
 
 Varje bolag håller årsstämma en gång om året, på våren före utdelningen. Under *Uppköp* finns avsnittet *Årsstämmor* med de stämmor de närmaste 30 börsdagarna där du har minst 1 % av rösterna.
 
-- **Kandidera som ordförande.** Med minst 10 % av rösterna kan du kandidera. På stämman röstar de stora ägarna med sina aktier. Av de små ägarna kommer bara 30 %, och de röstar med den sittande styrelsen. Med 25 % av rösterna kan du därför vinna, och du slipper budplikten som kommer vid 30 %.
+- **Kandidera som ordförande.** Med minst 20 % av rösterna kan du kandidera. På stämman röstar de stora ägarna med sina aktier. Av de små ägarna kommer bara 30 %, och de röstar med den sittande styrelsen. Med 25 % av rösterna kan du därför vinna, och du slipper budplikten som kommer vid 30 %.
 - **Kontroll som ordförande.** Den som väljs till ordförande styr bolaget och får styrelserummet, även utan hälften av rösterna. Du behåller kontrollen så länge du har minst 20 % av rösterna, eller tills nästa stämma väljer någon annan.
 - **Aktivister.** En motspelare med minst 10 % i ett bolag du styr kan kräva en extra utdelning. Förslaget syns tio börsdagar före stämman, och du röstar ja eller nej.
 

@@ -220,7 +220,8 @@ export function shouldCall(w: World, b: BondIssue): boolean {
 }
 
 /** Bolaget löser in obligationen: innehavarna får nominellt belopp plus premie, och lånet refinansieras i banken. */
-export function callBond(w: World, bondId: string): { world: World; error?: string } {
+/** `byOwner`: spelaren löser in själv, då nämner nyheten inte räntefallet. */
+export function callBond(w: World, bondId: string, byOwner = false): { world: World; error?: string } {
   const b = w.bonds.find((x) => x.id === bondId);
   const c = b && issuerCompany(w, b);
   if (!b || !c) return { world: w, error: 'Obligationen finns inte.' };
@@ -243,7 +244,7 @@ export function callBond(w: World, bondId: string): { world: World; error?: stri
       companies: w.companies.map((x) => (x.id === c.id ? { ...x, cash: x.cash - premiumLocal } : x)),
       news: [...w.news, {
         day: w.day, title: `${c.name} löser in obligationer i förtid`, companyId: c.id, tone: 'neutral' as const,
-        body: `Räntorna har fallit, så ${c.name} lånar billigare i banken och löser in obligationen med ${(b.coupon * 100).toFixed(2).replace('.', ',')} % kupong. Innehavarna får tillbaka nominellt belopp plus ${Math.round(CALL_PREMIUM * 100)} %, men förlorar den höga räntan.`,
+        body: `${byOwner ? `${c.name} lånar i banken i stället` : `Räntorna har fallit, så ${c.name} lånar billigare i banken`} och löser in obligationen med ${(b.coupon * 100).toFixed(2).replace('.', ',')} % kupong. Innehavarna får tillbaka nominellt belopp plus ${Math.round(CALL_PREMIUM * 100)} %, men förlorar den höga räntan.`,
       }].slice(-500),
     },
   };

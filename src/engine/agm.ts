@@ -10,10 +10,10 @@ import { toSEK } from './money';
 
 /** Andel av de fria aktieägarna (under 1 % var) som deltar i stämman. De röstar på sittande ordförande. */
 export const ATTENDANCE = 0.3;
-/** Minsta röstandel för att kandidera som ordförande. */
-export const NOMINATE_MIN = 0.1;
+/** Minsta röstandel för att kandidera som ordförande (samma som för att behålla posten). */
+export const NOMINATE_MIN = 0.2;
 /** En motspelare kandiderar själv med minst så här stor andel. */
-export const AI_NOMINATE_MIN = 0.15;
+export const AI_NOMINATE_MIN = 0.2;
 /** En vald ordförande behåller kontrollen så länge innehavet är minst 20 % av rösterna. */
 export const CHAIR_MIN = 0.2;
 /** En aktivist med minst 10 % kan lägga förslag i ett bolag som en människa styr. */
@@ -30,6 +30,8 @@ const emptyAgm = (): AgmState => ({ nominations: [], votes: [], motions: [] });
 export const agmDay = (c: CompanyState): number => 60 + (hashStr(c.id) % 20);
 const dayOfYear = (day: number) => ((day % TRADING_DAYS_PER_YEAR) + TRADING_DAYS_PER_YEAR) % TRADING_DAYS_PER_YEAR;
 const name = (w: World, id: string) => w.players.find((p) => p.id === id)?.name ?? id;
+/** Svensk genitiv: inget extra s efter s, x eller z. */
+export const genitive = (n: string) => (/[sxz]$/i.test(n) ? n : `${n}s`);
 const isHumanId = (w: World, id: string) => w.players.some((p) => p.id === id && p.isHuman);
 
 /** Röstandel per spelare (direkt och via bolag de styr). */
@@ -68,11 +70,14 @@ export function holdAgm(w0: World, companyId: string): World {
     if (!nominees.has(id) && id !== incumbent) continue;
     tally.set(id, (tally.get(id) ?? 0) + v);
   }
+  const majority = [...shares.entries()].find(([, v]) => v > 0.5)?.[0];
+  // En ägare med över hälften av rösterna vinner alltid, även utan att kandidera.
+  if (majority) tally.set(majority, Math.max(tally.get(majority) ?? 0, shares.get(majority)!));
   const ranked = [...tally.entries()].sort((a, b) => b[1] - a[1]);
-  const winner = ranked[0][0];
+  const winner = majority ?? ranked[0][0];
+  const winVotes = tally.get(winner) ?? 0;
   const cast = ranked.reduce((s, [, v]) => s + v, 0);
   const contested = nominees.size > 0;
-  const majority = [...shares.entries()].find(([, v]) => v > 0.5)?.[0];
   w = {
     ...w,
     companies: w.companies.map((x) => {
@@ -82,9 +87,14 @@ export function holdAgm(w0: World, companyId: string): World {
     }),
   };
   if (contested || winner !== incumbent) {
-    const who = winner === 'oberoende' ? 'en oberoende ordförande' : name(w, winner);
-    w = news(w, c.id, `Stämman i ${c.name} väljer ${who === 'en oberoende ordförande' ? who : who} till ordförande`,
-      `${who.charAt(0).toUpperCase() + who.slice(1)} fick ${Math.round((ranked[0][1] / Math.max(cast, 1e-9)) * 100)} % av de avgivna rösterna. ${winner !== 'oberoende' && (shares.get(winner) ?? 0) <= 0.5 ? 'Med ordförandeposten styr ' + name(w, winner) + ' bolaget utan att äga hälften av rösterna.' : ''}`.trim());
+    const share = Math.round((winVotes / Math.max(cast, 1e-9)) * 100);
+    if (winner === 'oberoende') {
+      w = news(w, c.id, `Stämman i ${c.name} väljer en oberoende ordförande`, `Den oberoende kandidaten fick ${share} % av de avgivna rösterna.`);
+    } else {
+      const who = name(w, winner);
+      w = news(w, c.id, `Stämman i ${c.name} väljer ${who} till ordförande`,
+        `${who} fick ${share} % av de avgivna rösterna.${(shares.get(winner) ?? 0) <= 0.5 ? ` Med ordförandeposten styr ${who} bolaget utan att äga hälften av rösterna.` : ''}`);
+    }
   }
 
   // Förslag om extra utdelning: förslagsställaren och de som röstar ja mot styrelsens linje.
@@ -101,9 +111,9 @@ export function holdAgm(w0: World, companyId: string): World {
     if (yes > no && cur.cash > 0) {
       const perShare = Math.min(m.perShare, cur.cash / totalShares(cur));
       w = { ...w, accounts: payPerShare(w, cur, perShare), companies: w.companies.map((x) => (x.id === c.id ? { ...x, cash: x.cash - perShare * totalShares(x), equity: x.equity - perShare * totalShares(x) } : x)) };
-      w = news(w, c.id, `Stämman i ${c.name} beslutar om extra utdelning`, `${name(w, m.by)}s förslag gick igenom med ${Math.round((yes / (yes + no)) * 100)} % av rösterna. Aktieägarna får ${perShare.toFixed(2).replace('.', ',')} ${c.currency} per aktie.`);
+      w = news(w, c.id, `Stämman i ${c.name} beslutar om extra utdelning`, `${genitive(name(w, m.by))} förslag gick igenom med ${Math.round((yes / (yes + no)) * 100)} % av rösterna. Aktieägarna får ${perShare.toFixed(2).replace('.', ',')} ${c.currency} per aktie.`);
     } else {
-      w = news(w, c.id, `Stämman i ${c.name} röstar ned aktivistens förslag`, `${name(w, m.by)}s förslag om extra utdelning fick ${Math.round((yes / Math.max(yes + no, 1e-9)) * 100)} % av rösterna.`);
+      w = news(w, c.id, `Stämman i ${c.name} röstar ned aktivistens förslag`, `${genitive(name(w, m.by))} förslag om extra utdelning fick ${Math.round((yes / Math.max(yes + no, 1e-9)) * 100)} % av rösterna.`);
     }
   }
   const rest = (xs: { companyId: string }[]) => xs.filter((x) => x.companyId !== c.id);
@@ -171,3 +181,27 @@ export function castVote(w: World, owner: string, companyId: string, yes: boolea
 /** Behåller en vald ordförande kontrollen efter en affär? */
 export const keepsChair = (w: World, c: CompanyState, owner: string, votesAfter: number): boolean =>
   !!c.chairId && ultimateOwner(w, c.chairId) === owner && votesAfter >= CHAIR_MIN;
+
+/**
+ * Räknar om kontrollen i ett bolag efter en affär som ändrat ägandet (bud, fusion, återköp, utdelning):
+ * en part med över hälften av rösterna styr; annars behåller en vald ordförande med minst 20 % kontrollen.
+ */
+export function reconcileControl(w: World, companyId: string): World {
+  const c = w.companies.find((x) => x.id === companyId);
+  if (!c || c.status === 'bankrupt') return w;
+  const shares = partyVoteShares(w, c);
+  const major = [...shares.entries()].find(([, v]) => v > 0.5)?.[0];
+  let controllerId: string | null, chairId: string | null;
+  if (major) {
+    controllerId = c.controllerId && ultimateOwner(w, c.controllerId) === major ? c.controllerId : major;
+    chairId = c.chairId && ultimateOwner(w, c.chairId) === major ? c.chairId : null;
+  } else if (c.chairId && (shares.get(ultimateOwner(w, c.chairId)) ?? 0) >= CHAIR_MIN - 1e-9) {
+    chairId = c.chairId;
+    controllerId = c.chairId;
+  } else {
+    chairId = null;
+    controllerId = null;
+  }
+  if (controllerId === c.controllerId && chairId === (c.chairId ?? null)) return w;
+  return { ...w, companies: w.companies.map((x) => (x.id === c.id ? { ...x, controllerId, chairId } : x)) };
+}

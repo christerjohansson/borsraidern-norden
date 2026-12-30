@@ -47,9 +47,9 @@ describe('årsstämman', () => {
     const r = holdAgm(s, c.id);
     expect(co(r, c.id).chairId ?? null).toBe(null);
   });
-  it('kandidera kräver minst 10 % av rösterna', () => {
+  it('kandidera kräver minst 20 % av rösterna', () => {
     const { w, c } = setup(0.05);
-    expect(applyAction(w, { type: 'agmNominate', companyId: c.id, on: true }).error).toMatch(/10 %/);
+    expect(applyAction(w, { type: 'agmNominate', companyId: c.id, on: true }).error).toMatch(/20 %/);
   });
   it('ordföranden behåller kontrollen efter en affär så länge innehavet är minst 20 %', () => {
     expect(CHAIR_MIN).toBe(0.2);
