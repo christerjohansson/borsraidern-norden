@@ -11,10 +11,10 @@ export function Larande({ view, onAction }: { view: WorldView; onAction: (a: Act
     <section class="larande">
       <h2>Lärande</h2>
       <section class="grade" aria-label="Processbetyg">
-        <h3>Processbetyg: {l.grade.total} av 100</h3>
+        <h3>{l.grade.total === null ? 'Processbetyg: inget att bedöma än' : `Processbetyg: ${l.grade.total} av 100`}</h3>
         <p class="hint">Betyget gäller hur du fattar beslut, inte hur mycket du tjänar.</p>
         <dl class="keyfigs">
-          <div><dt>Spridning</dt><dd>{l.grade.diversification}</dd></div>
+          <div><dt>Spridning</dt><dd>{l.grade.diversification ?? 'inga innehav'}</dd></div>
           <div><dt>Risk</dt><dd>{l.grade.risk}</dd></div>
           <div><dt>Regler</dt><dd>{l.grade.rules}</dd></div>
           <div><dt>Reflektion</dt><dd>{l.grade.reflection ?? 'ingen än'}</dd></div>

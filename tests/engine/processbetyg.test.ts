@@ -11,6 +11,18 @@ const withAf = (patch: Partial<World['accounts'][number]>): World => ({ ...w0, a
 const lp = (w: World, patch: object): World => ({ ...w, players: w.players.map((p) => (p.id === 'p' ? { ...p, learning: { ...p.learning!, ...patch } } : p)) });
 
 describe('processbetyg', () => {
+  it('utan innehav finns inget att bedöma: spridning och totalbetyg saknas', () => {
+    const g = processGrade(w0, 'p');
+    expect(g.diversification).toBeNull();
+    expect(g.total).toBeNull();
+  });
+  it('en indexfond räknas som spridd och värderas till dagens kurs', () => {
+    const f = w0.funds.find((x) => x.id === 'fnd-norden')!;
+    const w = withAf({ cashSEK: 0, derivs: [{ key: 'FND:fnd-norden', kind: 'fund' as const, qty: 1000, avgCost: 1 }] });
+    const g = processGrade(w, 'p');
+    expect(g.diversification).toBeGreaterThan(80);
+    expect(f.kind).toBe('index');
+  });
   it('spridning: tio lika stora innehav ger högt betyg, ett enda ger lågt', () => {
     const spread = processGrade(withAf({ cashSEK: 0, positions: listed.map((c) => pos(c, 1e7)) }), 'p');
     const one = processGrade(withAf({ cashSEK: 0, positions: [pos(listed[0], 1e8)] }), 'p');
@@ -46,7 +58,7 @@ describe('processbetyg', () => {
     expect(processGrade(w0, 'p').patterns).toEqual([]);
   });
   it('totalen är snittet av delarna som går att bedöma', () => {
-    const g = processGrade(w0, 'p');
-    expect(g.total).toBe(Math.round((g.diversification + g.risk + g.rules) / 3));
+    const g = processGrade(withAf({ cashSEK: 0, positions: listed.map((c) => pos(c, 1e7)) }), 'p');
+    expect(g.total).toBe(Math.round((g.diversification! + g.risk + g.rules) / 3));
   });
 });

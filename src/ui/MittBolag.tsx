@@ -7,7 +7,8 @@ import { kr } from './format';
 import { Explain } from './Explain';
 
 const mkr = (v: number) => `${Math.round(v / 1e6).toLocaleString('sv-SE')} Mkr`;
-const stars = (skill: number) => '★'.repeat(Math.max(1, Math.round((skill + 1) * 2.5))).padEnd(5, '☆');
+const starCount = (skill: number) => Math.max(1, Math.min(5, Math.round((skill + 1) * 2.5)));
+const stars = (skill: number) => '★'.repeat(starCount(skill)).padEnd(5, '☆');
 const OPERATIVE = SECTORS.filter((s) => !['bank', 'forsakring', 'investmentbolag'].includes(s.id));
 
 /** Mitt bolag: holdingbolagets egna bolag, med vd, styrelse, notering och tillstånd. */
@@ -51,11 +52,13 @@ export function MittBolag({ view, onAction, onGo }: { view: WorldView; onAction:
           <p>Eget kapital {kr(c.equitySEK)}. Holdingbolagets aktier är värda {kr(c.valueSEK)}.</p>
           {c.licenseDay !== undefined && <p class="hint" role="status">Finansinspektionen prövar tillståndet, som är klart dag {c.licenseDay}.</p>}
           <h4>Vd</h4>
-          <p>{c.ceo.salarySEK ? `${c.ceo.name}, ${stars(c.ceo.skill)}, lön ${mkr(c.ceo.salarySEK)} per år.` : 'Ingen vd är anställd.'}</p>
+          {c.kind === 'invest' ? <p>Investmentbolaget förvaltas av holdingbolaget och behöver ingen vd.</p> : <>
+          <p>{c.ceo.salarySEK ? `${c.ceo.name}, ${stars(c.ceo.skill)}, lön ${mkr(c.ceo.salarySEK)} per år.` : 'Ingen vd är anställd. Utan vd styrs bolaget sämre än med en genomsnittlig vd.'}</p>
+          <p class="hint">Lönen följer bolagets storlek: 0,1–0,3 % av det egna kapitalet per år.</p>
           <table class="grid">
             <thead><tr><th class="txt">Kandidat</th><th class="txt">Skicklighet</th><th class="num">Lön per år</th><th></th></tr></thead>
-            <tbody>{c.candidates.map((k, i) => <tr><td class="txt">{k.name}</td><td class="txt" aria-label={`Skicklighet ${Math.round((k.skill + 1) * 2.5)} av 5`}>{stars(k.skill)}</td><td class="num">{kr(k.salarySEK)}</td><td><button type="button" disabled={!canForm} onClick={() => onAction({ type: 'hireCeo', companyId: c.id, index: i })}>Anställ</button></td></tr>)}</tbody>
-          </table>
+            <tbody>{c.candidates.map((k, i) => <tr><td class="txt">{k.name}</td><td class="txt" aria-label={`Skicklighet ${starCount(k.skill)} av 5`}>{stars(k.skill)}</td><td class="num">{kr(k.salarySEK)}</td><td><button type="button" disabled={!canForm} onClick={() => onAction({ type: 'hireCeo', companyId: c.id, index: i })}>Anställ</button></td></tr>)}</tbody>
+          </table></>}
           <h4>Styrelse</h4>
           {c.board ? <p>{c.board.members.length} ledamöter. Ordförande: {c.board.chair === 'du' ? 'du' : c.board.chair}.</p> : <p>Ingen styrelse är utsedd.</p>}
           <div class="field-row">

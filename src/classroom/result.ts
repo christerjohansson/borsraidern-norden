@@ -28,7 +28,7 @@ export interface ResultFile {
   mod?: ModFile;
 }
 export type VerifyStatus = 'verifierad' | 'avviker' | 'fel kod' | 'ogiltig';
-export interface VerifyResult { status: VerifyStatus; player: string; wealthSEK: number; vsIndex: number; karma: number; heatStage: number; trades: number; /** v0.14: processbetyg 0–100 ur omspelningen. */ grade: number; reason?: string }
+export interface VerifyResult { status: VerifyStatus; player: string; wealthSEK: number; vsIndex: number; karma: number; heatStage: number; trades: number; /** v0.14: processbetyg 0–100 ur omspelningen, null utan innehav eller underlag. */ grade: number | null; reason?: string }
 
 /** Resultatfil för ett pågående eller avslutat klassrumsspel. */
 export function buildResult(w: World): ResultFile {
@@ -51,7 +51,7 @@ export function verifyResult(r: ResultFile, expectedCode?: string, seeds: Compan
   const out = (status: VerifyStatus, reason?: string, w?: World): VerifyResult => {
     const me = w?.players.find((p) => p.id === 'p');
     const ret = w ? returnsVsIndex(w) : { me: 0, index: 0 };
-    return { status, player, wealthSEK: w ? Math.round(netWorthSEK(w, 'p')) : 0, vsIndex: ret.me - ret.index, karma: me?.karma ?? 0, heatStage: me?.heatStage ?? 0, trades: w ? learningOf(w, 'p').trades.length : 0, grade: w ? processGrade(w, 'p').total : 0, ...(reason ? { reason } : {}) };
+    return { status, player, wealthSEK: w ? Math.round(netWorthSEK(w, 'p')) : 0, vsIndex: ret.me - ret.index, karma: me?.karma ?? 0, heatStage: me?.heatStage ?? 0, trades: w ? learningOf(w, 'p').trades.length : 0, grade: w ? processGrade(w, 'p').total : null, ...(reason ? { reason } : {}) };
   };
   if (!r || r.format !== 'maktspelet-resultat' || r.version !== 1 || typeof r.code !== 'string' || !r.claimed) return out('ogiltig', 'Filen är inte en resultatfil från Maktspelet.');
   const p = decodeCode(r.code);

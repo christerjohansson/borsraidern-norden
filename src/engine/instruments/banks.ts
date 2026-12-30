@@ -46,11 +46,13 @@ export function bankQuarter(c: CompanyState, m: MacroState, catastrophe: number)
   const growth = 1 + Math.max(-0.02, gdp + 0.02) / 4;
   const ins = insOf(b0);
   const isIns = c.sector === 'forsakring';
-  // Försäkring: underwriting-takt och låga premier ger fler kunder. Bank: högre inlåningsränta drar in mer inlåning.
-  const extra = isIns ? (ins.pace + (1 - ins.premium)) / 4 : (b0.depositSpread ?? 0) * 2 / 4;
-  const book: BankBook = { ...b0, deposits: b0.deposits * growth * (1 + extra), cash: b0.cash * growth };
+  // Försäkring: underwriting-takt och låga premier ger fler kunder. Bank: inlåningsräntan styr hur mycket inlåning som stannar.
+  const extra = isIns ? (ins.pace + (1 - ins.premium)) / 4 : (b0.depositSpread ?? 0) * 20 / 4;
+  const deposits = b0.deposits * growth * (1 + extra);
+  // Inlåning som kommer in eller flyttar ut ändrar bankens kassa; saknas pengar lånar banken på marknaden.
+  const book: BankBook = { ...b0, deposits, cash: b0.cash * growth + (isIns ? 0 : deposits - b0.deposits * growth) };
   for (const k of CATS) book[k] = (b0[k] + (invested * b0.allocation[k] - b0[k]) * 0.25) * growth;
-  let income = book.cash * Math.max(0, r - 0.005);
+  let income = book.cash >= 0 ? book.cash * Math.max(0, r - 0.005) : book.cash * (r + 0.015);
   let losses = 0;
   for (const k of CATS) {
     const rate = k === 'govBonds' ? r + 0.005 : r + b0.lendingMargin * MARGIN_MULT[k] + (k === 'highYield' ? 0.03 : 0);
@@ -78,7 +80,8 @@ export function bankQuarter(c: CompanyState, m: MacroState, catastrophe: number)
     result = (premiums - ceded - (claims - recovered) - costs + income - losses) / 4 - added + release;
   } else {
     const funding = book.deposits * Math.max(0, r * 0.6 + (b0.depositSpread ?? 0));
-    const costs = totalAssets(book) * 0.007;
+    // Kostnaderna följer bankens tillgångar; lån på marknaden är ingen tillgång.
+    const costs = (totalAssets(book) - Math.min(0, book.cash)) * 0.007;
     result = (income - funding - costs - losses) / 4;
   }
   return { book, result };
@@ -110,8 +113,8 @@ export function stepSolvency(w0: W): W {
     if (low !== (c.solvencyLowQuarters ?? 0)) w = { ...w, companies: w.companies.map((x) => (x.id === c.id ? { ...x, solvencyLowQuarters: low } : x)) };
     if (low >= 2) {
       const r = liquidate(w, c.id);
-      w = r.error ? w : r.world;
-      w = { ...w, news: [...w.news, { day: w.day, title: `Finansinspektionen avvecklar ${c.name}`, body: 'Solvenskvoten har legat under 50 % i två kvartal. Bolaget avvecklas och ägarna får det som blir kvar.', companyId: c.id, tone: 'negativ' as const }].slice(-500) };
+      if (r.error) continue;
+      w = { ...r.world, news: [...w.news, { day: w.day, title: `Finansinspektionen avvecklar ${c.name}`, body: 'Solvenskvoten har legat under 50 % i två kvartal. Bolaget avvecklas och ägarna får det som blir kvar.', companyId: c.id, tone: 'negativ' as const }].slice(-500) };
     } else if (ratio < 1) {
       w = { ...w, news: [...w.news, { day: w.day, title: `${c.name} under solvenskravet`, body: `Solvenskvoten är ${Math.round(ratio * 100)} %. Finansinspektionen kräver en plan, och bolaget får inte dela ut pengar förrän kvoten är över 100 %.`, companyId: c.id, tone: 'negativ' as const }].slice(-500) };
     }

@@ -20,7 +20,16 @@ describe('processbetyget i gränssnittet', () => {
     expect(sec.textContent).toMatch(/Spridning/);
     expect(sec.textContent).toMatch(/Risk/);
     expect(sec.textContent).toMatch(/Regler/);
-    expect(sec.textContent).toMatch(new RegExp(`${v.learning.grade.total}`));
+    expect(sec.textContent).toMatch(/inget att bedöma än/);
+    expect(sec.textContent).toMatch(/inga innehav/);
+  });
+  it('med innehav visas totalen av 100', () => {
+    const w0 = createWorld(cfg);
+    const c = w0.companies.find((x) => x.status === 'listed' && x.currency === 'SEK')!;
+    const w = { ...w0, accounts: w0.accounts.map((a) => (a.id === 'p-af' ? { ...a, positions: [{ companyId: c.id, cls: c.shareClasses.find((s) => s.listed)!.cls, qty: 1000, avgCost: c.price }] } : a)) };
+    const v = buildView(w, 0);
+    render(<Larande view={v} onAction={() => {}} />);
+    expect(screen.getByRole('region', { name: 'Processbetyg' }).textContent).toMatch(new RegExp(`${v.learning.grade.total} av 100`));
   });
   it('topplistan i lärarens livevy har processbetyget', () => {
     const w = createWorld(cfg);

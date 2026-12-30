@@ -54,8 +54,8 @@ export function BankPanel({ bank, currency, op }: { bank: BankView; currency: st
       )}
       {!bank.isInsurer && (
         <div class="field-row">
-          <label class="field"><span>Inlåningsränta mot styrräntan: {spread >= 0 ? '+' : '−'}{Math.abs(spread).toFixed(2).replace('.', ',')} procentenheter</span>
-            <input type="range" min={-1} max={1} step={0.25} value={spread} aria-label="Inlåningsränta mot styrräntan (procentenheter)" onInput={(e) => setSpread(Number((e.target as HTMLInputElement).value))} /></label>
+          <label class="field"><span>Inlåningsränta mot den vanliga: {spread >= 0 ? '+' : '−'}{Math.abs(spread).toFixed(2).replace('.', ',')} procentenheter</span>
+            <input type="range" min={-1} max={1} step={0.25} value={spread} aria-label="Inlåningsränta mot den vanliga (procentenheter)" onInput={(e) => setSpread(Number((e.target as HTMLInputElement).value))} /></label>
           <button type="button" onClick={() => op({ kind: 'depositRate', spread: Math.round(spread * 100) / 10000 })}>Spara inlåningsräntan</button>
         </div>
       )}

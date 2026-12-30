@@ -23,13 +23,16 @@ export const chapterEndDay = (id: string): number => {
 export function stepCampaign(w: World): World {
   const ch = w.config.campaign?.chapter;
   if (!ch || w.campaignResult) return w;
+  // Ett handelsförbud fäller kapitlet även om det hinner gå ut innan kapitlet är slut.
+  const bannedNow = (w.players.find((p) => p.id === HUMAN_ID)?.tradingBanUntil ?? -1) >= 0;
+  if (bannedNow && !w.campaignBanned) w = { ...w, campaignBanned: true };
   if (w.day === CAMPAIGN_START_DAY && !(w.chains ?? []).some((c) => c.id === ch)) return startChain(w, ch);
   if (w.day < chapterEndDay(ch)) return w;
   const st = (w.chains ?? []).find((c) => c.id === ch);
   const idxNow = w.indexHistory[w.indexHistory.length - 1] ?? 1;
   const me = st && st.worthStart > 0 ? netWorthSEK(w, HUMAN_ID) / st.worthStart - 1 : 0;
   const index = st && st.indexStart > 0 ? idxNow / st.indexStart - 1 : 0;
-  const banned = (w.players.find((p) => p.id === HUMAN_ID)?.tradingBanUntil ?? -1) >= 0;
+  const banned = !!w.campaignBanned;
   const passed = me > index && !banned;
   const title = CHAPTERS.find((c) => c.id === ch)?.title ?? ch;
   const pc = (x: number) => `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(1).replace('.', ',')} %`;

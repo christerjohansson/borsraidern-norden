@@ -44,6 +44,14 @@ Välkommen till Maktspelet – makt kostar, vad är du beredd att betala? Den h�
 36. [Spelrum: hela klassen samtidigt](#36-spelrum-hela-klassen-samtidigt)
 37. [Ägarmakt: stämman, ägarkartan och företagsaffärerna](#37-ägarmakt-stämman-ägarkartan-och-företagsaffärerna)
 38. [Flytta pengar mellan konton](#38-flytta-pengar-mellan-konton)
+39. [Motspelarna](#39-motspelarna)
+40. [Holdingbolaget som investerare och handelsroboten](#40-holdingbolaget-som-investerare-och-handelsroboten)
+41. [Mitt bolag](#41-mitt-bolag)
+42. [Egen bank och eget försäkringsbolag](#42-egen-bank-och-eget-försäkringsbolag)
+43. [Historisk kampanj](#43-historisk-kampanj)
+44. [Processbetyg](#44-processbetyg)
+45. [Värdera bolaget](#45-värdera-bolaget)
+46. [Sparläge för nybörjare](#46-sparläge-för-nybörjare)
 
 ---
 
@@ -406,7 +414,7 @@ Första gången du närmar dig budplikt, passerar en flaggningsgräns, blankar, 
 
 ## 28. Skärmens delar
 
-Sidomenyn till vänster har en sökruta för bolag och alla sidor: *Översikt*, *Marknad*, *Bolag*, *Portfölj*, *Derivat*, *Räntor*, *Fonder*, *Kapitalmarknad*, *Styrelserum* (när du kontrollerar ett bolag), *Uppköp*, *Tillsyn*, *Lärande*, *Börsposten* och *Nordenkarta* (klicka på en huvudstad för att öppna landets börs). I toppfältet finns pilar för att gå tillbaka och framåt mellan sidor, datum och klocka, tidskontrollerna, genvägar till ordlistan, kontakterna och nyheterna samt knappen *Spara*.
+Sidomenyn till vänster har en sökruta för bolag och alla sidor: *Översikt*, *Marknad*, *Bolag*, *Portfölj*, *Derivat*, *Räntor*, *Fonder*, *Kapitalmarknad*, *Mitt bolag* (när du har ett holdingbolag), *Styrelserum* (när du kontrollerar ett bolag), *Ägarkarta*, *Motspelare*, *Uppköp*, *Tillsyn*, *Lärande*, *Börsposten* och *Nordenkarta* (klicka på en huvudstad för att öppna landets börs). I toppfältet finns pilar för att gå tillbaka och framåt mellan sidor, datum och klocka, tidskontrollerna, genvägar till ordlistan, kontakterna och nyheterna samt knappen *Spara*.
 
 *Översikten* visar fyra nyckeltal (förmögenhet, NORDENINDEX, kassa och tillsyn), ett diagram över din förmögenhet mot index, ditt AF-konto med belåningsutrymme och dina senaste affärer.
 
@@ -610,9 +618,10 @@ När ditt holdingbolag är värt minst 25 Mkr öppnas sidan *Mitt bolag*. Där b
 
 Banken och försäkringsbolaget behöver tillstånd. Tillståndet tar 60 börsdagar, och bolaget gör ingen affär innan det är klart. Kravet på 4 miljoner euro för försäkringsbolag är en spelregel.
 
-- **Vd.** Varje kvartal får du tre kandidater med olika skicklighet och lön. En skicklig vd ger bättre marginal men kostar mer. Lönen dras från bolaget varje kvartal.
+- **Vd.** Varje kvartal får du tre kandidater med olika skicklighet och lön. Lönen följer bolagets storlek, 0,1–0,3 % av det egna kapitalet per år, och dras från bolaget varje kvartal. Utan vd styrs bolaget sämre än med en genomsnittlig vd, och en skicklig vd ger bättre marginal. I ett litet bolag kan det ändå löna sig att vänta med att anställa. Ett investmentbolag förvaltas av holdingbolaget och har ingen vd.
 - **Styrelse.** Välj 3–7 ledamöter och om du själv eller en oberoende ledamot ska vara ordförande. En kunnig styrelse höjer marginalen lite. En oberoende ordförande avsätter vd:n efter fyra förlustkvartal i rad; sitter du själv som ordförande bestämmer du.
-- **Notering.** Ett bolag med minst 250 Mkr i eget kapital kan noteras. Du väljer hur stor andel som säljs (10–50 %), och bolaget går till börsen som en vanlig nyemission. Därefter handlas det som alla andra bolag.
+- **Notering.** Ett bolag med minst 250 Mkr i eget kapital kan noteras, och en bank eller ett försäkringsbolag måste ha fått sitt tillstånd. Du väljer hur stor andel av holdingbolagets aktier som säljs (10–50 %) i en börsintroduktion, och pengarna går till holdingbolaget. Därefter handlas bolaget som alla andra.
+- **Kontroll.** Du styr vd och styrelse så länge du kontrollerar bolaget. Säljer du ned dig eller tar någon annan över bolaget försvinner det från *Mitt bolag*.
 
 Vinst som förs upp till holdingbolaget som utdelning från ett näringsbetingat innehav är skattefri. Det är därför man i Sverige ofta äger aktier genom ett aktiebolag.
 
@@ -620,7 +629,7 @@ Vinst som förs upp till holdingbolaget som utdelning från ett näringsbetingat
 
 Bankens och försäkringsbolagets inställningar finns på bolagets sida i *Styrelserummet*.
 
-**Banken** styr inlåningsräntan: upp till en procentenhet över eller under det vanliga. Högre ränta lockar mer inlåning men kostar mer.
+**Banken** styr inlåningsräntan: upp till en procentenhet över eller under det vanliga. Högre ränta lockar mer inlåning men kostar mer. Lägre ränta gör inlåningen billigare, men kunderna flyttar sina pengar och banken måste låna dyrare på marknaden. Efter några år kostar det mer än det smakar.
 
 **Försäkringsbolaget** har fem inställningar:
 
@@ -652,9 +661,9 @@ Du klarar kapitlet om du slår NORDENINDEX utan att få handelsförbud. Klarade 
 
 ## 44. Processbetyg
 
-Under *Lärande* får du ett betyg på hur du fattar beslut, inte på hur mycket du tjänar. Betyget väger fyra delar:
+Under *Lärande* får du ett betyg på hur du fattar beslut, inte på hur mycket du tjänar. Så länge du inte har några innehav finns inget att bedöma. Betyget väger fyra delar:
 
-- **Spridning.** Hur väl innehaven är spridda.
+- **Spridning.** Hur väl innehaven är spridda. En indexfond räknas som många innehav, en sektorfond som några.
 - **Risk.** Hur hög belåningen är och hur djupt det värsta raset har varit.
 - **Regler.** Tillsynens uppmärksamhet, eventuella varningar och hur etiskt du har agerat.
 - **Reflektion.** Hur många av reflektionsfrågorna efter kriserna du har svarat på.
@@ -665,17 +674,18 @@ Under betyget visas mönster som är vanliga bland investerare: att sälja vinna
 
 På varje bolagssida med intäkter finns verktyget *Värdera bolaget*. Det räknar ett värde per aktie med en kassaflödesvärdering över fem år:
 
-1. Ange tillväxt per år, rörelsemarginal och avkastningskrav. Verktyget startar med bolagets egna siffror.
+1. Ange tillväxt per år, rörelsemarginal och avkastningskrav. Verktyget startar med bolagets marginal, 3 % tillväxt och ett avkastningskrav på styrräntan plus 6 procentenheter.
 2. Kassaflödet varje år är rörelseresultatet efter skatt minus det som återinvesteras (30 %).
 3. Efter fem år antas en evig tillväxt på 2 %.
 4. Summan diskonteras med avkastningskravet och jämförs med kursen.
 
-Prova att ändra en siffra i taget. Du ser snabbt hur känsligt värdet är för avkastningskravet.
+Prova att ändra en siffra i taget. Du ser snabbt hur känsligt värdet är för avkastningskravet. Verktyget finns inte för banker, försäkringsbolag och investmentbolag, vars värde främst ligger i balansräkningen.
 
 ## 46. Sparläge för nybörjare
 
 Sparläget är ett enklare spel för den som vill förstå långsiktigt sparande. Välj *Sparläge* under *Nytt spel*.
 
 - Du startar med 10 000 kr på ett ISK och sparar 1 000 kr i månaden i Norden Index. Belopp (0–50 000 kr) och fond ändrar du på sidan *Fonder*.
-- Du kan köpa aktier och fonder men inte låna, köpa upp bolag eller använda derivat.
+- Varje månad köps fonden för månadsbeloppet. Pengar du själv har på kontot rörs inte.
+- Du kan köpa och sälja aktier och fonder men inte blanka, låna, köpa upp bolag eller använda derivat.
 - Knappen *Hoppa ett år* spolar fram ett helt år, så du ser hur ränta på ränta får sparandet att växa.

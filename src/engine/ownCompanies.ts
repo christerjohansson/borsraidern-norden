@@ -8,6 +8,8 @@ import { newAccount, portfolioValueSEK } from './accounts';
 import { derivMarketValueSEK } from './instruments/trading';
 import { fromSEK, toSEK } from './money';
 import { scheduleIpo } from './capital/ipo';
+import { controls } from './corporate';
+import { SECTOR_BY_ID } from '../data/sectors';
 
 export type OwnKind = 'invest' | 'operativ' | 'bank' | 'forsakring';
 export const OWN_KINDS: Record<OwnKind, string> = { invest: 'Investmentbolag', operativ: 'Operativt bolag', bank: 'Bank', forsakring: 'Försäkringsbolag' };
@@ -20,6 +22,8 @@ export const LICENSE_DAYS = 60;
 /** Startkapital i euro: bank enligt lagen om bank- och finansieringsrörelse, försäkring som spelregel. */
 const MIN_CAPITAL_EUR: Partial<Record<OwnKind, number>> = { bank: 5e6, forsakring: 4e6 };
 export const SHARES = 1_000_000;
+/** Ett eget bolag utan anställd vd styrs sämre än med en genomsnittlig vd. */
+export const NO_CEO_SKILL = -0.5;
 /** Ett eget bolag kan noteras när det egna kapitalet är minst så här stort. */
 export const LIST_MIN_EQUITY_SEK = 250e6;
 export type ListOwnCompany = { type: 'listOwnCompany'; companyId: string; share: number; actor?: string };
@@ -27,7 +31,8 @@ export type ListOwnCompany = { type: 'listOwnCompany'; companyId: string; share:
 export type FormCompany = { type: 'formCompany'; kind: OwnKind; name: string; sector?: SectorId; capitalSEK: number; actor?: string };
 
 export const minCapitalSEK = (w: World, kind: OwnKind): number => (MIN_CAPITAL_EUR[kind] ?? 0) * w.macro.fx.EUR;
-export const ownCompaniesOf = (w: World, owner: string): CompanyState[] => w.companies.filter((c) => c.founder === owner && c.status !== 'bankrupt');
+/** Egna bolag som ägaren fortfarande kontrollerar. */
+export const ownCompaniesOf = (w: World, owner: string): CompanyState[] => w.companies.filter((c) => c.founder === owner && c.status !== 'bankrupt' && controls(w, owner, c));
 export const licensed = (w: World, c: CompanyState): boolean => c.licenseDay === undefined || w.day >= c.licenseDay;
 
 /** Holdingbolagets värde: kassa, aktier och instrument, minus lån. */
@@ -44,7 +49,8 @@ export function formCompany(w: World, a: FormCompany): { world: World; error?: s
   const fail = (error: string) => ({ world: w, error });
   const h = w.accounts.find((x) => x.ownerId === owner && x.type === 'HOLDING');
   if (!h) return fail('Egna bolag bildas av ditt holdingbolag. Starta ett holdingbolag först.');
-  if (!(a.kind in OWN_KINDS)) return fail('Okänd bolagstyp.');
+  if (typeof a.kind !== 'string' || !Object.hasOwn(OWN_KINDS, a.kind)) return fail('Okänd bolagstyp.');
+  if (a.kind === 'operativ' && a.sector !== undefined && !Object.hasOwn(SECTOR_BY_ID, a.sector)) return fail('Okänd bransch.');
   const name = (a.name ?? '').trim();
   if (name.length < 2 || name.length > 40) return fail('Bolagets namn måste vara 2–40 tecken.');
   if (w.companies.some((c) => c.name.toLowerCase() === name.toLowerCase())) return fail(`Det finns redan ett bolag som heter ${name}.`);
@@ -70,7 +76,7 @@ export function formCompany(w: World, a: FormCompany): { world: World; error?: s
   const investId = `${id}-invest`;
   let c: CompanyState = {
     ...base, price: cap / SHARES, history: [cap / SHARES], status: 'delisted', controllerId: owner, founder: owner, ownKind: a.kind,
-    cash: cap * cashShare, debt: 0, equity: cap, ttmNetIncome: 0, ceo: { name: 'Ingen vd anställd', skill: 0 },
+    cash: cap * cashShare, debt: 0, equity: cap, ttmNetIncome: 0, ceo: { name: 'Ingen vd anställd', skill: NO_CEO_SKILL },
     ...(a.kind === 'invest' ? { investAccountId: investId, investValueLocal: fromSEK(cap, 'SEK', w.macro) } : {}),
     ...(a.kind === 'bank' || a.kind === 'forsakring' ? { licenseDay: w.day + LICENSE_DAYS } : {}),
   };

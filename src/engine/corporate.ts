@@ -167,7 +167,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       let name = c.ceo.name;
       while (name === c.ceo.name) name = `${FIRST[rng.int(0, FIRST.length - 1)]} ${LAST[rng.int(0, LAST.length - 1)]}`;
       const skill = clamp(p.mu + 0.3 * rng.normal(), -1, 1);
-      return set({ ceoIsPlayer: undefined, ceoPay: undefined, cash: c.cash - cost, equity: c.equity - cost, ceo: { name, skill } }, { rngState: rng.state() },
+      return set({ ceoIsPlayer: undefined, ceoPay: undefined, ceoSalarySEK: undefined, cash: c.cash - cost, equity: c.equity - cost, ceo: { name, skill } }, { rngState: rng.state() },
         { title: `Ny VD i ${c.name}`, body: `${c.ceo.name} lämnar. ${name} tillträder ${op.style === 'stjärna' ? 'efter en extern rekrytering' : 'efter internrekrytering'}. Avgångsvederlag ${fmt(cost / 1e6)} M${c.currency}.` });
     }
     case 'divest': {
@@ -201,11 +201,12 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
         const v = op.settings[k];
         if (!(v >= lo && v <= hi)) return fail(`${label} ska vara mellan ${String(lo).replace('.', ',')} och ${String(hi).replace('.', ',')}.`);
       }
-      return set({ bank: { ...c.bank, insurance: { ...op.settings } } });
+      const s = op.settings;
+      return set({ bank: { ...c.bank, insurance: { pace: s.pace, premium: s.premium, reinsurance: s.reinsurance, equities: s.equities, prudence: s.prudence } } });
     }
     case 'depositRate': {
       if (!c.bank || c.sector !== 'bank') return fail(`${c.name} är ingen bank.`);
-      if (!(op.spread >= -0.01 && op.spread <= 0.01)) return fail('Inlåningsräntan kan ligga högst 1 procentenhet under eller över styrräntan.');
+      if (!(op.spread >= -0.01 && op.spread <= 0.01)) return fail('Inlåningsräntan kan ligga högst 1 procentenhet under eller över den vanliga inlåningsräntan.');
       return set({ bank: { ...c.bank, depositSpread: op.spread } });
     }
     case 'bankLoanPolicy': {
@@ -235,6 +236,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       return directedIssueWorld(w, c.id, op.amountLocal, op.toAccountId);
     }
     case 'relist': {
+      if (c.founder) return fail('Ditt eget bolag noteras under Mitt bolag, när kraven på eget kapital och tillstånd är uppfyllda.');
       if (c.status !== 'delisted') return fail('Bara avnoterade bolag kan återintroduceras på börsen.');
       if (!(op.share >= 0.1 && op.share <= 0.5)) return fail('Sälj mellan 10 och 50 % av aktierna vid noteringen.');
       if (w.ipos.some((x) => x.companyId === c.id && x.status === 'öppen')) return fail('En börsintroduktion pågår redan.');

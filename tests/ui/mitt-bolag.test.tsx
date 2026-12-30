@@ -86,7 +86,7 @@ describe('bank- och försäkringspanelen', () => {
     const row = buildView(w, 0).boardroom.find((b) => b.name === 'Min Bank AB')!;
     const op = vi.fn();
     render(<BankPanel bank={row.bank!} currency="SEK" op={op} />);
-    fireEvent.input(screen.getByLabelText('Inlåningsränta mot styrräntan (procentenheter)'), { target: { value: '0.5' } });
+    fireEvent.input(screen.getByLabelText('Inlåningsränta mot den vanliga (procentenheter)'), { target: { value: '0.5' } });
     fireEvent.click(screen.getByText('Spara inlåningsräntan'));
     expect(op).toHaveBeenCalledWith({ kind: 'depositRate', spread: 0.005 });
   });

@@ -109,6 +109,8 @@ export interface BoardroomRow {
   baseRd: number; baseMarketing: number; covenantRoom: number; investValueLocal: number; investAccountId: string | null;
   restructuring: CompanyState['restructuring']; votes: number; price: number; shares: number;
   sector: SectorId; bank?: BankView;
+  /** v0.14: bolaget är bildat under Mitt bolag. */
+  own: boolean;
   ceoIsPlayer: boolean; ceoPay?: { salarySEK: number; bonusPct: number }; hiddenPct: number; hiddenReserves: number; canDirected: boolean; antitrustReview: boolean;
   /** Andel av skulden med bunden ränta just nu. */
   fixedShare: number;
@@ -165,7 +167,7 @@ function indexFields(w: World): { index: number[]; indexLevel: number; indexChan
 }
 
 /** En rad i lärarens topplista. */
-export interface LeaderRow { id: string; name: string; wealthSEK: number; vsIndex: number; karma: number; heatStage: number; trades: number; online: boolean; grade: number }
+export interface LeaderRow { id: string; name: string; wealthSEK: number; vsIndex: number; karma: number; heatStage: number; trades: number; online: boolean; grade: number | null }
 
 /** Topplistan över de mänskliga spelarna, sorterad på förmögenhet. */
 export function leaderboard(w: World, online: Record<string, boolean> = {}): LeaderRow[] {
@@ -256,6 +258,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
         baseRd: s.baseRd, baseMarketing: s.baseMarketing, covenantRoom: Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt), investValueLocal: c.investValueLocal,
         investAccountId: c.investAccountId, restructuring: c.restructuring, votes: voteShare(h, viewer, c, ctrlMap), price: c.price, shares: totalShares(c),
         sector: c.sector, bank: bankView(w, c.id, viewer),
+        own: !!c.founder,
         ceoIsPlayer: c.ceoIsPlayer === viewer, ...(c.ceoPay ? { ceoPay: { salarySEK: c.ceoPay.salarySEK, bonusPct: c.ceoPay.bonusPct } } : {}),
         hiddenPct: c.policy.hiddenPct ?? 0, hiddenReserves: c.hiddenReserves ?? 0, canDirected: voteShare(h, viewer, c, ctrlMap) >= 2 / 3,
         antitrustReview: (w.antitrustCases ?? []).some((x) => x.companyId === c.id && x.status === 'utreds'),
@@ -403,7 +406,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
       const f = msg.file as ResultFile;
       let result: VerifyResult;
       try { result = verifyResult(f, msg.code, state.seeds, msg.modHash); } catch (e) {
-        result = { status: 'ogiltig', player: '?', wealthSEK: 0, vsIndex: 0, karma: 0, heatStage: 0, trades: 0, grade: 0, reason: `Filen kunde inte kontrolleras: ${e instanceof Error ? e.message : String(e)}` };
+        result = { status: 'ogiltig', player: '?', wealthSEK: 0, vsIndex: 0, karma: 0, heatStage: 0, trades: 0, grade: null, reason: `Filen kunde inte kontrolleras: ${e instanceof Error ? e.message : String(e)}` };
       }
       return { state, out: [{ t: 'verified', index: msg.index, result }] };
     }

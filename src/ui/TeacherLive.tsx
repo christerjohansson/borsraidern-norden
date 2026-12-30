@@ -102,7 +102,7 @@ export function TeacherLive({ info, send, error }: { info: RoomInfo | null; send
                   <td class={r.karma < 0 ? 'ned' : ''}>{String(r.karma)}</td>
                   <td class="txt">{STAGE[r.heatStage] ?? '–'}</td>
                   <td>{r.trades}</td>
-                  <td>{r.grade}</td>
+                  <td>{r.grade ?? '–'}</td>
                   <td class="txt"><span class={r.online ? 'mx-online' : 'mx-offline'}>{r.online ? 'ansluten' : 'frånkopplad'}</span></td>
                   <td><button type="button" class="link" aria-label={`Ta bort ${r.name}`} onClick={() => kick(r)}>Ta bort</button></td>
                 </tr>

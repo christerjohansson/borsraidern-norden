@@ -37,7 +37,7 @@ export function appointSelf(w: World, actor: string, companyId: string, salarySE
   return {
     world: {
       ...w,
-      companies: w.companies.map((x) => (x.id === c.id ? { ...x, ceoIsPlayer: actor, ceoPay: pay, ceo: { name: player?.name ?? 'Du', skill: player?.ceoSkill ?? 0.2 } } : x)),
+      companies: w.companies.map((x) => (x.id === c.id ? { ...x, ceoIsPlayer: actor, ceoPay: pay, ceoSalarySEK: undefined, ceo: { name: player?.name ?? 'Du', skill: player?.ceoSkill ?? 0.2 } } : x)),
       accounts: contracts > 0 ? w.accounts.map((a) => (a.id === accId ? { ...a, derivs: [...(a.derivs ?? []), { key, kind: 'option' as const, qty: contracts, avgCost: 0, locked: true }] } : a)) : w.accounts,
       news: [...w.news, { day: w.day, title: `${player?.name ?? 'Huvudägaren'} blir VD i ${c.name}`, body: `Lön ${Math.round(salarySEK / 1000).toLocaleString('sv-SE')} tkr per år, bonus ${(bonusPct * 100).toFixed(1).replace('.', ',')} % av resultatförbättringen och personaloptioner på ${(optionsPct * 100).toFixed(1).replace('.', ',')} % av aktierna.`, companyId: c.id, tone: 'neutral' as const }].slice(-500),
     },

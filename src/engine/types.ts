@@ -526,7 +526,9 @@ export interface World {
   /** v0.13: motspelarnas stora affärer och bud, som Börsposten skriver ur. */
   rivalLog?: import('./press').RivalLogEntry[];
   /** v0.14: sparlägets insättningar hittills. */
-  saverState?: { depositedSEK: number };
+  saverState?: { depositedSEK: number; /** Startkapitalet har investerats i fonden. */ invested?: boolean };
+  /** v0.14: spelaren har fått handelsförbud under kampanjkapitlet. */
+  campaignBanned?: boolean;
   /** v0.14: kampanjkapitlets resultat. */
   campaignResult?: import('./campaign').CampaignResult;
   /** v0.13: holdingbolagens handelsrobotar. */

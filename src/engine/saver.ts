@@ -15,6 +15,10 @@ export function saverBlock(w: World, a: Action): string | undefined {
   if (!w.config.saver) return a.type === 'saverSettings' ? 'Månadssparandet finns bara i sparläget.' : undefined;
   if (!ALLOWED.has(a.type)) return 'Sparläget har inte den funktionen. Starta ett vanligt spel för uppköp, bolag och belåning.';
   if (a.type === 'deriv' && !a.key.startsWith('FND:')) return 'I sparläget kan du bara handla aktier och fonder.';
+  if (a.type === 'order' && a.qty < 0) {
+    const held = w.accounts.find((x) => x.id === a.accountId)?.positions.filter((p) => p.companyId === a.companyId && p.cls === a.cls).reduce((s, p) => s + p.qty, 0) ?? 0;
+    if (held + a.qty < 0) return 'I sparläget kan du bara sälja aktier du äger. Blankning är inte tillåten.';
+  }
   return undefined;
 }
 
@@ -31,12 +35,14 @@ export function stepSaver(w0: World): World {
   if (!s || w0.day === 0 || w0.day % SAVER_MONTH !== 0) return w0;
   const isk = w0.accounts.find((a) => a.ownerId === 'p' && a.type === 'ISK');
   if (!isk) return w0;
-  let w: World = { ...w0, accounts: w0.accounts.map((a) => (a.id === isk.id ? { ...a, cashSEK: a.cashSEK + s.monthlySEK } : a)), saverState: { depositedSEK: (w0.saverState?.depositedSEK ?? 0) + s.monthlySEK } };
+  let w: World = { ...w0, accounts: w0.accounts.map((a) => (a.id === isk.id ? { ...a, cashSEK: a.cashSEK + s.monthlySEK } : a)), saverState: { ...w0.saverState, depositedSEK: (w0.saverState?.depositedSEK ?? 0) + s.monthlySEK } };
   const f = s.fund ? w.funds.find((x) => `FND:${x.id}` === s.fund) : undefined;
   if (f) {
+    // Första månaden investeras startkapitalet; sedan köps bara för månadsbeloppet så att annan kassa får vara.
     const cash = w.accounts.find((a) => a.id === isk.id)!.cashSEK;
-    const units = Math.floor(cash / (navPerUnitSEK(w, f) * 1.002));
-    if (units > 0) { const r = tradeDeriv(w, isk.id, s.fund!, units); if (!r.error) w = r.world; }
+    const budget = w0.saverState?.invested ? Math.min(cash, s.monthlySEK) : cash;
+    const units = Math.floor(budget / (navPerUnitSEK(w, f) * 1.002));
+    if (units > 0) { const r = tradeDeriv(w, isk.id, s.fund!, units); if (!r.error) w = { ...r.world, saverState: { ...r.world.saverState!, invested: true } }; }
   }
   return w;
 }

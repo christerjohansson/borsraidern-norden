@@ -11,6 +11,8 @@ import { OrderForm } from './OrderForm';
 import { Explain } from './Explain';
 import { PropertyPanel } from './PropertyPanel';
 import { DirtyTricks } from './DirtyTricks';
+/** Kassaflödesvärderingen passar inte banker, försäkringsbolag och investmentbolag, vars värde ligger i balansräkningen. */
+const NO_DCF: string[] = ['bank', 'forsakring', 'investmentbolag'];
 
 export function CompanyView({ row, detail, view, onAction, error }: { row: CompanyRow; detail: CompanyDetail | null; view: WorldView; onAction: (a: Action) => void; error?: string }) {
   const c = detail?.company;
@@ -51,7 +53,7 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
       </header>
 
       {detail && <PriceChart data={detail.history} label={`Kursutveckling för ${row.name}`} />}
-      {detail && detail.valuation.revenue > 0 && <Valuation key={row.id} base={detail.valuation} price={row.price} currency={row.currency} />}
+      {detail && detail.valuation.revenue > 0 && !NO_DCF.includes(row.sector) && <Valuation key={row.id} base={detail.valuation} price={row.price} currency={row.currency} />}
 
       {c && (
         <dl class="keyfigs">
@@ -90,7 +92,7 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
         </section>
       )}
 
-      {row.status === 'listed' && (
+      {row.status === 'listed' && !view.config.saver && (
         <section class="bid">
           <h3>Lägg <Explain term="uppkopserbjudande">uppköpsbud</Explain></h3>
           {pending && <p class="notice">Du har <Explain term="budplikt">budplikt</Explain> i bolaget till dag {pending.deadline}. Budet blir ett villkorslöst budpliktsbud.</p>}
@@ -123,7 +125,7 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
         </section>
       )}
 
-      {row.status === 'listed' && row.controllerId !== meOf(view) && <DirtyTricks row={row} onAction={onAction} />}
+      {row.status === 'listed' && !view.config.saver && row.controllerId !== meOf(view) && <DirtyTricks row={row} onAction={onAction} />}
     </article>
   );
 }
