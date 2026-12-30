@@ -62,7 +62,7 @@ export interface WorldView {
   day: number; dateLabel: string; clock: string; status: WorldStatus; continuedAfterGoal: boolean; config: GameConfig; speed: Speed;
   macro: { rates: Record<Country, number>; gdp: Record<Country, number>; inflation: Record<Country, number>; sentiment: number; fx: Record<Currency, number>; oil: number; gold: number };
   companies: CompanyRow[];
-  players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string; online?: boolean }[];
+  players: { id: string; name: string; color: string; isHuman: boolean; netWorthSEK: number; controlShare: number; style?: string; online?: boolean; personaId?: string; risk?: number; ethics?: number; home?: string; grudge?: number; controlled?: number }[];
   myAccounts: (Account & { label: string; valueSEK: number; ltv: number; maxLtv: number; marginCall: boolean; borrowRoom: number })[];
   boardroom: BoardroomRow[];
   /** Kommande årsstämmor där spelaren har minst 1 % av rösterna (v0.12). */
@@ -191,7 +191,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     day: w.day, dateLabel: dateLabel(w.day), clock: w.intraday ? clockLabel(w.intraday.f) : '17:30', status: w.status, continuedAfterGoal: w.continuedAfterGoal, config: w.config, speed,
     macro: { rates: pick('policyRate'), gdp: pick('gdpGrowth'), inflation: pick('inflation'), sentiment: m.sentiment, fx: m.fx, oil: m.commodities.oil, gold: m.commodities.gold },
     companies,
-    players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style, ...(opts.online && p.isHuman ? { online: !!opts.online[p.id] } : {}) })),
+    players: w.players.map((p) => ({ id: p.id, name: p.name, color: p.color, isHuman: p.isHuman, netWorthSEK: netWorthSEK(w, p.id), controlShare: controlledMarketCapShare(w, p.id), style: p.ai?.style, ...(p.ai ? { personaId: p.ai.personaId, risk: p.ai.risk, ethics: p.ai.ethics, home: p.ai.home, grudge: p.ai.grudge?.[viewer] ?? 0, controlled: w.companies.filter((c) => c.status === 'listed' && c.controllerId && ultimateOwnerOf(w, c.controllerId) === p.id).length } : {}), ...(opts.online && p.isHuman ? { online: !!opts.online[p.id] } : {}) })),
     myAccounts: w.accounts.filter((a) => a.ownerId === viewer || (a.ownerId.startsWith('company:') && ctrlMap[a.ownerId.slice(8)] === viewer)).map((a) => {
       const ms = accountMargin(w, a);
       const value = derivMarketValueSEK(w, a) + a.cashSEK - a.loanSEK - (a.acquisitionLoanSEK ?? 0) + a.positions.reduce((s, p) => { const c = w.companies.find((x) => x.id === p.companyId); return c ? s + toSEK(p.qty * c.price, c.currency, w.macro) : s; }, 0);

@@ -3,7 +3,7 @@ import type { Action, NewsItem, PlayerInfo, World } from './types';
 import { toSEK } from './money';
 import { netWorthSEK } from './world';
 import { ultimateOwner } from './group';
-import { personaById } from '../data/personas';
+import { personaById, lowerFirst } from '../data/personas';
 
 export const RIVAL_LOG_MIN_SEK = 10_000_000;
 export const WEEK = 5;
@@ -59,7 +59,7 @@ export function interview(w: World): World {
   if (!ais.length) return w;
   const p = ais[Math.floor(w.day / QUARTER) % ais.length];
   const ps = persona(p);
-  const body = ps ? `${ps.person} (${ps.trait.toLowerCase()}) förvaltar i dag ${mkr(netWorthSEK(w, p.id))}. ”${ps.quote}”` : `${p.name} förvaltar i dag ${mkr(netWorthSEK(w, p.id))}.`;
+  const body = ps ? `${ps.person} (${lowerFirst(ps.trait)}) förvaltar i dag ${mkr(netWorthSEK(w, p.id))}. ”${ps.quote}”` : `${p.name} förvaltar i dag ${mkr(netWorthSEK(w, p.id))}.`;
   return pushNews(w, { title: `Möt ${personName(p)}`, body, tone: 'neutral', person: p.id });
 }
 

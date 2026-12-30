@@ -2,6 +2,16 @@ import type { WorldView } from '../worker/protocol';
 import { buildFrontPage, type Article } from '../media/frontpage';
 import { ArtImage } from './art/Art';
 import { pct, trend } from './format';
+import { PlayerMark } from './PlayerMark';
+import { personaById } from '../data/personas';
+
+/** Porträtt och namn på motspelaren som en artikel handlar om. */
+function Person({ a, view }: { a: Article; view: WorldView }) {
+  const p = a.person ? view.players.find((x) => x.id === a.person) : undefined;
+  if (!p) return null;
+  const ps = p.personaId ? personaById(p.personaId) : undefined;
+  return <p class="np-person"><PlayerMark name={p.name} color={p.color} /> {ps?.person ?? p.name}</p>;
+}
 
 function Head({ a, onSelect, size = 'col' }: { a: Article; onSelect: (id: string) => void; size?: 'lead' | 'col' }) {
   return a.companyId
@@ -22,6 +32,7 @@ export function Newspaper({ view, onSelect }: { view: WorldView; onSelect: (id: 
       <div class="np-dateline"><span>{fp.city}</span><span>{fp.date}</span><span>{fp.price}</span></div>
       <section class="np-lead">
         <Head a={fp.lead} onSelect={onSelect} size="lead" />
+        <Person a={fp.lead} view={view} />
         {fp.lead.subhead && <p class="np-sub">{fp.lead.subhead}</p>}
         <div class="np-lead-body">
           <div class="np-text">{fp.lead.body.map((p) => <p>{p}</p>)}</div>
@@ -32,6 +43,7 @@ export function Newspaper({ view, onSelect }: { view: WorldView; onSelect: (id: 
         {fp.columns.map((a, i) => (
           <div class="np-col">
             <Head a={a} onSelect={onSelect} />
+            <Person a={a} view={view} />
             <figure class="np-fig small"><ArtImage ill={a.image} uid={`c${i}`} /></figure>
             {a.body.slice(0, 2).map((p) => <p>{p}</p>)}
           </div>

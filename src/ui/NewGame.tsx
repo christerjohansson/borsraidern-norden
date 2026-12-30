@@ -1,4 +1,4 @@
-import { pickPersonas, personaById } from '../data/personas';
+import { pickPersonas, personaById, lowerFirst } from '../data/personas';
 import { PlayerMark } from './PlayerMark';
 import { APP_NAME, SLOGAN } from './brand';
 import { useState } from 'preact/hooks';
@@ -137,7 +137,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
         </div>
         {ai > 0 && (
           <div class="ng-rivals" aria-label="Dina motspelare">
-            <ul>{personas.map((id) => { const p = personaById(id)!; return <li><PlayerMark name={p.name} color={p.color} /> {p.person}<small> {p.trait.toLowerCase()}</small></li>; })}</ul>
+            <ul>{personas.map((id) => { const p = personaById(id)!; return <li><PlayerMark name={p.name} color={p.color} /> {p.person}<small> {lowerFirst(p.trait)}</small></li>; })}</ul>
             <button type="button" class="link" onClick={() => setDraw(draw + 1)}>Dra nya motspelare</button>
           </div>
         )}
