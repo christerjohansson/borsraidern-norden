@@ -1,3 +1,4 @@
+import { portfolioValueSEK } from '../engine/accounts';
 import { defaultAssumptions, type Assumptions } from '../engine/valuation';
 import { processGrade } from '../engine/grade';
 import { CHAPTERS, chapterEndDay, type CampaignResult } from '../engine/campaign';
@@ -37,6 +38,7 @@ export type ToWorker =
   | { t: 'action'; a: Action }
   | { t: 'speed'; daysPerMinute: Speed }
   | { t: 'skipQuarter' }
+  | { t: 'skipYear' }
   | { t: 'tick'; days: number }
   | { t: 'subtick'; dt: number }
   | { t: 'company'; id: string }
@@ -78,6 +80,8 @@ export interface WorldView {
   ownership: { rows: import('./agarmaktView').OwnershipRow[]; spheres: import('./agarmaktView').Sphere[] };
   offers: (Offer & { companyName: string; bidderName: string })[];
   news: NewsItem[];
+  /** v0.14: sparläget. */
+  saver?: { monthlySEK: number; fund?: string; depositedSEK: number; valueSEK: number };
   /** v0.14: kampanjkapitlet. */
   campaign?: { chapter: string; title: string; era: string; endDay: number; result?: CampaignResult };
   /** v0.14: Mitt bolag – holdingbolagets egna bolag. */
@@ -269,6 +273,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     news: w.news.filter((n) => !n.to || n.to === viewer).slice(-50).reverse(),
     ...robotView(w, viewer),
     ...ownView(w, viewer),
+    ...(w.config.saver ? { saver: { ...w.config.saver, depositedSEK: w.saverState?.depositedSEK ?? 0, valueSEK: (() => { const a = w.accounts.find((x) => x.ownerId === viewer && x.type === 'ISK'); return a ? portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a) : 0; })() } } : {}),
     ...(w.config.campaign ? { campaign: { chapter: w.config.campaign.chapter, title: CHAPTERS.find((c) => c.id === w.config.campaign!.chapter)?.title ?? '', era: CHAPTERS.find((c) => c.id === w.config.campaign!.chapter)?.era ?? '', endDay: chapterEndDay(w.config.campaign.chapter), ...(w.campaignResult ? { result: w.campaignResult } : {}) } } : {}),
     ...indexFields(w),
     pendingMandatory: w.pendingMandatory.filter((p) => p.owner === viewer).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
@@ -368,7 +373,7 @@ export function handleMessage(state: EngineState, msg: ToWorker, actor?: string,
   try {
     return handleUnsafe(state, msg, actor, opts.snapshots !== false);
   } catch (e) {
-    return { state: msg.t === 'tick' || msg.t === 'skipQuarter' ? { ...state, speed: 0 } : state, out: [{ t: 'error', message: e instanceof Error && e.message.startsWith('Sparfilen') ? e.message : `Ett fel uppstod i simuleringen: ${e instanceof Error ? e.message : String(e)}` }] };
+    return { state: msg.t === 'tick' || msg.t === 'skipQuarter' || msg.t === 'skipYear' ? { ...state, speed: 0 } : state, out: [{ t: 'error', message: e instanceof Error && e.message.startsWith('Sparfilen') ? e.message : `Ett fel uppstod i simuleringen: ${e instanceof Error ? e.message : String(e)}` }] };
   }
 }
 
@@ -444,11 +449,12 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
       return { state: s, out: snap(s) };
     }
     case 'tick':
-    case 'skipQuarter': {
+    case 'skipQuarter':
+    case 'skipYear': {
       if (!state.world) return { state, out: [] };
       if (state.world.dilemmas?.length && !isMultiplayer(state.world)) return { state, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
       let w = checkAlerts(finishDay(state.world));
-      const days = msg.t === 'skipQuarter' ? 63 : msg.days;
+      const days = msg.t === 'skipQuarter' ? 63 : msg.t === 'skipYear' ? 252 : msg.days;
       // Kurslarm prövas mot stängningen efter varje dag (inte i förväg när dagen börjar).
       for (let i = 0; i < days && w.status === 'pågår' && !atLimit(state, w); i++) w = checkAlerts(stepDay(w));
       const s = { ...state, world: w, speed: w.status === 'pågår' && !atLimit(state, w) ? state.speed : (0 as Speed) };

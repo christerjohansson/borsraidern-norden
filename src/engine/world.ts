@@ -10,6 +10,7 @@ import { stepRivals, recordGrudges } from './rivals';
 import { stepPress, logRivalAction } from './press';
 import { robotAction, stepRobots } from './robot';
 import { stepCampaign } from './campaign';
+import { saverBlock, saverSettings, stepSaver } from './saver';
 import { formCompany, stepLicenses, licensed, listOwnCompany } from './ownCompanies';
 import { hireCeo, setBoard, stepOwnCompanies } from './ownBoard';
 import { corpInstrumentTax, isCorporate, FUND_SCHABLON, fundValueSEK } from './holdingInvest';
@@ -210,6 +211,15 @@ function markNaring(w: World, accountId: string, c: CompanyState): World {
 }
 
 export function applyAction(w: World, a: Action): { world: World; error?: string } {
+  const blocked = saverBlock(w, a);
+  if (blocked) return { world: w, error: blocked };
+  const r = applyActionCore(w, a);
+  // Sparläget lånar aldrig: en affär som skulle kräva lån stoppas.
+  if (w.config.saver && !r.error && r.world.accounts.some((x) => x.loanSEK > (w.accounts.find((y) => y.id === x.id)?.loanSEK ?? 0))) return { world: w, error: 'I sparläget kan du inte låna. Kassan räcker inte till affären.' };
+  return r;
+}
+
+function applyActionCore(w: World, a: Action): { world: World; error?: string } {
   switch (a.type) {
     case 'order': {
       const acc = w.accounts.find((x) => x.id === a.accountId);
@@ -381,6 +391,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
     }
     case 'robot': return robotAction(w, a);
     case 'formCompany': return formCompany(w, a);
+    case 'saverSettings': return saverSettings(w, a);
     case 'listOwnCompany': return listOwnCompany(w, a);
     case 'hireCeo': return hireCeo(w, a);
     case 'setBoard': return setBoard(w, a);
@@ -597,7 +608,7 @@ export function stepDay(w0: World): World {
   w = stepAgms(w);
   w = stepAiMergers(w);
   w = stepPress(stepRivals(w));
-  w = stepCampaign(stepRobots(stepSolvency(stepOwnCompanies(stepLicenses(w)))));
+  w = stepSaver(stepCampaign(stepRobots(stepSolvency(stepOwnCompanies(stepLicenses(w))))));
   w = stepAiDistributions(w);
 
   { const b = w; w = corpInstrumentTax(b, autoCallBonds(settleBonds(w).world)); }

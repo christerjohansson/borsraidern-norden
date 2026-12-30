@@ -40,7 +40,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
     setMod(v.mod); setModWarnings(v.warnings);
   };
   const [name, setName] = useState('');
-  const [mode, setMode] = useState<GameConfig['mode']>(webb ? 'sandlåda' : 'spel');
+  const [mode, setMode] = useState<GameConfig['mode'] | 'sparläge'>(webb ? 'sandlåda' : 'spel');
   const [goal, setGoal] = useState<NonNullable<GameConfig['goal']>>('rikast10ar');
   const [capital, setCapital] = useState(100_000_000);
   const [ai, setAi] = useState<GameConfig['aiCount']>(2);
@@ -56,6 +56,10 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
 
   const start = (e: Event) => {
     e.preventDefault();
+    if (mode === 'sparläge') {
+      onStart({ mode: 'sandlåda', seed, startCapitalSEK: 10_000, aiCount: 0, aiDifficulty: 'normal', eventFrequency: 0.5, antitrust: false, playerName: name.trim() || 'Du', saver: { monthlySEK: 1000, fund: 'FND:fnd-norden' } });
+      return;
+    }
     const cfg: GameConfig = { mode, goal: mode === 'spel' ? goal : undefined, seed, startCapitalSEK: capital, aiCount: ai, personas, aiDifficulty: diff, eventFrequency: freq, antitrust: true, playerName: name.trim() || 'Du', playerDifficulty: level };
     if (mod) onStart({ ...cfg, mod: { name: mod.name, hash: '', only: modOnly } }, mod);
     else onStart(cfg);
@@ -94,6 +98,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
           <legend>Läge</legend>
           <label class="radio"><input type="radio" name="mode" checked={mode === 'spel'} onChange={() => setMode('spel')} aria-label="Spelläge" /> Spelläge – ett mål att nå</label>
           <label class="radio"><input type="radio" name="mode" checked={mode === 'sandlåda'} onChange={() => setMode('sandlåda')} aria-label="Sandlåda" /> Sandlåda – fortsätter för evigt</label>
+          <label class="radio"><input type="radio" name="mode" checked={mode === 'sparläge'} onChange={() => setMode('sparläge')} aria-label="Sparläge" /> Sparläge – månadssparande i fonder, för nybörjare</label>
         </fieldset>}
         {mode === 'spel' && !webb && (
           <label class="field">

@@ -22,6 +22,7 @@ import { Agarkarta } from './Agarkarta';
 import { Motspelare } from './Motspelare';
 import { MittBolag } from './MittBolag';
 import { CampaignEnd } from './CampaignEnd';
+import { SaverPanel } from './SaverPanel';
 import { WEBB, WEBB_DAGAR } from '../edition';
 import { News } from './News';
 import { Glossary } from './Glossary';
@@ -46,6 +47,8 @@ import { meOf } from './format';
 
 
 
+const SAVER_PAGES = ['oversikt', 'marknad', 'bolag', 'portfolj', 'fonder', 'larande', 'borsposten'];
+
 /** Sidor i det moderna gränssnittet. */
 export function navFor(v: WorldView): NavItem[] {
   const items: NavItem[] = [
@@ -64,6 +67,8 @@ export function navFor(v: WorldView): NavItem[] {
   );
   // Nordenkartan behövs bara när bolagen finns i flera länder (webbversionen har bara Sverige).
   if (new Set(v.companies.map((c) => c.country)).size > 1) items.push({ id: 'karta', label: 'Nordenkarta', icon: 'karta' });
+  // Sparläget visar bara det som behövs för att spara i aktier och fonder.
+  if (v.config.saver) return items.filter((i) => SAVER_PAGES.includes(i.id));
   return items;
 }
 
@@ -185,7 +190,7 @@ export function App() {
       case 'portfolj': return <Portfolio view={view} onAction={act} onSelect={select} error={error} />;
       case 'derivat': return <Derivat view={view} onAction={act} onChain={(u) => send({ t: 'chain', underlying: u })} error={error} />;
       case 'rantor': return <Rantor view={view} onAction={act} error={error} />;
-      case 'fonder': return <Fonder view={view} onAction={act} error={error} />;
+      case 'fonder': return <>{view.saver && <SaverPanel view={view} onAction={act} />}<Fonder view={view} onAction={act} error={error} /></>;
       case 'kapital': return <Kapitalmarknad view={view} onAction={act} error={error} />;
       case 'styrelse': return <Boardroom view={view} onAction={act} error={error} />;
       case 'uppkop': return <><Takeover view={view} onAction={act} onSelect={select} /><Stamma view={view} onAction={act} /></>;
@@ -228,7 +233,7 @@ export function App() {
         canBack={back.length > 0} canForward={fwd.length > 0}
         onBack={() => { const p = back[back.length - 1]; if (!p) return; setBack(back.slice(0, -1)); setFwd([page, ...fwd]); setPage(p); }}
         onForward={() => { const p = fwd[0]; if (!p) return; setFwd(fwd.slice(1)); setBack([...back, page]); setPage(p); }}
-        onSpeed={(s: Speed) => send({ t: 'speed', daysPerMinute: s })} onSkip={() => send({ t: 'skipQuarter' })}
+        onSpeed={(s: Speed) => send({ t: 'speed', daysPerMinute: s })} onSkip={() => send({ t: 'skipQuarter' })} onSkipYear={view.config.saver ? () => send({ t: 'skipYear' }) : undefined}
         onSave={WEBB ? undefined : openSaves} onNew={newGame}
         unreadNews={view.news.filter((n) => n.day > seenNewsDay).length} openTips={view.contacts.tips.filter((t) => !t.resolved).length}
         footer={<><LowerThird view={view} /><p class="mx-disclaimer">{DISCLAIMER}</p></>}>

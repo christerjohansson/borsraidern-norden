@@ -34,7 +34,7 @@ const SPEEDS: { v: Speed; label: string; title: string; icon?: string }[] = [
 
 export function Shell(props: {
   view: WorldView; page: string; nav: NavItem[]; onPage: (p: string) => void; onBack: () => void; onForward: () => void; canBack: boolean; canForward: boolean;
-  onSpeed: (s: Speed) => void; onSkip: () => void; onSave?: () => void; onNew: () => void; onSelect: (id: string) => void;
+  onSpeed: (s: Speed) => void; onSkip: () => void; onSkipYear?: () => void; onSave?: () => void; onNew: () => void; onSelect: (id: string) => void;
   unreadNews: number; openTips: number; children: ComponentChildren; footer?: ComponentChildren;
 }) {
   const { view, page } = props;
@@ -88,6 +88,7 @@ export function Shell(props: {
             <span class="mx-clock"><Icon name="klocka" size={16} />{view.dateLabel} · kl. {view.clock}</span>
             {SPEEDS.map((s) => <button type="button" title={view.isHost === false ? 'Värden styr tiden' : s.title} aria-pressed={view.speed === s.v} disabled={locked} onClick={() => props.onSpeed(s.v)}>{s.icon ? <Icon name={s.icon} size={16} /> : s.label}</button>)}
             <button type="button" title={view.isHost === false ? 'Värden styr tiden' : 'Hoppa till nästa kvartal'} disabled={locked} onClick={props.onSkip}><Icon name="hoppa" size={16} /><span class="sr-only">Nästa kvartal</span></button>
+            {props.onSkipYear && <button type="button" disabled={locked} onClick={props.onSkipYear}>Hoppa ett år</button>}
             {view.isHost === false && <span class="mx-host-note">Värden styr tiden</span>}
           </div>
           <div class="mx-actions">

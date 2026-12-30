@@ -355,6 +355,7 @@ export type ActionBody =
   | import('./ownCompanies').ListOwnCompany
   | import('./ownBoard').HireCeo
   | import('./ownBoard').SetBoard
+  | import('./saver').SaverSettings
   | { type: 'holdingContribution'; amountSEK: number }
   | { type: 'holdingDividend'; amountSEK: number }
   | { type: 'deriv'; accountId: string; key: string; qty: number }
@@ -423,6 +424,8 @@ export interface GameConfig {
   classroom?: { code: string; years: number };
   /** v0.14: kapitel i den historiska kampanjen. */
   campaign?: { chapter: string };
+  /** v0.14: sparläge för nybörjare: månadssparande och eventuell fond. */
+  saver?: { monthlySEK: number; fund?: string };
   /** v7: spelrum på servern (flerspelare även med en enda elev). */
   room?: boolean;
 }
@@ -522,6 +525,8 @@ export interface World {
   modFile?: import('../mods/schema').ModFile;
   /** v0.13: motspelarnas stora affärer och bud, som Börsposten skriver ur. */
   rivalLog?: import('./press').RivalLogEntry[];
+  /** v0.14: sparlägets insättningar hittills. */
+  saverState?: { depositedSEK: number };
   /** v0.14: kampanjkapitlets resultat. */
   campaignResult?: import('./campaign').CampaignResult;
   /** v0.13: holdingbolagens handelsrobotar. */
