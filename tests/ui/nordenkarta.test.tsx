@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent, screen, cleanup } from '@testing-library/preact';
 import { NordicMap, nordicMarkets, EXCHANGES } from '../../src/ui/NordicMap';
+import { Market } from '../../src/ui/Market';
 import type { CompanyRow } from '../../src/worker/protocol';
 
 afterEach(cleanup);
@@ -56,5 +57,16 @@ describe('NordicMap', () => {
     expect(onOpen).toHaveBeenCalledWith('SE');
     fireEvent.click(screen.getByRole('button', { name: 'Öppna Nasdaq Iceland, Reykjavik' }));
     expect(onOpen).toHaveBeenLastCalledWith('IS');
+  });
+});
+
+describe('Marknad öppnad från kartan', () => {
+  it('visar bara det valda landets bolag och landet kan bytas efteråt', () => {
+    render(<Market companies={companies} onSelect={() => {}} initialCountry="NO" />);
+    const land = screen.getByLabelText('Land') as HTMLSelectElement;
+    expect(land.value).toBe('NO');
+    expect(screen.queryAllByText('Alfa AB')).toHaveLength(1);
+    fireEvent.change(land, { target: { value: 'alla' } });
+    expect(screen.queryAllByText('Alfa AB').length).toBeGreaterThan(1);
   });
 });

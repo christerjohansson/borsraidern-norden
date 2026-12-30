@@ -35,7 +35,8 @@ import { Larande } from './Larande';
 import { ReflectionDialog } from './ReflectionDialog';
 import { ConceptCard } from './ConceptCard';
 import { Newspaper } from './Newspaper';
-import { CityMapView } from './CityMapView';
+import { NordicMap } from './NordicMap';
+import type { Country } from '../engine/types';
 import { Shell, type NavItem } from './modern/Shell';
 import { Overview } from './modern/Overview';
 import { kr, smallShare, meOf } from './format';
@@ -61,7 +62,7 @@ export function navFor(v: WorldView): NavItem[] {
   items.push(
     { id: 'uppkop', label: 'Uppköp', icon: 'uppkop', ...(v.pendingMandatory.length ? { badge: '!' } : {}) },
     { id: 'tillsyn', label: 'Tillsyn', icon: 'tillsyn', ...(v.supervision.stage > 0 ? { badge: String(Math.round(v.supervision.heat)) } : {}) },
-    { id: 'larande', label: 'Lärande', icon: 'larande' }, { id: 'borsposten', label: 'Börsposten', icon: 'borsposten' }, { id: 'karta', label: 'Stadskarta', icon: 'karta' },
+    { id: 'larande', label: 'Lärande', icon: 'larande' }, { id: 'borsposten', label: 'Börsposten', icon: 'borsposten' }, { id: 'karta', label: 'Nordenkarta', icon: 'karta' },
   );
   return items;
 }
@@ -121,6 +122,9 @@ export function App() {
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(undefined), 2200); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { if (!error) return; const t = setTimeout(() => setError(undefined), 8000); return () => clearTimeout(t); }, [error]);
   const go = (p: string) => { if (p === page) return; setBack([...back.slice(-30), page]); setFwd([]); setPage(p); setError(undefined); };
+  // Klick på en huvudstad: Marknad med landets bolag (nyckeln gör att filtret sätts även om sidan redan är öppen).
+  const [market, setMarket] = useState<{ country: string; n: number }>({ country: 'alla', n: 0 });
+  const openCountry = (c: Country) => { setMarket((m) => ({ country: c, n: m.n + 1 })); setTab('marknad'); go('marknad'); setError(undefined); };
   const select = (id: string) => { setSelected(id); setTab('bolag'); go('bolag'); setError(undefined); send({ t: 'company', id }); };
   const start = (cfg: GameConfig, mod?: ModFile) => send(mod ? { t: 'new', cfg, mod } : { t: 'new', cfg });
   const load = (w: World) => send({ t: 'load', world: w });
@@ -178,8 +182,8 @@ export function App() {
   const panel = (id: string) => {
     switch (id) {
       case 'oversikt': return <Overview view={view} onSelect={select} onGo={go} />;
-      case 'marknad': return <><Market companies={view.companies} onSelect={select} selectedId={selected} onWatch={(id, on) => act({ type: 'watch', companyId: id, on })} /><ReportCalendar rows={view.reportCalendar} day={view.day} onSelect={select} /></>;
-      case 'bolag': return row ? <CompanyView key={row.id} row={row} detail={detail && detail.company.id === row.id ? detail : null} view={view} onAction={act} error={error} /> : <p class="empty">Välj ett bolag i Marknad, sök i menyn eller klicka på ett huvudkontor på kartan.</p>;
+      case 'marknad': return <><Market key={market.n} initialCountry={market.country} companies={view.companies} onSelect={select} selectedId={selected} onWatch={(id, on) => act({ type: 'watch', companyId: id, on })} /><ReportCalendar rows={view.reportCalendar} day={view.day} onSelect={select} /></>;
+      case 'bolag': return row ? <CompanyView key={row.id} row={row} detail={detail && detail.company.id === row.id ? detail : null} view={view} onAction={act} error={error} /> : <p class="empty">Välj ett bolag i Marknad eller sök i menyn. På Nordenkartan öppnar du ett lands börs.</p>;
       case 'portfolj': return <Portfolio view={view} onAction={act} onSelect={select} error={error} />;
       case 'derivat': return <Derivat view={view} onAction={act} onChain={(u) => send({ t: 'chain', underlying: u })} error={error} />;
       case 'rantor': return <Rantor view={view} onAction={act} error={error} />;
@@ -191,7 +195,7 @@ export function App() {
       case 'larande': return <Larande view={view} onAction={act} />;
       case 'nyheter': return <News news={view.news} onSelect={select} />;
       case 'borsposten': return <div class="mx-paper"><div class="mx-card mx-paper-main"><Newspaper view={view} onSelect={select} /></div><div class="mx-card"><News news={view.news} onSelect={select} /></div></div>;
-      case 'karta': return <div class="mx-card mx-map"><CityMapView view={view} selectedId={selected} onSelect={select} /></div>;
+      case 'karta': return <div class="mx-card mx-map"><NordicMap companies={view.companies} onOpenCountry={openCountry} /></div>;
       case 'ordlista': return <Glossary />;
       default: return null;
     }
@@ -254,7 +258,7 @@ export function App() {
       </header>
 
       <main class="board">
-        <LeftPane view={view} selectedId={selected} onSelect={select} />
+        <LeftPane view={view} onSelect={select} onOpenCountry={openCountry} />
         <section class="panel">
           <nav class="tabs" role="tablist">
             {TABS_FOR(view).map((t) => <button type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setError(undefined); }}>{t.label}{t.id === 'uppkop' && view.pendingMandatory.length ? ' !' : ''}{t.id === 'tillsyn' && view.supervision.stage > 0 ? ' !' : ''}</button>)}
