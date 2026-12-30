@@ -2,6 +2,18 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.12.1] – 2026-12-30
+
+### Tillagt
+- 41 nya bilder till Börsposten för makrohändelser och bolagshändelser, med beskrivande alt-texter.
+- Porträtt av motspelarna i topplistan och bland bolagets ägare. Tre porträtt är klara; övriga motspelare visas med en platshållare.
+
+### Ändrat
+- En ägare med över hälften av rösterna blir ordförande direkt, utan att vänta på stämman.
+- Konvertibler i ett bolag som slås ihop går att konvertera till det överlevande bolagets aktier enligt bytesförhållandet.
+- När en blankning och ett långt innehav möts i en fusion nettas de, och vinsten eller förlusten bokförs.
+- Samma startkod ger en annan marknad än i 0.11 och tidigare, eftersom motspelarna nu gör fler slumpdragningar (budstrider, fusioner, sakutdelningar och greenmail). Loggar och startkoder från äldre versioner spelas därför inte om likadant.
+
 ## [0.12.0] – 2026-12-30
 
 Ägarmakt och företagsaffärer.

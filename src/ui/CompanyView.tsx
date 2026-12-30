@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { PlayerMark } from './PlayerMark';
 import type { Action } from '../engine/types';
 import type { CompanyDetail, CompanyRow, WorldView } from '../worker/protocol';
 import { SECTOR_BY_ID } from '../data/sectors';
@@ -72,7 +73,7 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
             <thead><tr><th class="txt">Ägare</th><th class="num">Kapital</th><th class="num">Röster</th></tr></thead>
             <tbody>
               {detail.owners.map((o) => (
-                <tr><td class="txt"><span class="swatch" style={{ background: o.color }} /> {o.name}</td><td class="num">{share(o.capital)}</td><td class="num">{share(o.votes)}</td></tr>
+                <tr><td class="txt"><PlayerMark name={o.name} color={o.color} /> {o.name}</td><td class="num">{share(o.capital)}</td><td class="num">{share(o.votes)}</td></tr>
               ))}
             </tbody>
           </table>

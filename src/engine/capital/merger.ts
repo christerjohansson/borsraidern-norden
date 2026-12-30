@@ -93,9 +93,17 @@ export function merge(w0: World, actor: string, acquirerId: string, targetId: st
     let positions = acc.positions.filter((p) => p.companyId !== t.id);
     if (newQty !== 0) {
       const ex = positions.find((p) => p.companyId === a.id && p.cls === cls.cls);
-      positions = ex
-        ? positions.map((p) => (p === ex ? { ...p, qty: p.qty + newQty, avgCost: (p.qty * p.avgCost + basis) / (p.qty + newQty) } : p)).filter((p) => p.qty !== 0)
-        : [...positions, { companyId: a.id, cls: cls.cls, qty: newQty, avgCost: basis / newQty }];
+      if (!ex) positions = [...positions, { companyId: a.id, cls: cls.cls, qty: newQty, avgCost: basis / newQty }];
+      else if (Math.sign(ex.qty) === Math.sign(newQty)) {
+        positions = positions.map((p) => (p === ex ? { ...p, qty: p.qty + newQty, avgCost: (p.qty * p.avgCost + basis) / (p.qty + newQty) } : p));
+      } else {
+        // Motsatta riktningar nettas: den stängda delen ger realiserad vinst eller förlust.
+        const px = basis / newQty;
+        const closed = Math.min(Math.abs(ex.qty), Math.abs(newQty)) * Math.sign(ex.qty);
+        gains += closed * (px - ex.avgCost);
+        const left = ex.qty + newQty;
+        positions = positions.map((p) => (p === ex ? { ...p, qty: left, avgCost: Math.sign(left) === Math.sign(ex.qty) ? ex.avgCost : px } : p)).filter((p) => p.qty !== 0);
+      }
     }
     return { ...acc, positions, derivs, cashSEK: cash, realizedGainsYTD: gains };
   };
@@ -126,7 +134,8 @@ export function merge(w0: World, actor: string, acquirerId: string, targetId: st
   w = {
     ...w, accounts, funds,
     companies: w.companies.map((x) => (x.id === a.id ? merged : x.id === t.id ? { ...x, status: 'bankrupt' as const, mergedInto: a.id, controllerId: null, chairId: null, investAccountId: null, cash: 0, debt: 0, equity: 0 } : x)),
-    bonds: w.bonds.map((b) => (b.issuer === t.id ? { ...b, issuer: a.id, convertPrice: undefined } : b)),
+    // Konvertibler i målbolaget kan konverteras till det överlevande bolagets aktier enligt bytesförhållandet.
+    bonds: w.bonds.map((b) => (b.issuer === t.id ? { ...b, issuer: a.id, convertPrice: b.convertPrice ? toSEK(b.convertPrice / ratio, t.currency, w.macro) / toSEK(1, a.currency, w.macro) : undefined } : b)),
     offers: w.offers.map((o) => (o.companyId === t.id && o.status === 'öppen' ? { ...o, status: 'återkallad' as const } : o)),
     pendingMandatory: w.pendingMandatory.filter((p) => p.companyId !== t.id),
   };
