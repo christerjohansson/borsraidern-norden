@@ -2,7 +2,7 @@ import { APP_NAME } from '../brand';
 import type { LegacyWorld, Account, Action, CompanyState, AiPlayer, AiStyle, CompanySeed, GameConfig, MacroState, NewsItem, Offer, PlayerInfo, World } from './types';
 import { initCentralBanks, stepCentralBanks } from './centralBank';
 import { deferReport, publishReports, reportForDividend } from './reports';
-import { checkReverseSplits } from './split';
+import { checkReverseSplits, checkSplits } from './split';
 import { stepHousing } from './housing';
 import { initPropertyBook, stepProperty, propertyQuarter } from './property';
 import { DAYS_PER_QUARTER, TRADING_DAYS_PER_YEAR } from './types';
@@ -545,7 +545,7 @@ export function stepDay(w0: World): World {
   });
   w = { ...w, companies, news: pushCap(w.news, reports.slice(0, 5), MAX_NEWS), filledToday: {}, flowToday: {} };
   for (const id of bankrupt) w = settleBankruptcy(w, id);
-  if (v6) w = checkReverseSplits(publishReports(w));
+  if (v6) w = checkSplits(checkReverseSplits(publishReports(w)));
   if (quarter && v6) {
     const pnews: NewsItem[] = [];
     for (const c of w.companies) {

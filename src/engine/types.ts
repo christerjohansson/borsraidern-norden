@@ -188,6 +188,10 @@ export interface CompanyState extends CompanySeed {
   consensus?: number;
   /** Börsdagar i rad med kurs under 1 kr (v6). */
   belowOneDays?: number;
+  /** Börsdagar i rad med kurs över gränsen för split (v0.12). */
+  aboveLimitDays?: number;
+  /** Utgångskurs för split: kursen måste fördubblas härifrån och ligga över gränsen (v0.12). */
+  splitBase?: number;
 }
 
 export interface QuarterlyReport {
