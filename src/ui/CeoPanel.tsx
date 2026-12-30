@@ -51,7 +51,8 @@ export function CeoPanel({ b, view, op, onAction }: { b: BoardroomRow; view: Wor
       </div>
       <div class="actions wrap">
         <button type="button" onClick={() => op({ kind: 'spinOff', share: spinShare, name: spinName })}>Knoppa av</button>
-        {b.status === 'delisted' && <>
+        {b.own && <p class="hint">Ditt eget bolag noteras under Mitt bolag när det egna kapitalet är minst 250 Mkr.</p>}
+        {b.status === 'delisted' && !b.own && <>
           <label class="field"><span>Sälj vid notering: {Math.round(relist * 100)} %</span><input type="range" min={0.1} max={0.5} step={0.05} value={relist} aria-label="Andel att sälja vid noteringen" onInput={(e) => setRelist(Number((e.target as HTMLInputElement).value))} /></label>
           <button type="button" onClick={() => op({ kind: 'relist', share: relist })}>Notera bolaget igen</button>
         </>}

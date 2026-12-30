@@ -1,3 +1,9 @@
+import { portfolioValueSEK } from '../engine/accounts';
+import { defaultAssumptions, type Assumptions } from '../engine/valuation';
+import { processGrade } from '../engine/grade';
+import { CHAPTERS, chapterEndDay, type CampaignResult } from '../engine/campaign';
+import { holdingValueSEK, ownCompaniesOf, minCapitalSEK, OWN_MIN_HOLDING_SEK, OWN_MIN_CAPITAL_SEK, LIST_MIN_EQUITY_SEK, type OwnKind } from '../engine/ownCompanies';
+import { ceoCandidates, type CeoCandidate, type Board } from '../engine/ownBoard';
 import { robotValueSEK, STRATEGY_NAMES, type RobotStrategy } from '../engine/robot';
 import { PERSONAS, personaById } from '../data/personas';
 import type { Account, Action, CompanySeed, LogEntry, CompanyState, Country, GameConfig, ListName, NewsItem, Offer, QuarterlyReport, SectorId, World, WorldStatus, DataQuality, Currency } from '../engine/types';
@@ -32,6 +38,7 @@ export type ToWorker =
   | { t: 'action'; a: Action }
   | { t: 'speed'; daysPerMinute: Speed }
   | { t: 'skipQuarter' }
+  | { t: 'skipYear' }
   | { t: 'tick'; days: number }
   | { t: 'subtick'; dt: number }
   | { t: 'company'; id: string }
@@ -73,6 +80,12 @@ export interface WorldView {
   ownership: { rows: import('./agarmaktView').OwnershipRow[]; spheres: import('./agarmaktView').Sphere[] };
   offers: (Offer & { companyName: string; bidderName: string })[];
   news: NewsItem[];
+  /** v0.14: sparläget. */
+  saver?: { monthlySEK: number; fund?: string; depositedSEK: number; valueSEK: number };
+  /** v0.14: kampanjkapitlet. */
+  campaign?: { chapter: string; title: string; era: string; endDay: number; result?: CampaignResult };
+  /** v0.14: Mitt bolag – holdingbolagets egna bolag. */
+  own?: { holdingValueSEK: number; minHoldingSEK: number; listMinEquitySEK: number; minCapitalSEK: Record<OwnKind, number>; companies: { id: string; name: string; kind: OwnKind; sector: string; listed: boolean; equitySEK: number; valueSEK: number; licenseDay?: number; ceo: { name: string; skill: number; salarySEK?: number }; candidates: CeoCandidate[]; board?: Board; ipoOpen: boolean }[] };
   /** v0.13: holdingbolagets handelsrobot. */
   robot?: { strategy: RobotStrategy; strategyName: string; active: boolean; cashShare: number; stopLoss: number; capitalSEK: number; valueSEK: number; returnPct: number; indexPct: number; feesPaidSEK: number; trades: { day: number; name: string; qty: number; valueSEK: number; reason: string }[] };
   index: number[];
@@ -96,6 +109,8 @@ export interface BoardroomRow {
   baseRd: number; baseMarketing: number; covenantRoom: number; investValueLocal: number; investAccountId: string | null;
   restructuring: CompanyState['restructuring']; votes: number; price: number; shares: number;
   sector: SectorId; bank?: BankView;
+  /** v0.14: bolaget är bildat under Mitt bolag. */
+  own: boolean;
   ceoIsPlayer: boolean; ceoPay?: { salarySEK: number; bonusPct: number }; hiddenPct: number; hiddenReserves: number; canDirected: boolean; antitrustReview: boolean;
   /** Andel av skulden med bunden ränta just nu. */
   fixedShare: number;
@@ -106,6 +121,8 @@ export interface BoardroomRow {
 }
 export interface CompanyDetail {
   company: CompanyState; history: number[]; fairValue: number; report?: QuarterlyReport;
+  /** v0.14: startantaganden för värderingsverktyget. */
+  valuation: Assumptions;
   property?: PropertyView;
   owners: { id: string; name: string; capital: number; votes: number; color: string }[];
 }
@@ -150,17 +167,33 @@ function indexFields(w: World): { index: number[]; indexLevel: number; indexChan
 }
 
 /** En rad i lärarens topplista. */
-export interface LeaderRow { id: string; name: string; wealthSEK: number; vsIndex: number; karma: number; heatStage: number; trades: number; online: boolean }
+export interface LeaderRow { id: string; name: string; wealthSEK: number; vsIndex: number; karma: number; heatStage: number; trades: number; online: boolean; grade: number | null }
 
 /** Topplistan över de mänskliga spelarna, sorterad på förmögenhet. */
 export function leaderboard(w: World, online: Record<string, boolean> = {}): LeaderRow[] {
   return w.players.filter((p) => p.isHuman).map((p) => {
     const r = returnsVsIndex(w, undefined, p.id);
-    return { id: p.id, name: p.name, wealthSEK: netWorthSEK(w, p.id), vsIndex: r.me - r.index, karma: p.karma ?? 0, heatStage: p.heatStage ?? 0, trades: learningOf(w, p.id).trades.length, online: !!online[p.id] };
+    return { id: p.id, name: p.name, wealthSEK: netWorthSEK(w, p.id), vsIndex: r.me - r.index, karma: p.karma ?? 0, heatStage: p.heatStage ?? 0, trades: learningOf(w, p.id).trades.length, online: !!online[p.id], grade: processGrade(w, p.id).total };
   }).sort((a, b) => b.wealthSEK - a.wealthSEK);
 }
 
 /** Ögonblicksbild för en spelare. Allt som heter "mitt" och "mina" räknas för `viewer`. */
+function ownView(w: World, viewer: string): { own?: WorldView['own'] } {
+  if (!w.accounts.some((a) => a.ownerId === viewer && a.type === 'HOLDING')) return {};
+  const h = w.accounts.find((a) => a.ownerId === viewer && a.type === 'HOLDING')!;
+  return { own: {
+    holdingValueSEK: holdingValueSEK(w, viewer), minHoldingSEK: OWN_MIN_HOLDING_SEK, listMinEquitySEK: LIST_MIN_EQUITY_SEK,
+    minCapitalSEK: { invest: OWN_MIN_CAPITAL_SEK, operativ: OWN_MIN_CAPITAL_SEK, bank: minCapitalSEK(w, 'bank'), forsakring: minCapitalSEK(w, 'forsakring') },
+    companies: ownCompaniesOf(w, viewer).map((c) => {
+      const qty = h.positions.filter((p) => p.companyId === c.id).reduce((s2, p) => s2 + p.qty, 0);
+      return { id: c.id, name: c.name, kind: c.ownKind ?? 'operativ', sector: c.sector, listed: c.status === 'listed', equitySEK: toSEK(c.equity, c.currency, w.macro), valueSEK: toSEK(qty * c.price, c.currency, w.macro),
+        ...(c.licenseDay !== undefined && w.day < c.licenseDay ? { licenseDay: c.licenseDay } : {}),
+        ceo: { name: c.ceo.name, skill: c.ceo.skill, ...(c.ceoSalarySEK ? { salarySEK: c.ceoSalarySEK } : {}) }, candidates: ceoCandidates(w, c), ...(c.board ? { board: c.board } : {}),
+        ipoOpen: w.ipos.some((i) => i.companyId === c.id && i.status === 'öppen') };
+    }),
+  } };
+}
+
 function robotView(w: World, viewer: string): { robot?: WorldView['robot'] } {
   const r = w.robots?.find((x) => x.owner === viewer);
   if (!r) return {};
@@ -225,6 +258,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
         baseRd: s.baseRd, baseMarketing: s.baseMarketing, covenantRoom: Math.max(0, COVENANT_DEBT_EBIT * c.ttmEbit - c.debt), investValueLocal: c.investValueLocal,
         investAccountId: c.investAccountId, restructuring: c.restructuring, votes: voteShare(h, viewer, c, ctrlMap), price: c.price, shares: totalShares(c),
         sector: c.sector, bank: bankView(w, c.id, viewer),
+        own: !!c.founder,
         ceoIsPlayer: c.ceoIsPlayer === viewer, ...(c.ceoPay ? { ceoPay: { salarySEK: c.ceoPay.salarySEK, bonusPct: c.ceoPay.bonusPct } } : {}),
         hiddenPct: c.policy.hiddenPct ?? 0, hiddenReserves: c.hiddenReserves ?? 0, canDirected: voteShare(h, viewer, c, ctrlMap) >= 2 / 3,
         antitrustReview: (w.antitrustCases ?? []).some((x) => x.companyId === c.id && x.status === 'utreds'),
@@ -241,6 +275,9 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     // Personliga nyheter (tips, larm, tillsyn) visas bara för spelaren de gäller.
     news: w.news.filter((n) => !n.to || n.to === viewer).slice(-50).reverse(),
     ...robotView(w, viewer),
+    ...ownView(w, viewer),
+    ...(w.config.saver ? { saver: { ...w.config.saver, depositedSEK: w.saverState?.depositedSEK ?? 0, valueSEK: (() => { const a = w.accounts.find((x) => x.ownerId === viewer && x.type === 'ISK'); return a ? portfolioValueSEK(a, w.companies, w.macro) + derivMarketValueSEK(w, a) : 0; })() } } : {}),
+    ...(w.config.campaign ? { campaign: { chapter: w.config.campaign.chapter, title: CHAPTERS.find((c) => c.id === w.config.campaign!.chapter)?.title ?? '', era: CHAPTERS.find((c) => c.id === w.config.campaign!.chapter)?.era ?? '', endDay: chapterEndDay(w.config.campaign.chapter), ...(w.campaignResult ? { result: w.campaignResult } : {}) } } : {}),
     ...indexFields(w),
     pendingMandatory: w.pendingMandatory.filter((p) => p.owner === viewer).map((p) => ({ companyId: p.companyId, companyName: w.companies.find((c) => c.id === p.companyId)?.name ?? '', deadline: p.deadline })),
     instruments: buildInstrumentsView(w, chainFor, viewer),
@@ -263,7 +300,7 @@ export function companyDetail(w: World, id: string, viewer = HUMAN_ID): CompanyD
   const listedOwned = owners.reduce((s, o) => s + o.capital, 0);
   owners.push({ id: 'ovriga', name: 'Övriga ägare (fondbolag, institutioner, privatpersoner)', color: '#718096', capital: Math.max(0, 1 - listedOwned), votes: Math.max(0, 1 - owners.reduce((s, o) => s + o.votes, 0)) });
   const property = propertyView(c, w.macro);
-  return { company: c, history: c.history, fairValue: fairValuePerShare(c, w.macro), report: c.lastReport, owners, ...(property ? { property } : {}) };
+  return { company: c, history: c.history, fairValue: fairValuePerShare(c, w.macro), valuation: defaultAssumptions(c, w.macro), report: c.lastReport, owners, ...(property ? { property } : {}) };
 }
 
 /**
@@ -339,7 +376,7 @@ export function handleMessage(state: EngineState, msg: ToWorker, actor?: string,
   try {
     return handleUnsafe(state, msg, actor, opts.snapshots !== false);
   } catch (e) {
-    return { state: msg.t === 'tick' || msg.t === 'skipQuarter' ? { ...state, speed: 0 } : state, out: [{ t: 'error', message: e instanceof Error && e.message.startsWith('Sparfilen') ? e.message : `Ett fel uppstod i simuleringen: ${e instanceof Error ? e.message : String(e)}` }] };
+    return { state: msg.t === 'tick' || msg.t === 'skipQuarter' || msg.t === 'skipYear' ? { ...state, speed: 0 } : state, out: [{ t: 'error', message: e instanceof Error && e.message.startsWith('Sparfilen') ? e.message : `Ett fel uppstod i simuleringen: ${e instanceof Error ? e.message : String(e)}` }] };
   }
 }
 
@@ -369,7 +406,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
       const f = msg.file as ResultFile;
       let result: VerifyResult;
       try { result = verifyResult(f, msg.code, state.seeds, msg.modHash); } catch (e) {
-        result = { status: 'ogiltig', player: '?', wealthSEK: 0, vsIndex: 0, karma: 0, heatStage: 0, trades: 0, reason: `Filen kunde inte kontrolleras: ${e instanceof Error ? e.message : String(e)}` };
+        result = { status: 'ogiltig', player: '?', wealthSEK: 0, vsIndex: 0, karma: 0, heatStage: 0, trades: 0, grade: null, reason: `Filen kunde inte kontrolleras: ${e instanceof Error ? e.message : String(e)}` };
       }
       return { state, out: [{ t: 'verified', index: msg.index, result }] };
     }
@@ -415,11 +452,12 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
       return { state: s, out: snap(s) };
     }
     case 'tick':
-    case 'skipQuarter': {
+    case 'skipQuarter':
+    case 'skipYear': {
       if (!state.world) return { state, out: [] };
       if (state.world.dilemmas?.length && !isMultiplayer(state.world)) return { state, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
       let w = checkAlerts(finishDay(state.world));
-      const days = msg.t === 'skipQuarter' ? 63 : msg.days;
+      const days = msg.t === 'skipQuarter' ? 63 : msg.t === 'skipYear' ? 252 : msg.days;
       // Kurslarm prövas mot stängningen efter varje dag (inte i förväg när dagen börjar).
       for (let i = 0; i < days && w.status === 'pågår' && !atLimit(state, w); i++) w = checkAlerts(stepDay(w));
       const s = { ...state, world: w, speed: w.status === 'pågår' && !atLimit(state, w) ? state.speed : (0 as Speed) };

@@ -10,8 +10,8 @@ const info: RoomInfo = {
   t: 'room', code: 'ABC234', speed: 5, day: 40, dateLabel: 'År 1 · Kvartal 1 · Dag 40', status: 'pågår', started: true,
   players: [{ id: 'e1', name: 'Anna', color: '#f6ad55', online: true }, { id: 'e2', name: 'Bo', color: '#63b3ed', online: false }],
   leaderboard: [
-    { id: 'e2', name: 'Bo', wealthSEK: 120e6, vsIndex: 0.05, karma: 3, heatStage: 0, trades: 4, online: false },
-    { id: 'e1', name: 'Anna', wealthSEK: 101e6, vsIndex: -0.01, karma: -12, heatStage: 1, trades: 9, online: true },
+    { id: 'e2', name: 'Bo', wealthSEK: 120e6, vsIndex: 0.05, karma: 3, heatStage: 0, trades: 4, online: false, grade: 50 },
+    { id: 'e1', name: 'Anna', wealthSEK: 101e6, vsIndex: -0.01, karma: -12, heatStage: 1, trades: 9, online: true, grade: 50 },
   ],
 };
 
@@ -39,7 +39,7 @@ describe('lärarens livevy', () => {
 
   it('CSV som i Task 5', () => {
     const csv = liveCsv(info.leaderboard as never);
-    const ref = toCsv([{ status: 'frånkopplad', player: 'Bo', wealthSEK: 120e6, vsIndex: 0.05, karma: 3, heatStage: 0, trades: 4 }, { status: 'ansluten', player: 'Anna', wealthSEK: 101e6, vsIndex: -0.01, karma: -12, heatStage: 1, trades: 9 }]);
+    const ref = toCsv([{ status: 'frånkopplad', player: 'Bo', wealthSEK: 120e6, vsIndex: 0.05, karma: 3, heatStage: 0, trades: 4, grade: 50 }, { status: 'ansluten', player: 'Anna', wealthSEK: 101e6, vsIndex: -0.01, karma: -12, heatStage: 1, trades: 9, grade: 50 }]);
     expect(csv).toBe(ref);
     expect(csv.startsWith('\ufeffPlats;Namn;Förmögenhet (kr)')).toBe(true);
   });

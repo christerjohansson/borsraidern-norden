@@ -19,6 +19,7 @@ export const PAGE_TEXT: Record<string, { title: string; sub: string }> = {
   styrelse: { title: 'Styrelserum', sub: 'Styr bolagen du kontrollerar.' },
   uppkop: { title: 'Uppköp', sub: 'Bud, budplikt, tvångsinlösen och årsstämmor.' },
   agarkarta: { title: 'Ägarkarta', sub: 'Vem styr vad: ägarsfärer, kontrollkedjor och substansrabatt.' },
+  mittbolag: { title: 'Mitt bolag', sub: 'Holdingbolagets egna bolag: bilda, anställ vd, utse styrelse och notera.' },
   motspelare: { title: 'Motspelarna', sub: 'Vilka du slåss mot, hur de gör affärer och vad de tycker om dig.' },
   tillsyn: { title: 'Tillsyn och kontakter', sub: 'Finansinspektionens intresse och tipsen från dina kontakter.' },
   larande: { title: 'Lärande', sub: 'Ditt beteende, prestationer, utmaningar och reflektioner.' },
@@ -33,7 +34,7 @@ const SPEEDS: { v: Speed; label: string; title: string; icon?: string }[] = [
 
 export function Shell(props: {
   view: WorldView; page: string; nav: NavItem[]; onPage: (p: string) => void; onBack: () => void; onForward: () => void; canBack: boolean; canForward: boolean;
-  onSpeed: (s: Speed) => void; onSkip: () => void; onSave?: () => void; onNew: () => void; onTheme: () => void; onSelect: (id: string) => void;
+  onSpeed: (s: Speed) => void; onSkip: () => void; onSkipYear?: () => void; onSave?: () => void; onNew: () => void; onSelect: (id: string) => void;
   unreadNews: number; openTips: number; children: ComponentChildren; footer?: ComponentChildren;
 }) {
   const { view, page } = props;
@@ -72,7 +73,6 @@ export function Shell(props: {
         <p class="mx-side-label">Inställningar</p>
         <nav class="mx-nav">
           <button type="button" class={page === 'ordlista' ? 'mx-nav-item active' : 'mx-nav-item'} onClick={() => props.onPage('ordlista')}><Icon name="ordlista" /><span>Ordlista</span></button>
-          <button type="button" class="mx-nav-item" onClick={props.onTheme}><Icon name="tema" /><span>Klassiskt tema</span></button>
           <button type="button" class="mx-nav-item" onClick={props.onNew}><Icon name="nytt" /><span>Nytt spel</span></button>
         </nav>
       </aside>
@@ -88,6 +88,7 @@ export function Shell(props: {
             <span class="mx-clock"><Icon name="klocka" size={16} />{view.dateLabel} · kl. {view.clock}</span>
             {SPEEDS.map((s) => <button type="button" title={view.isHost === false ? 'Värden styr tiden' : s.title} aria-pressed={view.speed === s.v} disabled={locked} onClick={() => props.onSpeed(s.v)}>{s.icon ? <Icon name={s.icon} size={16} /> : s.label}</button>)}
             <button type="button" title={view.isHost === false ? 'Värden styr tiden' : 'Hoppa till nästa kvartal'} disabled={locked} onClick={props.onSkip}><Icon name="hoppa" size={16} /><span class="sr-only">Nästa kvartal</span></button>
+            {props.onSkipYear && <button type="button" disabled={locked} onClick={props.onSkipYear}>Hoppa ett år</button>}
             {view.isHost === false && <span class="mx-host-note">Värden styr tiden</span>}
           </div>
           <div class="mx-actions">

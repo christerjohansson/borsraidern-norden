@@ -7,7 +7,7 @@ import { FUTURE_UNDERLYINGS, futureExpiries, futureKey, futurePriceSEK, parseFut
 import { bondPriceSEK, bondYield, isHighYield, yieldCurve } from '../engine/instruments/bonds';
 import { navPerUnitSEK } from '../engine/instruments/funds';
 import { quoteFor, OPTION_CONTRACT } from '../engine/instruments/trading';
-import { coreTier1, riskWeighted, CT1_MIN } from '../engine/instruments/banks';
+import { coreTier1, riskWeighted, CT1_MIN, DEFAULT_INSURANCE, solvencyRatio } from '../engine/instruments/banks';
 import { toSEK } from '../engine/money';
 import { parseSwapKey, maturityDay } from '../engine/instruments/swaps';
 import { gameDate, gameDateObj } from '../media/calendar';
@@ -34,7 +34,7 @@ export interface InstrumentsView {
   myFund: MyFund | null;
   myDerivs: DerivRow[];
 }
-export interface BankView { isInsurer: boolean; book: { cash: number; deposits: number } & BankAllocation; allocation: BankAllocation; lendingMargin: number; ct1: number; ct1Min: number; rwa: number; borrowers: { ownerId: string; name: string; loanSEK: number; refused: boolean; deadline?: number }[] }
+export interface BankView { isInsurer: boolean; insurance: import('../engine/instruments/types').InsuranceSettings; solvency: number; depositSpread: number; licenseDay?: number; book: { cash: number; deposits: number } & BankAllocation; allocation: BankAllocation; lendingMargin: number; ct1: number; ct1Min: number; rwa: number; borrowers: { ownerId: string; name: string; loanSEK: number; refused: boolean; deadline?: number }[] }
 
 const NAMES: Record<Country, string> = { SE: 'Sverige', FI: 'Finland', DK: 'Danmark', NO: 'Norge', IS: 'Island' };
 const kr = (v: number) => Math.round(v).toLocaleString('sv-SE');
@@ -126,6 +126,6 @@ export function bankView(w: World, companyId: string, viewer = HUMAN_ID): BankVi
   const b = c.bank;
   const borrowers = w.accounts.filter((a: Account) => a.lenderId === c.id && a.ownerId !== viewer && !a.ownerId.startsWith('company:'))
     .map((a) => ({ ownerId: a.ownerId, name: w.players.find((p) => p.id === a.ownerId)?.name ?? a.ownerId, loanSEK: a.loanSEK, refused: !!a.loanRefused, deadline: a.loanCallDeadline }));
-  return { isInsurer: c.sector === 'forsakring', book: { cash: b.cash, deposits: b.deposits, govBonds: b.govBonds, mortgages: b.mortgages, consumer: b.consumer, corporate: b.corporate, highYield: b.highYield }, allocation: b.allocation, lendingMargin: b.lendingMargin, ct1: coreTier1(b, c.equity), ct1Min: CT1_MIN, rwa: riskWeighted(b), borrowers };
+  return { isInsurer: c.sector === 'forsakring', insurance: b.insurance ?? DEFAULT_INSURANCE, solvency: solvencyRatio(c), depositSpread: b.depositSpread ?? 0, ...(c.licenseDay !== undefined && w.day < c.licenseDay ? { licenseDay: c.licenseDay } : {}), book: { cash: b.cash, deposits: b.deposits, govBonds: b.govBonds, mortgages: b.mortgages, consumer: b.consumer, corporate: b.corporate, highYield: b.highYield }, allocation: b.allocation, lendingMargin: b.lendingMargin, ct1: coreTier1(b, c.equity), ct1Min: CT1_MIN, rwa: riskWeighted(b), borrowers };
 }
 export { indexLevel, OPTION_CONTRACT, kr };

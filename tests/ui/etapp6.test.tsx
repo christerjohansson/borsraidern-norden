@@ -72,7 +72,7 @@ describe('etapp 6 – gränssnitt', () => {
     const onPage = vi.fn();
     const v = view();
     render(<Shell view={v} page="oversikt" nav={navFor(v)} onPage={onPage} onBack={() => {}} onForward={() => {}} canBack={false} canForward={false}
-      onSpeed={() => {}} onSkip={() => {}} onSave={() => {}} onNew={() => {}} onTheme={() => {}} onSelect={() => {}} unreadNews={0} openTips={0}><p>innehåll</p></Shell>);
+      onSpeed={() => {}} onSkip={() => {}} onSave={() => {}} onNew={() => {}} onSelect={() => {}} unreadNews={0} openTips={0}><p>innehåll</p></Shell>);
     expect(screen.getByRole('heading', { name: 'Översikt' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Lärande' }));
     expect(onPage).toHaveBeenCalledWith('larande');

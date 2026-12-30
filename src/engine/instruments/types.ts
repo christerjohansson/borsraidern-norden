@@ -61,4 +61,23 @@ export interface BankBook extends BankAllocation {
   /** Utlåningsmarginal över styrräntan. */
   lendingMargin: number;
   allocation: BankAllocation;
+  /** v0.14: försäkringsbolagets inställningar. Saknas: standard. */
+  insurance?: InsuranceSettings;
+  /** v0.14: försäkringsbolagets reservbuffert (positiv = försiktiga reserver som släpps senare). */
+  reserveBuffer?: number;
+  /** v0.14: bankens inlåningsränta mot styrräntan (−0,01…0,01). */
+  depositSpread?: number;
+}
+/** Försäkringsbolagets inställningar (v0.14). */
+export interface InsuranceSettings {
+  /** Underwriting-takt: extra tillväxt i försäkringsstocken per år (0–0,3). */
+  pace: number;
+  /** Premienivå mot risken (0,8–1,2). */
+  premium: number;
+  /** Andel av risken som återförsäkras (0–0,6). */
+  reinsurance: number;
+  /** Andel av placeringarna i aktier (0–0,4). */
+  equities: number;
+  /** Reservernas försiktighet (0,9–1,2). */
+  prudence: number;
 }

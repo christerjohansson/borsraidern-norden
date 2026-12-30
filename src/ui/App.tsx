@@ -7,8 +7,6 @@ import type { ToWorker } from '../worker/protocol';
 import { Join, type Joined } from './Join';
 import { TeacherLive } from './TeacherLive';
 import { APP_NAME } from './brand';
-import { readTheme, saveTheme, type Theme } from './theme';
-export type { Theme } from './theme';
 import { teacherKey, saveSeat, savedSeat, clearSeat } from './roomSession';
 import { NewGame, DISCLAIMER } from './NewGame';
 import { Market } from './Market';
@@ -22,12 +20,13 @@ import { WebbSlut } from './WebbSlut';
 import { Stamma } from './Stamma';
 import { Agarkarta } from './Agarkarta';
 import { Motspelare } from './Motspelare';
+import { MittBolag } from './MittBolag';
+import { CampaignEnd } from './CampaignEnd';
+import { SaverPanel } from './SaverPanel';
 import { WEBB, WEBB_DAGAR } from '../edition';
 import { News } from './News';
-import { TimeControls } from './TimeControls';
 import { Glossary } from './Glossary';
 import { Saves } from './Saves';
-import { LeftPane } from './LeftPane';
 import { LowerThird } from './LowerThird';
 import { Boardroom } from './Boardroom';
 import { Derivat } from './Derivat';
@@ -44,23 +43,18 @@ import { NordicMap, marketAfter } from './NordicMap';
 import type { Country } from '../engine/types';
 import { Shell, type NavItem } from './modern/Shell';
 import { Overview } from './modern/Overview';
-import { kr, smallShare, meOf } from './format';
+import { meOf } from './format';
 
-type Tab = 'marknad' | 'bolag' | 'portfolj' | 'derivat' | 'rantor' | 'fonder' | 'kapital' | 'styrelse' | 'uppkop' | 'agarkarta' | 'motspelare' | 'tillsyn' | 'larande' | 'nyheter' | 'ordlista';
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'marknad', label: 'Marknad' }, { id: 'bolag', label: 'Bolag' }, { id: 'portfolj', label: 'Portfölj' },
-  { id: 'derivat', label: 'Derivat' }, { id: 'rantor', label: 'Räntor' }, { id: 'fonder', label: 'Fonder' }, { id: 'kapital', label: 'Kapitalmarknad' }, { id: 'styrelse', label: 'Styrelserum' },
-  { id: 'uppkop', label: 'Uppköp' }, { id: 'agarkarta', label: 'Ägarkarta' }, { id: 'motspelare', label: 'Motspelare' }, { id: 'tillsyn', label: 'Tillsyn' }, { id: 'larande', label: 'Lärande' }, { id: 'nyheter', label: 'Nyheter' }, { id: 'ordlista', label: 'Ordlista' },
-];
-/** Flikar som visas: Styrelserum bara när spelaren kontrollerar minst ett bolag. */
-export const TABS_FOR = (v: WorldView) => TABS.filter((t) => t.id !== 'styrelse' || v.boardroom.length > 0);
 
+
+const SAVER_PAGES = ['oversikt', 'marknad', 'bolag', 'portfolj', 'fonder', 'larande', 'borsposten'];
 
 /** Sidor i det moderna gränssnittet. */
 export function navFor(v: WorldView): NavItem[] {
   const items: NavItem[] = [
     { id: 'oversikt', label: 'Översikt', icon: 'oversikt' }, { id: 'marknad', label: 'Marknad', icon: 'marknad' }, { id: 'bolag', label: 'Bolag', icon: 'bolag' },
-    { id: 'portfolj', label: 'Portfölj', icon: 'portfolj' }, { id: 'derivat', label: 'Derivat', icon: 'derivat' }, { id: 'rantor', label: 'Räntor', icon: 'rantor' },
+    { id: 'portfolj', label: 'Portfölj', icon: 'portfolj' },
+    ...(v.own ? [{ id: 'mittbolag', label: 'Mitt bolag', icon: 'mittbolag' }] : []), { id: 'derivat', label: 'Derivat', icon: 'derivat' }, { id: 'rantor', label: 'Räntor', icon: 'rantor' },
     { id: 'fonder', label: 'Fonder', icon: 'fonder' }, { id: 'kapital', label: 'Kapitalmarknad', icon: 'kapital' },
   ];
   if (v.boardroom.length) items.push({ id: 'styrelse', label: 'Styrelserum', icon: 'styrelse' });
@@ -73,6 +67,8 @@ export function navFor(v: WorldView): NavItem[] {
   );
   // Nordenkartan behövs bara när bolagen finns i flera länder (webbversionen har bara Sverige).
   if (new Set(v.companies.map((c) => c.country)).size > 1) items.push({ id: 'karta', label: 'Nordenkarta', icon: 'karta' });
+  // Sparläget visar bara det som behövs för att spara i aktier och fonder.
+  if (v.config.saver) return items.filter((i) => SAVER_PAGES.includes(i.id));
   return items;
 }
 
@@ -97,11 +93,9 @@ export function App() {
   const [view, setView] = useState<WorldView | null>(null);
   const [detail, setDetail] = useState<CompanyDetail | null>(null);
   const [selected, setSelected] = useState<string | undefined>();
-  const [tab, setTab] = useState<Tab>('marknad');
   const [page, setPage] = useState('oversikt');
   const [back, setBack] = useState<string[]>([]);
   const [fwd, setFwd] = useState<string[]>([]);
-  const [theme, setTheme] = useState<Theme>(readTheme);
   const [seenNewsDay, setSeenNewsDay] = useState(0);
   const [error, setError] = useState<string | undefined>();
   const [toast, setToast] = useState<string | undefined>();
@@ -122,10 +116,11 @@ export function App() {
     client.onRoom(setRoom);
     client.onKicked(() => { clearSeat(); setKicked(true); });
   }, [client]);
+  // Kampanjkapitlen har ett eget färgtema efter sin tid.
+  useEffect(() => { document.documentElement.dataset.era = view?.campaign?.chapter ?? ''; }, [view?.campaign?.chapter]);
   const joinedRef = useRef(joined);
   joinedRef.current = joined;
   const onJoined = (j: Joined) => { client?.close(); saveSeat(j); setNotice(''); setJoined(j); setJoining(false); setView(null); setClient(new EngineClient(j.server, j.key)); };
-  useEffect(() => { document.documentElement.classList.toggle('theme-modern', theme === 'modern'); saveTheme(theme); }, [theme]);
 
   const act = (a: Action) => { setError(undefined); send({ t: 'action', a }); if (a.type === 'order') setToast(a.qty > 0 ? 'Köporder skickad' : 'Säljorder skickad'); if (a.type === 'offer') setToast('Bud skickat'); if (a.type === 'deriv') setToast(a.qty > 0 ? 'Köp skickat' : 'Sälj skickat'); };
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(undefined), 2200); return () => clearTimeout(t); }, [toast]);
@@ -133,8 +128,8 @@ export function App() {
   const go = (p: string) => { if (p === 'marknad') setMarket((m) => marketAfter(m)); if (p === page) return; setBack([...back.slice(-30), page]); setFwd([]); setPage(p); setError(undefined); };
   // Klick på en huvudstad: Marknad med landets bolag (nyckeln gör att filtret sätts även om sidan redan är öppen).
   const [market, setMarket] = useState<{ country: string; n: number }>({ country: 'alla', n: 0 });
-  const openCountry = (c: Country) => { setTab('marknad'); go('marknad'); setMarket((m) => marketAfter(m, c)); setError(undefined); };
-  const select = (id: string) => { setSelected(id); setTab('bolag'); go('bolag'); setError(undefined); send({ t: 'company', id }); };
+  const openCountry = (c: Country) => { go('marknad'); setMarket((m) => marketAfter(m, c)); setError(undefined); };
+  const select = (id: string) => { setSelected(id); go('bolag'); setError(undefined); send({ t: 'company', id }); };
   const start = (cfg: GameConfig, mod?: ModFile) => send(mod ? { t: 'new', cfg, mod } : { t: 'new', cfg });
   const load = (w: World) => send({ t: 'load', world: w });
   const newGame = () => { if (confirm('Avsluta och starta ett nytt spel? Osparade framsteg försvinner.')) location.reload(); };
@@ -185,7 +180,6 @@ export function App() {
     );
   }
 
-  const me = view.players.find((p) => p.id === meOf(view)) ?? view.players.find((p) => p.isHuman)!;
   const row = selected ? view.companies.find((c) => c.id === selected) : undefined;
   const over = view.status !== 'pågår';
   const panel = (id: string) => {
@@ -196,12 +190,13 @@ export function App() {
       case 'portfolj': return <Portfolio view={view} onAction={act} onSelect={select} error={error} />;
       case 'derivat': return <Derivat view={view} onAction={act} onChain={(u) => send({ t: 'chain', underlying: u })} error={error} />;
       case 'rantor': return <Rantor view={view} onAction={act} error={error} />;
-      case 'fonder': return <Fonder view={view} onAction={act} error={error} />;
+      case 'fonder': return <>{view.saver && <SaverPanel view={view} onAction={act} />}<Fonder view={view} onAction={act} error={error} /></>;
       case 'kapital': return <Kapitalmarknad view={view} onAction={act} error={error} />;
       case 'styrelse': return <Boardroom view={view} onAction={act} error={error} />;
       case 'uppkop': return <><Takeover view={view} onAction={act} onSelect={select} /><Stamma view={view} onAction={act} /></>;
       case 'agarkarta': return <Agarkarta view={view} onSelect={select} />;
       case 'motspelare': return <Motspelare view={view} />;
+      case 'mittbolag': return <MittBolag view={view} onAction={act} onGo={go} />;
       case 'tillsyn': return <Tillsyn view={view} onSelect={select} />;
       case 'larande': return <Larande view={view} onAction={act} />;
       case 'nyheter': return <News news={view.news} onSelect={select} />;
@@ -215,7 +210,8 @@ export function App() {
     <>
       <ClassroomEnd view={view} onDownload={() => void downloadResult()} />
       {WEBB && view.isHost !== false && !view.config.room && <WebbSlut view={view} slutDag={WEBB_DAGAR} />}
-      {over && view.status !== 'slut' && (
+      <CampaignEnd view={view} onStart={(cfg) => send({ t: 'new', cfg })} />
+      {over && view.status !== 'slut' && !view.campaign?.result && (
         <div class="banner" role="status">
           <h2>{view.status === 'mål_uppnått' ? 'Målet är nått!' : 'Spelet är slut'}</h2>
           <p>{view.news[0]?.body}</p>
@@ -230,59 +226,22 @@ export function App() {
     </>
   );
 
-  if (theme === 'modern') {
-    const inPanel = ['bolag', 'portfolj', 'styrelse', 'derivat', 'rantor', 'fonder', 'kapital'];
-    return (
-      <>
-        <Shell view={view} page={page} nav={navFor(view)} onPage={go} onSelect={select}
-          canBack={back.length > 0} canForward={fwd.length > 0}
-          onBack={() => { const p = back[back.length - 1]; if (!p) return; setBack(back.slice(0, -1)); setFwd([page, ...fwd]); setPage(p); }}
-          onForward={() => { const p = fwd[0]; if (!p) return; setFwd(fwd.slice(1)); setBack([...back, page]); setPage(p); }}
-          onSpeed={(s: Speed) => send({ t: 'speed', daysPerMinute: s })} onSkip={() => send({ t: 'skipQuarter' })}
-          onSave={WEBB ? undefined : openSaves} onNew={newGame} onTheme={() => setTheme('klassisk')}
-          unreadNews={view.news.filter((n) => n.day > seenNewsDay).length} openTips={view.contacts.tips.filter((t) => !t.resolved).length}
-          footer={<LowerThird view={view} />}>
-          <ClassroomBar view={view} onDownload={() => void downloadResult()} />
-          <div class={`mx-page mx-page-${page}`}>{page === 'oversikt' || page === 'borsposten' || page === 'karta' ? panel(page) : <div class="mx-card mx-panel">{panel(page)}</div>}</div>
-        </Shell>
-        {overlays}
-        {error && !inPanel.includes(page) && <div class="toast toast-error" role="alert">{error}</div>}
-      </>
-    );
-  }
-
+  const inPanel = ['bolag', 'portfolj', 'styrelse', 'derivat', 'rantor', 'fonder', 'kapital'];
   return (
-    <div class="app">
-      <header class="masthead">
-        <div class="brand"><h1>{APP_NAME}</h1><p>{view.dateLabel} · <span class="clock" aria-label="Klockan på börsen">kl. {view.clock}</span></p></div>
-        <TimeControls speed={view.speed} disabled={over || view.isHost === false} onSpeed={(s: Speed) => send({ t: 'speed', daysPerMinute: s })} onSkip={() => send({ t: 'skipQuarter' })} />
-        <div class="wealth">
-          <p class="wealth-label">{me.name}</p>
-          <p class="wealth-value">{kr(me.netWorthSEK)}</p>
-          <p class="wealth-sub">{(() => { const n = view.companies.filter((c) => c.controllerId === me.id).length; return n ? `kontrollerar ${n} bolag (${smallShare(me.controlShare)} av börsvärdet)` : 'kontrollerar inga bolag än'; })()}{view.config.mode === 'spel' ? ` · mål: ${view.config.goal === 'kontroll50' ? '50 % av börsvärdet' : 'rikast efter 10 år'}` : ' · sandlåda'}</p>
-        </div>
-        <div class="menu">
-          {view.config.classroom && <button type="button" onClick={() => void downloadResult()}>Ladda ner resultat</button>}
-          {view.isHost !== false && !WEBB && <button type="button" onClick={openSaves}>Spara / ladda</button>}
-          <button type="button" onClick={() => setTheme('modern')}>Modernt tema</button>
-          <button type="button" onClick={newGame}>Nytt spel</button>
-        </div>
-      </header>
-
-      <main class="board">
-        <LeftPane view={view} onSelect={select} onOpenCountry={openCountry} />
-        <section class="panel">
-          <nav class="tabs" role="tablist">
-            {TABS_FOR(view).map((t) => <button type="button" role="tab" aria-selected={tab === t.id} onClick={() => { if (t.id === 'marknad') setMarket((m) => marketAfter(m)); setTab(t.id); setError(undefined); }}>{t.label}{t.id === 'uppkop' && view.pendingMandatory.length ? ' !' : ''}{t.id === 'tillsyn' && view.supervision.stage > 0 ? ' !' : ''}</button>)}
-          </nav>
-          <div class="panel-body">{panel(tab)}</div>
-        </section>
-      </main>
-
-      <LowerThird view={view} />
-      <footer class="foot">{DISCLAIMER}</footer>
+    <>
+      <Shell view={view} page={page} nav={navFor(view)} onPage={go} onSelect={select}
+        canBack={back.length > 0} canForward={fwd.length > 0}
+        onBack={() => { const p = back[back.length - 1]; if (!p) return; setBack(back.slice(0, -1)); setFwd([page, ...fwd]); setPage(p); }}
+        onForward={() => { const p = fwd[0]; if (!p) return; setFwd(fwd.slice(1)); setBack([...back, page]); setPage(p); }}
+        onSpeed={(s: Speed) => send({ t: 'speed', daysPerMinute: s })} onSkip={() => send({ t: 'skipQuarter' })} onSkipYear={view.config.saver ? () => send({ t: 'skipYear' }) : undefined}
+        onSave={WEBB ? undefined : openSaves} onNew={newGame}
+        unreadNews={view.news.filter((n) => n.day > seenNewsDay).length} openTips={view.contacts.tips.filter((t) => !t.resolved).length}
+        footer={<><LowerThird view={view} /><p class="mx-disclaimer">{DISCLAIMER}</p></>}>
+        <ClassroomBar view={view} onDownload={() => void downloadResult()} />
+        <div class={`mx-page mx-page-${page}`}>{page === 'oversikt' || page === 'borsposten' || page === 'karta' ? panel(page) : <div class="mx-card mx-panel">{panel(page)}</div>}</div>
+      </Shell>
       {overlays}
-      {error && !['bolag', 'portfolj', 'styrelse', 'derivat', 'rantor', 'fonder', 'kapital'].includes(tab) && <div class="toast toast-error" role="alert">{error}</div>}
-    </div>
+      {error && !inPanel.includes(page) && <div class="toast toast-error" role="alert">{error}</div>}
+    </>
   );
 }

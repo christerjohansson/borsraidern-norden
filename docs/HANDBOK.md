@@ -33,7 +33,7 @@ Välkommen till Maktspelet – makt kostar, vad är du beredd att betala? Den h�
 25. [Historiska kriser](#25-historiska-kriser)
 26. [Tillsyn och kontakter](#26-tillsyn-och-kontakter)
 27. [Lärande, prestationer och utmaningar](#27-lärande-prestationer-och-utmaningar)
-28. [Modernt och klassiskt tema](#28-modernt-och-klassiskt-tema)
+28. [Skärmens delar](#28-skärmens-delar)
 29. [Riksbanken och räntan](#29-riksbanken-och-räntan)
 30. [Fastighetsbolag](#30-fastighetsbolag)
 31. [Swappar och konvertibler](#31-swappar-och-konvertibler)
@@ -44,6 +44,14 @@ Välkommen till Maktspelet – makt kostar, vad är du beredd att betala? Den h�
 36. [Spelrum: hela klassen samtidigt](#36-spelrum-hela-klassen-samtidigt)
 37. [Ägarmakt: stämman, ägarkartan och företagsaffärerna](#37-ägarmakt-stämman-ägarkartan-och-företagsaffärerna)
 38. [Flytta pengar mellan konton](#38-flytta-pengar-mellan-konton)
+39. [Motspelarna](#39-motspelarna)
+40. [Holdingbolaget som investerare och handelsroboten](#40-holdingbolaget-som-investerare-och-handelsroboten)
+41. [Mitt bolag](#41-mitt-bolag)
+42. [Egen bank och eget försäkringsbolag](#42-egen-bank-och-eget-försäkringsbolag)
+43. [Historisk kampanj](#43-historisk-kampanj)
+44. [Processbetyg](#44-processbetyg)
+45. [Värdera bolaget](#45-värdera-bolaget)
+46. [Sparläge för nybörjare](#46-sparläge-för-nybörjare)
 
 ---
 
@@ -62,30 +70,15 @@ Välkommen till Maktspelet – makt kostar, vad är du beredd att betala? Den h�
 
 <img src="images/oversikt.png" alt="Översikten i det moderna temat" width="100%">
 
-Spelet startar i det **moderna temat** med en sidomeny till vänster och sidor i stället för flikar – se [kapitel 28](#28-modernt-och-klassiskt-tema). Beskrivningen nedan gäller det **klassiska temat**, som du väljer under *Inställningar → Klassiskt tema*. Innehållet i flikarna är detsamma i båda.
-
-<img src="images/oversikt-klassisk.png" alt="Spelvyn i det klassiska temat" width="100%">
+Spelet har en sidomeny till vänster och sidor i stället för flikar, se [kapitel 28](#28-skärmens-delar).
 
 Kvartalsrapporterna publiceras under **rapportsäsongen**, de första 15 börsdagarna i varje kvartal. *Rapportkalendern* under *Marknad* och på *Översikten* visar vilka bolag som rapporterar och vad marknaden väntar sig. Ett bolag vars kurs legat under en krona i 21 börsdagar **lägger samman** sina aktier, till exempel tio till en; värdet på ditt innehav är detsamma.
 
-- **Tidningshuvudet** visar datum (år, kvartal, börsdag), tidskontrollerna och din förmögenhet.
-- **Vänstervyn** växlar var 15:e sekund mellan tre lägen (bocka ur *Växla automatiskt* för att låsa ett läge):
-  - *Tidning* – förstasidan av *Börsposten* med dagens största nyhet, tre kortare notiser, ett citat och en marknadsruta. Vädret i hörnet visar stämningen på börsen.
-  - *Bilder* – dagens nyheter som illustrationer i gammal gravyrstil.
-  - *Karta* – Nordenkartan över hela Norden. Varje huvudstad visar sin börs (Nasdaq Stockholm, Oslo Børs, Nasdaq Copenhagen, Nasdaq Helsinki och Nasdaq Iceland), hur många bolag som är noterade där, deras sammanlagda börsvärde och dagens rörelse. Klicka på en huvudstad så öppnas *Marknad* med just det landets bolag; där köper och säljer du som vanligt. Du kan byta land eller välja *Hela Norden* i listan *Land*.
+- **Toppfältet** visar datum och klocka, tidskontrollerna, pilar för att gå tillbaka och framåt, genvägar till ordlistan, kontakterna och nyheterna samt knappen *Spara*.
+- **Sidomenyn** har en sökruta för bolag och alla sidor. *Börsposten* visar förstasidan med dagens största nyhet, och *Nordenkarta* visar alla fem börser; klicka på en huvudstad för att öppna landets börs.
 
 <img src="images/karta.png" alt="Nordenkartan med huvudstäderna och deras börser" width="80%">
 
-- **Terminalen** till höger har nio flikar (tio när du kontrollerar ett bolag):
-  - *Marknad* – alla bolag, med filter och sortering
-  - *Bolag* – graf, nyckeltal, ägarlista, handel och bud för valt bolag
-  - *Portfölj* – konton, innehav, lån, instrument och ställningen
-  - *Derivat* – optionskedja, strategier och terminer
-  - *Räntor* – avkastningskurvor och obligationer
-  - *Fonder* – index-, sektor-, ränte- och hävstångsfonder samt din egen fond
-  - *Uppköp* – alla bud på marknaden och eventuell budplikt
-  - *Nyheter* – händelser, rapporter, flaggningar
-  - *Ordlista* – alla begrepp
 - **Nyhetsremsan** längst ned rullar de senaste nyheterna. Under den visar **kurstavlan** (*LIVE*) Nordenindex, de största bolagen, dagens största rörelser, valutor, räntor, olja och guld – allt direkt från simuleringen.
 
 **Tid:** *Paus* stoppar tiden. *1×*, *5×* och *20×* kör så många börsdagar **per minut** – på 1× tar ett spelår fyra timmar. Börsen är öppen 09:00–17:30; klockan står bredvid datumet. Dagens nyheter och AI-motspelarnas beslut kommer när börsen öppnar, och under dagen rör sig kurserna mot dagens stängningskurs. Order under dagen genomförs till aktuell kurs. *Nästa kvartal* hoppar 63 börsdagar. Ett år har 252 börsdagar.
@@ -419,13 +412,11 @@ Första gången du närmar dig budplikt, passerar en flaggningsgräns, blankar, 
 
 **Kapitalförsäkring (KF)** fungerar som ISK med schablonskatt. Den skattefria nivån på 300 000 kr gäller sammanlagt för ISK och KF. Aktierna i en KF ägs formellt av försäkringsbolaget, så du får inga röster och innehavet räknas inte för flaggning, budplikt eller kontroll.
 
-## 28. Modernt och klassiskt tema
+## 28. Skärmens delar
 
-Det **moderna temat** är standard. Sidomenyn till vänster har en sökruta för bolag och alla sidor: *Översikt*, *Marknad*, *Bolag*, *Portfölj*, *Derivat*, *Räntor*, *Fonder*, *Kapitalmarknad*, *Styrelserum* (när du kontrollerar ett bolag), *Uppköp*, *Tillsyn*, *Lärande*, *Börsposten* och *Nordenkarta* (klicka på en huvudstad för att öppna landets börs). I toppfältet finns pilar för att gå tillbaka och framåt mellan sidor, datum och klocka, tidskontrollerna, genvägar till ordlistan, kontakterna och nyheterna samt knappen *Spara*.
+Sidomenyn till vänster har en sökruta för bolag och alla sidor: *Översikt*, *Marknad*, *Bolag*, *Portfölj*, *Derivat*, *Räntor*, *Fonder*, *Kapitalmarknad*, *Mitt bolag* (när du har ett holdingbolag), *Styrelserum* (när du kontrollerar ett bolag), *Ägarkarta*, *Motspelare*, *Uppköp*, *Tillsyn*, *Lärande*, *Börsposten* och *Nordenkarta* (klicka på en huvudstad för att öppna landets börs). I toppfältet finns pilar för att gå tillbaka och framåt mellan sidor, datum och klocka, tidskontrollerna, genvägar till ordlistan, kontakterna och nyheterna samt knappen *Spara*.
 
 *Översikten* visar fyra nyckeltal (förmögenhet, NORDENINDEX, kassa och tillsyn), ett diagram över din förmögenhet mot index, ditt AF-konto med belåningsutrymme och dina senaste affärer.
-
-Vill du hellre ha det gamla tidningsutseendet med Börsposten bredvid terminalen väljer du *Klassiskt tema* i sidomenyn. Tillbaka kommer du med knappen *Modernt tema* i tidningshuvudet. Valet sparas i webbläsaren.
 
 ## 29. Riksbanken och räntan
 
@@ -613,3 +604,88 @@ Holdingbolaget kan äga samma instrument som du: aktier, fondandelar, obligation
 
 Roboten handlar var femte börsdag och gör högst fem affärer åt gången. Den lägger högst 10 % av robotkapitalet i ett bolag, blankar aldrig och köper aldrig så mycket att du tillsammans äger 5 % eller mer av ett bolag, så du behöver aldrig flagga. Varje månad får du en rapport som jämför roboten med Nordenindex. Reglerna mot marknadsmissbruk gäller även robotens affärer.
 
+
+## 41. Mitt bolag
+
+När ditt holdingbolag är värt minst 25 Mkr öppnas sidan *Mitt bolag*. Där bildar du egna bolag som holdingbolaget äger helt, och styr dem som de bolag du tagit över.
+
+| Bolagstyp | Vad det gör | Krav |
+| --- | --- | --- |
+| Investmentbolag | Äger aktier och andra instrument via ett eget bolagskonto | 1 Mkr i kapital |
+| Operativt bolag | Driver verksamhet i den bransch du väljer | 1 Mkr i kapital |
+| Bank | Lånar ut och tar emot inlåning | 5 miljoner euro och tillstånd |
+| Försäkringsbolag | Säljer försäkringar och placerar premierna | 4 miljoner euro och tillstånd |
+
+Banken och försäkringsbolaget behöver tillstånd. Tillståndet tar 60 börsdagar, och bolaget gör ingen affär innan det är klart. Kravet på 4 miljoner euro för försäkringsbolag är en spelregel.
+
+- **Vd.** Varje kvartal får du tre kandidater med olika skicklighet och lön. Lönen följer bolagets storlek, 0,1–0,3 % av det egna kapitalet per år, och dras från bolaget varje kvartal. Utan vd styrs bolaget sämre än med en genomsnittlig vd, och en skicklig vd ger bättre marginal. I ett litet bolag kan det ändå löna sig att vänta med att anställa. Ett investmentbolag förvaltas av holdingbolaget och har ingen vd.
+- **Styrelse.** Välj 3–7 ledamöter och om du själv eller en oberoende ledamot ska vara ordförande. En kunnig styrelse höjer marginalen lite. En oberoende ordförande avsätter vd:n efter fyra förlustkvartal i rad; sitter du själv som ordförande bestämmer du.
+- **Notering.** Ett bolag med minst 250 Mkr i eget kapital kan noteras, och en bank eller ett försäkringsbolag måste ha fått sitt tillstånd. Du väljer hur stor andel av holdingbolagets aktier som säljs (10–50 %) i en börsintroduktion, och pengarna går till holdingbolaget. Därefter handlas bolaget som alla andra.
+- **Kontroll.** Du styr vd och styrelse så länge du kontrollerar bolaget. Säljer du ned dig eller tar någon annan över bolaget försvinner det från *Mitt bolag*.
+
+Vinst som förs upp till holdingbolaget som utdelning från ett näringsbetingat innehav är skattefri. Det är därför man i Sverige ofta äger aktier genom ett aktiebolag.
+
+## 42. Egen bank och eget försäkringsbolag
+
+Bankens och försäkringsbolagets inställningar finns på bolagets sida i *Styrelserummet*.
+
+**Banken** styr inlåningsräntan: upp till en procentenhet över eller under det vanliga. Högre ränta lockar mer inlåning men kostar mer. Lägre ränta gör inlåningen billigare, men kunderna flyttar sina pengar och banken måste låna dyrare på marknaden. Efter några år kostar det mer än det smakar.
+
+**Försäkringsbolaget** har fem inställningar:
+
+| Inställning | Intervall | Effekt |
+| --- | --- | --- |
+| Underwriting-takt | 0–30 % per år | Hur snabbt bolaget tecknar nya försäkringar. Snabb tillväxt ger fler premier men sämre risker. |
+| Premienivå | 80–120 % | Högre premier ger bättre marginal men färre kunder. |
+| Återförsäkring | 0–60 % | Andelen risk som säljs vidare. Minskar både skador och vinst. |
+| Aktieandel | 0–40 % | Hur mycket av placeringarna som ligger i aktier. |
+| Reservernas försiktighet | 90–120 % | Hur mycket bolaget sätter av för framtida skador. |
+
+**Solvenskvoten** är det egna kapitalet delat med solvenskapitalkravet. Kravet växer med försäkringsrisken efter återförsäkring och med aktieandelen. Under 1,0 stoppar tillsynen utdelningen. Ligger kvoten under 0,5 två kvartal i rad likvideras bolaget.
+
+## 43. Historisk kampanj
+
+Under *Nytt spel* finns en kampanj med sju kapitel ur nordisk börshistoria. Varje kapitel startar med 10 Mkr, tre motspelare och alla regler påslagna. Kapitlets kris börjar dag 20, och kapitlet slutar 60 börsdagar efter krisens sista steg.
+
+Du klarar kapitlet om du slår NORDENINDEX utan att få handelsförbud. Klarade kapitel markeras, och varje kapitel har sin egen färgsättning och tidningens datumrad visar epoken.
+
+| Kapitel | Epok | Lärdom |
+| --- | --- | --- |
+| Tändsticksimperiet | 1929–1932 | Ett imperium byggt på lån rasar när krediterna stramas åt. |
+| Räntan 500 procent | 1990–1994 | Belåning och stigande räntor är en farlig kombination. |
+| IT-bubblan | 1999–2002 | Värdering spelar roll även när alla tror på framtiden. |
+| Finanskrisen | 2007–2009 | Likviditet kan försvinna över en natt. |
+| Tvättade miljarder | 2019 | Insiderinformation ska offentliggöras utan dröjsmål. |
+| Räntechocken | 2022–2023 | Räntetäckning och förfallostruktur avgör vem som klarar sig. |
+| Noteringsboomen | 2025 | En övertecknad emission är ingen garanti för att aktien stiger. |
+
+## 44. Processbetyg
+
+Under *Lärande* får du ett betyg på hur du fattar beslut, inte på hur mycket du tjänar. Så länge du inte har några innehav finns inget att bedöma. Betyget väger fyra delar:
+
+- **Spridning.** Hur väl innehaven är spridda. En indexfond räknas som många innehav, en sektorfond som några.
+- **Risk.** Hur hög belåningen är och hur djupt det värsta raset har varit.
+- **Regler.** Tillsynens uppmärksamhet, eventuella varningar och hur etiskt du har agerat.
+- **Reflektion.** Hur många av reflektionsfrågorna efter kriserna du har svarat på.
+
+Under betyget visas mönster som är vanliga bland investerare: att sälja vinnare för tidigt och behålla förlorare (dispositionseffekten), att jaga det som just har gått upp och att handla för ofta. Läraren ser processbetyget i lärarvyn och i CSV-filen.
+
+## 45. Värdera bolaget
+
+På varje bolagssida med intäkter finns verktyget *Värdera bolaget*. Det räknar ett värde per aktie med en kassaflödesvärdering över fem år:
+
+1. Ange tillväxt per år, rörelsemarginal och avkastningskrav. Verktyget startar med bolagets marginal, 3 % tillväxt och ett avkastningskrav på styrräntan plus 6 procentenheter.
+2. Kassaflödet varje år är rörelseresultatet efter skatt minus det som återinvesteras (30 %).
+3. Efter fem år antas en evig tillväxt på 2 %.
+4. Summan diskonteras med avkastningskravet och jämförs med kursen.
+
+Prova att ändra en siffra i taget. Du ser snabbt hur känsligt värdet är för avkastningskravet. Verktyget finns inte för banker, försäkringsbolag och investmentbolag, vars värde främst ligger i balansräkningen.
+
+## 46. Sparläge för nybörjare
+
+Sparläget är ett enklare spel för den som vill förstå långsiktigt sparande. Välj *Sparläge* under *Nytt spel*.
+
+- Du startar med 10 000 kr på ett ISK och sparar 1 000 kr i månaden i Norden Index. Belopp (0–50 000 kr) och fond ändrar du på sidan *Fonder*.
+- Varje månad köps fonden för månadsbeloppet. Pengar du själv har på kontot rörs inte.
+- Du kan köpa och sälja aktier och fonder men inte blanka, låna, köpa upp bolag eller använda derivat.
+- Knappen *Hoppa ett år* spolar fram ett helt år, så du ser hur ränta på ränta får sparandet att växa.

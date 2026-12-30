@@ -27,7 +27,7 @@ export function Newspaper({ view, onSelect }: { view: WorldView; onSelect: (id: 
         <h2 class="np-masthead">{fp.masthead}</h2>
         <div class="np-weather"><strong>VÄDER:</strong><br />{fp.weather.toUpperCase()}</div>
       </header>
-      <div class="np-dateline"><span>{fp.city}</span><span>{fp.date}</span><span>{fp.price}</span></div>
+      <div class="np-dateline"><span>{fp.city}</span><span>{view.campaign ? `${view.campaign.title}, ${view.campaign.era}` : fp.date}</span><span>{fp.price}</span></div>
       <section class="np-lead">
         <Head a={fp.lead} onSelect={onSelect} size="lead" />
         <Person a={fp.lead} view={view} />

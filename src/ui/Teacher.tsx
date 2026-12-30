@@ -16,8 +16,8 @@ const sortRows = (rows: VerifyResult[]) => [...rows].sort((a, b) => (a.status ==
 /** Topplistan som CSV (semikolon, decimalkomma, UTF-8 med BOM så att Excel läser å, ä och ö). */
 export type CsvRow = Omit<VerifyResult, 'status' | 'reason'> & { status: string };
 export function toCsv(rows: CsvRow[]): string {
-  const head = 'Plats;Namn;Förmögenhet (kr);Mot index (procentenheter);Karma;Tillsyn;Affärer;Status';
-  const body = rows.map((r, i) => [String(i + 1), csvCell(r.player), String(Math.round(r.wealthSEK)), pp(r.vsIndex), String(r.karma), String(r.heatStage), String(r.trades), r.status].join(';'));
+  const head = 'Plats;Namn;Förmögenhet (kr);Mot index (procentenheter);Karma;Tillsyn;Affärer;Processbetyg;Status';
+  const body = rows.map((r, i) => [String(i + 1), csvCell(r.player), String(Math.round(r.wealthSEK)), pp(r.vsIndex), String(r.karma), String(r.heatStage), String(r.trades), r.grade === null ? '' : String(r.grade), r.status].join(';'));
   return `\ufeff${[head, ...body].join('\r\n')}\r\n`;
 }
 
@@ -74,7 +74,7 @@ export function Teacher({ verify, onBack }: { verify: (file: unknown, code: stri
     for (let i = 0; i < files.length; i++) {
       let data: unknown;
       try { data = JSON.parse(await files[i].text()); } catch { data = null; }
-      const bad = (reason: string): VerifyResult => ({ status: 'ogiltig', player: files[i].name, wealthSEK: 0, vsIndex: 0, karma: 0, heatStage: 0, trades: 0, reason });
+      const bad = (reason: string): VerifyResult => ({ status: 'ogiltig', player: files[i].name, wealthSEK: 0, vsIndex: 0, karma: 0, heatStage: 0, trades: 0, grade: null, reason });
       let r: VerifyResult;
       if (data === null) r = bad('Filen är inte JSON.');
       else {
@@ -137,12 +137,12 @@ export function Teacher({ verify, onBack }: { verify: (file: unknown, code: stri
           {sorted.length > 0 && (
             <>
               <table class="grid">
-                <thead><tr><th class="num">Plats</th><th class="txt">Namn</th><th class="num">Förmögenhet</th><th class="num">Mot index</th><th class="num">Karma</th><th class="num">Tillsyn</th><th class="num">Affärer</th><th class="txt">Status</th></tr></thead>
+                <thead><tr><th class="num">Plats</th><th class="txt">Namn</th><th class="num">Förmögenhet</th><th class="num">Mot index</th><th class="num">Karma</th><th class="num">Tillsyn</th><th class="num">Affärer</th><th class="num">Processbetyg</th><th class="txt">Status</th></tr></thead>
                 <tbody>
                   {sorted.map((r, i) => (
                     <tr>
                       <td class="num">{i + 1}</td><td class="txt">{r.player}</td><td class="num">{kr(r.wealthSEK)}</td><td class="num">{pp(r.vsIndex)} pe</td>
-                      <td class="num">{r.karma}</td><td class="num">{r.heatStage}</td><td class="num">{r.trades}</td>
+                      <td class="num">{r.karma}</td><td class="num">{r.heatStage}</td><td class="num">{r.trades}</td><td class="num">{(r.status === 'verifierad' || r.status === 'avviker') && r.grade !== null ? r.grade : '–'}</td>
                       <td class={`txt ${STATUS_CLASS[r.status]}`} title={r.reason}>{r.status}</td>
                     </tr>
                   ))}

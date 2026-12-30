@@ -9,7 +9,7 @@ import { Join } from '../../src/ui/Join';
 import { Shell } from '../../src/ui/modern/Shell';
 import { DilemmaDialog } from '../../src/ui/DilemmaDialog';
 import { navFor } from '../../src/ui/App';
-import { LeftPane } from '../../src/ui/LeftPane';
+import { RoomRoster } from '../../src/ui/RoomRoster';
 import type { GameConfig } from '../../src/engine/types';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -50,7 +50,7 @@ describe('flerspelare i gränssnittet', () => {
     const w = createWorld(cfg, ALL_COMPANIES, H);
     const v = buildView(w, 0, null, 'e2', { isHost: false, online: { e1: true, e2: true } });
     render(<Shell view={v} page="oversikt" nav={navFor(v)} onPage={() => {}} onBack={() => {}} onForward={() => {}} canBack={false} canForward={false}
-      onSpeed={() => {}} onSkip={() => {}} onSave={() => {}} onNew={() => {}} onTheme={() => {}} onSelect={() => {}} unreadNews={0} openTips={0}><p>innehåll</p></Shell>);
+      onSpeed={() => {}} onSkip={() => {}} onSave={() => {}} onNew={() => {}} onSelect={() => {}} unreadNews={0} openTips={0}><p>innehåll</p></Shell>);
     const time = screen.getByRole('group', { name: 'Tid' });
     for (const b of time.querySelectorAll('button')) expect((b as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText('Värden styr tiden')).toBeTruthy();
@@ -145,11 +145,11 @@ describe('omladdning', () => {
   });
 });
 
-describe('klassiskt tema', () => {
+describe('spelarlistan i sidomenyn', () => {
   it('visar Spelare i rummet med vem som är ansluten', () => {
     const w = createWorld(cfg, ALL_COMPANIES, H);
     const v = buildView(w, 0, null, 'e1', { isHost: false, online: { e1: true, e2: false } });
-    render(<LeftPane view={v} onSelect={() => {}} onOpenCountry={() => {}} />);
+    render(<RoomRoster view={v} />);
     const list = screen.getByRole('list', { name: 'Spelare i rummet' });
     expect(list.textContent).toMatch(/Anna \(du\)/);
     expect(list.textContent).toMatch(/Bo/);
@@ -157,7 +157,7 @@ describe('klassiskt tema', () => {
   });
   it('visar ingen spelarlista i enspelarläget', () => {
     const w = createWorld({ ...cfg, room: undefined }, ALL_COMPANIES);
-    render(<LeftPane view={buildView(w, 0, null)} onSelect={() => {}} onOpenCountry={() => {}} />);
+    render(<RoomRoster view={buildView(w, 0, null)} />);
     expect(screen.queryByRole('list', { name: 'Spelare i rummet' })).toBeNull();
   });
 });

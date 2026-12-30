@@ -7,7 +7,7 @@ import type { VerifyResult } from '../../src/classroom/result';
 
 afterEach(cleanup);
 const code = encodeCode({ seed: 11, capital: 1e8, ai: 1, aiDifficulty: 'normal', playerDifficulty: 'normal', years: 1, events: 1 });
-const ok = (player: string): VerifyResult => ({ status: 'verifierad', player, wealthSEK: 1, vsIndex: 0, karma: -3, heatStage: 0, trades: 1 });
+const ok = (player: string): VerifyResult => ({ status: 'verifierad', player, wealthSEK: 1, vsIndex: 0, karma: -3, heatStage: 0, trades: 1, grade: 50 });
 
 describe('lärarvyn efter granskningen', () => {
   it('I4: resultatfiler kan inte läsas in utan en giltig startkod att jämföra med', () => {

@@ -126,6 +126,27 @@ I ett live-klassrum spelar alla i **samma värld samtidigt**. En elevs köp påv
 3. Jämför grupperna. Vilken strategi slog index efter avgifter och skatt? Hur ofta sålde stoppförlusten precis före en uppgång?
 4. Diskutera: om en enkel regel slår marknaden, varför gör inte alla likadant? Varför kräver högfrekvenshandel tillstånd men inte en robot som handlar några gånger i veckan?
 
+### 6. Historisk kampanj – en lektion per kapitel (60 minuter var)
+
+Varje kapitel spelas på ungefär en lektion i högsta takt. Eleverna väljer kapitlet under *Nytt spel* och klarar det om de slår NORDENINDEX utan handelsförbud. Avsluta varje lektion med processbetyget under *Lärande*.
+
+| Kapitel | Diskutera efteråt |
+| --- | --- |
+| Tändsticksimperiet (1929–1932) | Varför litade investerarna på ett imperium som byggde på lån? Vad hade en revisor kunnat se? |
+| Räntan 500 procent (1990–1994) | Varför höjde Riksbanken räntan så mycket? Varför förlorade bankens aktieägare även när staten räddade banken? |
+| IT-bubblan (1999–2002) | Vad är ett rimligt pris för ett bolag utan vinst? Använd *Värdera bolaget* och jämför med kursen. |
+| Finanskrisen (2007–2009) | Varför drabbades bankerna med kortsiktig finansiering först? Hur spred sig krisen till andra branscher? |
+| Tvättade miljarder (2019) | När måste ett bolag berätta om dåliga nyheter? Vad händer med förtroendet när det dröjer? |
+| Räntechocken (2022–2023) | Räkna räntetäckningsgrad för ett fastighetsbolag. Vilka bolag klarade sig och varför? |
+| Noteringsboomen (2025) | Varför går en övertecknad emission ibland ned efter noteringen? Vem tjänar på en noteringsvåg? |
+
+### 7. Grundskolan och gymnasiet – sparläget (40 minuter)
+
+1. Eleverna väljer *Sparläge* och sparar 1 000 kr i månaden i Norden Index.
+2. De trycker *Hoppa ett år* tio gånger och antecknar insatt belopp och värde varje år.
+3. Hälften av klassen byter till räntefonden efter fem år. Jämför resultaten.
+4. Diskutera ränta på ränta, risk och tid: varför spelar det roll när man börjar spara?
+
 ## Diskussionsfrågor
 
 - Vilken av motspelarna var svårast att möta, och varför? Hur påverkade deras etik dina beslut?
@@ -149,6 +170,7 @@ Bedöm resonemanget, inte vinsten. Ett bra underlag är:
 - en kort loggbok med två till tre motiverade beslut
 - svaren på reflektionsfrågorna efter en kris
 - en jämförelse mellan den egna avkastningen och index
+- processbetyget under *Lärande*, som väger spridning, risk, regler och reflektion
 
 Topplistan är ett bra underlag för diskussion men ett dåligt mått på kunskap. Slumpen spelar stor roll på kort sikt.
 
