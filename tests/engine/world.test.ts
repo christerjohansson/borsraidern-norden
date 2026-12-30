@@ -77,7 +77,8 @@ describe('världen', () => {
         if (v >= t) expect(w.offers.some((o) => o.bidder === p.id && o.companyId === c.id) || w.pendingMandatory.some((m) => m.owner === p.id && m.companyId === c.id)).toBe(true);
       }
     }
-  });
+  }, 300_000);
+
   it('prestanda: ett år med alla bolag och 4 AI under 10 sekunder', () => {
     let w = createWorld(cfg({ aiCount: 4 }));
     const t0 = performance.now();

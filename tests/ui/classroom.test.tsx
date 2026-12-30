@@ -11,7 +11,7 @@ import type { VerifyResult } from '../../src/classroom/result';
 
 afterEach(cleanup);
 const code = encodeCode({ seed: 4242, capital: 1e8, ai: 2, aiDifficulty: 'svår', playerDifficulty: 'normal', years: 2, events: 2 });
-const res = (player: string, status: VerifyResult['status'], wealthSEK: number): VerifyResult => ({ status, player, wealthSEK, vsIndex: 0.123, karma: -5, heatStage: 1, trades: 12 });
+const res = (player: string, status: VerifyResult['status'], wealthSEK: number): VerifyResult => ({ status, player, wealthSEK, vsIndex: 0.123, karma: -5, heatStage: 1, trades: 12, grade: 50 });
 
 describe('klassrum i gränssnittet', () => {
   it('gå med med en giltig startkod startar ett klassrumsspel', () => {
@@ -59,9 +59,9 @@ describe('klassrum i gränssnittet', () => {
     const csv = toCsv([res('Alva', 'verifierad', 123456789.4), res('Bo; "Bus"', 'avviker', 1)]);
     const lines = csv.replace('\ufeff', '').trim().split('\r\n');
     expect(csv.startsWith('\ufeff')).toBe(true);
-    expect(lines[0]).toBe('Plats;Namn;Förmögenhet (kr);Mot index (procentenheter);Karma;Tillsyn;Affärer;Status');
-    expect(lines[1]).toBe('1;Alva;123456789;12,3;-5;1;12;verifierad');
-    expect(lines[2]).toBe('2;"Bo; ""Bus""";1;12,3;-5;1;12;avviker');
+    expect(lines[0]).toBe('Plats;Namn;Förmögenhet (kr);Mot index (procentenheter);Karma;Tillsyn;Affärer;Processbetyg;Status');
+    expect(lines[1]).toBe('1;Alva;123456789;12,3;-5;1;12;50;verifierad');
+    expect(lines[2]).toBe('2;"Bo; ""Bus""";1;12,3;-5;1;12;50;avviker');
   });
 
   it('slutdialogen visas när klassrumsspelet är slut', () => {

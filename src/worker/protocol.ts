@@ -1,3 +1,4 @@
+import { processGrade } from '../engine/grade';
 import { CHAPTERS, chapterEndDay, type CampaignResult } from '../engine/campaign';
 import { holdingValueSEK, ownCompaniesOf, minCapitalSEK, OWN_MIN_HOLDING_SEK, OWN_MIN_CAPITAL_SEK, LIST_MIN_EQUITY_SEK, type OwnKind } from '../engine/ownCompanies';
 import { ceoCandidates, type CeoCandidate, type Board } from '../engine/ownBoard';
@@ -157,13 +158,13 @@ function indexFields(w: World): { index: number[]; indexLevel: number; indexChan
 }
 
 /** En rad i lärarens topplista. */
-export interface LeaderRow { id: string; name: string; wealthSEK: number; vsIndex: number; karma: number; heatStage: number; trades: number; online: boolean }
+export interface LeaderRow { id: string; name: string; wealthSEK: number; vsIndex: number; karma: number; heatStage: number; trades: number; online: boolean; grade: number }
 
 /** Topplistan över de mänskliga spelarna, sorterad på förmögenhet. */
 export function leaderboard(w: World, online: Record<string, boolean> = {}): LeaderRow[] {
   return w.players.filter((p) => p.isHuman).map((p) => {
     const r = returnsVsIndex(w, undefined, p.id);
-    return { id: p.id, name: p.name, wealthSEK: netWorthSEK(w, p.id), vsIndex: r.me - r.index, karma: p.karma ?? 0, heatStage: p.heatStage ?? 0, trades: learningOf(w, p.id).trades.length, online: !!online[p.id] };
+    return { id: p.id, name: p.name, wealthSEK: netWorthSEK(w, p.id), vsIndex: r.me - r.index, karma: p.karma ?? 0, heatStage: p.heatStage ?? 0, trades: learningOf(w, p.id).trades.length, online: !!online[p.id], grade: processGrade(w, p.id).total };
   }).sort((a, b) => b.wealthSEK - a.wealthSEK);
 }
 
@@ -394,7 +395,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
       const f = msg.file as ResultFile;
       let result: VerifyResult;
       try { result = verifyResult(f, msg.code, state.seeds, msg.modHash); } catch (e) {
-        result = { status: 'ogiltig', player: '?', wealthSEK: 0, vsIndex: 0, karma: 0, heatStage: 0, trades: 0, reason: `Filen kunde inte kontrolleras: ${e instanceof Error ? e.message : String(e)}` };
+        result = { status: 'ogiltig', player: '?', wealthSEK: 0, vsIndex: 0, karma: 0, heatStage: 0, trades: 0, grade: 0, reason: `Filen kunde inte kontrolleras: ${e instanceof Error ? e.message : String(e)}` };
       }
       return { state, out: [{ t: 'verified', index: msg.index, result }] };
     }

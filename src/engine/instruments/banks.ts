@@ -73,7 +73,8 @@ export function bankQuarter(c: CompanyState, m: MacroState, catastrophe: number)
     const buffer0 = b0.reserveBuffer ?? 0;
     const added = (claims - recovered) * (ins.prudence - 1) / 4;
     const release = buffer0 * 0.25;
-    book.reserveBuffer = buffer0 + added - release;
+    const nextBuffer = buffer0 + added - release;
+    if (nextBuffer !== 0 || b0.reserveBuffer !== undefined) book.reserveBuffer = nextBuffer;
     result = (premiums - ceded - (claims - recovered) - costs + income - losses) / 4 - added + release;
   } else {
     const funding = book.deposits * Math.max(0, r * 0.6 + (b0.depositSpread ?? 0));
@@ -106,7 +107,7 @@ export function stepSolvency(w0: W): W {
   for (const c of w0.companies.filter((x) => x.sector === 'forsakring' && x.bank && x.status !== 'bankrupt')) {
     const ratio = solvencyRatio(c);
     const low = ratio < 0.5 ? (c.solvencyLowQuarters ?? 0) + 1 : 0;
-    w = { ...w, companies: w.companies.map((x) => (x.id === c.id ? { ...x, solvencyLowQuarters: low } : x)) };
+    if (low !== (c.solvencyLowQuarters ?? 0)) w = { ...w, companies: w.companies.map((x) => (x.id === c.id ? { ...x, solvencyLowQuarters: low } : x)) };
     if (low >= 2) {
       const r = liquidate(w, c.id);
       w = r.error ? w : r.world;

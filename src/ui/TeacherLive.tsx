@@ -12,7 +12,7 @@ const SPEEDS: { v: 0 | 1 | 5 | 20; label: string }[] = [{ v: 0, label: 'Paus' },
 
 /** Topplistan som CSV, i samma format som lärarvyn för resultatfiler. */
 export function liveCsv(rows: LeaderRow[]): string {
-  return toCsv(rows.map((r) => ({ status: r.online ? 'ansluten' : 'frånkopplad', player: r.name, wealthSEK: r.wealthSEK, vsIndex: r.vsIndex, karma: r.karma, heatStage: r.heatStage, trades: r.trades })));
+  return toCsv(rows.map((r) => ({ status: r.online ? 'ansluten' : 'frånkopplad', player: r.name, wealthSEK: r.wealthSEK, vsIndex: r.vsIndex, karma: r.karma, heatStage: r.heatStage, trades: r.trades, grade: r.grade })));
 }
 
 function download(name: string, text: string) {
@@ -91,7 +91,7 @@ export function TeacherLive({ info, send, error }: { info: RoomInfo | null; send
         </div>
         {rows.length === 0 ? <p class="empty">Topplistan visas när spelet har startat.</p> : (
           <table class="live-board">
-            <thead><tr><th>Plats</th><th class="txt">Namn</th><th>Förmögenhet</th><th>Mot index (procentenheter)</th><th>Karma</th><th class="txt">Tillsyn</th><th>Affärer</th><th class="txt">Status</th><th><span class="sr-only">Åtgärd</span></th></tr></thead>
+            <thead><tr><th>Plats</th><th class="txt">Namn</th><th>Förmögenhet</th><th>Mot index (procentenheter)</th><th>Karma</th><th class="txt">Tillsyn</th><th>Affärer</th><th>Processbetyg</th><th class="txt">Status</th><th><span class="sr-only">Åtgärd</span></th></tr></thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr class={r.heatStage >= 2 ? 'live-alert' : ''}>
@@ -102,6 +102,7 @@ export function TeacherLive({ info, send, error }: { info: RoomInfo | null; send
                   <td class={r.karma < 0 ? 'ned' : ''}>{String(r.karma)}</td>
                   <td class="txt">{STAGE[r.heatStage] ?? '–'}</td>
                   <td>{r.trades}</td>
+                  <td>{r.grade}</td>
                   <td class="txt"><span class={r.online ? 'mx-online' : 'mx-offline'}>{r.online ? 'ansluten' : 'frånkopplad'}</span></td>
                   <td><button type="button" class="link" aria-label={`Ta bort ${r.name}`} onClick={() => kick(r)}>Ta bort</button></td>
                 </tr>
