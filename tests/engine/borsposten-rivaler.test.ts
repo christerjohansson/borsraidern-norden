@@ -16,11 +16,12 @@ describe('Börsposten om motspelarna', () => {
     const small = logRivalAction(w0, a.id, { type: 'order', accountId: a.ai!.accountId, companyId: c.id, cls, qty: 1 });
     expect(small.rivalLog ?? []).toHaveLength(0);
     const qty = Math.ceil(RIVAL_LOG_MIN_SEK / c.price) + 1;
-    const big = logRivalAction(w0, a.id, { type: 'order', accountId: a.ai!.accountId, companyId: c.id, cls, qty });
+    const filled = (q: number): World => ({ ...w0, accounts: w0.accounts.map((x) => (x.id === a.ai!.accountId ? { ...x, positions: [...x.positions, { companyId: c.id, cls, qty: q, avgCost: c.price }] } : x)) });
+    const big = logRivalAction(filled(qty), a.id, { type: 'order', accountId: a.ai!.accountId, companyId: c.id, cls, qty }, w0);
     expect(big.rivalLog).toHaveLength(1);
     expect(big.rivalLog![0].text).toContain(c.name);
     expect(big.rivalLog![0].text).toMatch(/^köper/);
-    const short = logRivalAction(w0, a.id, { type: 'order', accountId: a.ai!.accountId, companyId: c.id, cls, qty: -qty });
+    const short = logRivalAction(filled(-qty), a.id, { type: 'order', accountId: a.ai!.accountId, companyId: c.id, cls, qty: -qty }, w0);
     expect(short.rivalLog![0].text).toMatch(/^blankar/);
     const bid = logRivalAction(w0, a.id, { type: 'offer', offer: { bidder: a.id, accountId: a.ai!.accountId, companyId: c.id, pricePerShare: c.price * 1.3, consideration: 'kontant', minAcceptance: 0.5, durationDays: 25 } });
     expect(bid.rivalLog![0].text).toMatch(/bud/);

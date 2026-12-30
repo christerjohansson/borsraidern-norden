@@ -2,6 +2,19 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.13.1] – 2026-12-30
+
+### Rättat
+- Motspelare från en modd får sitt citat och kännetecken i Börspostens artiklar.
+- Börsposten räknar en affärs värde på det som faktiskt köptes eller såldes, inte på ordern.
+- Robotens årsavgift dras även när roboten är avstängd.
+- Roboten går inte att köpa om holdingbolaget inte har pengar kvar att handla för, och månadsrapporten visar aldrig ett ogiltigt värde.
+- Roboten respekterar handelsförbud även när den handlar fonder, och avvisar okända strategier.
+- Ryktena från oetiska motspelare skiljer sig mellan spel.
+- En etisk motspelare skriver bara om en försäljning som faktiskt blev av.
+- Holdingbolaget beskattas för vinster när en fond stängs och för obligationer i en konkurs.
+- Modd-kontrollen ändrar inte längre filen den kontrollerar.
+
 ## [0.13.0] – 2026-12-30
 
 ### Tillagt
