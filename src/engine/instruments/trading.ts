@@ -187,6 +187,8 @@ export function tradeDeriv(w: World, accountId: string, key: string, qty: number
   const next = acc.type === 'HOLDING' ? { ...filled, taxableYTD: filled.taxableYTD + (filled.realizedGainsYTD - acc.realizedGainsYTD) } : filled;
   if (qty > 0 && next.cashSEK < 0 && acc.type !== 'AF') return fail(`Otillräcklig täckning: ordern kostar ${Math.round(qty * px).toLocaleString('sv-SE')} kr.`);
   const riskUp = Math.abs(newQty) > Math.abs(held) || Math.sign(newQty) !== Math.sign(held);
+  // Holdingbolaget får inte låna: terminernas säkerhet måste finnas i kassan, inte i aktier.
+  if (riskUp && kind === 'future' && acc.type === 'HOLDING' && next.cashSEK < derivMarginSEK(w, next)) return fail('Holdingbolaget får inte låna, så säkerheten för terminer måste finnas i kassan.');
   if (riskUp && (next.cashSEK < 0 || accountMargin({ ...w, accounts: w.accounts.map((a) => (a.id === acc.id ? next : a)) }, next).call)) return fail('Säkerheten räcker inte.');
   let world: World = { ...w, accounts: w.accounts.map((a) => (a.id === acc.id ? next : a)) };
   // Stora optionsaffärer blir nyheter.

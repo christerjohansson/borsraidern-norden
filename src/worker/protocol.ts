@@ -324,7 +324,8 @@ export function newWorld(cfg0: GameConfig, mod: unknown, seeds: CompanySeed[]): 
   if (JSON.stringify(mod).length > MAX_MOD_BYTES) return { error: 'Modden är för stor (högst 1 MB).' };
   const v = validateMod(mod);
   if ('errors' in v) return { error: `Modden kan inte användas: ${v.errors.slice(0, 3).join(' ')}${v.errors.length > 3 ? ` (och ${v.errors.length - 3} fel till)` : ''}` };
-  const only = !!wanted?.only;
+  // Utan egna bolag spelas modden med spelets vanliga bolag.
+  const only = !!wanted?.only && v.mod.companies.length > 0;
   const full: GameConfig = { ...cfg, mod: { name: v.mod.name, hash: modHash(v.mod), only } };
   const pool = v.mod.personas ?? [];
   // Moddens motspelare kommer först; resten av platserna fylls med de valda eller de första i poolen.

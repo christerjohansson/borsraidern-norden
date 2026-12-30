@@ -161,10 +161,10 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
           )}
           {mod && (
             <div class="mod-preview">
-              <p><strong>{mod.name}</strong> – {mod.companies.length} bolag{mod.author ? `, av ${mod.author}` : ''}.</p>
+              <p><strong>{mod.name}</strong> – {mod.companies.length} bolag{mod.personas?.length ? `, ${mod.personas.length} motspelare` : ''}{mod.author ? `, av ${mod.author}` : ''}.</p>
               <p class="hint">{mod.companies.slice(0, 6).map((c) => c.name).join(', ')}{mod.companies.length > 6 ? ' …' : ''}</p>
               {modWarnings.length > 0 && <ul class="hint">{modWarnings.slice(0, 5).map((m) => <li>{m}</li>)}</ul>}
-              <label class="check"><input type="checkbox" checked={modOnly} aria-label="Bara moddens bolag" onChange={() => setModOnly(!modOnly)} /> Spela bara med moddens bolag</label>
+              {mod.companies.length > 0 && <label class="check"><input type="checkbox" checked={modOnly} aria-label="Bara moddens bolag" onChange={() => setModOnly(!modOnly)} /> Spela bara med moddens bolag</label>}
             </div>
           )}
           <p class="hint">En modd är en JSON-fil med egna bolag. Se <code>docs/MODDAR.md</code> för formatet.</p>

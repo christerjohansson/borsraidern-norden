@@ -42,7 +42,7 @@ describe('holdingbolaget äger alla instrument', () => {
   it('terminer kräver säkerhet i kassan eftersom holdingbolaget inte får låna', () => {
     const { w, h } = holdingWorld(30_000);
     const fut = futureKey('IDX', futureExpiries(w.day)[0]);
-    expect(tradeDeriv(w, h, fut, 200).error).toMatch(/Säkerheten/);
+    expect(tradeDeriv(w, h, fut, 200).error).toMatch(/säkerheten.*kassan/i);
   });
 
   it('vinst på instrument blir skattepliktig i bolaget', () => {

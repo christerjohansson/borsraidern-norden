@@ -3,7 +3,7 @@
  * högfrekvenshandel: den körs var femte börsdag och gör högst fem affärer per körning.
  */
 import type { Account, World } from './types';
-import { applyAction } from './world';
+import { applyAction, partyVotes } from './world';
 import { tradeDeriv } from './instruments/trading';
 import { navPerUnitSEK } from './instruments/funds';
 import { indexLevel } from './instruments/options';
@@ -44,6 +44,8 @@ export interface Robot {
   feesPaidSEK: number;
   /** Bolag och fonder som roboten har köpt. */
   managed: string[];
+  /** Antal aktier per bolag som roboten själv äger (holdingbolagets övriga aktier rör den inte). */
+  held?: Record<string, number>;
   log: RobotTrade[];
   /** Balanseraren: senaste ombalanseringen. */
   lastRebalanceDay?: number;
@@ -72,7 +74,8 @@ function managedValueSEK(w: World, acc: Account, r: Robot): number {
     } else {
       const c = w.companies.find((x) => x.id === key);
       if (!c || c.status === 'bankrupt') continue;
-      v += acc.positions.filter((p) => p.companyId === key).reduce((s, p) => s + toSEK(p.qty * c.price, c.currency, w.macro), 0);
+      const own = Math.min(r.held?.[key] ?? 0, acc.positions.filter((p) => p.companyId === key).reduce((s, p) => s + p.qty, 0));
+      v += toSEK(own * c.price, c.currency, w.macro);
     }
   }
   return v;
@@ -131,42 +134,52 @@ function runRobot(w0: World, r0: Robot): World {
   const record = (key: string, qty: number, valueSEK: number, reason: string) => { r = { ...r, log: [...r.log, { day: w.day, key, qty, valueSEK, reason }].slice(-500) }; trades++; };
   const sellStock = (cid: string, reason: string) => {
     const c = w.companies.find((x) => x.id === cid);
-    if (!c) return;
-    for (const p of acc().positions.filter((x) => x.companyId === cid && x.qty > 0)) {
-      if (trades >= ROBOT_MAX_TRADES) return;
-      const cash0 = acc().cashSEK;
-      const res = applyAction(w, { type: 'order', accountId: r.accountId, companyId: cid, cls: p.cls, qty: -p.qty, actor: r.owner });
-      if (res.error) continue;
-      w = res.world;
-      const got = acc().cashSEK - cash0;
-      r = { ...r, cashSEK: r.cashSEK + got };
-      record(cid, -p.qty, got, reason);
-    }
-    if (!acc().positions.some((x) => x.companyId === cid && x.qty > 0)) r = { ...r, managed: r.managed.filter((k) => k !== cid) };
+    if (!c || trades >= ROBOT_MAX_TRADES) return;
+    const mine = r.held?.[cid] ?? 0;
+    const p = acc().positions.find((x) => x.companyId === cid && x.qty > 0);
+    const qty = Math.min(mine, p?.qty ?? 0);
+    if (!p || qty <= 0) { r = { ...r, managed: r.managed.filter((k) => k !== cid), held: { ...(r.held ?? {}), [cid]: 0 } }; return; }
+    const cash0 = acc().cashSEK, q0 = p.qty;
+    const res = applyAction(w, { type: 'order', accountId: r.accountId, companyId: cid, cls: p.cls, qty: -qty, actor: r.owner });
+    if (res.error) return;
+    w = res.world;
+    const sold = q0 - (acc().positions.find((x) => x.companyId === cid && x.cls === p.cls)?.qty ?? 0);
+    if (sold <= 0) return;
+    const got = acc().cashSEK - cash0;
+    const left = mine - sold;
+    r = { ...r, cashSEK: r.cashSEK + got, held: { ...(r.held ?? {}), [cid]: left }, managed: left > 0 ? r.managed : r.managed.filter((k) => k !== cid) };
+    record(cid, -sold, got, reason);
   };
   const buyStock = (cid: string, reason: string) => {
     if (trades >= ROBOT_MAX_TRADES) return;
     const c = w.companies.find((x) => x.id === cid);
     if (!c || c.status !== 'listed') return;
+    // Aktier som holdingbolaget redan äger utanför roboten rör roboten inte.
+    const outside = acc().positions.filter((p) => p.companyId === cid).reduce((s, p) => s + p.qty, 0) - (r.held?.[cid] ?? 0);
+    if (outside !== 0) return;
     const cls = [...c.shareClasses.filter((s) => s.listed)].sort((a, b) => b.shares - a.shares)[0];
     if (!cls) return;
     const px = toSEK(c.price, c.currency, w.macro) * 1.01;
-    const owned = acc().positions.filter((p) => p.companyId === cid).reduce((s, p) => s + toSEK(p.qty * c.price, c.currency, w.macro), 0);
+    const owned = toSEK((r.held?.[cid] ?? 0) * c.price, c.currency, w.macro);
     const room = Math.min(ROBOT_MAX_PER_COMPANY * r.capitalSEK - owned, r.cashSEK, acc().cashSEK);
     let qty = Math.floor(room / px);
     // Aldrig 5 % eller mer av ett bolag, räknat på hela partens innehav, så att roboten aldrig behöver flagga.
     const maxQty = Math.floor((ROBOT_MAX_STAKE - 1e-6) * totalShares(c)) - Math.round(partyStakeAfter(w, r.owner, cid, 0) * totalShares(c));
     qty = Math.min(qty, maxQty);
+    // Flaggning avgörs av rösterna: håll också partens röstandel under 5 %.
+    const votesNow = partyVotes(w, r.owner, c);
+    const totalV = c.shareClasses.reduce((s2, k) => s2 + k.shares * k.votesPerShare, 0);
+    qty = Math.min(qty, Math.floor(((ROBOT_MAX_STAKE - 1e-6 - votesNow) * totalV) / cls.votesPerShare));
     if (qty <= 0) return;
     const cash0 = acc().cashSEK;
     const res = applyAction(w, { type: 'order', accountId: r.accountId, companyId: cid, cls: cls.cls, qty, actor: r.owner });
     if (res.error) return;
     w = res.world;
     const paid = cash0 - acc().cashSEK;
-    const filled = (acc().positions.find((p) => p.companyId === cid && p.cls === cls.cls)?.qty ?? 0);
+    const filled = (acc().positions.find((p) => p.companyId === cid && p.cls === cls.cls)?.qty ?? 0) - (r.held?.[cid] ?? 0);
     if (filled <= 0) return;
-    r = { ...r, cashSEK: r.cashSEK - paid, managed: r.managed.includes(cid) ? r.managed : [...r.managed, cid] };
-    record(cid, qty, paid, reason);
+    r = { ...r, cashSEK: r.cashSEK - paid, managed: r.managed.includes(cid) ? r.managed : [...r.managed, cid], held: { ...(r.held ?? {}), [cid]: (r.held?.[cid] ?? 0) + filled } };
+    record(cid, filled, paid, reason);
   };
   const tradeFund = (key: string, units: number, reason: string) => {
     if (trades >= ROBOT_MAX_TRADES || units === 0) return;
