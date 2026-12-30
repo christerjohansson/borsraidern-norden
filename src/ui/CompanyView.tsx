@@ -6,6 +6,7 @@ import { SECTOR_BY_ID } from '../data/sectors';
 import { RULES } from '../data/rules';
 import { COUNTRY_NAMES, LIST_NAMES, big, pct, price, share, trend, meOf } from './format';
 import { PriceChart } from './PriceChart';
+import { Valuation } from './Valuation';
 import { OrderForm } from './OrderForm';
 import { Explain } from './Explain';
 import { PropertyPanel } from './PropertyPanel';
@@ -50,6 +51,7 @@ export function CompanyView({ row, detail, view, onAction, error }: { row: Compa
       </header>
 
       {detail && <PriceChart data={detail.history} label={`Kursutveckling för ${row.name}`} />}
+      {detail && detail.valuation.revenue > 0 && <Valuation key={row.id} base={detail.valuation} price={row.price} currency={row.currency} />}
 
       {c && (
         <dl class="keyfigs">

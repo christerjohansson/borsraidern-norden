@@ -1,3 +1,4 @@
+import { defaultAssumptions, type Assumptions } from '../engine/valuation';
 import { processGrade } from '../engine/grade';
 import { CHAPTERS, chapterEndDay, type CampaignResult } from '../engine/campaign';
 import { holdingValueSEK, ownCompaniesOf, minCapitalSEK, OWN_MIN_HOLDING_SEK, OWN_MIN_CAPITAL_SEK, LIST_MIN_EQUITY_SEK, type OwnKind } from '../engine/ownCompanies';
@@ -114,6 +115,8 @@ export interface BoardroomRow {
 }
 export interface CompanyDetail {
   company: CompanyState; history: number[]; fairValue: number; report?: QuarterlyReport;
+  /** v0.14: startantaganden för värderingsverktyget. */
+  valuation: Assumptions;
   property?: PropertyView;
   owners: { id: string; name: string; capital: number; votes: number; color: string }[];
 }
@@ -289,7 +292,7 @@ export function companyDetail(w: World, id: string, viewer = HUMAN_ID): CompanyD
   const listedOwned = owners.reduce((s, o) => s + o.capital, 0);
   owners.push({ id: 'ovriga', name: 'Övriga ägare (fondbolag, institutioner, privatpersoner)', color: '#718096', capital: Math.max(0, 1 - listedOwned), votes: Math.max(0, 1 - owners.reduce((s, o) => s + o.votes, 0)) });
   const property = propertyView(c, w.macro);
-  return { company: c, history: c.history, fairValue: fairValuePerShare(c, w.macro), report: c.lastReport, owners, ...(property ? { property } : {}) };
+  return { company: c, history: c.history, fairValue: fairValuePerShare(c, w.macro), valuation: defaultAssumptions(c, w.macro), report: c.lastReport, owners, ...(property ? { property } : {}) };
 }
 
 /**
