@@ -21,6 +21,8 @@ export interface Persona {
   quote: string;
 }
 
+export const AI_STYLES: AiStyle[] = ['raider', 'värdeinvesterare', 'spekulant', 'industriell', 'tillväxt', 'aktivist', 'pensionsförvaltare', 'bankir', 'ägarsfär', 'algoritmhandlare', 'blankare'];
+
 export const PERSONAS: Persona[] = [
   { id: 'person-baronessan', name: 'Baronessan von Börs', person: 'Baronessan von Börs', country: 'SE', style: 'raider', color: '#e53e3e', risk: 0.8, ethics: -0.4, sectors: ['verkstad', 'detaljhandel'], trait: 'Fientliga bud med hög premie', quote: 'Ett bolag som inte vill bli köpt borde ha skött sig bättre.' },
   { id: 'person-norrsken', name: 'Värdekapital Norrsken', person: 'Ingrid Norrsken', country: 'SE', style: 'värdeinvesterare', color: '#38a169', risk: 0.3, ethics: 0.6, sectors: ['skog', 'livsmedel', 'bygg'], trait: 'Köper billiga bolag och väntar', quote: 'Tålamod är den enda fördel som inte går att köpa.' },

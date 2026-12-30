@@ -1,5 +1,4 @@
 import type { WorldView } from '../worker/protocol';
-import { personaById } from '../data/personas';
 import { portraitUrl } from '../media/portraits';
 import { Icon } from './modern/icons';
 import { COUNTRY_NAMES, big, share } from './format';
@@ -19,18 +18,18 @@ export function Motspelare({ view }: { view: WorldView }) {
   return (
     <section class="panel rivals" aria-label="Motspelarna">
       {rivals.map((p) => {
-        const ps = p.personaId ? personaById(p.personaId) : undefined;
+        const who = p.person ?? p.name;
         const src = portraitUrl(p.name);
         return (
           <article class="rival" style={{ borderColor: p.color }}>
-            {src ? <img class="rival-photo" src={src} alt={`Porträtt av ${ps?.person ?? p.name}`} width={96} height={96} loading="lazy" />
+            {src ? <img class="rival-photo" src={src} alt={`Porträtt av ${who}`} width={96} height={96} loading="lazy" />
               : <span class="rival-photo rival-missing" style={{ color: p.color }} aria-hidden="true"><Icon name="person" size={48} /></span>}
             <div class="rival-text">
-              <h3>{ps?.person ?? p.name}</h3>
-              {ps && ps.name !== ps.person && <p class="rival-firm">{ps.name}</p>}
+              <h3>{who}</h3>
+              {p.name !== who && <p class="rival-firm">{p.name}</p>}
               <p class="meta">{p.home ? COUNTRY_NAMES[p.home as keyof typeof COUNTRY_NAMES] : ''}{p.style ? ` · ${STYLE[p.style] ?? p.style}` : ''}</p>
-              {ps && <p>{ps.trait}</p>}
-              {ps && <blockquote>”{ps.quote}”</blockquote>}
+              {p.trait && <p>{p.trait}</p>}
+              {p.quote && <blockquote>”{p.quote}”</blockquote>}
               <dl class="rival-facts">
                 <dt>Förmögenhet</dt><dd>{big(p.netWorthSEK)} kr</dd>
                 <dt>Kontrollerar</dt><dd>{p.controlled ? `${p.controlled} bolag (${share(p.controlShare)} av börsvärdet)` : 'Inga bolag'}</dd>

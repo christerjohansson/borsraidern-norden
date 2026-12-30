@@ -62,6 +62,31 @@ Ett färdigt exempel finns i [moddar/exempel-modd.json](moddar/exempel-modd.json
 
 Moddens bolag märks alltid som *påhittade* och får datakvaliteten *fiktiv*. Fält som inte står i tabellen tas bort.
 
+## Egna motspelare
+
+En modd kan också innehålla egna motspelare i listan `personas` (högst 12). De kommer först bland motspelarna i spelet, och resten av platserna fylls med spelets egna personer. En modd får innehålla bara motspelare; då kan `companies` vara en tom lista.
+
+```json
+"personas": [
+  { "name": "Doris Dyrbar", "country": "FI", "style": "raider", "color": "#aa3344", "risk": 0.7, "ethics": -0.2,
+    "sectors": ["skog"], "trait": "Köper skogsbolag", "quote": "Träd växer långsamt, priser fort." }
+]
+```
+
+| Fält | Gräns |
+| --- | --- |
+| `name` | 1–40 tecken |
+| `country` | SE, FI, DK, NO eller IS |
+| `style` | raider, värdeinvesterare, spekulant, industriell, tillväxt, aktivist, pensionsförvaltare, bankir, ägarsfär, algoritmhandlare eller blankare |
+| `color` | `#rrggbb` |
+| `risk` | riskvilja 0–1; hög riskvilja ger större poster |
+| `ethics` | etik −1…1; −0,3 eller lägre sprider rykten, 0,5 eller högre säljer av när en spelare fuskar |
+| `sectors` | högst fem bransch-id, samma som för bolagen |
+| `trait` | kännetecken, 1–80 tecken |
+| `quote` | citat som Börsposten använder, 1–140 tecken |
+
+Egna motspelare har inget porträtt och visas med en platshållare.
+
 ## Tips
 
 - **Fastighetsbolag** (`"sector": "fastighet"`) får automatiskt en fastighetsbok. Belåningsgraden räknas fram ur nettoskulden och rörelseresultatet.

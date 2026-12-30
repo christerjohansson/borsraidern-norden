@@ -3,14 +3,12 @@ import { buildFrontPage, type Article } from '../media/frontpage';
 import { ArtImage } from './art/Art';
 import { pct, trend } from './format';
 import { PlayerMark } from './PlayerMark';
-import { personaById } from '../data/personas';
 
 /** Porträtt och namn på motspelaren som en artikel handlar om. */
 function Person({ a, view }: { a: Article; view: WorldView }) {
   const p = a.person ? view.players.find((x) => x.id === a.person) : undefined;
   if (!p) return null;
-  const ps = p.personaId ? personaById(p.personaId) : undefined;
-  return <p class="np-person"><PlayerMark name={p.name} color={p.color} /> {ps?.person ?? p.name}</p>;
+  return <p class="np-person"><PlayerMark name={p.name} color={p.color} rival={!p.isHuman} /> {p.person ?? p.name}</p>;
 }
 
 function Head({ a, onSelect, size = 'col' }: { a: Article; onSelect: (id: string) => void; size?: 'lead' | 'col' }) {
