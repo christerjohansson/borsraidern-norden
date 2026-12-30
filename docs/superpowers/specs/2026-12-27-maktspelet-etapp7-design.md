@@ -1,10 +1,10 @@
-# Börsraidern Norden v0.7 "Fastigheter och räntor" – design
+# Maktspelet v0.7 "Fastigheter och räntor" – design
 
-Datum: 2026-12-27. Bygger på idédokumentet "Börsraidern Norden – idéer till nästa version" och färdplanen i README.
+Datum: 2026-12-27. Bygger på idédokumentet "Maktspelet – idéer till nästa version" och färdplanen i README.
 
 ## Syfte
 
-v0.6 gav spelet historia och tillsyn. v0.7 ger det räntor som spelaren kan läsa av och agera på. Den största luckan mot Wall Street Raider är fastigheter, räntederivat och smutsiga knep. Pedagogiskt ska spelaren förstå hur styrräntan sprider sig till bostadspriser, fastighetsbolag, banker och obligationer. Spelaren ska också se varför belåningsgrad, räntetäckningsgrad och förfallostruktur avgör vem som klarar en räntechock.
+v0.6 gav spelet historia och tillsyn. v0.7 ger det räntor som spelaren kan läsa av och agera på. De största luckorna i simuleringen är fastigheter, räntederivat och smutsiga knep. Pedagogiskt ska spelaren förstå hur styrräntan sprider sig till bostadspriser, fastighetsbolag, banker och obligationer. Spelaren ska också se varför belåningsgrad, räntetäckningsgrad och förfallostruktur avgör vem som klarar en räntechock.
 
 ## Mål
 

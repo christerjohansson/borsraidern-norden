@@ -494,7 +494,7 @@ Knepen går inte att använda mot bolag du själv kontrollerar eller när du har
 
 <img src="images/nytt-spel-klassrum.png" alt="Startsidan med fältet Startkod under Klassrumsspel" width="60%">
 
-Har du fått en **startkod** av din lärare (den ser ut som `BR8-XXXX-XXXX-XXXX`) skriver du in den på startsidan under *Klassrumsspel* och klickar *Gå med*. Du får samma marknad som resten av klassen: samma bolag, kurser, händelser och motspelare. Kräver koden en modd importerar du moddfilen först.
+Har du fått en **startkod** av din lärare (den ser ut som `MS1-XXXX-XXXX-XXXX`) skriver du in den på startsidan under *Klassrumsspel* och klickar *Gå med*. Du får samma marknad som resten av klassen: samma bolag, kurser, händelser och motspelare. Kräver koden en modd importerar du moddfilen först.
 
 Under spelet visar raden *Klassrumsspel · slutar år N* hur länge det pågår. Alla dina beslut sparas i en logg. När tiden är slut stannar spelet. Klicka *Ladda ner resultat* och lämna in filen. Du kan också ladda ner den tidigare.
 

@@ -14,7 +14,7 @@ export const APP_VERSION: string = pkg.version;
 export const MAX_LOG = 50_000;
 
 export interface ResultFile {
-  format: 'borsraidern-resultat';
+  format: 'maktspelet-resultat';
   version: 1;
   app: string;
   code: string;
@@ -33,7 +33,7 @@ export interface VerifyResult { status: VerifyStatus; player: string; wealthSEK:
 export function buildResult(w: World): ResultFile {
   if (!w.config.classroom) throw new Error('Spelet är inte ett klassrumsspel.');
   return {
-    format: 'borsraidern-resultat', version: 1, app: APP_VERSION, code: w.config.classroom.code, player: w.config.playerName,
+    format: 'maktspelet-resultat', version: 1, app: APP_VERSION, code: w.config.classroom.code, player: w.config.playerName,
     finalDay: w.day, finalF: w.intraday?.f ?? 1, claimed: { wealthSEK: Math.round(netWorthSEK(w, 'p')), hash: worldHash(w) }, log: w.log ?? [],
     ...(w.modFile ? { mod: w.modFile } : {}),
   };
@@ -52,7 +52,7 @@ export function verifyResult(r: ResultFile, expectedCode?: string, seeds: Compan
     const ret = w ? returnsVsIndex(w) : { me: 0, index: 0 };
     return { status, player, wealthSEK: w ? Math.round(netWorthSEK(w, 'p')) : 0, vsIndex: ret.me - ret.index, karma: me?.karma ?? 0, heatStage: me?.heatStage ?? 0, trades: w ? learningOf(w, 'p').trades.length : 0, ...(reason ? { reason } : {}) };
   };
-  if (!r || r.format !== 'borsraidern-resultat' || r.version !== 1 || typeof r.code !== 'string' || !r.claimed) return out('ogiltig', 'Filen är inte en resultatfil från Maktspelet.');
+  if (!r || r.format !== 'maktspelet-resultat' || r.version !== 1 || typeof r.code !== 'string' || !r.claimed) return out('ogiltig', 'Filen är inte en resultatfil från Maktspelet.');
   const p = decodeCode(r.code);
   if ('error' in p) return out('ogiltig', p.error);
   if (expectedCode && normalizeCode(expectedCode) !== normalizeCode(r.code)) return out('fel kod', 'Resultatet gäller en annan startkod.');

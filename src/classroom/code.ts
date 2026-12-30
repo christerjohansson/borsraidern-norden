@@ -43,20 +43,20 @@ export function encodeCode(p: CodeParams): string {
   const chars: number[] = [];
   for (let i = 0; i < 11; i++) { chars.unshift(Number(v & 31n)); v >>= 5n; }
   const all = [...chars, check(chars)].map((c) => B32[c]).join('');
-  return `BR8-${all.slice(0, 4)}-${all.slice(4, 8)}-${all.slice(8, 12)}`;
+  return `MS1-${all.slice(0, 4)}-${all.slice(4, 8)}-${all.slice(8, 12)}`;
 }
 
 /** Tar bort mellanslag och bindestreck, gör versaler och rättar förväxlingsbara tecken. */
 export function normalizeCode(s: string): string {
   let c = s.toUpperCase().replace(/[\s-]/g, '').replace(/[IL]/g, '1').replace(/O/g, '0');
-  if (c.startsWith('BR8')) c = c.slice(3);
-  return c.length === 12 ? `BR8-${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}` : c;
+  if (c.startsWith('MS1')) c = c.slice(3);
+  return c.length === 12 ? `MS1-${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}` : c;
 }
 
 export function decodeCode(s: string): CodeParams | { error: string } {
   const n = normalizeCode(s);
-  const raw = n.startsWith('BR8-') ? n.slice(4).replace(/-/g, '') : n;
-  if (raw.length !== 12 || [...raw].some((ch) => !B32.includes(ch))) return { error: 'Startkoden ska se ut som BR8-XXXX-XXXX-XXXX.' };
+  const raw = n.startsWith('MS1-') ? n.slice(4).replace(/-/g, '') : n;
+  if (raw.length !== 12 || [...raw].some((ch) => !B32.includes(ch))) return { error: 'Startkoden ska se ut som MS1-XXXX-XXXX-XXXX.' };
   const chars = [...raw].map((ch) => B32.indexOf(ch));
   if (check(chars.slice(0, 11)) !== chars[11]) return { error: 'Startkoden stämmer inte (fel kontrollsiffra). Kontrollera att den är rätt avskriven.' };
   let v = 0n;

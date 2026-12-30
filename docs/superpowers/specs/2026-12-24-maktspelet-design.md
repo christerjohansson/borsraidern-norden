@@ -1,13 +1,13 @@
-# Börsraidern Norden – designdokument
+# Maktspelet – designdokument
 
 Datum: 2026-12-24 · Status: godkänd 2026-12-24 · tillägg §12 2026-12-24
 
 ## 1. Syfte
-En svensk, webbläsarbaserad finanssimulator i 3D med samma djup och typ av simulering som Wall Street Raider, men byggd på den **nordiska marknaden** med **riktiga noterade bolag** och **nordiska regler**. Primärt syfte: **utbildning** – lära sig hur marknaden, bolagsfinansiering, uppköp, derivat och skatt fungerar, genom att spela.
+En svensk, webbläsarbaserad finanssimulator i 3D med djup simulering av handel, ägande och uppköp, byggd på den **nordiska marknaden** med **riktiga noterade bolag** och **nordiska regler**. Primärt syfte: **utbildning** – lära sig hur marknaden, bolagsfinansiering, uppköp, derivat och skatt fungerar, genom att spela.
 
 ## 2. Mål
 - Realism före spelighet: kurser drivs av fundamenta, ränta, konjunktur, bransch och nyheter.
-- Alla Wall Street Raider-system finns, översatta till nordiska förhållanden (se §5).
+- Alla system för handel, ägande och uppköp finns, anpassade till nordiska förhållanden (se §5).
 - Två lägen: **Spelläge** (mål) och **Sandlåda** (oändligt).
 - Fungerar helt offline i webbläsaren.
 - Pedagogik inbyggd: ordlista/förklaringar på varje begrepp.
@@ -22,7 +22,7 @@ En svensk, webbläsarbaserad finanssimulator i 3D med samma djup och typ av simu
 - Påhittade skandaler som pekar ut riktiga bolag som om de vore sanna.
 - Regler som är fel jämfört med verkligheten utan att det markeras.
 
-## 5. Funktioner (paritet med Wall Street Raider, nordisk översättning)
+## 5. Funktioner (anpassade till nordiska förhållanden)
 
 ### 5.1 Marknad och bolag
 - Marknader: Nasdaq Stockholm, Helsingfors, Köpenhamn, Island, Oslo Børs/Euronext Oslo samt tillväxtlistor (First North, Euronext Growth Oslo).
@@ -133,7 +133,7 @@ Exakta formler för kursbildning och efterfrågan, UI-ramverk, visuell stil i de
 
 ## 12. Etapp 2 – Koncerner och bolagsstyrning
 
-Tillägg 2026-12-24 på användarens önskan: när spelaren kontrollerar ett bolag ska man kunna styra det, i likhet med Wall Street Raider (utdelningar, varsel och omstrukturering, sälja tillgångar, sparka ledningen, FoU- och marknadsbudget, autopilot).
+Tillägg 2026-12-24 på användarens önskan: när spelaren kontrollerar ett bolag ska man kunna styra det(utdelningar, varsel och omstrukturering, sälja tillgångar, sparka ledningen, FoU- och marknadsbudget, autopilot).
 
 ### 12.1 Styrelserummet
 Tillgängligt för bolag där spelaren (direkt eller via koncern) har över 50 % av rösterna. Åtgärder:

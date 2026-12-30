@@ -1,4 +1,4 @@
-# Börsraidern Norden v0.8–v0.9 "Klassrum, moddar och flerspelare" – design
+# Maktspelet v0.8–v0.9 "Klassrum, moddar och flerspelare" – design
 
 Datum: 2026-12-27. Bygger på idédokumentet, färdplanen i README och Christers svar 2026-12-27.
 
@@ -67,7 +67,7 @@ Spelet ska kunna användas i undervisning på gymnasiet och högskolan. Läraren
 |---|---|
 | Moddfil | Högst 1 MB och högst 200 bolag. Varje id börjar med `mod-`. Bolagen märks `fictional` och `dataQuality: 'fiktiv'`. |
 | Gränser för bolag | Börsvärde 10 Mkr–5 000 mdr. Omsättning och nettoskuld i rimliga intervall mot börsvärdet. Aktieslag 1–3 och röster per aktie 1–10. Land, valuta, lista och bransch ur de befintliga listorna. Valutan måste höra till landet. |
-| Startkod | Formen `BR8-XXXX-XXXX-XXXX` (base32 med kontrollsiffra). Koden innehåller version, frö, kapital, AI, svårighet, längd i år (1–10) och de fyra första tecknen i moddens kontrollsumma. |
+| Startkod | Formen `MS1-XXXX-XXXX-XXXX` (base32 med kontrollsiffra). Koden innehåller version, frö, kapital, AI, svårighet, längd i år (1–10) och de fyra första tecknen i moddens kontrollsumma. |
 | Logg | `{ day, f, a }` för varje åtgärd, där `f` är klockslaget under börsdagen 0–1. `continue` och dilemmaval räknas också som åtgärder. |
 | Verifiering | Spela om loggen och jämför förmögenheten (avrundad till hela kronor) och kontrollsumman för slutvärlden. |
 | Topplista | Namn, förmögenhet, avkastning mot NORDENINDEX, karma, högsta tillsynsnivå, antal affärer och om filen är verifierad. |

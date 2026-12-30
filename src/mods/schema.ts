@@ -7,7 +7,7 @@ export const MAX_MOD_BYTES = 1_048_576;
 export const MAX_MOD_COMPANIES = 200;
 
 export interface ModFile {
-  format: 'borsraidern-modd';
+  format: 'maktspelet-modd';
   version: 1;
   name: string;
   author?: string;
@@ -30,7 +30,7 @@ const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinit
 export function validateMod(x: unknown): { mod: ModFile; warnings: string[] } | { errors: string[] } {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return { errors: ['Filen är inte ett JSON-objekt.'] };
   const o = x as Record<string, unknown>;
-  if (o.format !== 'borsraidern-modd') return { errors: ['Fel format: fältet format ska vara "borsraidern-modd".'] };
+  if (o.format !== 'maktspelet-modd') return { errors: ['Fel format: fältet format ska vara "maktspelet-modd".'] };
   if (o.version !== 1) return { errors: ['Fel version: den här versionen av spelet läser moddar med version 1.'] };
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -95,7 +95,7 @@ export function validateMod(x: unknown): { mod: ModFile; warnings: string[] } | 
   if (errors.length) return { errors };
   return {
     mod: {
-      format: 'borsraidern-modd', version: 1, name: (o.name as string).trim(),
+      format: 'maktspelet-modd', version: 1, name: (o.name as string).trim(),
       ...(typeof o.author === 'string' ? { author: o.author } : {}), ...(typeof o.description === 'string' ? { description: o.description } : {}),
       companies,
     },

@@ -66,7 +66,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom }: { onSta
           <legend>Klassrumsspel</legend>
           <p class="hint">Har du fått en startkod av din lärare? Skriv in den så får du samma marknad som resten av klassen.</p>
           <div class="field-row">
-            <label class="field"><span>Startkod</span><input aria-label="Startkod" value={code} placeholder="BR8-XXXX-XXXX-XXXX" onInput={(e) => setCode((e.target as HTMLInputElement).value)} autocomplete="off" spellcheck={false} /></label>
+            <label class="field"><span>Startkod</span><input aria-label="Startkod" value={code} placeholder="MS1-XXXX-XXXX-XXXX" onInput={(e) => setCode((e.target as HTMLInputElement).value)} autocomplete="off" spellcheck={false} /></label>
             <button type="button" class="primary" onClick={join}>Gå med</button>
           </div>
           {codeError && <p class="error" role="alert">{codeError}</p>}

@@ -1,4 +1,4 @@
-# Börsraidern Norden – Etapp 2 (Koncerner och bolagsstyrning) Implementation Plan
+# Maktspelet – Etapp 2 (Koncerner och bolagsstyrning) Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** oförändrad (Vite 8, TypeScript 7, Preact 11, Three.js, Vitest 5).
 
-**Spec:** `docs/superpowers/specs/2026-12-24-borsraidern-design.md` §12 (och §9 punkt 2).
+**Spec:** `docs/superpowers/specs/2026-12-24-maktspelet-design.md` §12 (och §9 punkt 2).
 
 ## Global Constraints
 - Allt UI-språk på svenska; varje nytt begrepp får en `Explain`-förklaring och en ordlistepost.

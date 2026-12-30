@@ -1,10 +1,10 @@
 # Etapp 6 – Historia och tillsyn (v0.6.0) – design
 
-Beslutat med Christer 2026-12-25 utifrån idédokumentet "Börsraidern Norden – idéer till nästa version".
+Beslutat med Christer 2026-12-25 utifrån idédokumentet "Maktspelet – idéer till nästa version".
 
 ## Syfte
 
-Göra Börsraidern pedagogiskt och nordiskt på ett sätt som Wall Street Raider inte är: verkliga kriser ur nordisk börshistoria dyker upp i fritt spel, insiderinformation och tillsyn får konsekvenser, och spelaren får reflektera över sina beslut. Målgrupp: gymnasium och högskola.
+Göra Maktspelet pedagogiskt och nordiskt på ett sätt som andra börsspel inte är: verkliga kriser ur nordisk börshistoria dyker upp i fritt spel, insiderinformation och tillsyn får konsekvenser, och spelaren får reflektera över sina beslut. Målgrupp: gymnasium och högskola.
 
 ## Beslut
 

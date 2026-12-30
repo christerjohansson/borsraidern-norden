@@ -112,7 +112,7 @@ describe('v0.8 – rättningar efter granskningen', () => {
   });
 
   it('M3: verify som kastar fel ger ogiltig i stället för att hänga', () => {
-    const r = send(initialState(), { t: 'verify', file: { format: 'borsraidern-resultat', version: 1, code, claimed: {}, log: [], finalDay: 0, get player() { throw new Error('x'); } }, index: 1 });
+    const r = send(initialState(), { t: 'verify', file: { format: 'maktspelet-resultat', version: 1, code, claimed: {}, log: [], finalDay: 0, get player() { throw new Error('x'); } }, index: 1 });
     expect(r.out[0]).toMatchObject({ t: 'verified', index: 1, result: { status: 'ogiltig' } });
   });
 

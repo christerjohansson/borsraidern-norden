@@ -29,7 +29,7 @@ function play(code: string, withMod?: ModFile): World {
 describe('startkod', () => {
   it('koda och avkoda ger samma värden', () => {
     const code = encodeCode(params);
-    expect(code).toMatch(/^BR8-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/);
+    expect(code).toMatch(/^MS1-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/);
     expect(decodeCode(code)).toEqual({ ...params, modHash: undefined, modOnly: false });
     const withMod = encodeCode({ ...params, modHash: modHash(mod), modOnly: true });
     expect(decodeCode(withMod)).toMatchObject({ modHash: modHash(mod).slice(0, 3), modOnly: true });

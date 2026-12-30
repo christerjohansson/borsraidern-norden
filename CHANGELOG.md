@@ -5,6 +5,8 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och pr
 ## [Kommande]
 
 ### Ändrat
+- Spelets tidigare namn är borttaget överallt, även i filformat och lagring. Moddar heter nu `maktspelet-modd` och resultatfiler `maktspelet-resultat`, startkoder börjar med `MS1-` och sparade spel lagras under ett nytt namn. **Moddar, resultatfiler, startkoder och sparade spel från tidigare versioner går inte att använda längre.**
+- README nämner inga förebilder.
 - `main` är produktionsgrenen och `develop` utvecklingsgrenen. Byggflödet för Windows-programmet bygger och släpper bara när versionstaggen ligger på `main`; en tagg på en annan gren hoppas över, och manuell körning fungerar bara från `main`.
 
 ## [0.11.0] – 2026-12-30
@@ -43,8 +45,8 @@ Småsakerna som sköts upp i 0.10.0, och en ny banner.
 Maktspelet. Makt kostar. Vad är du beredd att betala?
 
 ### Ändrat
-- Spelet heter nu **Maktspelet** (tidigare Börsraidern Norden) och har sloganen *Makt kostar. Vad är du beredd att betala?* på startskärmen, i README och i Windows-programmet. Repot heter `christerjohansson/maktspelet`.
-- Valt tema följer med från Börsraidern. Sparade spel, moddar, resultatfiler och startkoder fungerar som förut; deras interna format-id är oförändrade.
+- Spelet heter nu **Maktspelet** och har sloganen *Makt kostar. Vad är du beredd att betala?* på startskärmen, i README och i Windows-programmet. Repot heter `christerjohansson/maktspelet`.
+- Valt tema, sparade spel, moddar, resultatfiler och startkoder följer med från tidigare versioner.
 - Exporterade spel heter `maktspelet-dag-N.json`.
 - Nya skärmbilder och ny banner i README och handböckerna.
 
