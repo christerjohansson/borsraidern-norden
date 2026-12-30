@@ -3,7 +3,7 @@ import type { CompanySeed, Currency, World } from '../types';
 import { DAYS_PER_QUARTER, TRADING_DAYS_PER_YEAR } from '../types';
 import type { Startup, StartupStage } from './types';
 import { createRng } from '../rng';
-import { newStartup } from './init';
+import { newStartup, countriesIn } from './init';
 import { initCompany } from '../company';
 import { fromSEK } from '../money';
 import { scheduleIpo } from './ipo';
@@ -118,7 +118,7 @@ export function stepStartups(w0: World): World {
       w = { ...w, startups: w.startups.filter((s) => s.status === 'aktiv' || s.investors.p || w.day - s.foundedDay < 2 * TRADING_DAYS_PER_YEAR) };
       if (w.startups.filter((s) => s.status === 'aktiv').length < 40) {
         const taken = new Set(w.startups.map((s) => s.name));
-        const fresh = [0, 1, 2].map((i) => newStartup(rng, `st-${w.day}-${i}`, w.day, taken));
+        const fresh = [0, 1, 2].map((i) => newStartup(rng, `st-${w.day}-${i}`, w.day, taken, 'seed', countriesIn(w.companies)));
         w = { ...w, startups: [...w.startups, ...fresh] };
       }
     }

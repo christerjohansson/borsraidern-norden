@@ -4,10 +4,12 @@ import type { GameConfig } from '../engine/types';
 import { Explain } from './Explain';
 import { validateMod, modHash, MAX_MOD_BYTES, type ModFile } from '../mods/schema';
 import { decodeCode, codeToConfig } from '../classroom/code';
+import { FULLVERSION_URL } from './WebbSlut';
 
 export const DISCLAIMER = 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.';
 
-export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom }: { onStart: (cfg: GameConfig, mod?: ModFile) => void; onOpenSaves?: () => void; onTeacher?: () => void; onJoinRoom?: () => void }) {
+/** webb: den lättare webbversionen utan sparning, startkoder, lärarvy och moddar. */
+export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: { onStart: (cfg: GameConfig, mod?: ModFile) => void; onOpenSaves?: () => void; onTeacher?: () => void; onJoinRoom?: () => void; webb?: boolean }) {
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState('');
   const join = () => {
@@ -34,7 +36,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom }: { onSta
     setMod(v.mod); setModWarnings(v.warnings);
   };
   const [name, setName] = useState('');
-  const [mode, setMode] = useState<GameConfig['mode']>('spel');
+  const [mode, setMode] = useState<GameConfig['mode']>(webb ? 'sandlåda' : 'spel');
   const [goal, setGoal] = useState<NonNullable<GameConfig['goal']>>('rikast10ar');
   const [capital, setCapital] = useState(100_000_000);
   const [ai, setAi] = useState<GameConfig['aiCount']>(2);
@@ -55,14 +57,22 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom }: { onSta
       <header class="newgame-head">
         <h1>{APP_NAME}</h1>
         <p class="slogan">{SLOGAN}</p>
-        <p class="lede">Köp, sälj och ta över riktiga nordiska börsbolag – med svenska, finska, danska, norska och isländska regler för flaggning, budplikt och tvångsinlösen.</p>
+        {webb
+          ? <p class="lede">Köp, sälj och ta över riktiga bolag på Stockholmsbörsen – med svenska regler för flaggning, budplikt och tvångsinlösen.</p>
+          : <p class="lede">Köp, sälj och ta över riktiga nordiska börsbolag – med svenska, finska, danska, norska och isländska regler för flaggning, budplikt och tvångsinlösen.</p>}
       </header>
+      {webb && (
+        <div class="notice webb-notice">
+          <p><strong>Webbversionen</strong> har bara Stockholmsbörsen, varar ett spelår och sparar inte. Fullversionen har alla fem nordiska börser, sparade spel, klassrumsläge och egna bolag.</p>
+          <a class="button" href={FULLVERSION_URL}>Ladda ner fullversionen</a>
+        </div>
+      )}
       <form class="newgame-form" onSubmit={start}>
         <label class="field">
           <span>Ditt namn</span>
           <input value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} placeholder="Du" maxLength={30} />
         </label>
-        <fieldset class="field classroom-join">
+        {!webb && <fieldset class="field classroom-join">
           <legend>Klassrumsspel</legend>
           <p class="hint">Har du fått en startkod av din lärare? Skriv in den så får du samma marknad som resten av klassen.</p>
           <div class="field-row">
@@ -70,13 +80,13 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom }: { onSta
             <button type="button" class="primary" onClick={join}>Gå med</button>
           </div>
           {codeError && <p class="error" role="alert">{codeError}</p>}
-        </fieldset>
-        <fieldset class="field">
+        </fieldset>}
+        {!webb && <fieldset class="field">
           <legend>Läge</legend>
           <label class="radio"><input type="radio" name="mode" checked={mode === 'spel'} onChange={() => setMode('spel')} aria-label="Spelläge" /> Spelläge – ett mål att nå</label>
           <label class="radio"><input type="radio" name="mode" checked={mode === 'sandlåda'} onChange={() => setMode('sandlåda')} aria-label="Sandlåda" /> Sandlåda – fortsätter för evigt</label>
-        </fieldset>
-        {mode === 'spel' && (
+        </fieldset>}
+        {mode === 'spel' && !webb && (
           <label class="field">
             <span>Mål</span>
             <select aria-label="Mål" value={goal} onChange={(e) => setGoal((e.target as HTMLSelectElement).value as typeof goal)}>
@@ -125,7 +135,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom }: { onSta
           <span>Startfrö (samma frö ger samma marknad)</span>
           <input type="number" value={seed} onInput={(e) => setSeed(Number((e.target as HTMLInputElement).value) || 0)} />
         </label>
-        <fieldset class="field mod-import">
+        {!webb && <fieldset class="field mod-import">
           <legend>Egna bolag (modd)</legend>
           <label class="field"><span>Importera modd</span>
             <input type="file" accept=".json,application/json" aria-label="Importera modd" onChange={(e) => void readMod(e.target as HTMLInputElement)} />
@@ -146,12 +156,12 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom }: { onSta
             </div>
           )}
           <p class="hint">En modd är en JSON-fil med egna bolag. Se <code>docs/MODDAR.md</code> för formatet.</p>
-        </fieldset>
+        </fieldset>}
         <div class="actions">
           <button type="submit" class="primary">Starta spelet</button>
-          {onOpenSaves && <button type="button" onClick={onOpenSaves}>Ladda sparat spel</button>}
+          {onOpenSaves && !webb && <button type="button" onClick={onOpenSaves}>Ladda sparat spel</button>}
           {onJoinRoom && <button type="button" onClick={onJoinRoom}>Anslut till spelrum</button>}
-          {onTeacher && <button type="button" onClick={onTeacher}>Lärarvy</button>}
+          {onTeacher && !webb && <button type="button" onClick={onTeacher}>Lärarvy</button>}
         </div>
         <p class="hint">Nytt på börsen? Börja med <Explain term="aktie" />, <Explain term="budplikt" /> och <Explain term="isk" />.</p>
       </form>

@@ -48,8 +48,11 @@ describe('webbsidan', () => {
     for (const m of html.matchAll(/<img\b[^>]*>/g)) expect(m[0]).toMatch(/alt="[^"]+"/);
   });
   it('lokala filer som sidan länkar till finns', () => {
-    const refs = [...html.matchAll(/(?:href|src)="(?!https?:|#|bilder\/|mailto:)([^"]+)"/g)].map((m) => m[1]);
+    const refs = [...html.matchAll(/(?:href|src)="(?!https?:|#|bilder\/|spela\/|mailto:)([^"]+)"/g)].map((m) => m[1]);
     for (const r of refs) expect(existsSync(join('site', r)), r).toBe(true);
+  });
+  it('spelet går att öppna direkt från sidan', () => {
+    expect(html).toContain('href="spela/"');
   });
   it('nedladdningen pekar på senaste releasen', () => {
     expect(html).toContain('https://github.com/christerjohansson/maktspelet/releases/latest');

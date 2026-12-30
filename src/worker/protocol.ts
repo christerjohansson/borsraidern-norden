@@ -104,8 +104,11 @@ export type FromWorker =
   | { t: 'result'; file: ResultFile }
   | { t: 'verified'; index: number; result: VerifyResult };
 
-export interface EngineState { world: World | null; speed: Speed; seeds: CompanySeed[]; chainFor?: string | null }
-export const initialState = (seeds: CompanySeed[] = ALL_COMPANIES): EngineState => ({ world: null, speed: 0, seeds, chainFor: null });
+/** dayLimit: sista börsdagen i webbversionen; tiden stannar där. */
+export interface EngineState { world: World | null; speed: Speed; seeds: CompanySeed[]; chainFor?: string | null; dayLimit?: number }
+export const initialState = (seeds: CompanySeed[] = ALL_COMPANIES, dayLimit?: number): EngineState => ({ world: null, speed: 0, seeds, chainFor: null, ...(dayLimit ? { dayLimit } : {}) });
+const atLimit = (state: EngineState, w: World) => !!state.dayLimit && w.day >= state.dayLimit;
+export const LIMIT_MESSAGE = 'Ditt spelår i webbversionen är slut. Ladda ner fullversionen för att spela vidare.';
 
 export function dateLabel(day: number): string {
   const year = Math.floor(day / 252) + 1;
@@ -313,6 +316,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
     case 'load': { const s = { ...state, world: finishDay(validateWorld(msg.world)), speed: 0 as Speed }; return { state: s, out: snap(s) }; }
     case 'speed': {
       const solo = !state.world || !isMultiplayer(state.world);
+      if (msg.daysPerMinute > 0 && state.world && atLimit(state, state.world)) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: LIMIT_MESSAGE }] };
       if (msg.daysPerMinute > 0 && solo && state.world?.dilemmas?.length) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Gör ditt val i dilemmat först.' }] };
       if (msg.daysPerMinute > 0 && solo && state.world && learningOf(state.world, HUMAN_ID).reflections.some((r) => r.answers === undefined)) return { state: { ...state, speed: 0 }, out: [{ t: 'error', message: 'Besvara eller hoppa över reflektionen efter krisen först.' }] };
       const s = { ...state, speed: msg.daysPerMinute }; return { state: s, out: snap(s) };
@@ -347,9 +351,11 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
     case 'subtick': {
       // Hastighet = börsdagar per minut; en dag är 60 000 / hastighet ms.
       if (!state.world || state.speed === 0 || state.world.status !== 'pågår') return { state, out: [] };
+      if (atLimit(state, state.world) && !state.world.intraday) { const s0 = { ...state, speed: 0 as Speed }; return { state: s0, out: snap(s0) }; }
       let w = state.world;
       let df = (msg.dt * state.speed) / 60000;
       for (let guard = 0; df > 1e-12 && guard < 100 && w.status === 'pågår'; guard++) {
+        if (!w.intraday && atLimit(state, w)) break;
         if (!w.intraday) { w = startDay(w); if (!w.intraday) break; if (w.dilemmas.length && !isMultiplayer(w)) break; }
         const step = Math.min(df, 1 - w.intraday!.f);
         w = advanceIntraday(w, step);
@@ -366,7 +372,7 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
       const d1 = seDecision(w);
       const rateNews = !!d1 && d1.day !== seDecision(state.world)?.day && (d1.surprise !== 0 || d1.rate !== state.world.macro.perCountry.SE.policyRate);
       // I flerspelare pausar bara spelets slut: dilemman har en tidsfrist, och värden styr tiden.
-      const pause = w.status !== 'pågår' || (!isMultiplayer(w) && (w.dilemmas.length > 0 || openRefl(w) > openRefl(state.world) || rateNews));
+      const pause = w.status !== 'pågår' || (atLimit(state, w) && !w.intraday) || (!isMultiplayer(w) && (w.dilemmas.length > 0 || openRefl(w) > openRefl(state.world) || rateNews));
       const s = { ...state, world: w, speed: pause ? (0 as Speed) : state.speed };
       return { state: s, out: snap(s) };
     }
@@ -377,8 +383,8 @@ function handleUnsafe(state: EngineState, msg: ToWorker, actor?: string, snapsho
       let w = checkAlerts(finishDay(state.world));
       const days = msg.t === 'skipQuarter' ? 63 : msg.days;
       // Kurslarm prövas mot stängningen efter varje dag (inte i förväg när dagen börjar).
-      for (let i = 0; i < days && w.status === 'pågår'; i++) w = checkAlerts(stepDay(w));
-      const s = { ...state, world: w, speed: w.status === 'pågår' ? state.speed : (0 as Speed) };
+      for (let i = 0; i < days && w.status === 'pågår' && !atLimit(state, w); i++) w = checkAlerts(stepDay(w));
+      const s = { ...state, world: w, speed: w.status === 'pågår' && !atLimit(state, w) ? state.speed : (0 as Speed) };
       return { state: s, out: snap(s) };
     }
     case 'company': {
