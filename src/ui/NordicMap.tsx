@@ -38,8 +38,8 @@ export function moveFill(change: number): { fill: string; opacity: number } {
   return { fill: change > 0 ? '#13824a' : '#d13a3f', opacity: 0.18 + 0.47 * Math.min(1, Math.abs(change) / 0.02) };
 }
 
-const EVENT_POS: Record<Exclude<MapEvent['kind'], 'val'>, [number, number]> = { storm: [53, 78], olja: [46.5, 64], el: [69, 40], hamn: [62.5, 72.5] };
-const ELECTION_POS: Record<Country, [number, number]> = { SE: [67, 52], NO: [59.5, 56], DK: [58.2, 80], FI: [80, 47], IS: [14, 28.5] };
+const EVENT_POS: Record<Exclude<MapEvent['kind'], 'val'>, [number, number]> = { storm: [40, 74], olja: [42, 56], el: [69, 40], hamn: [62.5, 72.5] };
+const ELECTION_POS: Record<Country, [number, number]> = { SE: [63.8, 48.5], NO: [58, 55], DK: [68, 85.5], FI: [78, 33], IS: [17, 25] };
 const EVENT_NAME: Record<MapEvent['kind'], string> = { storm: 'Storm', olja: 'Oljepriset', el: 'Elpriset', hamn: 'Hamnstrejk', val: 'Val' };
 const EVENT_ICON: Record<MapEvent['kind'], string> = {
   storm: 'M4 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M5 16h6a2.5 2.5 0 1 1-2.5 2.5',

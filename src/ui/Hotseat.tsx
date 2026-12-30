@@ -14,13 +14,16 @@ export function endTurnLabel(v: WorldView): string {
   return h.last ? `Klar – tiden går ${PERIOD[h.turnDays] ?? `${h.turnDays} dagar`}` : `Klar – nästa är ${nameOf(v, h.next)}`;
 }
 
+/** Genitiv: Björns, men Lars och Alex utan extra s. */
+export const genitive = (name: string) => (/[sxz]$/i.test(name) ? name : `${name}s`);
+
 /** Skärmen mellan två spelare. Den visar inget om någons affärer. */
 export function Handover({ view, onReady }: { view: WorldView; onReady: () => void }) {
   const name = nameOf(view, view.hotseat!.active);
   return (
     <div class="newgame join-wait handover">
       <p class="kicker">{APP_NAME} · runda {view.hotseat!.round + 1}</p>
-      <h1>{name}s tur</h1>
+      <h1>{genitive(name)} tur</h1>
       <p class="lede">Lämna över till {name}. Dina affärer är sparade och syns inte för nästa spelare.</p>
       <div class="actions"><button type="button" class="primary" autofocus onClick={onReady}>Jag är {name}, börja</button></div>
     </div>

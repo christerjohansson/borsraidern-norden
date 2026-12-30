@@ -25,7 +25,7 @@ export const PAGE_TEXT: Record<string, { title: string; sub: string }> = {
   tillsyn: { title: 'Tillsyn och kontakter', sub: 'Finansinspektionens intresse och tipsen från dina kontakter.' },
   larande: { title: 'Lärande', sub: 'Ditt beteende, prestationer, utmaningar och reflektioner.' },
   borsposten: { title: 'Börsposten', sub: 'Dagens tidning och alla nyheter.' },
-  karta: { title: 'Nordenkarta', sub: 'Klicka på en huvudstad för att öppna landets börs och handla med dess bolag.' },
+  karta: { title: 'Nordenkarta', sub: 'Färgen visar dagens rörelse i varje land. Klicka på en huvudstad för att öppna landets börs.' },
   ordlista: { title: 'Ordlista', sub: 'Begrepp från börsen förklarade.' },
 };
 const SPEEDS: { v: Speed; label: string; title: string; icon?: string }[] = [
@@ -40,6 +40,9 @@ export function Shell(props: {
 }) {
   const { view, page } = props;
   const [q, setQ] = useState('');
+  // På små skärmar är menyn hopfälld och stängs när en sida har valts.
+  const [menu, setMenu] = useState(false);
+  const goPage = (p: string) => { setMenu(false); props.onPage(p); };
   const me = view.players.find((p) => p.id === meOf(view)) ?? view.players.find((p) => p.isHuman)!;
   const over = view.status !== 'pågår';
   // I ett spelrum styr värden (läraren) tiden.
@@ -48,21 +51,24 @@ export function Shell(props: {
   const needle = q.trim().toLowerCase();
   const hits = needle ? view.companies.filter((c) => c.status !== 'bankrupt' && (c.name.toLowerCase().includes(needle) || c.ticker.toLowerCase().includes(needle))).slice(0, 6) : [];
   const text = PAGE_TEXT[page] ?? { title: page, sub: '' };
-  const pick = (id: string) => { setQ(''); props.onSelect(id); };
+  const pick = (id: string) => { setQ(''); setMenu(false); props.onSelect(id); };
   return (
     <div class="mx-app">
-      <aside class="mx-side" aria-label="Huvudmeny">
-        <div class="mx-logo"><span class="mx-logo-mark">M</span><span>{APP_NAME}</span></div>
+      <aside class="mx-side" aria-label="Huvudmeny" data-open={String(menu)}>
+        <div class="mx-logo"><span class="mx-logo-mark">M</span><span>{APP_NAME}</span>
+          <button type="button" class="mx-menu-btn" aria-expanded={menu} aria-controls="mx-menu" onClick={() => setMenu(!menu)}><Icon name={menu ? 'stang' : 'meny'} size={18} />{menu ? 'Stäng' : 'Meny'}</button>
+        </div>
         <div class="mx-search">
           <Icon name="sok" />
           <input type="search" placeholder="Sök bolag" aria-label="Sök bolag" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && hits[0]) pick(hits[0].id); if (e.key === 'Escape') setQ(''); }} />
           {hits.length > 0 && <ul class="mx-search-hits">{hits.map((c) => <li><button type="button" onClick={() => pick(c.id)}><strong>{c.name}</strong><small>{c.ticker}</small></button></li>)}</ul>}
         </div>
+        <div class="mx-side-body" id="mx-menu">
         <p class="mx-side-label">Huvudmeny</p>
         <nav class="mx-nav">
           {props.nav.map((n) => (
-            <button type="button" class={page === n.id ? 'mx-nav-item active' : 'mx-nav-item'} aria-current={page === n.id ? 'page' : undefined} onClick={() => props.onPage(n.id)}>
+            <button type="button" class={page === n.id ? 'mx-nav-item active' : 'mx-nav-item'} aria-current={page === n.id ? 'page' : undefined} onClick={() => goPage(n.id)}>
               <Icon name={n.icon} /><span>{n.label}</span>{n.badge && <em class="mx-badge">{n.badge}</em>}
             </button>
           ))}
@@ -73,9 +79,10 @@ export function Shell(props: {
         </>}
         <p class="mx-side-label">Inställningar</p>
         <nav class="mx-nav">
-          <button type="button" class={page === 'ordlista' ? 'mx-nav-item active' : 'mx-nav-item'} onClick={() => props.onPage('ordlista')}><Icon name="ordlista" /><span>Ordlista</span></button>
+          <button type="button" class={page === 'ordlista' ? 'mx-nav-item active' : 'mx-nav-item'} onClick={() => goPage('ordlista')}><Icon name="ordlista" /><span>Ordlista</span></button>
           <button type="button" class="mx-nav-item" onClick={props.onNew}><Icon name="nytt" /><span>Nytt spel</span></button>
         </nav>
+        </div>
       </aside>
 
       <div class="mx-main">

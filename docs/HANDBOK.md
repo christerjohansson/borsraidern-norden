@@ -52,6 +52,10 @@ Välkommen till Maktspelet – makt kostar, vad är du beredd att betala? Den h�
 44. [Processbetyg](#44-processbetyg)
 45. [Värdera bolaget](#45-värdera-bolaget)
 46. [Sparläge för nybörjare](#46-sparläge-för-nybörjare)
+47. [Flera spelare vid samma dator](#47-flera-spelare-vid-samma-dator)
+48. [Scenarier](#48-scenarier)
+49. [Kartan och valen](#49-kartan-och-valen)
+50. [Installera på surfplatta, mobil och dator](#50-installera-på-surfplatta-mobil-och-dator)
 
 ---
 
@@ -416,6 +420,8 @@ Första gången du närmar dig budplikt, passerar en flaggningsgräns, blankar, 
 
 Sidomenyn till vänster har en sökruta för bolag och alla sidor: *Översikt*, *Marknad*, *Bolag*, *Portfölj*, *Derivat*, *Räntor*, *Fonder*, *Kapitalmarknad*, *Mitt bolag* (när du har ett holdingbolag), *Styrelserum* (när du kontrollerar ett bolag), *Ägarkarta*, *Motspelare*, *Uppköp*, *Tillsyn*, *Lärande*, *Börsposten* och *Nordenkarta* (klicka på en huvudstad för att öppna landets börs). I toppfältet finns pilar för att gå tillbaka och framåt mellan sidor, datum och klocka, tidskontrollerna, genvägar till ordlistan, kontakterna och nyheterna samt knappen *Spara*.
 
+På surfplatta och mobil öppnar du sidorna med knappen *Meny*.
+
 *Översikten* visar fyra nyckeltal (förmögenhet, NORDENINDEX, kassa och tillsyn), ett diagram över din förmögenhet mot index, ditt AF-konto med belåningsutrymme och dina senaste affärer.
 
 ## 29. Riksbanken och räntan
@@ -495,7 +501,7 @@ Läraren läser in filerna i *Lärarvyn* och spelar om dina beslut. Därför gå
 
 ## 35. Egna bolag (moddar)
 
-En **modd** är en JSON-fil med egna bolag. Välj filen under *Egna bolag (modd)* på startsidan. Spelet kontrollerar alla värden och visar namn, antal bolag och eventuella fel. Kryssa i *Spela bara med moddens bolag* om du vill spela med enbart dem. Moddens bolag märks som *påhittade*. Formatet och ett exempel finns i [moddguiden](MODDAR.md).
+En **modd** är en JSON-fil med egna bolag, motspelare, händelser eller ett scenario. Välj filen under *Egna bolag och scenarier (modd)* på startsidan. Spelet kontrollerar alla värden och visar namn, antal bolag och eventuella fel. Kryssa i *Spela bara med moddens bolag* om du vill spela med enbart dem. Moddens bolag märks som *påhittade*. Formatet och ett exempel finns i [moddguiden](MODDAR.md).
 
 ## 36. Spelrum: hela klassen samtidigt
 
@@ -689,3 +695,47 @@ Sparläget är ett enklare spel för den som vill förstå långsiktigt sparande
 - Varje månad köps fonden för månadsbeloppet. Pengar du själv har på kontot rörs inte.
 - Du kan köpa och sälja aktier och fonder men inte blanka, låna, köpa upp bolag eller använda derivat.
 - Knappen *Hoppa ett år* spolar fram ett helt år, så du ser hur ränta på ränta får sparandet att växa.
+
+## 47. Flera spelare vid samma dator
+
+2–4 spelare kan turas om vid samma dator i samma marknad. Välj *Flera vid samma dator* under *Nytt spel*, skriv namnen och välj hur länge en runda och hela spelet varar.
+
+1. Den vars tur det är gör sina affärer. Tiden står still under tiden, så tidsknapparna är ersatta av knappen *Klar*.
+2. Efter *Klar* visas en skärm utan några uppgifter om affärerna. Nästa spelare sätter sig och trycker *Jag är …, börja*.
+3. När alla är klara går tiden en vecka, en månad eller ett kvartal. Vem som börjar växlar varje runda, så att ingen alltid handlar först.
+
+Var och en har egna konton, tips och nyheter. Ett dilemma eller en budplikt som dyker upp mellan rundorna väntar till din nästa tur.
+
+När tiden är slut utses vinnare i fyra kategorier:
+
+| Kategori | Vad som räknas |
+| --- | --- |
+| Störst förmögenhet | Allt du äger minus dina lån |
+| Bästa affär | Den största vinsten i en enskild aktieförsäljning |
+| Mest makt | Andelen av börsvärdet i bolag du kontrollerar |
+| Bästa beslut | Processbetyget under *Lärande* |
+
+En kategori utan underlag har ingen vinnare. Spelet sparas som vanligt och fortsätter med rätt spelare.
+
+## 48. Scenarier
+
+Ett scenario är ett färdigt spel med en berättelse, ett startläge och ett mål. Det ligger i en modd. Importera filen under *Egna bolag och scenarier* på startsidan och välj *Spela scenariot*. Målet är att slå NORDENINDEX, nå en viss förmögenhet eller ta kontroll över ett bolag. Får du handelsförbud räknas scenariot inte som klarat.
+
+Prova [Stormen över Västkusten](moddar/exempel-scenario.json), eller skriv ett eget med hjälp av [moddguiden](MODDAR.md).
+
+## 49. Kartan och valen
+
+*Nordenkartan* färgar varje land efter börsens rörelse i dag: grönt vid uppgång, rött vid nedgång och starkare ju större rörelsen är. Procenttalet står också vid huvudstaden. Stormar, oljepriset, elpriset, hamnstrejker och val visas som märken på kartan.
+
+Varje land har val vart fjärde år. Märket syns 20 börsdagar i förväg. Ett tydligt resultat lyfter stämningen på börsen, och ett oklart läge tynger den. Valen är påhittade.
+
+## 50. Installera på surfplatta, mobil och dator
+
+Spelet kan installeras från webbläsaren och fungerar sedan utan internet.
+
+- **Android, Chrome och Edge:** tryck på *Installera spelet* på startsidan.
+- **iPhone och iPad:** tryck på *Dela* och välj *Lägg till på hemskärmen*.
+
+Öppna spelet en gång med internet, så hämtas alla filer (ungefär 31 MB). Sparade spel ligger på enheten där du spelar. Exportera dem till en fil om du vill flytta dem.
+
+Fullversionen behöver ligga på en adress med HTTPS för att kunna installeras. Filen *Maktspelet-webbapp.zip* i varje release innehåller hela spelet: packa upp den på en webbserver, till exempel Web Station på en Synology NAS. Webbversionen på spelets webbsida går också att installera.

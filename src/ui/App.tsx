@@ -129,7 +129,7 @@ export function App() {
   const act = (a: Action) => { setError(undefined); send({ t: 'action', a }); if (a.type === 'order') setToast(a.qty > 0 ? 'Köporder skickad' : 'Säljorder skickad'); if (a.type === 'offer') setToast('Bud skickat'); if (a.type === 'deriv') setToast(a.qty > 0 ? 'Köp skickat' : 'Sälj skickat'); };
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(undefined), 2200); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { if (!error) return; const t = setTimeout(() => setError(undefined), 8000); return () => clearTimeout(t); }, [error]);
-  const go = (p: string) => { if (p === 'marknad') setMarket((m) => marketAfter(m)); if (p === page) return; setBack([...back.slice(-30), page]); setFwd([]); setPage(p); setError(undefined); };
+  const go = (p: string) => { if (p === 'marknad') setMarket((m) => marketAfter(m)); if (p === page) return; setBack([...back.slice(-30), page]); setFwd([]); setPage(p); setError(undefined); document.documentElement.scrollTop = 0; };
   // Klick på en huvudstad: Marknad med landets bolag (nyckeln gör att filtret sätts även om sidan redan är öppen).
   const [market, setMarket] = useState<{ country: string; n: number }>({ country: 'alla', n: 0 });
   const openCountry = (c: Country) => { go('marknad'); setMarket((m) => marketAfter(m, c)); setError(undefined); };

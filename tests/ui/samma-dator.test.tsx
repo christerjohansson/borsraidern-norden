@@ -5,7 +5,7 @@ import { createWorld } from '../../src/engine/world';
 import { endTurn, HOTSEAT_IDS } from '../../src/engine/hotseat';
 import { buildView } from '../../src/worker/protocol';
 import { NewGame } from '../../src/ui/NewGame';
-import { endTurnLabel, Handover, HotseatEnd } from '../../src/ui/Hotseat';
+import { endTurnLabel, genitive, Handover, HotseatEnd } from '../../src/ui/Hotseat';
 import type { GameConfig, World } from '../../src/engine/types';
 
 afterEach(cleanup);
@@ -34,6 +34,7 @@ describe('flera vid samma dator i gränssnittet', () => {
     expect(container.textContent).toContain('Bos tur');
     expect(container.textContent).not.toMatch(/\d{2,}|kr\b/);
   });
+  it('namn böjs rätt', () => expect(['Bo', 'Lars', 'Alex'].map(genitive)).toEqual(['Bos', 'Lars', 'Alex']));
   it('knappen säger vem som är nästa, eller hur länge tiden går', () => {
     let w = createWorld(cfg);
     expect(endTurnLabel(view(w))).toBe('Klar – nästa är Bo');
