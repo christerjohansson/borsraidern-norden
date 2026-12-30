@@ -350,6 +350,7 @@ export type ActionBody =
   | { type: 'foundHolding'; name: string }
   | import('./robot').RobotAction
   | import('./ownCompanies').FormCompany
+  | import('./ownCompanies').ListOwnCompany
   | import('./ownBoard').HireCeo
   | import('./ownBoard').SetBoard
   | { type: 'holdingContribution'; amountSEK: number }

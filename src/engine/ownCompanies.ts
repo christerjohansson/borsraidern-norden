@@ -6,7 +6,8 @@ import type { CompanySeed, CompanyState, SectorId, World } from './types';
 import { initCompany } from './company';
 import { newAccount, portfolioValueSEK } from './accounts';
 import { derivMarketValueSEK } from './instruments/trading';
-import { fromSEK } from './money';
+import { fromSEK, toSEK } from './money';
+import { scheduleIpo } from './capital/ipo';
 
 export type OwnKind = 'invest' | 'operativ' | 'bank' | 'forsakring';
 export const OWN_KINDS: Record<OwnKind, string> = { invest: 'Investmentbolag', operativ: 'Operativt bolag', bank: 'Bank', forsakring: 'Försäkringsbolag' };
@@ -19,6 +20,9 @@ export const LICENSE_DAYS = 60;
 /** Startkapital i euro: bank enligt lagen om bank- och finansieringsrörelse, försäkring som spelregel. */
 const MIN_CAPITAL_EUR: Partial<Record<OwnKind, number>> = { bank: 5e6, forsakring: 4e6 };
 export const SHARES = 1_000_000;
+/** Ett eget bolag kan noteras när det egna kapitalet är minst så här stort. */
+export const LIST_MIN_EQUITY_SEK = 250e6;
+export type ListOwnCompany = { type: 'listOwnCompany'; companyId: string; share: number; actor?: string };
 
 export type FormCompany = { type: 'formCompany'; kind: OwnKind; name: string; sector?: SectorId; capitalSEK: number; actor?: string };
 
@@ -92,4 +96,21 @@ export function stepLicenses(w: World): World {
   const done = w.companies.filter((c) => c.licenseDay === w.day && c.founder);
   if (!done.length) return w;
   return { ...w, news: [...w.news, ...done.map((c) => ({ day: w.day, title: `${c.name} får tillstånd av Finansinspektionen`, body: `${c.name} får nu driva ${c.sector === 'bank' ? 'bankrörelse' : 'försäkringsrörelse'}.`, companyId: c.id, tone: 'positiv' as const, to: c.founder }))].slice(-500) };
+}
+
+/** Notera ett eget bolag: holdingbolaget säljer 10–50 % av aktierna i en börsintroduktion. */
+export function listOwnCompany(w: World, a: ListOwnCompany): { world: World; error?: string } {
+  const owner = a.actor ?? 'p';
+  const fail = (error: string) => ({ world: w, error });
+  const c = w.companies.find((x) => x.id === a.companyId);
+  if (!c || c.founder !== owner) return fail('Det här går bara i ditt eget bolag under Mitt bolag.');
+  if (c.status !== 'delisted') return fail(`${c.name} är redan noterat.`);
+  if (w.ipos.some((i) => i.companyId === c.id && i.status === 'öppen')) return fail(`${c.name} har redan en börsintroduktion på gång.`);
+  if (!licensed(w, c)) return fail(`${c.name} kan inte noteras innan tillståndet är klart.`);
+  if (toSEK(c.equity, c.currency, w.macro) < LIST_MIN_EQUITY_SEK) return fail('Bolaget måste ha ett eget kapital på minst 250 Mkr för att noteras.');
+  if (!(a.share >= 0.1 && a.share <= 0.5)) return fail('Sälj mellan 10 och 50 % av aktierna vid noteringen.');
+  const h = w.accounts.find((x) => x.ownerId === owner && x.type === 'HOLDING');
+  const held = h?.positions.filter((p) => p.companyId === c.id).reduce((s, p) => s + p.qty, 0) ?? 0;
+  if (!h || held <= 0) return fail('Holdingbolaget äger inga aktier i bolaget.');
+  return { world: scheduleIpo(w, c.id, Math.round(Math.min(held, SHARES) * a.share), h.id) };
 }

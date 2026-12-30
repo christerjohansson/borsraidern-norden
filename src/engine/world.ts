@@ -9,7 +9,7 @@ import { stepAiMergers } from './capital/merger';
 import { stepRivals, recordGrudges } from './rivals';
 import { stepPress, logRivalAction } from './press';
 import { robotAction, stepRobots } from './robot';
-import { formCompany, stepLicenses, licensed } from './ownCompanies';
+import { formCompany, stepLicenses, licensed, listOwnCompany } from './ownCompanies';
 import { hireCeo, setBoard, stepOwnCompanies } from './ownBoard';
 import { corpInstrumentTax, isCorporate, FUND_SCHABLON, fundValueSEK } from './holdingInvest';
 import { stepAiDistributions } from './capital/restructure';
@@ -380,6 +380,7 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
     }
     case 'robot': return robotAction(w, a);
     case 'formCompany': return formCompany(w, a);
+    case 'listOwnCompany': return listOwnCompany(w, a);
     case 'hireCeo': return hireCeo(w, a);
     case 'setBoard': return setBoard(w, a);
     case 'foundHolding':
