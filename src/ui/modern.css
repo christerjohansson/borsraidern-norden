@@ -195,8 +195,9 @@
 :where(.theme-modern) .mx-alert { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--mx-green-soft); border: 1px solid #c7e7d4; border-radius: 12px; padding: .8em 1em; color: var(--mx-green-dark); }
 .mx-paper { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
 .mx-paper-main { padding: 0; overflow: hidden; container-type: inline-size; }
-.mx-map { padding: 0; overflow: hidden; }
-.mx-map .nmap { border-radius: 0; }
+.mx-map { padding: 0; overflow: hidden; background: #c6e2ec; display: grid; place-items: center; }
+/* Hela kartan ryms i fönstret: bredden begränsas av höjden som finns kvar under sidhuvudet och remsan. */
+.mx-map .nmap { border-radius: 0; width: min(100%, calc((100dvh - 250px) * 4 / 3)); min-width: min(100%, 520px); }
 
 /* Tidningen, kartan och remsan behåller sin egen tidningsstil. */
 :where(.theme-modern) .np, :where(.theme-modern) .lower-third { --serif: 'Newsreader', Georgia, 'Times New Roman', serif; --sans: 'IBM Plex Sans', system-ui, sans-serif; }
