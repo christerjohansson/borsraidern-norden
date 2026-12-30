@@ -198,6 +198,19 @@ export interface CompanyState extends CompanySeed {
   chairId?: string | null;
   /** Bolaget har fusionerats in i ett annat bolag (status bankrupt men ägarna fick aktier) (v0.12). */
   mergedInto?: string;
+  /** v0.14: spelaren vars holdingbolag bildade bolaget (Mitt bolag). */
+  founder?: string;
+  ownKind?: import('./ownCompanies').OwnKind;
+  /** v0.14: dagen då bankens eller försäkringsbolagets tillstånd blir klart. */
+  licenseDay?: number;
+  /** v0.14: lön per år för en anställd vd i ett eget bolag, och vad som betalats hittills. */
+  ceoSalarySEK?: number;
+  ceoSalaryPaidSEK?: number;
+  board?: import('./ownBoard').Board;
+  /** v0.14: förlustkvartal i rad. */
+  lossQuarters?: number;
+  /** v0.14: kvartal i rad med solvenskvot under 50 %. */
+  solvencyLowQuarters?: number;
   /** Senaste dag då en ägare krävde greenmail (v0.12). */
   greenmailDay?: number;
 }
@@ -338,6 +351,11 @@ export type ActionBody =
   | { type: 'corp'; actor: string; companyId: string; op: import('./corporate').CorpOp }
   | { type: 'foundHolding'; name: string }
   | import('./robot').RobotAction
+  | import('./ownCompanies').FormCompany
+  | import('./ownCompanies').ListOwnCompany
+  | import('./ownBoard').HireCeo
+  | import('./ownBoard').SetBoard
+  | import('./saver').SaverSettings
   | { type: 'holdingContribution'; amountSEK: number }
   | { type: 'holdingDividend'; amountSEK: number }
   | { type: 'deriv'; accountId: string; key: string; qty: number }
@@ -404,6 +422,10 @@ export interface GameConfig {
   mod?: { name: string; hash: string; only: boolean };
   /** Klassrumsspel: startkod och längd i år. Alla beslut loggas. */
   classroom?: { code: string; years: number };
+  /** v0.14: kapitel i den historiska kampanjen. */
+  campaign?: { chapter: string };
+  /** v0.14: sparläge för nybörjare: månadssparande och eventuell fond. */
+  saver?: { monthlySEK: number; fund?: string };
   /** v7: spelrum på servern (flerspelare även med en enda elev). */
   room?: boolean;
 }
@@ -503,6 +525,12 @@ export interface World {
   modFile?: import('../mods/schema').ModFile;
   /** v0.13: motspelarnas stora affärer och bud, som Börsposten skriver ur. */
   rivalLog?: import('./press').RivalLogEntry[];
+  /** v0.14: sparlägets insättningar hittills. */
+  saverState?: { depositedSEK: number; /** Startkapitalet har investerats i fonden. */ invested?: boolean };
+  /** v0.14: spelaren har fått handelsförbud under kampanjkapitlet. */
+  campaignBanned?: boolean;
+  /** v0.14: kampanjkapitlets resultat. */
+  campaignResult?: import('./campaign').CampaignResult;
   /** v0.13: holdingbolagens handelsrobotar. */
   robots?: import('./robot').Robot[];
   /** v0.13: budstrider som tidningen redan skrivit om. */

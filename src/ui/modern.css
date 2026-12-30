@@ -259,3 +259,16 @@
 @media (max-width: 820px) { .live-grid { grid-template-columns: 1fr; } .live-board { display: block; overflow-x: auto; } }
 .live-speed button[aria-pressed='true'] { background: var(--mx-green); border-color: var(--mx-green); color: #fff; }
 :where(.theme-modern) .newgame-head .slogan { font-family: inherit; font-style: normal; font-weight: 600; color: var(--mx-green); font-size: 1.15rem; }
+.mx-disclaimer { margin: 0; padding: 2px 12px; font-size: .7rem; opacity: .7; }
+
+/* Kampanjkapitlens färgtema */
+:root.theme-modern[data-era='tandsticksimperiet'] { --mx-green: #8a6a2f; --mx-green-dark: #6e5222; --mx-green-soft: #f4ecdc; --mx-bg: #f4efe4; }
+:root.theme-modern[data-era='ranta500'] { --mx-green: #2f5d8a; --mx-green-dark: #234868; --mx-green-soft: #e3ecf5; }
+:root.theme-modern[data-era='itbubblan'] { --mx-green: #6b3fa0; --mx-green-dark: #52307b; --mx-green-soft: #efe7f8; }
+:root.theme-modern[data-era='finanskrisen'] { --mx-green: #9a2f2f; --mx-green-dark: #7a2424; --mx-green-soft: #f7e6e6; }
+:root.theme-modern[data-era='penningtvatt'] { --mx-green: #2f6f6a; --mx-green-dark: #235551; --mx-green-soft: #e2f1ef; }
+:root.theme-modern[data-era='rantechocken'] { --mx-green: #b35a1f; --mx-green-dark: #8d4718; --mx-green-soft: #f8eadf; }
+:root.theme-modern[data-era='noteringsboomen'] { --mx-green: #1f7a8c; --mx-green-dark: #18606e; --mx-green-soft: #e0f0f3; }
+.ng-campaign ol { list-style: none; padding: 0; display: grid; gap: .4em; }
+.ng-campaign button { width: 100%; text-align: left; }
+.ng-campaign small { opacity: .7; margin-left: .4em; }

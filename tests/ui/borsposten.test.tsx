@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent, screen, cleanup, act } from '@testing-library/preact';
-import { LeftPane } from '../../src/ui/LeftPane';
 import { buildTickerItems } from '../../src/ui/LowerThird';
 import { buildView } from '../../src/worker/protocol';
 import { createWorld } from '../../src/engine/world';
@@ -21,23 +20,6 @@ describe('nyhetsremsa och kurstavla', () => {
   });
 });
 
-describe('vänstervyn', () => {
-  it('visar Börsposten först och kan växla till Nordenkartan', () => {
-    render(<LeftPane view={view} onSelect={() => {}} onOpenCountry={() => {}} />);
-    expect(screen.getByText('Börsposten')).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Karta' }));
-    expect(screen.getByRole('img', { name: /Karta över Norden/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Bilder' }));
-    expect(document.querySelector('.picture')).toBeTruthy();
-  });
-  it('klick på Stockholm på kartan öppnar den svenska börsen', () => {
-    const onOpen = vi.fn();
-    render(<LeftPane view={view} onSelect={() => {}} onOpenCountry={onOpen} />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Karta' }));
-    fireEvent.click(screen.getByRole('button', { name: /^Öppna Nasdaq Stockholm, Stockholm/ }));
-    expect(onOpen).toHaveBeenCalledWith('SE');
-  });
-});
 
 import { LowerThird } from '../../src/ui/LowerThird';
 import { buildFrontPage } from '../../src/media/frontpage';
@@ -54,20 +36,6 @@ describe('granskningsfynd Börsposten', () => {
     rerender(<LowerThird view={v2} />);
     expect(container.querySelector('.lt-news')!.textContent).not.toContain('Helt ny rubrik');
     expect(container.querySelector('.lt-data')!.textContent).toContain('123,45');
-  });
-  it('vyn byter inte läge när användaren har fokus i den', () => {
-    vi.useFakeTimers();
-    try {
-      render(<LeftPane view={view} onSelect={() => {}} onOpenCountry={() => {}} />);
-      const tab = screen.getByRole('tab', { name: 'Tidning' });
-      tab.focus();
-      fireEvent.focusIn(tab);
-      act(() => { vi.advanceTimersByTime(16000); });
-      expect(screen.getByRole('tab', { name: 'Tidning' }).getAttribute('aria-selected')).toBe('true');
-      tab.blur(); fireEvent.focusOut(tab);
-      act(() => { vi.advanceTimersByTime(61000); });
-      expect(screen.getByRole('tab', { name: 'Tidning' }).getAttribute('aria-selected')).toBe('false');
-    } finally { vi.useRealTimers(); }
   });
 });
 

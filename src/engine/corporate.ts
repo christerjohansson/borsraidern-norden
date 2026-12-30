@@ -1,3 +1,4 @@
+import { INSURANCE_LIMITS } from './instruments/banks';
 import type { Account, CompanyState, MacroState, World } from './types';
 import { newCompanyBond, callBond } from './instruments/bonds';
 import { merge } from './capital/merger';
@@ -42,6 +43,8 @@ export type CorpOp =
   | { kind: 'directedIssue'; amountLocal: number; toAccountId: string }
   | { kind: 'bankPolicy'; allocation: import('./instruments/types').BankAllocation; lendingMargin: number }
   | { kind: 'bankLoanPolicy'; ownerId: string; action: 'vägra' | 'säg_upp' }
+  | { kind: 'insurancePolicy'; settings: import('./instruments/types').InsuranceSettings }
+  | { kind: 'depositRate'; spread: number }
   | { kind: 'sellProperty'; share: number }
   | { kind: 'buyProperty'; amountLocal: number }
   | { kind: 'rateHedge'; share: number; years: 2 | 5 | 10 }
@@ -54,8 +57,8 @@ export const MAX_BUDGET = 0.3;
 export const COVENANT_DEBT_EBIT = 4;
 const COST_PROGRAM = { liten: { cost: 0.02, gain: 0.015, strike: 0 }, stor: { cost: 0.05, gain: 0.04, strike: 0.15 } };
 const CEO = { intern: { pct: 0.002, min: 5e6, mu: 0 }, stjärna: { pct: 0.006, min: 15e6, mu: 0.3 } };
-const FIRST = ['Anna', 'Erik', 'Maria', 'Lars', 'Karin', 'Johan', 'Eva', 'Mikael', 'Sara', 'Anders', 'Linnea', 'Fredrik', 'Ingrid', 'Henrik', 'Sofia', 'Magnus'];
-const LAST = ['Lindqvist', 'Holmberg', 'Sandström', 'Ekdahl', 'Bergkvist', 'Nyström', 'Åkerlund', 'Hägg', 'Falk', 'Strand', 'Wikström', 'Lund'];
+export const FIRST = ['Anna', 'Erik', 'Maria', 'Lars', 'Karin', 'Johan', 'Eva', 'Mikael', 'Sara', 'Anders', 'Linnea', 'Fredrik', 'Ingrid', 'Henrik', 'Sofia', 'Magnus'];
+export const LAST = ['Lindqvist', 'Holmberg', 'Sandström', 'Ekdahl', 'Bergkvist', 'Nyström', 'Åkerlund', 'Hägg', 'Falk', 'Strand', 'Wikström', 'Lund'];
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const fmt = (v: number) => Math.round(v).toLocaleString('sv-SE');
 
@@ -164,7 +167,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       let name = c.ceo.name;
       while (name === c.ceo.name) name = `${FIRST[rng.int(0, FIRST.length - 1)]} ${LAST[rng.int(0, LAST.length - 1)]}`;
       const skill = clamp(p.mu + 0.3 * rng.normal(), -1, 1);
-      return set({ ceoIsPlayer: undefined, ceoPay: undefined, cash: c.cash - cost, equity: c.equity - cost, ceo: { name, skill } }, { rngState: rng.state() },
+      return set({ ceoIsPlayer: undefined, ceoPay: undefined, ceoSalarySEK: undefined, cash: c.cash - cost, equity: c.equity - cost, ceo: { name, skill } }, { rngState: rng.state() },
         { title: `Ny VD i ${c.name}`, body: `${c.ceo.name} lämnar. ${name} tillträder ${op.style === 'stjärna' ? 'efter en extern rekrytering' : 'efter internrekrytering'}. Avgångsvederlag ${fmt(cost / 1e6)} M${c.currency}.` });
     }
     case 'divest': {
@@ -191,6 +194,20 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       if (vals.some((v) => !(v >= 0)) || Math.abs(vals.reduce((s, v) => s + v, 0) - 1) > 1e-6) return fail('Allokeringen måste summera till 100 %.');
       if (c.sector === 'bank' ? !(op.lendingMargin >= 0.005 && op.lendingMargin <= 0.06) : !(op.lendingMargin >= 0 && op.lendingMargin <= 0.06)) return fail('Utlåningsmarginalen ska vara mellan 0,5 och 6 %.');
       return set({ bank: { ...c.bank, allocation: { ...op.allocation }, lendingMargin: op.lendingMargin } });
+    }
+    case 'insurancePolicy': {
+      if (!c.bank || c.sector !== 'forsakring') return fail(`${c.name} är inget försäkringsbolag.`);
+      for (const [k, [lo, hi, label]] of Object.entries(INSURANCE_LIMITS) as [keyof typeof INSURANCE_LIMITS, [number, number, string]][]) {
+        const v = op.settings[k];
+        if (!(v >= lo && v <= hi)) return fail(`${label} ska vara mellan ${String(lo).replace('.', ',')} och ${String(hi).replace('.', ',')}.`);
+      }
+      const s = op.settings;
+      return set({ bank: { ...c.bank, insurance: { pace: s.pace, premium: s.premium, reinsurance: s.reinsurance, equities: s.equities, prudence: s.prudence } } });
+    }
+    case 'depositRate': {
+      if (!c.bank || c.sector !== 'bank') return fail(`${c.name} är ingen bank.`);
+      if (!(op.spread >= -0.01 && op.spread <= 0.01)) return fail('Inlåningsräntan kan ligga högst 1 procentenhet under eller över den vanliga inlåningsräntan.');
+      return set({ bank: { ...c.bank, depositSpread: op.spread } });
     }
     case 'bankLoanPolicy': {
       if (c.sector !== 'bank') return fail(`${c.name} är ingen bank.`);
@@ -219,6 +236,7 @@ export function applyCorp(w: World, actor: string, companyId: string, op: CorpOp
       return directedIssueWorld(w, c.id, op.amountLocal, op.toAccountId);
     }
     case 'relist': {
+      if (c.founder) return fail('Ditt eget bolag noteras under Mitt bolag, när kraven på eget kapital och tillstånd är uppfyllda.');
       if (c.status !== 'delisted') return fail('Bara avnoterade bolag kan återintroduceras på börsen.');
       if (!(op.share >= 0.1 && op.share <= 0.5)) return fail('Sälj mellan 10 och 50 % av aktierna vid noteringen.');
       if (w.ipos.some((x) => x.companyId === c.id && x.status === 'öppen')) return fail('En börsintroduktion pågår redan.');

@@ -1,6 +1,6 @@
 {
   "name": "maktspelet",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "private": true,
   "description": "Maktspelet – makt kostar. Vad är du beredd att betala? En realistisk nordisk börs- och uppköpssimulator i webbläsaren",
   "type": "module",

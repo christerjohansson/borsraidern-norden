@@ -2,6 +2,28 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.14.0] – 2026-12-30
+
+### Tillagt
+- Sidan *Mitt bolag*: när holdingbolaget är värt minst 25 Mkr bildar du investmentbolag, operativa bolag, banker och försäkringsbolag. Bank och försäkringsbolag kräver 5 respektive 4 miljoner euro och ett tillstånd som tar 60 börsdagar.
+- Vd och styrelse i egna bolag: tre vd-kandidater per kvartal med lön efter bolagets storlek, 3–7 ledamöter och val av ordförande. En oberoende ordförande avsätter vd:n efter fyra förlustkvartal i rad. Investmentbolag förvaltas av holdingbolaget utan vd.
+- Notering av egna bolag med minst 250 Mkr i eget kapital, där du säljer 10–50 %.
+- Försäkringsbolagets inställningar: underwriting-takt, premienivå, återförsäkring, aktieandel och reservernas försiktighet. Solvenskvoten följs varje kvartal; under 1,0 stoppas utdelningen och under 0,5 två kvartal i rad likvideras bolaget.
+- Bankens inlåningsränta kan sättas upp till en procentenhet över eller under det vanliga. Sänkt ränta får kunderna att flytta, och banken lånar då dyrare på marknaden.
+- Historisk kampanj med sju kapitel, egen färgsättning per epok och sparade klarade kapitel.
+- Processbetyg under *Lärande* och i lärarvyn och CSV-filen: spridning, risk, regler och reflektion, med vanliga beteendemönster.
+- Verktyget *Värdera bolaget* med kassaflödesvärdering över fem år.
+- Sparläge för nybörjare: 10 000 kr på ISK, månadssparande i en fond, ingen blankning, inga lån eller uppköp och knappen *Hoppa ett år*.
+- Handboken avsnitt 41–46, två nya lektioner i lärarhandledningen (en per kampanjkapitel och sparläget) och nya begrepp i ordlistan.
+
+### Rättat
+- En likvidation räknar inte längre pengarna på bolagets investeringskonto två gånger.
+- Byter du vd i styrelserummet eller blir vd själv slutar en tidigare vd-lön att betalas.
+- Sparläge och kampanj följer inte med in i ett spelrum.
+
+### Borttaget
+- Det klassiska utseendet och bildvyn. Spelet har nu bara det moderna gränssnittet.
+
 ## [0.13.1] – 2026-12-30
 
 ### Rättat

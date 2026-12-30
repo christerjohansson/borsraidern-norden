@@ -70,7 +70,7 @@ function targetMargin(c: CompanyState, m: MacroState): number {
   const base = c.revenue > 0 ? c.ebit / c.revenue : s.typiskMarginal;
   const gdp = m.perCountry[c.country].gdpGrowth;
   const restructuring = c.restructuring && m.day >= c.restructuring.startsDay ? c.restructuring.marginGain : 0;
-  return clamp(base + s.cykliskhet * (gdp - 0.018) * 1.5 + 0.01 * c.ceo.skill + restructuring + commodityMarginEffect(c, m), -0.5, 0.8);
+  return clamp(base + s.cykliskhet * (gdp - 0.018) * 1.5 + 0.01 * c.ceo.skill + 0.005 * boardSkillOf(c) + restructuring + commodityMarginEffect(c, m), -0.5, 0.8);
 }
 
 /** Merkostnad för FoU och marknadsföring över branschnormal, som andel av omsättningen. */
@@ -126,3 +126,6 @@ export function applyQuarter(c: CompanyState, m: MacroState, day: number): { com
   const status = distressQuarters >= 2 ? 'bankrupt' : c.status;
   return { company: { ...c, lastReport: report, distressQuarters, status, newsDrift: c.newsDrift + report.surprise * 0.05 }, report };
 }
+
+/** Styrelsens kompetens i egna bolag (v0.14). */
+const boardSkillOf = (c: CompanyState) => (c.board?.members.length ? c.board.members.reduce((s, m) => s + m.skill, 0) / c.board.members.length : 0);

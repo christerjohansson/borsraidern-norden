@@ -9,6 +9,10 @@ import { stepAiMergers } from './capital/merger';
 import { stepRivals, recordGrudges } from './rivals';
 import { stepPress, logRivalAction } from './press';
 import { robotAction, stepRobots } from './robot';
+import { stepCampaign } from './campaign';
+import { saverBlock, saverSettings, stepSaver } from './saver';
+import { formCompany, stepLicenses, licensed, listOwnCompany } from './ownCompanies';
+import { hireCeo, setBoard, stepOwnCompanies } from './ownBoard';
 import { corpInstrumentTax, isCorporate, FUND_SCHABLON, fundValueSEK } from './holdingInvest';
 import { stepAiDistributions } from './capital/restructure';
 import { stepHousing } from './housing';
@@ -51,7 +55,7 @@ import { settleSwaps } from './instruments/swaps';
 import { strategyLegs } from './instruments/strategies';
 import { dirtyTrick, rumourTradeCheck, stepDirty } from './dirty';
 import { stepFunds, startFund, fundTrade } from './instruments/funds';
-import { applyBankQuarter, paysDividend, defaultLender } from './instruments/banks';
+import { applyBankQuarter, paysDividend, defaultLender, stepSolvency } from './instruments/banks';
 import { tradeDeriv, settleExpiries, accountMargin, forceLiquidateAll, derivMarketValueSEK, OPTION_CONTRACT } from './instruments/trading';
 import { RULES, SE_PERSONAL_TAX } from '../data/rules';
 import { PERSONAS, personaById, type Persona } from '../data/personas';
@@ -80,7 +84,7 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
   const rng = createRng(cfg.seed);
   const hs = seats?.length ? seats : [{ id: HUMAN_ID, name: cfg.playerName || 'Du', color: '#f6ad55' }];
   const players: PlayerInfo[] = hs.map((h) => ({ id: h.id, name: h.name, isHuman: true, color: h.color, karma: 0, heat: 0, heatStage: 0, learning: emptyLearning() }));
-  const accounts: Account[] = hs.flatMap((h) => [newAccount(`${h.id}-af`, h.id, 'AF', cfg.startCapitalSEK), newAccount(`${h.id}-isk`, h.id, 'ISK', 0), newAccount(`${h.id}-kf`, h.id, 'KF', 0)]);
+  const accounts: Account[] = hs.flatMap((h) => [newAccount(`${h.id}-af`, h.id, 'AF', cfg.saver ? 0 : cfg.startCapitalSEK), newAccount(`${h.id}-isk`, h.id, 'ISK', cfg.saver ? cfg.startCapitalSEK : 0), newAccount(`${h.id}-kf`, h.id, 'KF', 0)]);
   const d = DIFFICULTY[cfg.aiDifficulty];
   const pool = [...(personaPool ?? []), ...PERSONAS];
   const chosen = (cfg.personas?.length ? cfg.personas : pool.map((p) => p.id)).map((id) => personaById(id, pool)).filter((p): p is Persona => !!p);
@@ -103,6 +107,7 @@ export function createWorld(cfg: GameConfig, seeds: CompanySeed[] = ALL_COMPANIE
     bonds: [...initBonds(macro), ...initCompanyBonds(companies, macro)], funds: initFunds(companies, macro),
     startups: initStartups(cfg.seed, countriesIn(companies)), ipos: [], antitrustCases: [], dilemmas: [],
     chains: [], centralBanks: initCentralBanks(macro, 0),
+    ...(cfg.saver ? { saverState: { depositedSEK: cfg.startCapitalSEK } } : {}),
   };
   const iv = indexValue(w);
   return { ...w, indexHistory: [iv], indexBase: iv };
@@ -207,6 +212,15 @@ function markNaring(w: World, accountId: string, c: CompanyState): World {
 }
 
 export function applyAction(w: World, a: Action): { world: World; error?: string } {
+  const blocked = saverBlock(w, a);
+  if (blocked) return { world: w, error: blocked };
+  const r = applyActionCore(w, a);
+  // Sparläget lånar aldrig: en affär som skulle kräva lån stoppas.
+  if (w.config.saver && !r.error && r.world.accounts.some((x) => x.loanSEK > (w.accounts.find((y) => y.id === x.id)?.loanSEK ?? 0))) return { world: w, error: 'I sparläget kan du inte låna. Kassan räcker inte till affären.' };
+  return r;
+}
+
+function applyActionCore(w: World, a: Action): { world: World; error?: string } {
   switch (a.type) {
     case 'order': {
       const acc = w.accounts.find((x) => x.id === a.accountId);
@@ -377,6 +391,11 @@ export function applyAction(w: World, a: Action): { world: World; error?: string
       return !r.error && isHuman(w, owner) ? { world: humanTipCheck(r.world, owner, a.companyId, Math.sign(a.qty)) } : r;
     }
     case 'robot': return robotAction(w, a);
+    case 'formCompany': return formCompany(w, a);
+    case 'saverSettings': return saverSettings(w, a);
+    case 'listOwnCompany': return listOwnCompany(w, a);
+    case 'hireCeo': return hireCeo(w, a);
+    case 'setBoard': return setBoard(w, a);
     case 'foundHolding':
     case 'holdingContribution':
     case 'holdingDividend':
@@ -535,7 +554,7 @@ export function stepDay(w0: World): World {
       c = { ...c, price, history };
     }
     if (quarter) {
-      if (c.bank) c = applyBankQuarter(c, w.macro, catastrophe);
+      if (c.bank && licensed(w, c)) c = applyBankQuarter(c, w.macro, catastrophe);
       const pre = c;
       const q = applyQuarter(c, w.macro, w.day);
       // v6: bokslutet publiceras först på rapportdagen.
@@ -590,7 +609,7 @@ export function stepDay(w0: World): World {
   w = stepAgms(w);
   w = stepAiMergers(w);
   w = stepPress(stepRivals(w));
-  w = stepRobots(w);
+  w = stepSaver(stepCampaign(stepRobots(stepSolvency(stepOwnCompanies(stepLicenses(w))))));
   w = stepAiDistributions(w);
 
   { const b = w; w = corpInstrumentTax(b, autoCallBonds(settleBonds(w).world)); }

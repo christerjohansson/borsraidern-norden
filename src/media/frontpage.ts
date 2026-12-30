@@ -99,16 +99,3 @@ export function buildFrontPage(view: WorldView): FrontPage {
   };
 }
 
-const GALLERY_FILL: Article[] = [
-  { headline: 'STYRELSERNA RUSTAR FÖR NYA AFFÄRER', body: [], image: illustrationById('teamet'), tone: 'neutral' },
-  { headline: 'BANKERNA VÄKTAR KAPITALET', body: [], image: illustrationById('valvet'), tone: 'neutral' },
-  { headline: 'EKONOMIN RULLAR VIDARE – STATION FÖR STATION', body: [], image: illustrationById('taget'), tone: 'neutral' },
-];
-/** Bilder till bildläget: förstasidans artiklar med unika bilder, kompletterat med fotografierna. */
-export function galleryItems(view: WorldView): Article[] {
-  const fp = buildFrontPage(view);
-  const out: Article[] = [];
-  for (const a of [fp.lead, ...fp.columns]) if (!out.some((x) => x.image.id === a.image.id)) out.push(a);
-  for (const a of GALLERY_FILL) if (out.length < 5 && !out.some((x) => x.image.id === a.image.id)) out.push(a);
-  return out;
-}

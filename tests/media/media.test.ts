@@ -80,17 +80,11 @@ describe('förstasida', () => {
   });
 });
 
-import { galleryItems } from '../../src/media/frontpage';
-describe('bildgalleri och prioritering', () => {
+describe('prioritering på förstasidan', () => {
   const w = createWorld({ mode: 'sandlåda', seed: 1, startCapitalSEK: 1e8, aiCount: 0, aiDifficulty: 'normal', eventFrequency: 0, antitrust: true, playerName: 'T' }, ALL_COMPANIES.slice(0, 20));
   const reports: NewsItem[] = Array.from({ length: 6 }, (_, i) => n(`Bolag ${i}: rapport under förväntan`, { tone: 'negativ', day: 20 - i, sector: 'fastighet' }));
   const view = { ...buildView({ ...w, news: [] }, 0), news: [...reports, n('ECB höjer styrräntan', { tone: 'negativ', day: 3 })] };
   it('kvartalsrapporter tar inte förstasidan när det finns större nyheter', () => {
     expect(buildFrontPage(view).lead.headline).toMatch(/ECB/);
-  });
-  it('galleriet har minst tre olika bilder och innehåller foton', () => {
-    const g = galleryItems(view);
-    expect(new Set(g.map((a) => a.image.id)).size).toBeGreaterThanOrEqual(3);
-    expect(g.some((a) => a.image.kind === 'photo')).toBe(true);
   });
 });

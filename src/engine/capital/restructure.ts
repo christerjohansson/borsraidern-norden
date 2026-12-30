@@ -57,7 +57,9 @@ export function liquidate(w: World, companyId: string): { world: World; error?: 
   const invest = c.investAccountId ? w.accounts.find((a) => a.id === c.investAccountId) : undefined;
   if (invest && (invest.positions.length || (invest.derivs ?? []).length)) return { world: w, error: 'Sälj innehaven på bolagets investeringskonto först.' };
   if (w.ipos.some((i) => i.companyId === c.id && i.status === 'öppen')) return { world: w, error: 'En börsintroduktion pågår. Vänta tills den är klar.' };
-  const proceeds = 0.85 * Math.max(0, c.equity + c.debt) + (invest ? invest.cashSEK / toSEK(1, c.currency, w.macro) : 0);
+  // Investeringskontots pengar ingår i det egna kapitalet; de räknas bara en gång och utan rabatt.
+  const investCash = invest ? invest.cashSEK / toSEK(1, c.currency, w.macro) : 0;
+  const proceeds = 0.85 * Math.max(0, c.equity - (invest ? (c.investValueLocal ?? 0) : 0) + c.debt) + investCash;
   const perShare = Math.max(0, proceeds - c.debt) / totalShares(c);
   const pxSEK = toSEK(perShare, c.currency, w.macro);
   // Obligationsägarna får nominellt belopp ur skuldbetalningen (i proportion om pengarna inte räcker).

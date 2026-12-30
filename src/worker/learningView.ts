@@ -1,3 +1,4 @@
+import { processGrade, type ProcessGrade } from '../engine/grade';
 /** Vyer för tillsyn, kontakter, lärande och bevakning. */
 import type { PriceAlert, Reflection, World } from '../engine/types';
 import { behaviour, returnsVsIndex, ACHIEVEMENTS, CHALLENGES, type Behaviour } from '../engine/learning';
@@ -19,6 +20,7 @@ export interface LearningView {
   reflections: Reflection[];
   concept?: { id: string; title: string; text: string };
   behaviour: Behaviour;
+  grade: ProcessGrade;
   sinceStart: { me: number; index: number };
   lastYear: { me: number; index: number };
   history: { me: number[]; index: number[] };
@@ -73,6 +75,7 @@ export function learningView(w: World, viewer = HUMAN_ID): LearningView {
     reflections: [...refl].reverse(),
     ...(c ? { concept: { id: c.id, title: c.title, text: c.text } } : {}),
     behaviour: behaviour(w, viewer),
+    grade: processGrade(w, viewer),
     sinceStart: returnsVsIndex(w, undefined, viewer), lastYear: returnsVsIndex(w, 252, viewer),
     history: { me: downsample(hh, 200), index: downsample(ih, 200) }, historyDays: hh.length,
     achievements: ACHIEVEMENTS.map((a) => ({ ...a, unlocked: have.has(a.id) })),

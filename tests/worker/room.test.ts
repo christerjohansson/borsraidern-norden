@@ -103,3 +103,22 @@ describe('spelrum', () => {
     expect(r.subscribe(a.key, () => {}, () => {})).toBeNull();
   });
 });
+
+describe('spelrum och lägen för en spelare (0.14)', () => {
+  it('sparläge och kampanj följer inte med in i ett spelrum', () => {
+    const r = make();
+    joined(r, 'Ada');
+    expect(r.handle(r.hostKey, { t: 'new', cfg: { ...cfg, saver: { monthlySEK: 1000 }, campaign: { chapter: 'itbubblan' } } }).status).toBe(202);
+    expect(r.world!.config.saver).toBeUndefined();
+    expect(r.world!.config.campaign).toBeUndefined();
+  });
+  it('ett sparat spel i sparläge eller kampanj blir ett vanligt spelrum när det laddas', async () => {
+    const { createWorld } = await import('../../src/engine/world');
+    const r = make();
+    joined(r, 'Ada');
+    const saved = createWorld({ ...cfg, mode: 'sandlåda', goal: undefined, startCapitalSEK: 10_000, saver: { monthlySEK: 1000 }, campaign: { chapter: 'itbubblan' } });
+    expect(r.handle(r.hostKey, { t: 'load', world: saved }).status).toBe(202);
+    expect(r.world!.config.saver).toBeUndefined();
+    expect(r.world!.config.campaign).toBeUndefined();
+  });
+});

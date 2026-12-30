@@ -1,4 +1,6 @@
 import { PERSONAS, pickPersonas, personaById, lowerFirst } from '../data/personas';
+import { CHAPTERS } from '../engine/campaign';
+import { passedChapters, chapterConfig } from './campaignProgress';
 import { PlayerMark } from './PlayerMark';
 import { APP_NAME, SLOGAN } from './brand';
 import { useState } from 'preact/hooks';
@@ -38,7 +40,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
     setMod(v.mod); setModWarnings(v.warnings);
   };
   const [name, setName] = useState('');
-  const [mode, setMode] = useState<GameConfig['mode']>(webb ? 'sandlåda' : 'spel');
+  const [mode, setMode] = useState<GameConfig['mode'] | 'sparläge'>(webb ? 'sandlåda' : 'spel');
   const [goal, setGoal] = useState<NonNullable<GameConfig['goal']>>('rikast10ar');
   const [capital, setCapital] = useState(100_000_000);
   const [ai, setAi] = useState<GameConfig['aiCount']>(2);
@@ -47,12 +49,17 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
   const [freq, setFreq] = useState(1);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e6));
   const [draw, setDraw] = useState(0);
+  const [passed] = useState(passedChapters);
   // Moddens motspelare kommer först, resten dras ur spelets tolv personer.
   const pool = [...(mod?.personas ?? []), ...PERSONAS];
   const personas = [...new Set([...(mod?.personas ?? []).map((p) => p.id), ...pickPersonas(seed + draw * 7919, ai)])].slice(0, ai);
 
   const start = (e: Event) => {
     e.preventDefault();
+    if (mode === 'sparläge') {
+      onStart({ mode: 'sandlåda', seed, startCapitalSEK: 10_000, aiCount: 0, aiDifficulty: 'normal', eventFrequency: 0.5, antitrust: false, playerName: name.trim() || 'Du', saver: { monthlySEK: 1000, fund: 'FND:fnd-norden' } });
+      return;
+    }
     const cfg: GameConfig = { mode, goal: mode === 'spel' ? goal : undefined, seed, startCapitalSEK: capital, aiCount: ai, personas, aiDifficulty: diff, eventFrequency: freq, antitrust: true, playerName: name.trim() || 'Du', playerDifficulty: level };
     if (mod) onStart({ ...cfg, mod: { name: mod.name, hash: '', only: modOnly } }, mod);
     else onStart(cfg);
@@ -91,6 +98,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
           <legend>Läge</legend>
           <label class="radio"><input type="radio" name="mode" checked={mode === 'spel'} onChange={() => setMode('spel')} aria-label="Spelläge" /> Spelläge – ett mål att nå</label>
           <label class="radio"><input type="radio" name="mode" checked={mode === 'sandlåda'} onChange={() => setMode('sandlåda')} aria-label="Sandlåda" /> Sandlåda – fortsätter för evigt</label>
+          <label class="radio"><input type="radio" name="mode" checked={mode === 'sparläge'} onChange={() => setMode('sparläge')} aria-label="Sparläge" /> Sparläge – månadssparande i fonder, för nybörjare</label>
         </fieldset>}
         {mode === 'spel' && !webb && (
           <label class="field">
@@ -177,6 +185,18 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
         </div>
         <p class="hint">Nytt på börsen? Börja med <Explain term="aktie" />, <Explain term="budplikt" /> och <Explain term="isk" />.</p>
       </form>
+      {!webb && (
+        <section class="ng-campaign">
+          <h2>Kampanj</h2>
+          <p class="hint">Sju kapitel ur nordisk börshistoria. Slå NORDENINDEX utan att få handelsförbud för att öppna nästa kapitel.</p>
+          <ol aria-label="Kampanjens kapitel">
+            {CHAPTERS.map((c, i) => {
+              const open = i === 0 || passed.includes(CHAPTERS[i - 1].id);
+              return <li><button type="button" disabled={!open} onClick={() => onStart(chapterConfig(c.id, name.trim()))}>{passed.includes(c.id) ? '✓ ' : ''}{c.title} <small>{c.era}</small></button></li>;
+            })}
+          </ol>
+        </section>
+      )}
       <p class="disclaimer">{DISCLAIMER}</p>
     </div>
   );
