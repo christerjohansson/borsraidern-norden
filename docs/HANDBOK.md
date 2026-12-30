@@ -70,7 +70,10 @@ Kvartalsrapporterna publiceras under **rapportsäsongen**, de första 15 börsda
 - **Vänstervyn** växlar var 15:e sekund mellan tre lägen (bocka ur *Växla automatiskt* för att låsa ett läge):
   - *Tidning* – förstasidan av *Börsposten* med dagens största nyhet, tre kortare notiser, ett citat och en marknadsruta. Vädret i hörnet visar stämningen på börsen.
   - *Bilder* – dagens nyheter som illustrationer i gammal gravyrstil.
-  - *Karta* – en karta över Stockholm, Helsingfors, Köpenhamn, Oslo eller Reykjavik. Varje prick är ett huvudkontor; större prick betyder högre börsvärde och färgen visar vem som kontrollerar bolaget. Scrolla för att zooma och dra för att flytta. Klicka på en prick för kurs, börsvärde, P/E och adress, och på *Öppna bolaget* för att handla. Riktiga adresser används där de är kända, annars står det *(fiktiv adress)*. När du väljer ett bolag hoppar vyn till kartan.
+  - *Karta* – Nordenkartan över hela Norden. Varje huvudstad visar sin börs (Nasdaq Stockholm, Oslo Børs, Nasdaq Copenhagen, Nasdaq Helsinki och Nasdaq Iceland), hur många bolag som är noterade där, deras sammanlagda börsvärde och dagens rörelse. Klicka på en huvudstad så öppnas *Marknad* med just det landets bolag; där köper och säljer du som vanligt. Du kan byta land eller välja *Hela Norden* i listan *Land*.
+
+<img src="images/karta.png" alt="Nordenkartan med huvudstäderna och deras börser" width="80%">
+
 - **Terminalen** till höger har nio flikar (tio när du kontrollerar ett bolag):
   - *Marknad* – alla bolag, med filter och sortering
   - *Bolag* – graf, nyckeltal, ägarlista, handel och bud för valt bolag
@@ -150,7 +153,7 @@ Du har två konton:
 
 Ett budpliktsbud är villkorslöst och priset måste vara minst det högsta du betalat för aktier de senaste sex månaderna. Missar du fristen lägger tillsynen budet åt dig. Har du inte råd tvångssäljs aktierna under gränsen och du får ett vite på en miljon kronor.
 
-**Kontroll.** Med över 50 % av rösterna kontrollerar du bolaget. Huvudkontoret på kartan får din färg.
+**Kontroll.** Med över 50 % av rösterna kontrollerar du bolaget och kan styra det i *Styrelserummet*.
 
 **Tvångsinlösen.** Äger du mer än 90 % av både aktierna och rösterna kan du lösa in resten. Bolaget avnoteras från börsen men räknas fortfarande till ditt imperium och till målet *Kontrollera halva Norden*.
 
@@ -163,9 +166,8 @@ Ett räkneexempel med påhittade siffror:
 3. **Bygg en post (valfritt).** Några procent köpta på börsen sänker vad budet kostar och ger dig en röst i budstriden. Håll dig under budpliktsgränsen om du inte är redo att lägga bud.
 4. **Lägg budet** på bolagssidan: pris, acceptansvillkor och acceptfrist. Välj *Över 90 %* om du vill kunna tvångsinlösa direkt. Kursen hoppar upp mot budpriset så fort budet är offentligt.
 5. **Vänta ut acceptfristen.** Ju högre premie, desto fler aktieägare säljer. En motspelare kan lägga ett högre bud – då blir ditt *överbjudet* och du får välja om du vill bjuda över.
-6. **Resultatet.** Nås villkoret köper du alla aktier som lämnats in. Över 90 % sker tvångsinlösen automatiskt: bolaget avnoteras och huvudkontoret på kartan färgas i din färg.
+6. **Resultatet.** Nås villkoret köper du alla aktier som lämnats in. Över 90 % sker tvångsinlösen automatiskt: bolaget avnoteras och blir ditt.
 
-<img src="images/karta.png" alt="Stadskartan med ett öppet infokort" width="80%">
 
 **Vanliga misstag:**
 - Att lägga bud utan premie – nästan ingen säljer.
@@ -417,7 +419,7 @@ Första gången du närmar dig budplikt, passerar en flaggningsgräns, blankar, 
 
 ## 28. Modernt och klassiskt tema
 
-Det **moderna temat** är standard. Sidomenyn till vänster har en sökruta för bolag och alla sidor: *Översikt*, *Marknad*, *Bolag*, *Portfölj*, *Derivat*, *Räntor*, *Fonder*, *Kapitalmarknad*, *Styrelserum* (när du kontrollerar ett bolag), *Uppköp*, *Tillsyn*, *Lärande*, *Börsposten* och *Stadskarta*. I toppfältet finns pilar för att gå tillbaka och framåt mellan sidor, datum och klocka, tidskontrollerna, genvägar till ordlistan, kontakterna och nyheterna samt knappen *Spara*.
+Det **moderna temat** är standard. Sidomenyn till vänster har en sökruta för bolag och alla sidor: *Översikt*, *Marknad*, *Bolag*, *Portfölj*, *Derivat*, *Räntor*, *Fonder*, *Kapitalmarknad*, *Styrelserum* (när du kontrollerar ett bolag), *Uppköp*, *Tillsyn*, *Lärande*, *Börsposten* och *Nordenkarta* (klicka på en huvudstad för att öppna landets börs). I toppfältet finns pilar för att gå tillbaka och framåt mellan sidor, datum och klocka, tidskontrollerna, genvägar till ordlistan, kontakterna och nyheterna samt knappen *Spara*.
 
 *Översikten* visar fyra nyckeltal (förmögenhet, NORDENINDEX, kassa och tillsyn), ett diagram över din förmögenhet mot index, ditt AF-konto med belåningsutrymme och dina senaste affärer.
 

@@ -26,7 +26,7 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 - **Från startup till börs.** Investera i startuprundor, teckna aktier i börsintroduktioner, gör nyemissioner, LBO:er, avknoppningar och likvidationer – och möt Konkurrensverket när du blir för stor.
 - **Bli VD – och välj din moral.** Utse dig själv till VD med lön, bonus och personaloptioner. Etiska dilemman ger snabba vinster eller ett gott rykte; insiderhandel och mutor kan ge böter och näringsförbud.
 - **Lär dig medan du spelar.** Varje begrepp i gränssnittet har en förklaring. Klicka på *budplikt*, *P/E* eller *belåningsgrad* och få en kort lektion. Ordlistan har 214 begrepp.
-- **En levande nyhetsvärld.** Tidningen *Börsposten* trycker förstasidan efter det som händer i spelet, med illustrationer i gammal gravyrstil. Kartorna över Stockholm, Helsingfors, Köpenhamn, Oslo och Reykjavik visar var bolagen har sina huvudkontor – klicka på ett för att se aktien. Längst ned rullar nyheter och kurser i realtid.
+- **En levande nyhetsvärld.** Tidningen *Börsposten* trycker förstasidan efter det som händer i spelet, med illustrationer i gammal gravyrstil. *Nordenkartan* visar hela Norden med de fem huvudstäderna och deras börser – klicka på Stockholm så öppnas den svenska börsen, på Oslo den norska. Längst ned rullar nyheter och kurser i realtid.
 - **Historiska kriser i fritt spel.** Sju kriser ur nordisk börshistoria kan slå till: Tändsticksimperiet, Räntan 500 procent, IT-bubblan, Finanskrisen, Tvättade miljarder, Räntechocken och Noteringsboomen. De spelas ut i flera steg med påhittade bolag och får en egen extra upplaga av *Börsposten*.
 - **Finansinspektionen ser dig.** Handlar du på ett tips från en kontakt, i ditt eget bolag under stängd period eller väntar med dåliga nyheter stiger tillsynsmätaren: först ett brev, sedan utredning, sanktionsavgift och handelsförbud.
 - **Lär dig av dina beslut.** Efter varje kris jämförs din avkastning med NORDENINDEX och du får tre frågor att reflektera över. Spelet mäter ditt beteende – säljer du vinnare för tidigt och köper du efter uppgångar? – och förklarar begrepp första gången du stöter på dem. Tolv prestationer och tre utmaningar.
@@ -46,11 +46,11 @@ Spelet är inspirerat av den klassiska finanssimulatorn *Wall Street Raider*, me
 
 1. **Starta ett nytt spel.** Välj spelläge eller sandlåda, startkapital (10 miljoner, 100 miljoner eller 1 miljard kronor), antal motspelare och hur dramatiskt det ska vara.
 2. **Läs marknaden.** I *Marknad* filtrerar du på land, lista och bransch. Kolumnen *Uppsida* visar skillnaden mellan kursen och bolagets beräknade verkliga värde.
-3. **Handla.** Öppna ett bolag – sök i sidomenyn, välj i *Marknad* eller klicka på huvudkontoret i *Stadskarta* – välj konto och aktieslag och köp. I småbolag rör sig kursen när du köper – och du kan bara köpa en del av dagsvolymen.
+3. **Handla.** Öppna ett bolag – sök i sidomenyn, välj i *Marknad* eller klicka på en huvudstad i *Nordenkarta* – välj konto och aktieslag och köp. I småbolag rör sig kursen när du köper – och du kan bara köpa en del av dagsvolymen.
 4. **Låt tiden gå.** Pausa, kör 1×, 5× eller 20× börsdagar per minut – kurserna rör sig under börsdagen 09:00–17:30 – eller hoppa ett kvartal i taget. Rapporterna kommer under rapportsäsongen i början av varje kvartal och utdelningar varje vår.
-5. **Ta över.** Bygg en post, lägg ett bud med premie och ett acceptansvillkor. Klarar du 90 % tvångsinlöses resten, bolaget avnoteras – och huvudkontoret på kartan får din färg.
+5. **Ta över.** Bygg en post, lägg ett bud med premie och ett acceptansvillkor. Klarar du 90 % tvångsinlöses resten, bolaget avnoteras och blir ditt.
 
-<p align="center"><img src="docs/images/bolag.png" alt="Bolagssidan för AB Volvo med kursgraf, kurslarm och nyckeltal" width="49%"> <img src="docs/images/karta.png" alt="Stadskartan över Stockholm med huvudkontor och ett öppet infokort för AB Volvo" width="49%"></p>
+<p align="center"><img src="docs/images/bolag.png" alt="Bolagssidan för AB Volvo med kursgraf, kurslarm och nyckeltal" width="49%"> <img src="docs/images/karta.png" alt="Nordenkartan med de fem huvudstäderna, deras börser, antal bolag, börsvärde och dagens rörelse" width="49%"></p>
 
 6. **Styr ditt bolag.** Med över 50 % av rösterna dyker *Styrelserum* upp i sidomenyn. Ändra budgetar, byt VD, gör återköp eller flytta bolagets kassa till ett investeringskonto och låt bolaget köpa aktier åt dig.
 
@@ -193,7 +193,7 @@ Allt som händer efter spelstart – kurser, rapporter, händelser och uppköp �
 
 - **Motor:** deterministisk simulering i ren TypeScript som körs i en Web Worker eller som lokal server (Node, HTTP och Server-Sent Events). Samma startfrö ger samma marknad. Flera mänskliga spelare i samma värld (världsversion 7), med en ögonblicksbild per spelare.
 - **Gränssnitt:** Preact med två teman – modernt (Outfit) och klassiskt (Newsreader och IBM Plex Sans) – alla typsnitt inbäddade.
-- **Media:** Börsposten, bildvy och stadskartor ritade i SVG, utan externa kartor eller nätverksanrop.
+- **Media:** Börsposten och bildvy, och en Nordenkarta ritad ur Natural Earth (`scripts/karta/`) och inbyggd i spelet, utan externa kartor eller nätverksanrop.
 - **Sparning:** IndexedDB, plus export och import av sparfiler.
 - **Tester:** Vitest – 618 tester (och 19 pytest-tester för Windows-startaren), bland annat ett realismtest som simulerar tio år med alla bolag.
 
@@ -206,7 +206,8 @@ src/engine/chains.ts, supervision.ts, contacts.ts, learning.ts, watch.ts  histor
 src/worker/   Web Worker, motorvärd och protokoll mot gränssnittet
 src/server/   lokal server och spelrum med nycklar och nätläge (HTTP + Server-Sent Events); startas från server/main.ts
 src/ui/       handelsterminalen (modern/ = det moderna temat)
-src/media/    Börsposten, illustrationer, kalender, stadskartor och huvudkontor
+src/media/    Börsposten, illustrationer, kalender och Nordenkartan
+scripts/karta/ ritar Nordenkartan ur Natural Earth
 src/assets/img/  bilder till Börsposten (NanoBanana)
 src/save/     sparning
 data-src/     källdata för bolagen
@@ -229,6 +230,7 @@ Projektet följer **git flow**: allt utvecklas på `develop` via `feature/*`-gre
 - **Klassrum och moddar (v0.8):** moddar med egna bolag, startkod för klassrumsspel, resultatfil som verifieras genom omspelning, lärarvy med topplista och CSV, lärarhandledning och moddguide. ✅
 - **Flerspelare och live-klassrum (v0.9):** flera elever i samma marknad samtidigt via en server i skolans nät, med lärarens livevy. ✅
 - **Maktspelet (v0.10):** nytt namn och slogan, Windows-program som byggs i GitHub Actions, rättningar för spelrummet. ✅
+- **Nordenkartan (v0.11):** en realistisk karta över hela Norden ersätter stadskartorna; klicka på en huvudstad för att handla på landets börs. ✅
 
 ## Ansvarsfriskrivning
 
