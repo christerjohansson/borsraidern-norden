@@ -7,7 +7,9 @@ import { useState } from 'preact/hooks';
 import type { GameConfig } from '../engine/types';
 import { Explain } from './Explain';
 import { validateMod, modHash, MAX_MOD_BYTES, type ModFile } from '../mods/schema';
+import { HOTSEAT_COLORS, HOTSEAT_IDS, hotseatError } from '../engine/hotseat';
 import { decodeCode, codeToConfig } from '../classroom/code';
+import { InstallApp } from './InstallApp';
 import { FULLVERSION_URL } from './WebbSlut';
 
 export const DISCLAIMER = 'Simulering i utbildningssyfte. Allt som händer efter start är påhittat och är inte investeringsråd.';
@@ -40,7 +42,11 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
     setMod(v.mod); setModWarnings(v.warnings);
   };
   const [name, setName] = useState('');
-  const [mode, setMode] = useState<GameConfig['mode'] | 'sparläge'>(webb ? 'sandlåda' : 'spel');
+  const [mode, setMode] = useState<GameConfig['mode'] | 'sparläge' | 'samma'>(webb ? 'sandlåda' : 'spel');
+  const [seatNames, setSeatNames] = useState<string[]>(['', '']);
+  const [years, setYears] = useState(1);
+  const [turnDays, setTurnDays] = useState(21);
+  const [seatError, setSeatError] = useState('');
   const [goal, setGoal] = useState<NonNullable<GameConfig['goal']>>('rikast10ar');
   const [capital, setCapital] = useState(100_000_000);
   const [ai, setAi] = useState<GameConfig['aiCount']>(2);
@@ -54,13 +60,20 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
   const pool = [...(mod?.personas ?? []), ...PERSONAS];
   const personas = [...new Set([...(mod?.personas ?? []).map((p) => p.id), ...pickPersonas(seed + draw * 7919, ai)])].slice(0, ai);
 
+  /** Scenariot bestämmer startkapital, motspelare och händelser; resten är standard. */
+  const playScenario = () => onStart({ mode: 'sandlåda', seed, startCapitalSEK: mod!.scenario!.startCapitalSEK, aiCount: mod!.scenario!.aiCount, personas: pickPersonas(seed, mod!.scenario!.aiCount), aiDifficulty: diff, eventFrequency: mod!.scenario!.eventFrequency, antitrust: true, playerName: name.trim() || 'Du', playerDifficulty: level, scenario: true, mod: { name: mod!.name, hash: '', only: modOnly } }, mod!);
+
   const start = (e: Event) => {
     e.preventDefault();
     if (mode === 'sparläge') {
       onStart({ mode: 'sandlåda', seed, startCapitalSEK: 10_000, aiCount: 0, aiDifficulty: 'normal', eventFrequency: 0.5, antitrust: false, playerName: name.trim() || 'Du', saver: { monthlySEK: 1000, fund: 'FND:fnd-norden' } });
       return;
     }
-    const cfg: GameConfig = { mode, goal: mode === 'spel' ? goal : undefined, seed, startCapitalSEK: capital, aiCount: ai, personas, aiDifficulty: diff, eventFrequency: freq, antitrust: true, playerName: name.trim() || 'Du', playerDifficulty: level };
+    const hotseat = mode === 'samma' ? { seats: seatNames.map((x, i) => ({ id: HOTSEAT_IDS[i], name: x.trim() || `Spelare ${i + 1}`, color: HOTSEAT_COLORS[i] })), years, turnDays } : undefined;
+    const err = hotseatError(hotseat);
+    setSeatError(err ?? '');
+    if (err) return;
+    const cfg: GameConfig = { mode: mode === 'samma' ? 'sandlåda' : mode, ...(hotseat ? { hotseat } : {}), goal: mode === 'spel' ? goal : undefined, seed, startCapitalSEK: capital, aiCount: ai, personas, aiDifficulty: diff, eventFrequency: freq, antitrust: true, playerName: hotseat ? hotseat.seats[0].name : name.trim() || 'Du', playerDifficulty: level };
     if (mod) onStart({ ...cfg, mod: { name: mod.name, hash: '', only: modOnly } }, mod);
     else onStart(cfg);
   };
@@ -73,6 +86,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
         {webb
           ? <p class="lede">Köp, sälj och ta över riktiga bolag på Stockholmsbörsen – med svenska regler för flaggning, budplikt och tvångsinlösen.</p>
           : <p class="lede">Köp, sälj och ta över riktiga nordiska börsbolag – med svenska, finska, danska, norska och isländska regler för flaggning, budplikt och tvångsinlösen.</p>}
+        <InstallApp />
       </header>
       {webb && (
         <div class="notice webb-notice">
@@ -81,10 +95,10 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
         </div>
       )}
       <form class="newgame-form" onSubmit={start}>
-        <label class="field">
+        {mode !== 'samma' && <label class="field">
           <span>Ditt namn</span>
           <input value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} placeholder="Du" maxLength={30} />
-        </label>
+        </label>}
         {!webb && <fieldset class="field classroom-join">
           <legend>Klassrumsspel</legend>
           <p class="hint">Har du fått en startkod av din lärare? Skriv in den så får du samma marknad som resten av klassen.</p>
@@ -99,7 +113,36 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
           <label class="radio"><input type="radio" name="mode" checked={mode === 'spel'} onChange={() => setMode('spel')} aria-label="Spelläge" /> Spelläge – ett mål att nå</label>
           <label class="radio"><input type="radio" name="mode" checked={mode === 'sandlåda'} onChange={() => setMode('sandlåda')} aria-label="Sandlåda" /> Sandlåda – fortsätter för evigt</label>
           <label class="radio"><input type="radio" name="mode" checked={mode === 'sparläge'} onChange={() => setMode('sparläge')} aria-label="Sparläge" /> Sparläge – månadssparande i fonder, för nybörjare</label>
+          <label class="radio"><input type="radio" name="mode" checked={mode === 'samma'} onChange={() => setMode('samma')} aria-label="Flera vid samma dator" /> Flera vid samma dator – 2–4 spelare turas om</label>
         </fieldset>}
+        {mode === 'samma' && (
+          <fieldset class="field">
+            <legend>Spelare</legend>
+            <p class="hint">Alla spelar på samma marknad. När alla har gjort sina affärer går tiden till nästa runda.</p>
+            {seatNames.map((x, i) => (
+              <label class="field"><span>Spelare {i + 1}</span>
+                <input aria-label={`Namn på spelare ${i + 1}`} value={x} placeholder={`Spelare ${i + 1}`} maxLength={30} onInput={(e) => setSeatNames(seatNames.map((y, j) => (j === i ? (e.target as HTMLInputElement).value : y)))} />
+              </label>
+            ))}
+            <div class="actions">
+              {seatNames.length < 4 && <button type="button" onClick={() => setSeatNames([...seatNames, ''])}>Lägg till spelare</button>}
+              {seatNames.length > 2 && <button type="button" onClick={() => setSeatNames(seatNames.slice(0, -1))}>Ta bort spelare {seatNames.length}</button>}
+            </div>
+            <div class="field-row">
+              <label class="field"><span>En runda är</span>
+                <select aria-label="En runda är" value={turnDays} onChange={(e) => setTurnDays(Number((e.target as HTMLSelectElement).value))}>
+                  <option value={5}>en vecka</option><option value={21}>en månad</option><option value={63}>ett kvartal</option>
+                </select>
+              </label>
+              <label class="field"><span>Spelet varar</span>
+                <select aria-label="Spelet varar" value={years} onChange={(e) => setYears(Number((e.target as HTMLSelectElement).value))}>
+                  <option value={1}>1 år</option><option value={2}>2 år</option><option value={3}>3 år</option><option value={5}>5 år</option>
+                </select>
+              </label>
+            </div>
+            {seatError && <p class="error" role="alert">{seatError}</p>}
+          </fieldset>
+        )}
         {mode === 'spel' && !webb && (
           <label class="field">
             <span>Mål</span>
@@ -156,7 +199,7 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
           <input type="number" value={seed} onInput={(e) => setSeed(Number((e.target as HTMLInputElement).value) || 0)} />
         </label>
         {!webb && <fieldset class="field mod-import">
-          <legend>Egna bolag (modd)</legend>
+          <legend>Egna bolag och scenarier (modd)</legend>
           <label class="field"><span>Importera modd</span>
             <input type="file" accept=".json,application/json" aria-label="Importera modd" onChange={(e) => void readMod(e.target as HTMLInputElement)} />
           </label>
@@ -169,13 +212,18 @@ export function NewGame({ onStart, onOpenSaves, onTeacher, onJoinRoom, webb }: {
           )}
           {mod && (
             <div class="mod-preview">
-              <p><strong>{mod.name}</strong> – {mod.companies.length} bolag{mod.personas?.length ? `, ${mod.personas.length} motspelare` : ''}{mod.author ? `, av ${mod.author}` : ''}.</p>
+              <p><strong>{mod.name}</strong> – {mod.companies.length} bolag{mod.personas?.length ? `, ${mod.personas.length} motspelare` : ''}{mod.events?.length ? `, ${mod.events.length} händelser` : ''}{mod.author ? `, av ${mod.author}` : ''}.</p>
+              {mod.scenario && <div class="mod-scenario">
+                <h3>{mod.scenario.title}</h3>
+                <p>{mod.scenario.intro}</p>
+                <button type="button" class="primary" onClick={playScenario}>Spela scenariot</button>
+              </div>}
               <p class="hint">{mod.companies.slice(0, 6).map((c) => c.name).join(', ')}{mod.companies.length > 6 ? ' …' : ''}</p>
               {modWarnings.length > 0 && <ul class="hint">{modWarnings.slice(0, 5).map((m) => <li>{m}</li>)}</ul>}
               {mod.companies.length > 0 && <label class="check"><input type="checkbox" checked={modOnly} aria-label="Bara moddens bolag" onChange={() => setModOnly(!modOnly)} /> Spela bara med moddens bolag</label>}
             </div>
           )}
-          <p class="hint">En modd är en JSON-fil med egna bolag. Se <code>docs/MODDAR.md</code> för formatet.</p>
+          <p class="hint">En modd är en JSON-fil med egna bolag, motspelare, händelser eller ett scenario. Se <code>docs/MODDAR.md</code> för formatet.</p>
         </fieldset>}
         <div class="actions">
           <button type="submit" class="primary">Starta spelet</button>

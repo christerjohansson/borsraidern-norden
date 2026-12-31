@@ -1,0 +1,31 @@
+{
+  "format": "maktspelet-modd",
+  "version": 2,
+  "name": "Stormen över Västkusten",
+  "author": "Maktspelet",
+  "description": "Ett scenario på ett halvår: ta kontroll över ett varv innan återuppbyggnaden börjar.",
+  "companies": [
+    { "id": "mod-orust-varv", "name": "Orust Varv", "ticker": "ORUV", "country": "SE", "list": "Small", "sector": "verkstad", "currency": "SEK",
+      "shareClasses": [{ "cls": "B", "shares": 20000000, "votesPerShare": 1, "listed": true }],
+      "marketCap": 60000000, "revenue": 90000000, "ebit": 7000000, "netDebt": 10000000, "dividendPerShare": 0.1 }
+  ],
+  "events": [
+    { "id": "mod-varvsorder", "scope": "bransch", "kind": "positiv", "weight": 3, "title": "Nya fartygsordrar till nordiska varv", "body": "Rederierna byter ut sina äldsta fartyg.", "sectors": ["verkstad", "sjofart"], "effect": { "sectorDemand": 0.06 } }
+  ],
+  "scenario": {
+    "title": "Stormen över Västkusten",
+    "intro": "En höststorm har skadat hamnar och fartyg längs hela Västkusten. Orust Varv är billigt i dag, men återuppbyggnaden kommer att fylla orderboken. Ta kontroll över varvet innan andra ser samma sak.",
+    "days": 126,
+    "startCapitalSEK": 100000000,
+    "aiCount": 2,
+    "eventFrequency": 0.5,
+    "goal": { "kind": "kontroll", "companyId": "mod-orust-varv" },
+    "start": { "sentiment": -0.2, "companies": { "mod-orust-varv": { "price": 0.8 } } },
+    "steps": [
+      { "day": 10, "title": "Försäkringsbolagen räknar skadorna", "body": "Stormen kan bli den dyraste på tio år.", "tone": "negativ", "effect": { "sectors": { "forsakring": { "price": 0.95 } } } },
+      { "day": 40, "title": "Staten betalar nya kajer", "body": "Regeringen lägger pengar på hamnarna. Varven väntar sig fulla orderböcker.", "tone": "positiv", "effect": { "companies": { "mod-orust-varv": { "price": 1.15, "revenue": 0.1 } } } },
+      { "day": 80, "title": "Orust Varv bygger ut dockan", "body": "Bolaget anställer och lånar till en ny docka.", "tone": "positiv", "effect": { "companies": { "mod-orust-varv": { "price": 1.1, "drift": 0.05, "debt": 0.1 } } } }
+    ],
+    "lesson": "Priset är ofta lägst när nyheterna är som sämst. Den som har räknat på värdet i förväg kan handla när andra säljer."
+  }
+}

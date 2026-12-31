@@ -50,7 +50,7 @@ function push(w: World, who: string, kind: DilemmaKind, c: CompanyState): World 
   const t = T[kind];
   const d: Dilemma = {
     id: `dil-${w.nextId}`, kind, title: t.title(c.name), text: t.text(c.name), companyId: c.id, options: t.options, createdDay: w.day, owner: who,
-    ...(isMultiplayer(w) ? { deadline: w.day + DILEMMA_DEADLINE_DAYS } : {}),
+    ...(isMultiplayer(w) ? { deadline: w.day + DILEMMA_DEADLINE_DAYS + (w.config.hotseat?.turnDays ?? 0) } : {}),
   };
   return { ...w, nextId: w.nextId + 1, dilemmas: [...w.dilemmas, d] };
 }

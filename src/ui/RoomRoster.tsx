@@ -11,7 +11,7 @@ export function RoomRoster({ view, class: cls = 'mx-roster' }: { view: WorldView
   if (!players.length) return null;
   const me = meOf(view);
   return (
-    <ul class={cls} aria-label="Spelare i rummet">
+    <ul class={cls} aria-label={view.hotseat ? 'Spelare vid datorn' : 'Spelare i rummet'}>
       {players.map((p) => (
         <li data-online={p.online === undefined ? undefined : String(p.online)}>
           <span class="swatch" style={{ background: p.color }} aria-hidden="true" />

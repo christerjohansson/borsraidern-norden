@@ -147,6 +147,12 @@ Varje kapitel spelas på ungefär en lektion i högsta takt. Eleverna väljer ka
 3. Hälften av klassen byter till räntefonden efter fem år. Jämför resultaten.
 4. Diskutera ränta på ränta, risk och tid: varför spelar det roll när man börjar spara?
 
+### 8. Gymnasiet – skriv ett eget scenario (2 × 60 minuter)
+
+1. Grupperna spelar *Stormen över Västkusten* och beskriver hur startläget, stegen och målet hänger ihop.
+2. Varje grupp skriver ett eget scenario om en händelse de har läst om, med tre steg och ett mål. Använd [moddguiden](MODDAR.md).
+3. Grupperna byter fil och spelar varandras scenarier. Är målet rimligt? Vilka effekter på räntan, branscherna och bolagen går att motivera?
+
 ## Diskussionsfrågor
 
 - Vilken av motspelarna var svårast att möta, och varför? Hur påverkade deras etik dina beslut?

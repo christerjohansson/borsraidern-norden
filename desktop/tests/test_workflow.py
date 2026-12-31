@@ -39,3 +39,11 @@ def test_taggnamnet_kommer_via_miljovariabel_inte_direkt_i_skalet():
     assert '${{' not in notes['run']
     assert notes['env']['TAGG'] == '${{ github.ref_name }}'
     assert '--out release-notes.md' in notes['run']
+
+
+def test_webbappen_foljer_med_releasen():
+    steps = load()['jobs']['windows']['steps']
+    names = [s.get('name') for s in steps]
+    assert names.index('Bygg spelet') < names.index('Packa webbappen')
+    files = next(s for s in steps if s.get('name') == 'Bifoga till releasen')['with']['files']
+    assert 'Maktspelet-webbapp.zip' in files and 'Maktspelet.exe' in files

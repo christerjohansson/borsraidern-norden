@@ -43,7 +43,8 @@ export function logTrade(w: World, companyId: string, qty: number, price: number
   const c = w.companies.find((x) => x.id === companyId);
   const h = c?.history ?? [];
   const ref = h.length > 21 ? h[h.length - 21] : undefined;
-  const t: TradeLog = { day: w.day, companyId, qty, price, avgCost, ...(ref && ref > 0 ? { chg20: price / ref - 1 } : {}) };
+  const gainSEK = c && qty < 0 ? toSEK(-qty * (price - avgCost), c.currency, w.macro) : undefined;
+  const t: TradeLog = { day: w.day, companyId, qty, price, avgCost, ...(gainSEK !== undefined ? { gainSEK } : {}), ...(ref && ref > 0 ? { chg20: price / ref - 1 } : {}) };
   return withLearning(w, who, (l) => { const log = [...l.trades, t]; return { trades: log.length > MAX_LOG ? log.slice(log.length - MAX_LOG) : log }; });
 }
 
