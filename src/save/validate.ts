@@ -1,4 +1,5 @@
 import type { World } from '../engine/types';
+import { hotseatError } from '../engine/hotseat';
 import { migrateWorld } from './migrate';
 
 /** Kontrollerar att ett inläst objekt är en komplett värld. Kastar fel på svenska. */
@@ -20,5 +21,9 @@ export function validateWorld(x: unknown): World {
   for (const a of w.accounts) if (!a || typeof a.id !== 'string' || !Array.isArray(a.positions) || (a.derivs !== undefined && !Array.isArray(a.derivs)) || typeof a.cashSEK !== 'number') throw bad('ett konto är ofullständigt.');
   for (const f of ['bonds', 'funds', 'startups', 'ipos', 'antitrustCases', 'dilemmas'] as const) if (w[f] !== undefined && !Array.isArray(w[f])) throw bad(`fältet "${f}" är fel.`);
   if (!w.macro.perCountry || !w.macro.fx || !w.macro.sectorDemand) throw bad('makroekonomin saknas.');
+  if (w.config.hotseat || w.hotseat) {
+    const h = w.hotseat, err = hotseatError(w.config.hotseat);
+    if (err || !h || !Number.isInteger(h.round) || h.round < 0 || !w.config.hotseat?.seats.some((s) => s.id === h.active) || !w.players.some((x) => x.id === h.active && x.isHuman)) throw bad('turordningen är fel.');
+  }
   return migrateWorld(w);
 }

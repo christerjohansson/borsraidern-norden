@@ -14,8 +14,11 @@ export function nextElection(country: Country, day: number): number {
   return day <= first ? first : first + Math.ceil((day - first) / CYCLE) * CYCLE;
 }
 
+/** Val hålls inte i kampanjen, som har sin egen tid, eller i ett scenario, där bara moddens steg gäller. */
+export const hasElections = (w: World): boolean => w.config.eventFrequency > 0 && !w.config.campaign && !w.config.scenario;
+
 export function stepElections(w0: World): World {
-  if (w0.config.eventFrequency <= 0) return w0;
+  if (!hasElections(w0)) return w0;
   let w = w0;
   for (const c of ELECTION_COUNTRIES) {
     if (nextElection(c, w.day) !== w.day || !w.companies.some((x) => x.country === c && x.status === 'listed')) continue;

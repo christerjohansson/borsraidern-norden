@@ -3,7 +3,6 @@
   "short_name": "Maktspelet",
   "description": "Makt kostar. Vad är du beredd att betala? En nordisk börs- och uppköpssimulator.",
   "lang": "sv",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

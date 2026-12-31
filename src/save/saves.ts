@@ -1,5 +1,6 @@
 import { openDB, type IDBPDatabase } from 'idb';
-import type { World } from '../engine/types';
+import type { GameConfig, World } from '../engine/types';
+import { joinNames } from '../engine/hotseat';
 import { validateWorld } from './validate';
 import { keepStorage } from '../ui/webbapp';
 
@@ -9,6 +10,8 @@ let dbp: Promise<IDBPDatabase> | null = null;
 const db = () => (dbp ??= openDB(DB, 1, { upgrade(d) { d.createObjectStore(STORE); } }));
 
 export interface SaveInfo { slot: string; savedAt: string; day: number; mode: string; playerName: string }
+
+const modeName = (c: GameConfig): string => (c.hotseat ? 'flera vid samma dator' : c.scenario ? 'scenario' : c.campaign ? 'kampanj' : c.saver ? 'sparläge' : c.mode);
 
 export async function saveWorld(slot: string, w: World): Promise<void> {
   keepStorage();
@@ -27,7 +30,7 @@ export async function listSaves(): Promise<SaveInfo[]> {
   const out: SaveInfo[] = [];
   for (const k of keys) {
     const r = await d.get(STORE, k);
-    try { out.push({ slot: k, savedAt: r.savedAt, day: r.world.day, mode: r.world.config.mode, playerName: r.world.config.playerName }); }
+    try { out.push({ slot: k, savedAt: r.savedAt, day: r.world.day, mode: modeName(r.world.config), playerName: r.world.config.hotseat ? joinNames(r.world.config.hotseat.seats.map((s: { name: string }) => s.name)) : r.world.config.playerName }); }
     catch { out.push({ slot: k, savedAt: r?.savedAt ?? '', day: 0, mode: 'okänt (skadad)', playerName: '?' }); }
   }
   return out.sort((a, b) => b.savedAt.localeCompare(a.savedAt));

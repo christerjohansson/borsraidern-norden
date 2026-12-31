@@ -106,11 +106,11 @@ export function Shell(props: {
             <button type="button" class="mx-iconbtn" aria-label={`Kontakter, ${props.openTips} aktiva tips`} onClick={() => props.onPage('tillsyn')}><Icon name="post" />{props.openTips > 0 && <em class="mx-dot" />}</button>
             <button type="button" class="mx-iconbtn" aria-label={`Nyheter, ${props.unreadNews} olästa`} onClick={() => props.onPage('borsposten')}><Icon name="klocka2" />{props.unreadNews > 0 && <em class="mx-dot" />}</button>
             <span class="mx-avatar" title={me.name}>{me.name.slice(0, 1).toUpperCase()}</span>
-            {view.isHost !== false && props.onSave && <button type="button" class="mx-primary" onClick={props.onSave}><Icon name="spara" size={18} />Spara</button>}
+            {view.isHost !== false && props.onSave && <button type="button" class="mx-primary" onClick={props.onSave}><Icon name="spara" size={18} /><span>Spara</span></button>}
           </div>
         </header>
         <div class="mx-content">
-          <div class="mx-pagehead"><h1>{text.title}</h1><p>{text.sub}</p></div>
+          <div class="mx-pagehead"><p class="mx-datum">{view.dateLabel} · kl. {view.clock}</p><h1>{text.title}</h1><p>{text.sub}</p></div>
           {props.children}
         </div>
         {props.footer && <div class="mx-ticker">{props.footer}</div>}

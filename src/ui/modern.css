@@ -197,7 +197,7 @@
 .mx-paper-main { padding: 0; overflow: hidden; container-type: inline-size; }
 .mx-map { padding: 0; overflow: hidden; background: #c6e2ec; display: grid; place-items: center; }
 /* Hela kartan ryms i fönstret: bredden begränsas av höjden som finns kvar under sidhuvudet och remsan. */
-.mx-map { --mx-map-chrome: 250px; /* sidhuvud, rubrik och nyhetsremsa ovanför och under kartan */ }
+.mx-map { --mx-map-chrome: 295px; /* sidhuvud, rubrik och nyhetsremsa ovanför och under kartan */ }
 .mx-map .nmap { border-radius: 0; width: min(100%, calc((100dvh - var(--mx-map-chrome)) * 4 / 3)); min-width: min(100%, 520px); }
 
 /* Tidningen, kartan och remsan behåller sin egen tidningsstil. */
@@ -284,6 +284,7 @@
 .hs-rank { padding-left: 1.2em; }
 
 /* v0.15: surfplatta, mobil och pekskärm */
+.mx-datum { display: none; margin: 0; font-size: .85rem; color: var(--mx-muted); }
 .mx-menu-btn { display: none; }
 .mx-endturn { min-height: 34px; border-radius: 10px; }
 @media (max-width: 1280px) { .mx-crumb-now { display: none; } .mx-crumbs { min-width: 0; } }
@@ -312,12 +313,12 @@
 }
 @media (max-width: 560px) {
   .mx-kpis { grid-template-columns: 1fr; }
-  /* Ordlista och kontakter finns i menyn. */
-  .mx-actions .mx-iconbtn { display: none; }
-  .mx-actions { margin-left: 0; }
-  .mx-time { flex-wrap: wrap; }
-  .mx-clock { flex-basis: 100%; padding: 4px 8px; }
-  .mx-actions .mx-primary { padding: 0 12px; }
+  /* Ordlista och kontakter finns i menyn, och datumet står över rubriken. */
+  .mx-actions .mx-iconbtn, .mx-clock { display: none; }
+  .mx-top { flex-wrap: nowrap; }
+  .mx-actions .mx-primary { width: 44px; padding: 0; display: grid; place-items: center; }
+  .mx-actions .mx-primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mx-datum { display: block; }
   .mx-panel { padding: 14px; }
   .newgame { padding: 20px 16px; }
 }
@@ -328,3 +329,4 @@
   .theme-modern .grid th button:not(.link):not(.explain-term) { min-height: 0; }
   .radio, .check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 }
+@media (max-width: 1024px) and (max-height: 480px) { .mx-top { position: static; } }

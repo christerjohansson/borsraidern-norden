@@ -6,6 +6,9 @@ import { SECTOR_BY_ID } from '../data/sectors';
 
 export const MAX_MOD_EVENTS = 60;
 export const MAX_SCENARIO_STEPS = 60;
+/** En egen händelse som den står i filen. Motorn gör om den till sin egen form när den används. */
+export type ModEvent = Omit<EventTemplate, 'titleSv' | 'bodySv' | 'onlyIfControlledByPlayer'> & { title: string; body: string };
+export const toTemplate = ({ title, body, ...e }: ModEvent): EventTemplate => ({ ...e, titleSv: title, bodySv: body });
 export interface ScenarioStep { day: number; title: string; body: string; tone: 'neutral' | 'positiv' | 'negativ'; effect?: ChainEffect }
 export type ScenarioGoal = { kind: 'index' } | { kind: 'formogenhet'; valueSEK: number } | { kind: 'kontroll'; companyId: string };
 export interface Scenario {
@@ -60,12 +63,12 @@ function validateEffect(x: unknown, bad: (m: string) => void, companies: Set<str
   return out;
 }
 
-export function validateEvents(list: unknown, errors: string[]): EventTemplate[] {
+export function validateEvents(list: unknown, errors: string[]): ModEvent[] {
   if (list === undefined) return [];
   if (!Array.isArray(list)) { errors.push('Fältet events måste vara en lista.'); return []; }
   if (list.length > MAX_MOD_EVENTS) { errors.push(`En modd får innehålla högst ${MAX_MOD_EVENTS} händelser (filen har ${list.length}).`); return []; }
   const seen = new Set<string>();
-  const out: EventTemplate[] = [];
+  const out: ModEvent[] = [];
   list.forEach((raw, i) => {
     const e = isObj(raw) ? raw : {};
     const bad = (m: string) => errors.push(`Händelse ${i + 1}${str(e.title, 120) ? ` (${e.title})` : ''}: ${m}`);
@@ -88,11 +91,11 @@ export function validateEvents(list: unknown, errors: string[]): EventTemplate[]
         if (!isObj(e.effect.commodity) || Object.entries(e.effect.commodity).some(([k, v]) => !COMMODITIES.includes(k) || !num(v, -0.5, 1))) bad('effect.commodity får innehålla oil, gold, copper och electricity med tal mellan −0,5 och 1.');
         else effect.commodity = { ...e.effect.commodity };
       }
-      if (!Object.keys(effect).length) bad('effect måste ändra något.');
+      if (![...Object.values(effect), ...Object.values(effect.commodity ?? {})].some((v) => typeof v === 'number' && v !== 0)) bad('effect måste ändra något.');
     }
     if (errors.length > before) return;
     out.push({
-      id: e.id as string, scope: e.scope as EventTemplate['scope'], kind: e.kind as EventTemplate['kind'], weight: e.weight as number, titleSv: (e.title as string).trim(), bodySv: (e.body as string).trim(), effect,
+      id: e.id as string, scope: e.scope as EventTemplate['scope'], kind: e.kind as EventTemplate['kind'], weight: e.weight as number, title: (e.title as string).trim(), body: (e.body as string).trim(), effect,
       ...(e.sectors ? { sectors: [...(e.sectors as SectorId[])] } : {}), ...(e.country ? { country: e.country as Country } : {}),
     });
   });
@@ -114,7 +117,7 @@ export function validateScenario(x: unknown, errors: string[], companies: Set<st
   let goal: ScenarioGoal = { kind: 'index' };
   const gl = x.goal;
   if (!isObj(gl)) bad('goal saknas.');
-  else if (gl.kind === 'formogenhet') { if (num(gl.valueSEK, 10_000, 1e13)) goal = { kind: 'formogenhet', valueSEK: gl.valueSEK }; else bad('goal.valueSEK måste vara mellan 10 000 kr och 10 000 miljarder kr.'); }
+  else if (gl.kind === 'formogenhet') { if (num(gl.valueSEK, 10_000, 1e13)) goal = { kind: 'formogenhet', valueSEK: gl.valueSEK }; else bad('goal.valueSEK måste vara mellan 10 000 kr och 10 000 miljarder kr.'); if (num(gl.valueSEK, 10_000, 1e13) && num(x.startCapitalSEK, 10_000, 100e9) && gl.valueSEK <= x.startCapitalSEK) bad('goal.valueSEK måste vara högre än startCapitalSEK.'); }
   else if (gl.kind === 'kontroll') { if (typeof gl.companyId === 'string' && companies.has(gl.companyId)) goal = { kind: 'kontroll', companyId: gl.companyId }; else bad('goal.companyId är inget känt bolag.'); }
   else if (gl.kind !== 'index') bad('goal.kind måste vara index, formogenhet eller kontroll.');
   const start = validateEffect(x.start, bad, companies, 'start');

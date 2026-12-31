@@ -3,6 +3,7 @@ import type { Rng } from './rng';
 import raw from '../data/events.json';
 import { RULES } from '../data/rules';
 import { SECTOR_BY_ID } from '../data/sectors';
+import { toTemplate } from '../mods/scenario';
 import { ratePath } from './centralBank';
 
 type Commodity = 'oil' | 'gold' | 'copper' | 'electricity';
@@ -36,7 +37,7 @@ export function rollEvents(w: World, rng: Rng): { world: World; news: NewsItem[]
   const freq = w.config.eventFrequency;
   if (freq <= 0 || rng.next() >= Math.min(0.95, BASE_P * freq)) return { world: w, news: [] };
   const own = w.modFile?.events;
-  const t = pick(own?.length ? [...EVENT_TEMPLATES, ...own] : EVENT_TEMPLATES, rng);
+  const t = pick(own?.length ? [...EVENT_TEMPLATES, ...own.map(toTemplate)] : EVENT_TEMPLATES, rng);
   const humanIds = new Set(w.players.filter((p) => p.isHuman).map((p) => p.id));
   const tone = t.kind === 'skandal' ? 'negativ' : t.kind;
   const e = t.effect;

@@ -11,6 +11,9 @@ export const HOTSEAT_COLORS = ['#f6ad55', '#63b3ed', '#68d391', '#f687b3'];
 export const TURN_DAYS = [5, 21, 63];
 export const HOTSEAT_YEARS = [1, 2, 3, 5];
 
+/** "Ada, Bo och Cia" */
+export const joinNames = (xs: string[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} och ${xs[xs.length - 1]}`);
+
 /** Fel i inställningarna, eller undefined när de går att spela. */
 export function hotseatError(h: GameConfig['hotseat']): string | undefined {
   if (!h) return undefined;
@@ -50,7 +53,7 @@ export function endTurn(w0: World): World {
 
 function finish(w: World): World {
   const best = hotseatAwards(w)[0];
-  const names = best.winners.map((id) => w.players.find((p) => p.id === id)?.name ?? id).join(' och ');
+  const names = joinNames(best.winners.map((id) => w.players.find((p) => p.id === id)?.name ?? id));
   return { ...w, status: 'mål_uppnått', news: [...w.news, { day: w.day, title: `${names} har störst förmögenhet`, body: `Spelet är slut efter ${w.config.hotseat!.years} år.`, tone: 'positiv' as const }].slice(-500) };
 }
 
@@ -67,7 +70,7 @@ export function hotseatAwards(w: World): HotseatAward[] {
   };
   return [
     award('formogenhet', 'Störst förmögenhet', (who) => Math.round(netWorthSEK(w, who))),
-    award('affar', 'Bästa affär', (who) => Math.max(0, ...learningOf(w, who).trades.filter((t) => t.qty < 0).map((t) => Math.round(-t.qty * (t.price - t.avgCost)))), 0),
+    award('affar', 'Bästa affär', (who) => Math.max(0, ...learningOf(w, who).trades.map((t) => Math.round(t.gainSEK ?? 0))), 0),
     award('makt', 'Mest makt', (who) => controlledMarketCapShare(w, who), 0),
     award('process', 'Bästa beslut', (who) => processGrade(w, who).total),
   ];

@@ -26,9 +26,9 @@ describe('webbappen', () => {
     const store = new Map();
     await run(['index.html', 'assets/a.js'], 'v1', store, true).wait('install');
     const off = run(['index.html', 'assets/a.js'], 'v1', store, false);
-    expect(await off.get('./', 'navigate')).toBe('maktspelet-v1');
-    expect(await off.get('./?kod=1', 'navigate')).toBe('maktspelet-v1');
-    expect(await off.get('assets/a.js')).toBe('maktspelet-v1');
+    expect(await off.get('./', 'navigate')).toBe('maktspelet-/spel/|v1');
+    expect(await off.get('./?kod=1', 'navigate')).toBe('maktspelet-/spel/|v1');
+    expect(await off.get('assets/a.js')).toBe('maktspelet-/spel/|v1');
   });
   it('med internet kommer sidan från nätet, och spelrummets anrop rörs aldrig', async () => {
     const sw = run(['index.html'], 'v1', new Map(), true);
@@ -37,10 +37,10 @@ describe('webbappen', () => {
     expect(await sw.get('./', 'cors', 'POST')).toBe('orört');
   });
   it('en ny version tar bort den gamla kopian men lämnar andra', async () => {
-    const store = new Map([['maktspelet-v1', new Map()], ['annat', new Map()]]);
+    const store = new Map([['maktspelet-/spel/|v1', new Map()], ['maktspelet-/spel/annan/|v1', new Map()], ['maktspelet-/|v1', new Map()], ['annat', new Map()]]);
     const sw = run(['index.html'], 'v2', store, true);
     await sw.wait('install'); await sw.wait('activate');
-    expect([...store.keys()].sort()).toEqual(['annat', 'maktspelet-v2']);
+    expect([...store.keys()].sort()).toEqual(['annat', 'maktspelet-/spel/annan/|v1', 'maktspelet-/spel/|v2', 'maktspelet-/|v1'].sort());
   });
   it('registreras inte i Windows-programmet eller i ett spelrum', () => {
     const l = (protocol: string, hostname: string, pathname = '/') => canRegister({ protocol, hostname, pathname });

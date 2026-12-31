@@ -155,12 +155,13 @@ export function netWorthSEK(w: World, owner: string): number {
 
 /** Andel av total börsvärde (noterade + uppköpta, ej konkursade) som ägaren kontrollerar. */
 export function controlledMarketCapShare(w: World, owner: string): number {
+  const ctrl = controllersOf(w);
   let mine = 0, total = 0;
   for (const c of w.companies) {
     if (c.status === 'bankrupt') continue;
     const v = toSEK(marketCapLocal(c), c.currency, w.macro);
     total += v;
-    if (c.controllerId === owner) mine += v;
+    if (ctrl[c.id] === owner) mine += v;
   }
   return total > 0 ? mine / total : 0;
 }

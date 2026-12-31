@@ -11,11 +11,13 @@ function files(dir: string): string[] {
 /** Service workern som text. Ren funktion, så att den går att testa. */
 export function serviceWorker(list: string[], version: string): string {
   return `// Skapas av scripts/webbapp.ts vid bygget.
-const CACHE = 'maktspelet-${version}';
+// Samma adress kan ha flera installationer i olika mappar, så mappen ingår i namnet.
+const OWN = 'maktspelet-' + new URL(self.registration.scope).pathname + '|';
+const CACHE = OWN + '${version}';
 const FILES = ${JSON.stringify(['./', ...list])};
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))));
 // En ny version tar över när den gamla är stängd, så att filer från två versioner aldrig blandas.
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('maktspelet-') && k !== CACHE).map((k) => caches.delete(k))))));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith(OWN) && k !== CACHE).map((k) => caches.delete(k))))));
 const KNOWN = new Set(FILES.map((f) => new URL(f, self.registration.scope).href));
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);

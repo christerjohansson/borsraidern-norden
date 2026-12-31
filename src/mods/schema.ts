@@ -5,8 +5,7 @@ import { ALL_COMPANIES } from '../data/companies';
 import { SECTORS } from '../data/sectors';
 import { AI_STYLES, type Persona } from '../data/personas';
 import type { AiStyle } from '../engine/types';
-import type { EventTemplate } from '../engine/events';
-import { validateEvents, validateScenario, type Scenario } from './scenario';
+import { validateEvents, validateScenario, type ModEvent, type Scenario } from './scenario';
 
 export const MAX_MOD_BYTES = 1_048_576;
 export const MAX_MOD_COMPANIES = 200;
@@ -23,7 +22,7 @@ export interface ModFile {
   /** v0.13: egna motspelare. De läggs först bland motspelarna. */
   personas?: Persona[];
   /** v0.15: egna händelser som blandas med spelets. */
-  events?: EventTemplate[];
+  events?: ModEvent[];
   /** v0.15: ett eget scenario med mål och steg. */
   scenario?: Scenario;
 }

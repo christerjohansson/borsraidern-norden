@@ -1,7 +1,7 @@
 import { portfolioValueSEK } from '../engine/accounts';
 import { defaultAssumptions, type Assumptions } from '../engine/valuation';
 import { processGrade } from '../engine/grade';
-import { ELECTION_COUNTRIES, nextElection } from '../engine/elections';
+import { ELECTION_COUNTRIES, hasElections, nextElection } from '../engine/elections';
 import { beginScenario, type ScenarioResult } from '../engine/scenario';
 import { endTurn, hotseatAwards, hotseatError, turnOrder, type HotseatAward } from '../engine/hotseat';
 import { CHAPTERS, chapterEndDay, type CampaignResult } from '../engine/campaign';
@@ -214,6 +214,13 @@ function robotView(w: World, viewer: string): { robot?: WorldView['robot'] } {
 
 export interface MapEvent { kind: 'storm' | 'olja' | 'el' | 'hamn' | 'val'; country?: Country; title: string; day: number }
 const MAP_KIND: Record<string, MapEvent['kind']> = { 'forsakring-storm': 'storm', 'oljechock-upp': 'olja', 'oljechock-ned': 'olja', 'elpris-upp': 'el', 'strejk-hamn': 'hamn' };
+/** De senaste nyheterna. Vid samma dator är listan längre, och spelarens egna nyheter finns kvar till nästa tur. */
+function newsFor(w: World, viewer: string): NewsItem[] {
+  const all = w.news.filter((n) => !n.to || n.to === viewer);
+  if (!w.hotseat) return all.slice(-50).reverse();
+  return all.filter((n, i) => i >= all.length - 150 || (n.to === viewer && w.day - n.day <= 70)).reverse();
+}
+
 /** Händelser de senaste 15 börsdagarna och val inom 20 dagar; den senaste av varje slag. */
 function mapEvents(w: World): MapEvent[] {
   const out = new Map<string, MapEvent>();
@@ -223,7 +230,7 @@ function mapEvents(w: World): MapEvent[] {
     const kind = val ? 'val' as const : Object.hasOwn(MAP_KIND, n.event) ? MAP_KIND[n.event] : undefined;
     if (kind) out.set(val ? n.event : kind, { kind, title: n.title, day: n.day, ...(val ? { country: n.event.slice(4) as Country } : {}) });
   }
-  if (w.config.eventFrequency > 0) for (const c of ELECTION_COUNTRIES) {
+  if (hasElections(w)) for (const c of ELECTION_COUNTRIES) {
     const d = nextElection(c, w.day + 1);
     if (d - w.day <= 20 && w.companies.some((x) => x.country === c && x.status === 'listed')) out.set(`val-${c}`, { kind: 'val', country: c, title: `Val om ${d - w.day} ${d - w.day === 1 ? 'börsdag' : 'börsdagar'}`, day: d });
   }
@@ -317,7 +324,7 @@ export function buildView(w: World, speed: Speed, chainFor: string | null = null
     agms: agmView(w, viewer), ownership: ownershipView(w),
     offers: w.offers.filter((o) => o.status === 'öppen' || w.day - o.closeDay < 63).map((o) => ({ ...o, companyName: w.companies.find((c) => c.id === o.companyId)?.name ?? o.companyId, bidderName: name(o.bidder) })),
     // Personliga nyheter (tips, larm, tillsyn) visas bara för spelaren de gäller.
-    news: w.news.filter((n) => !n.to || n.to === viewer).slice(-50).reverse(),
+    news: newsFor(w, viewer),
     ...robotView(w, viewer),
     ...ownView(w, viewer),
     mapEvents: mapEvents(w),
@@ -416,8 +423,8 @@ export function newWorld(cfg0: GameConfig, mod: unknown, seeds: CompanySeed[]): 
   const sc = cfg.scenario && !cfg.hotseat && !cfg.classroom && !cfg.campaign && !cfg.saver && !cfg.room ? v.mod.scenario : undefined;
   if (cfg.scenario && !sc) return { error: 'Scenariot kan inte spelas: modden saknar scenario, eller så är ett annat spelläge valt.' };
   const world0 = only ? v.mod.companies : [...seeds, ...v.mod.companies];
-  const need = sc?.goal.kind === 'kontroll' ? sc.goal.companyId : undefined;
-  if (need && !world0.some((c) => c.id === need)) return { error: 'Scenariots målbolag finns inte i spelet. Spela med spelets vanliga bolag också.' };
+  const need = sc ? [...(sc.goal.kind === 'kontroll' ? [sc.goal.companyId] : []), ...[sc.start, ...sc.steps.map((s) => s.effect)].flatMap((e) => Object.keys(e?.companies ?? {}))] : [];
+  if (need.some((id) => !world0.some((c) => c.id === id))) return { error: 'Scenariot använder bolag som inte finns i spelet. Avmarkera Spela bara med moddens bolag.' };
   const full: GameConfig = { ...cfg, ...(sc ? { mode: 'sandlåda' as const, goal: undefined, startCapitalSEK: sc.startCapitalSEK, aiCount: sc.aiCount, eventFrequency: sc.eventFrequency } : {}), mod: { name: v.mod.name, hash: modHash(v.mod), only } };
   const pool = v.mod.personas ?? [];
   // Moddens motspelare kommer först; resten av platserna fylls med de valda eller de första i poolen.

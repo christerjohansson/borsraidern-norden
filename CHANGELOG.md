@@ -14,6 +14,10 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och pr
 - Parlamentsval vart fjärde år i varje land, som påverkar stämningen på börsen.
 - Handboken avsnitt 47–50, moddguiden för version 2 och en ny lektion i lärarhandledningen.
 
+### Rättat
+- Fel från motorn visas på startsidan i stället för att knappen inte gör något.
+- Bolag som du kontrollerar genom andra bolag räknas i din andel av börsvärdet.
+
 ## [0.14.0] – 2026-12-30
 
 ### Tillagt

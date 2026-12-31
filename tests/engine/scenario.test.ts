@@ -62,7 +62,7 @@ describe('moddar version 2', () => {
   });
   it('egna händelser blandas med spelets', () => {
     const w = { ...play(raw), config: { ...cfg, eventFrequency: 100 } };
-    const own = { ...raw.events[0], titleSv: 'Egen händelse', bodySv: 'x', weight: 1e6 };
+    const own = { ...raw.events[0], title: 'Egen händelse', body: 'x', weight: 1e6 };
     const r = rollEvents({ ...w, modFile: { ...w.modFile!, events: [own] } }, createRng(1));
     expect(EVENT_TEMPLATES.some((t) => t.titleSv === 'Egen händelse')).toBe(false);
     for (let s = 1; s < 5; s++) { const x = rollEvents({ ...w, modFile: { ...w.modFile!, events: [own] } }, createRng(s)); if (x.news.length) expect(x.news[0].title).toBe('Egen händelse'); }

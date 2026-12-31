@@ -32,9 +32,12 @@ describe('flera vid samma dator i gränssnittet', () => {
     const v = view(endTurn(createWorld(cfg)));
     const { container } = render(<Handover view={v} onReady={() => {}} />);
     expect(container.textContent).toContain('Bos tur');
+    expect(document.activeElement?.textContent).toBe('Jag är Bo, börja');
+    cleanup();
+    expect(render(<Handover view={v} first onReady={() => {}} />).container.textContent).not.toContain('Dina affärer');
     expect(container.textContent).not.toMatch(/\d{2,}|kr\b/);
   });
-  it('namn böjs rätt', () => expect(['Bo', 'Lars', 'Alex'].map(genitive)).toEqual(['Bos', 'Lars', 'Alex']));
+  it('namn böjs rätt', () => expect(['Bo', 'Lars', 'Alex', 'Spelare 3'].map(genitive)).toEqual(['Bos', 'Lars', 'Alex', 'Spelare 3:s']));
   it('knappen säger vem som är nästa, eller hur länge tiden går', () => {
     let w = createWorld(cfg);
     expect(endTurnLabel(view(w))).toBe('Klar – nästa är Bo');

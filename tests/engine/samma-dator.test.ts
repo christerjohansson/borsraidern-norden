@@ -56,7 +56,7 @@ describe('flera spelare vid samma dator', () => {
   }, 60_000);
   it('bästa affär är den största vinsten i en försäljning', () => {
     let w = createWorld(cfg(2));
-    const t = (qty: number, price: number, avgCost: number) => ({ day: 1, companyId: w.companies[0].id, qty, price, avgCost });
+    const t = (qty: number, price: number, avgCost: number) => ({ day: 1, companyId: w.companies[0].id, qty, price, avgCost, ...(qty < 0 ? { gainSEK: -qty * (price - avgCost) } : {}) });
     w = withLearning(w, 'p', () => ({ trades: [t(100, 50, 50), t(-100, 80, 50)] }));
     w = withLearning(w, 'p2', () => ({ trades: [t(-10, 500, 100)] }));
     expect(hotseatAwards(w)[1]).toMatchObject({ winners: ['p2'], value: 4000 });

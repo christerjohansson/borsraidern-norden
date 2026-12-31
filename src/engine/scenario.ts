@@ -2,6 +2,7 @@
 import type { World } from './types';
 import type { Scenario } from '../mods/scenario';
 import { applyEffect } from './chains';
+import { controllersOf } from './group';
 import { HUMAN_ID } from './humans';
 import { netWorthSEK } from './world';
 
@@ -12,7 +13,9 @@ export const scenarioOf = (w: World): Scenario | undefined => (w.config.scenario
 export function beginScenario(w0: World): World {
   const s = scenarioOf(w0);
   if (!s) return w0;
-  const w = applyEffect(w0, s.start);
+  // Startläget är utgångspunkten, så kursändringen ska inte räknas som en rörelse i index.
+  const w1 = applyEffect(w0, s.start);
+  const w = { ...w1, companies: w1.companies.map((x) => ({ ...x, history: [...x.history.slice(0, -1), x.price] })) };
   return { ...w, news: [...w.news, { day: 0, title: s.title, body: s.intro, tone: 'neutral' as const }], scenarioState: { worthStart: netWorthSEK(w, HUMAN_ID), indexStart: w.indexHistory[w.indexHistory.length - 1] ?? 1 } };
 }
 
@@ -27,7 +30,7 @@ export function stepScenario(w0: World): World {
   }
   const banned = !!st.banned || (w.players.find((p) => p.id === HUMAN_ID)?.tradingBanUntil ?? -1) >= 0;
   const worth = netWorthSEK(w, HUMAN_ID);
-  const reached = s.goal.kind === 'formogenhet' ? worth >= s.goal.valueSEK : s.goal.kind === 'kontroll' ? w.companies.find((c) => c.id === (s.goal as { companyId: string }).companyId)?.controllerId === HUMAN_ID : false;
+  const reached = s.goal.kind === 'formogenhet' ? worth >= s.goal.valueSEK : s.goal.kind === 'kontroll' ? controllersOf(w)[s.goal.companyId] === HUMAN_ID : false;
   const broke = worth <= 0;
   if (!reached && !broke && w.day < s.days) return banned !== !!st.banned ? { ...w, scenarioState: { ...st, banned } } : w;
   const me = st.worthStart > 0 ? worth / st.worthStart - 1 : 0;

@@ -704,7 +704,7 @@ Sparläget är ett enklare spel för den som vill förstå långsiktigt sparande
 2. Efter *Klar* visas en skärm utan några uppgifter om affärerna. Nästa spelare sätter sig och trycker *Jag är …, börja*.
 3. När alla är klara går tiden en vecka, en månad eller ett kvartal. Vem som börjar växlar varje runda, så att ingen alltid handlar först.
 
-Var och en har egna konton, tips och nyheter. Ett dilemma eller en budplikt som dyker upp mellan rundorna väntar till din nästa tur.
+Var och en har egna konton, tips och nyheter. Ett dilemma eller en budplikt som dyker upp mellan rundorna väntar till din nästa tur. Tips från kontakter gäller som vanligt i några veckor, så med kvartalsrundor hinner en del gå ut. Välj veckor eller månader om du vill hinna använda dem.
 
 När tiden är slut utses vinnare i fyra kategorier:
 
@@ -725,9 +725,9 @@ Prova [Stormen över Västkusten](moddar/exempel-scenario.json), eller skriv ett
 
 ## 49. Kartan och valen
 
-*Nordenkartan* färgar varje land efter börsens rörelse i dag: grönt vid uppgång, rött vid nedgång och starkare ju större rörelsen är. Procenttalet står också vid huvudstaden. Stormar, oljepriset, elpriset, hamnstrejker och val visas som märken på kartan.
+*Nordenkartan* färgar varje land efter börsens rörelse i dag: grönt vid uppgång, rött vid nedgång och starkare ju större rörelsen är. Procenttalet står också vid huvudstaden. Stormar, oljepriset, elpriset, hamnstrejker och val visas som märken på kartan och förklaras under den.
 
-Varje land har val vart fjärde år. Märket syns 20 börsdagar i förväg. Ett tydligt resultat lyfter stämningen på börsen, och ett oklart läge tynger den. Valen är påhittade.
+Varje land har val vart fjärde år. Märket syns 20 börsdagar i förväg. Ett tydligt resultat lyfter stämningen på börsen, och ett oklart läge tynger den. Valen är påhittade och hålls inte i kampanjen eller i scenarier.
 
 ## 50. Installera på surfplatta, mobil och dator
 

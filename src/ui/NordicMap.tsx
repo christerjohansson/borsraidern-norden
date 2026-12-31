@@ -39,7 +39,8 @@ export function moveFill(change: number): { fill: string; opacity: number } {
 }
 
 const EVENT_POS: Record<Exclude<MapEvent['kind'], 'val'>, [number, number]> = { storm: [40, 74], olja: [42, 56], el: [69, 40], hamn: [62.5, 72.5] };
-const ELECTION_POS: Record<Country, [number, number]> = { SE: [63.8, 48.5], NO: [58, 55], DK: [68, 85.5], FI: [78, 33], IS: [17, 25] };
+const ELECTION_POS: Record<Country, [number, number]> = { SE: [61, 44], NO: [58, 55], DK: [68, 85.5], FI: [78, 33], IS: [17, 25] };
+const COUNTRY_NAME: Record<Country, string> = { SE: 'Sverige', NO: 'Norge', DK: 'Danmark', FI: 'Finland', IS: 'Island' };
 const EVENT_NAME: Record<MapEvent['kind'], string> = { storm: 'Storm', olja: 'Oljepriset', el: 'Elpriset', hamn: 'Hamnstrejk', val: 'Val' };
 const EVENT_ICON: Record<MapEvent['kind'], string> = {
   storm: 'M4 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M5 16h6a2.5 2.5 0 1 1-2.5 2.5',
@@ -52,19 +53,19 @@ const EVENT_ICON: Record<MapEvent['kind'], string> = {
 /** Karta över Norden: länderna färgas efter dagens rörelse, och ett klick på en huvudstad öppnar landets börs. */
 export function NordicMap({ companies, onOpenCountry, events = [] }: { companies: CompanyRow[]; onOpenCountry: (c: Country) => void; events?: MapEvent[] }) {
   const markets = nordicMarkets(companies);
-  return (
+  return (<>
     <div class="nmap">
       <img class="nmap-img" src={mapUrl} width={1600} height={1200} alt="Karta över Norden med huvudstäderna Stockholm, Oslo, Köpenhamn, Helsingfors och Reykjavik" draggable={false} />
       <svg class="nmap-land" viewBox="0 0 1600 1200" aria-hidden="true">
         {ORDER.map((c) => markets[c].count > 0 && <path key={c} data-country={c} d={LANDER[c]} {...(({ fill, opacity }) => ({ fill, 'fill-opacity': opacity }))(moveFill(markets[c].change1d))} />)}
       </svg>
-      {events.length > 0 && <ul class="nmap-events" aria-label="Händelser på kartan">
+      {events.length > 0 && <ul class="nmap-events" aria-hidden="true">
         {events.map((e) => {
           const [x, y] = e.kind === 'val' && e.country ? ELECTION_POS[e.country] : EVENT_POS[e.kind as Exclude<MapEvent['kind'], 'val'>];
           return (
             <li key={`${e.kind}-${e.country ?? ''}`} class={`nmap-event nmap-e-${e.kind}`} style={{ left: `${x}%`, top: `${y}%` }} title={e.title}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={EVENT_ICON[e.kind]} /></svg>
-              <span class="nmap-e-text"><b>{EVENT_NAME[e.kind]}</b><span class="sr-only">: {e.title}</span></span>
+              <span class="nmap-e-text"><b>{EVENT_NAME[e.kind]}</b></span>
             </li>
           );
         })}
@@ -77,15 +78,18 @@ export function NordicMap({ companies, onOpenCountry, events = [] }: { companies
             <button type="button" class="nmap-cap" aria-label={`Öppna ${e.exchange}, ${e.city}: ${m.count} noterade bolag, börsvärde ${big(m.capSEK)} kronor, i dag ${pct(m.change1d)}`} onClick={() => onOpenCountry(c)}>
               <b>{e.city}</b>
               <span class="nmap-ex">{e.exchange}</span>
-              <span class="nmap-num">{m.count} noterade<span class="nmap-sek"> · {big(m.capSEK)} kr</span> <em class={m.change1d < 0 ? 'down' : 'up'}>{pct(m.change1d)}</em></span>
+              <span class="nmap-num"><span class="nmap-count">{m.count} noterade</span><span class="nmap-sek"> · {big(m.capSEK)} kr</span> <em class={m.change1d < 0 ? 'down' : 'up'}>{pct(m.change1d)}</em></span>
             </button>
           </div>
         );
       })}
-      <span class="nmap-legend" aria-hidden="true"><i class="down" />Nedgång <i class="flat" />Stilla <i class="up" />Uppgång i dag</span>
       <span class="nmap-src">Kartdata: Natural Earth</span>
     </div>
-  );
+    <div class="nmap-below">
+      <span class="nmap-legend" aria-hidden="true"><i class="down" />Nedgång <i class="flat" />Stilla <i class="up" />Uppgång i dag</span>
+      {events.length > 0 && <ul aria-label="Händelser på kartan">{events.map((e) => <li key={`${e.kind}-${e.country ?? ''}`}><b>{EVENT_NAME[e.kind]}{e.country ? `, ${COUNTRY_NAME[e.country]}` : ''}:</b> {e.title}</li>)}</ul>}
+    </div>
+  </>);
 }
 
 /** Marknadens landsfilter: ett klick på kartan väljer landet; går man till Marknad på annat sätt visas hela Norden igen.

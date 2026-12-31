@@ -362,8 +362,8 @@ textarea { width: 100%; font: inherit; resize: vertical; }
 .nmap-src { position: absolute; right: 8px; bottom: 6px; font-size: 12px; color: #4f5852; background: rgba(255, 255, 255, .75); padding: 2px 8px; border-radius: 8px; }
 @container (max-width: 760px) { .nmap-cap { font-size: 11px; padding: 4px 8px; border-radius: 10px; } .nmap-cap b { font-size: 12.5px; } .nmap-right .nmap-cap { left: 10px; } .nmap-left .nmap-cap { right: 10px; } }
 /* Smalare karta: börsvärdet döljs så att Stockholms etikett ryms till höger. */
-@container (max-width: 640px) { .nmap-cap .nmap-sek { display: none; } }
-@container (max-width: 480px) { .nmap-cap .nmap-num { display: none; } .nmap-cap { font-size: 10px; padding: 3px 7px; } .nmap-cap b { font-size: 11.5px; } }
+@container (max-width: 800px) { .nmap-cap .nmap-sek { display: none; } }
+@container (max-width: 480px) { .nmap-cap .nmap-count { display: none; } .nmap-cap { font-size: 10px; padding: 3px 7px; } .nmap-cap b { font-size: 11.5px; } }
 /* Mobil: källraden upp i högra hörnet, där inga etiketter finns. */
 @container (max-width: 400px) { .nmap-src { top: 6px; bottom: auto; font-size: 10px; } .nmap-cap .nmap-ex { display: none; } .nmap-c-se .nmap-cap { left: 0; top: 12px; transform: translateX(-35%); } }
 
@@ -406,8 +406,11 @@ textarea { width: 100%; font: inherit; resize: vertical; }
 .nmap-events { list-style: none; margin: 0; padding: 0; }
 .nmap-event { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px 4px 6px; border-radius: 999px; background: #1d2a33; color: #fff; font-size: 12px; box-shadow: 0 2px 8px rgba(18, 24, 20, .3); }
 .nmap-e-val { background: #2b4a8b; }
-.nmap-legend { position: absolute; left: 8px; bottom: 6px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #3a433d; background: rgba(255, 255, 255, .8); padding: 2px 8px; border-radius: 8px; }
+.nmap-below { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; width: 100%; padding: 8px 14px; background: var(--mx-surface, #fff); font-size: 13px; }
+.nmap-below ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.nmap-cap { z-index: 1; }
+.nmap-legend { display: flex; align-items: center; gap: 6px; }
 .nmap-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
 .nmap-legend .down { background: #d13a3f; } .nmap-legend .flat { background: #b9bfba; } .nmap-legend .up { background: #13824a; }
-@container (max-width: 640px) { .nmap-e-text b { display: none; } .nmap-event { padding: 5px; } .nmap-legend { font-size: 10px; } }
+@container (max-width: 640px) { .nmap-e-text b { display: none; } .nmap-event { padding: 4px; } }
 @media (prefers-reduced-motion: reduce) { .nmap-land path { transition: none; } }

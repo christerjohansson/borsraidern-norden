@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'preact/hooks';
+import { joinNames } from '../engine/hotseat';
 import type { WorldView } from '../worker/protocol';
 import { APP_NAME } from './brand';
 import { kr, pct } from './format';
@@ -14,18 +16,21 @@ export function endTurnLabel(v: WorldView): string {
   return h.last ? `Klar – tiden går ${PERIOD[h.turnDays] ?? `${h.turnDays} dagar`}` : `Klar – nästa är ${nameOf(v, h.next)}`;
 }
 
-/** Genitiv: Björns, men Lars och Alex utan extra s. */
-export const genitive = (name: string) => (/[sxz]$/i.test(name) ? name : `${name}s`);
+/** Genitiv: Björns, Lars och Alex utan extra s, och Spelare 3:s. */
+export const genitive = (name: string) => (/[sxz]$/i.test(name) ? name : /\d$/.test(name) ? `${name}:s` : `${name}s`);
+/** Flyttar fokus till knappen när skärmen visas, så att tangentbord och skärmläsare följer med. */
+export function useFocus<T extends HTMLElement>(show: boolean) { const r = useRef<T>(null); useEffect(() => { if (show) r.current?.focus(); }, [show]); return r; }
 
 /** Skärmen mellan två spelare. Den visar inget om någons affärer. */
-export function Handover({ view, onReady }: { view: WorldView; onReady: () => void }) {
+export function Handover({ view, onReady, first }: { view: WorldView; onReady: () => void; first?: boolean }) {
+  const btn = useFocus<HTMLButtonElement>(true);
   const name = nameOf(view, view.hotseat!.active);
   return (
     <div class="newgame join-wait handover">
       <p class="kicker">{APP_NAME} · runda {view.hotseat!.round + 1}</p>
       <h1>{genitive(name)} tur</h1>
-      <p class="lede">Lämna över till {name}. Dina affärer är sparade och syns inte för nästa spelare.</p>
-      <div class="actions"><button type="button" class="primary" autofocus onClick={onReady}>Jag är {name}, börja</button></div>
+      <p class="lede">{first ? `${name} börjar. De andra tittar bort.` : `Lämna över till ${name}. Dina affärer syns inte för nästa spelare.`}</p>
+      <div class="actions"><button type="button" class="primary" ref={btn} onClick={onReady}>Jag är {name}, börja</button></div>
     </div>
   );
 }
@@ -33,19 +38,20 @@ export function Handover({ view, onReady }: { view: WorldView; onReady: () => vo
 /** Slutet: vinnare i fyra kategorier och allas förmögenhet. */
 export function HotseatEnd({ view, onContinue, onNew }: { view: WorldView; onContinue: () => void; onNew: () => void }) {
   const awards = view.hotseat?.awards;
+  const btn = useFocus<HTMLButtonElement>(!!awards && view.status !== 'pågår');
   if (!awards || view.status === 'pågår') return null;
   const value = (id: string, v: number | null) => (v === null ? '' : id === 'makt' ? `${pct(v).replace('+', '')} av börsvärdet` : id === 'process' ? `${v} av 100` : kr(v));
   const people = view.players.filter((p) => p.isHuman).sort((a, b) => b.netWorthSEK - a.netWorthSEK);
   return (
     <div class="dialog-backdrop">
       <div class="dialog" role="dialog" aria-modal="true" aria-label="Spelet är slut">
-        <h2>{awards[0].winners.map((id) => nameOf(view, id)).join(' och ')} vann</h2>
+        <h2>{joinNames(awards[0].winners.map((id) => nameOf(view, id)))} vann</h2>
         <dl class="hs-awards">
-          {awards.map((a) => <div><dt>{a.title}</dt><dd><strong>{a.winners.length ? a.winners.map((id) => nameOf(view, id)).join(' och ') : 'Ingen vinnare'}</strong> {value(a.id, a.value)}</dd></div>)}
+          {awards.map((a) => <div><dt>{a.title}</dt><dd><strong>{a.winners.length ? joinNames(a.winners.map((id) => nameOf(view, id))) : 'Ingen vinnare'}</strong> {value(a.id, a.value)}</dd></div>)}
         </dl>
         <ol class="hs-rank" aria-label="Förmögenhet">{people.map((p) => <li>{p.name}: {kr(p.netWorthSEK)}</li>)}</ol>
         <div class="actions">
-          <button type="button" class="primary" onClick={onNew}>Nytt spel</button>
+          <button type="button" class="primary" ref={btn} onClick={onNew}>Nytt spel</button>
           <button type="button" onClick={onContinue}>Fortsätt spela</button>
         </div>
       </div>
