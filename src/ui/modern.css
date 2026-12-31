@@ -197,7 +197,7 @@
 .mx-paper-main { padding: 0; overflow: hidden; container-type: inline-size; }
 .mx-map { padding: 0; overflow: hidden; background: #c6e2ec; display: grid; place-items: center; }
 /* Hela kartan ryms i fönstret: bredden begränsas av höjden som finns kvar under sidhuvudet och remsan. */
-.mx-map { --mx-map-chrome: 250px; /* sidhuvud, rubrik och nyhetsremsa ovanför och under kartan */ }
+.mx-map { --mx-map-chrome: 295px; /* sidhuvud, rubrik och nyhetsremsa ovanför och under kartan */ }
 .mx-map .nmap { border-radius: 0; width: min(100%, calc((100dvh - var(--mx-map-chrome)) * 4 / 3)); min-width: min(100%, 520px); }
 
 /* Tidningen, kartan och remsan behåller sin egen tidningsstil. */
@@ -272,3 +272,61 @@
 .ng-campaign ol { list-style: none; padding: 0; display: grid; gap: .4em; }
 .ng-campaign button { width: 100%; text-align: left; }
 .ng-campaign small { opacity: .7; margin-left: .4em; }
+
+/* v0.15: flera spelare vid samma dator */
+.handover { text-align: center; }
+.handover .lede { margin-inline: auto; }
+.handover .actions { justify-content: center; }
+.mx-time .mx-endturn { background: var(--mx-green); border-color: var(--mx-green); color: #fff; padding: 0 14px; font-weight: 600; }
+.hs-awards { display: grid; gap: 10px; margin: 16px 0; }
+.hs-awards dt { color: var(--mx-muted, #6a736c); font-size: .85rem; }
+.hs-awards dd { margin: 0; }
+.hs-rank { padding-left: 1.2em; }
+
+/* v0.15: surfplatta, mobil och pekskärm */
+.mx-datum { display: none; margin: 0; font-size: .85rem; color: var(--mx-muted); }
+.mx-menu-btn { display: none; }
+.mx-endturn { min-height: 34px; border-radius: 10px; }
+@media (max-width: 1280px) { .mx-crumb-now { display: none; } .mx-crumbs { min-width: 0; } }
+@media (max-width: 1024px) {
+  .mx-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: auto; min-height: 100dvh; }
+  .mx-side { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 12px; border-right: 0; border-bottom: 1px solid var(--mx-border); max-height: none; overflow: visible; padding: calc(8px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); }
+  .mx-side .mx-logo { display: contents; }
+  .mx-logo > span:not(.mx-logo-mark) { display: none; }
+  .mx-menu-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; order: -1; justify-self: start; font-size: 1rem; }
+  .mx-logo-mark { display: none; }
+  .mx-side .mx-search { margin: 0; }
+  .mx-side-body { display: none; grid-column: 1 / -1; padding-top: 8px; }
+  .mx-side[data-open='true'] .mx-side-body { display: block; }
+  .mx-side-body .mx-nav { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .mx-main { min-height: 0; overflow: visible; }
+  .mx-top { position: sticky; top: 0; z-index: 20; flex-wrap: wrap; gap: 8px; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); background: var(--mx-bg); }
+  .mx-crumbs { display: none; }
+  .mx-time { margin: 0; }
+  .mx-clock { display: flex; }
+  .mx-actions { margin-left: auto; }
+  .mx-content { overflow: visible; padding: 8px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
+  .mx-ticker { padding-bottom: env(safe-area-inset-bottom); }
+  .mx-panel .grid { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .mx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mx-map .nmap { width: 100%; }
+}
+@media (max-width: 560px) {
+  .mx-kpis { grid-template-columns: 1fr; }
+  /* Ordlista och kontakter finns i menyn, och datumet står över rubriken. */
+  .mx-actions .mx-iconbtn, .mx-clock { display: none; }
+  .mx-top { flex-wrap: nowrap; }
+  .mx-actions .mx-primary { width: 44px; padding: 0; display: grid; place-items: center; }
+  .mx-actions .mx-primary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mx-datum { display: block; }
+  .mx-panel { padding: 14px; }
+  .newgame { padding: 20px 16px; }
+}
+@media (pointer: coarse) {
+  :where(.theme-modern) button:not(.link):not(.explain-term), :where(.theme-modern) select, :where(.theme-modern) input:not([type='checkbox']):not([type='radio']):not([type='range']) { min-height: 44px; }
+  .mx-time button { min-width: 44px; }
+  :where(.theme-modern) input, :where(.theme-modern) select { font-size: 16px; }
+  .theme-modern .grid th button:not(.link):not(.explain-term) { min-height: 0; }
+  .radio, .check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+}
+@media (max-width: 1024px) and (max-height: 480px) { .mx-top { position: static; } }

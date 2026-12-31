@@ -23,6 +23,8 @@ import { Motspelare } from './Motspelare';
 import { MittBolag } from './MittBolag';
 import { CampaignEnd } from './CampaignEnd';
 import { SaverPanel } from './SaverPanel';
+import { ScenarioEnd, ScenarioGoal } from './Scenario';
+import { Handover, HotseatEnd, seatKey } from './Hotseat';
 import { WEBB, WEBB_DAGAR } from '../edition';
 import { News } from './News';
 import { Glossary } from './Glossary';
@@ -96,10 +98,12 @@ export function App() {
   const [page, setPage] = useState('oversikt');
   const [back, setBack] = useState<string[]>([]);
   const [fwd, setFwd] = useState<string[]>([]);
-  const [seenNewsDay, setSeenNewsDay] = useState(0);
+  const [seenNews, setSeenNews] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | undefined>();
   const [toast, setToast] = useState<string | undefined>();
   const [showSaves, setShowSaves] = useState(false);
+  // Vid samma dator: vilken spelare som har bekräftat att hen sitter vid skärmen.
+  const [seated, setSeated] = useState('');
   const [teacher, setTeacher] = useState(false);
   const selRef = useRef(selected);
   selRef.current = selected;
@@ -116,6 +120,8 @@ export function App() {
     client.onRoom(setRoom);
     client.onKicked(() => { clearSeat(); setKicked(true); });
   }, [client]);
+  // Ett nytt spel eller en ny spelare börjar högst upp på sidan.
+  useEffect(() => { document.documentElement.scrollTop = 0; }, [!!view, seated]);
   // Kampanjkapitlen har ett eget färgtema efter sin tid.
   useEffect(() => { document.documentElement.dataset.era = view?.campaign?.chapter ?? ''; }, [view?.campaign?.chapter]);
   const joinedRef = useRef(joined);
@@ -125,16 +131,16 @@ export function App() {
   const act = (a: Action) => { setError(undefined); send({ t: 'action', a }); if (a.type === 'order') setToast(a.qty > 0 ? 'Köporder skickad' : 'Säljorder skickad'); if (a.type === 'offer') setToast('Bud skickat'); if (a.type === 'deriv') setToast(a.qty > 0 ? 'Köp skickat' : 'Sälj skickat'); };
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(undefined), 2200); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { if (!error) return; const t = setTimeout(() => setError(undefined), 8000); return () => clearTimeout(t); }, [error]);
-  const go = (p: string) => { if (p === 'marknad') setMarket((m) => marketAfter(m)); if (p === page) return; setBack([...back.slice(-30), page]); setFwd([]); setPage(p); setError(undefined); };
+  const go = (p: string) => { if (p === 'marknad') setMarket((m) => marketAfter(m)); if (p === page) return; setBack([...back.slice(-30), page]); setFwd([]); setPage(p); setError(undefined); document.documentElement.scrollTop = 0; };
   // Klick på en huvudstad: Marknad med landets bolag (nyckeln gör att filtret sätts även om sidan redan är öppen).
   const [market, setMarket] = useState<{ country: string; n: number }>({ country: 'alla', n: 0 });
   const openCountry = (c: Country) => { go('marknad'); setMarket((m) => marketAfter(m, c)); setError(undefined); };
   const select = (id: string) => { setSelected(id); go('bolag'); setError(undefined); send({ t: 'company', id }); };
   const start = (cfg: GameConfig, mod?: ModFile) => send(mod ? { t: 'new', cfg, mod } : { t: 'new', cfg });
-  const load = (w: World) => send({ t: 'load', world: w });
+  const load = (w: World) => { setSeated(''); send({ t: 'load', world: w }); };
   const newGame = () => { if (confirm('Avsluta och starta ett nytt spel? Osparade framsteg försvinner.')) location.reload(); };
   const openSaves = () => { send({ t: 'speed', daysPerMinute: 0 }); setShowSaves(true); };
-  useEffect(() => { if (view && page === 'borsposten') setSeenNewsDay(view.day); }, [page, view?.day]);
+  useEffect(() => { if (view && page === 'borsposten') setSeenNews((s) => ({ ...s, [meOf(view)]: view.day })); }, [page, view?.day, view?.me]);
 
   const downloadResult = async () => {
     if (!client) return;
@@ -175,9 +181,16 @@ export function App() {
     return (
       <main class="start">
         <NewGame onStart={start} onOpenSaves={() => setShowSaves(true)} onTeacher={() => setTeacher(true)} onJoinRoom={() => setJoining(true)} webb={WEBB} />
+        {error && <div class="toast toast-error" role="alert">{error}</div>}
         {showSaves && <Saves onLoad={load} onClose={() => setShowSaves(false)} />}
       </main>
     );
+  }
+
+  const seat = seatKey(view);
+  if (seat && seat !== seated && view.status === 'pågår') {
+    // Inget av den förra spelarens val får synas för nästa.
+    return <main class="start"><Handover view={view} first={!seated} onReady={() => { setSeated(seat); setSelected(undefined); setDetail(null); setBack([]); setFwd([]); setPage('oversikt'); setError(undefined); setToast(undefined); setShowSaves(false); }} /></main>;
   }
 
   const row = selected ? view.companies.find((c) => c.id === selected) : undefined;
@@ -201,7 +214,7 @@ export function App() {
       case 'larande': return <Larande view={view} onAction={act} />;
       case 'nyheter': return <News news={view.news} onSelect={select} />;
       case 'borsposten': return <div class="mx-paper"><div class="mx-card mx-paper-main"><Newspaper view={view} onSelect={select} /></div><div class="mx-card"><News news={view.news} onSelect={select} /></div></div>;
-      case 'karta': return <div class="mx-card mx-map"><NordicMap companies={view.companies} onOpenCountry={openCountry} /></div>;
+      case 'karta': return <div class="mx-card mx-map"><NordicMap companies={view.companies} onOpenCountry={openCountry} events={view.mapEvents} /></div>;
       case 'ordlista': return <Glossary />;
       default: return null;
     }
@@ -210,15 +223,17 @@ export function App() {
     <>
       <ClassroomEnd view={view} onDownload={() => void downloadResult()} />
       {WEBB && view.isHost !== false && !view.config.room && <WebbSlut view={view} slutDag={WEBB_DAGAR} />}
+      <ScenarioEnd view={view} onContinue={() => send({ t: 'continue' })} />
+      <HotseatEnd view={view} onContinue={() => send({ t: 'continue' })} onNew={newGame} />
       <CampaignEnd view={view} onStart={(cfg) => send({ t: 'new', cfg })} />
-      {over && view.status !== 'slut' && !view.campaign?.result && (
+      {over && view.status !== 'slut' && !view.campaign?.result && !view.hotseat && !view.scenario && (
         <div class="banner" role="status">
           <h2>{view.status === 'mål_uppnått' ? 'Målet är nått!' : 'Spelet är slut'}</h2>
           <p>{view.news[0]?.body}</p>
           <button type="button" class="primary" onClick={() => send({ t: 'continue' })}>Fortsätt spela</button>
         </div>
       )}
-      {view.capital.dilemmas[0] ? <DilemmaDialog dilemma={view.capital.dilemmas[0]} day={view.day} onAction={act} />
+      {view.capital.dilemmas[0] ? <DilemmaDialog dilemma={view.capital.dilemmas[0]} day={view.day} onAction={act} myTurn={!!view.hotseat} />
         : view.learning.pendingReflection ? <ReflectionDialog key={view.learning.pendingReflection.id} reflection={view.learning.pendingReflection} onAction={act} /> : null}
       {view.learning.concept && <ConceptCard concept={view.learning.concept} onAction={act} />}
       {toast && <div class="toast" role="status">{toast}</div>}
@@ -233,10 +248,11 @@ export function App() {
         canBack={back.length > 0} canForward={fwd.length > 0}
         onBack={() => { const p = back[back.length - 1]; if (!p) return; setBack(back.slice(0, -1)); setFwd([page, ...fwd]); setPage(p); }}
         onForward={() => { const p = fwd[0]; if (!p) return; setFwd(fwd.slice(1)); setBack([...back, page]); setPage(p); }}
-        onSpeed={(s: Speed) => send({ t: 'speed', daysPerMinute: s })} onSkip={() => send({ t: 'skipQuarter' })} onSkipYear={view.config.saver ? () => send({ t: 'skipYear' }) : undefined}
+        onSpeed={(s: Speed) => send({ t: 'speed', daysPerMinute: s })} onSkip={() => send({ t: 'skipQuarter' })} onSkipYear={view.config.saver ? () => send({ t: 'skipYear' }) : undefined} onEndTurn={view.hotseat ? () => { setError(undefined); send({ t: 'endTurn' }); } : undefined}
         onSave={WEBB ? undefined : openSaves} onNew={newGame}
-        unreadNews={view.news.filter((n) => n.day > seenNewsDay).length} openTips={view.contacts.tips.filter((t) => !t.resolved).length}
+        unreadNews={view.news.filter((n) => n.day > (seenNews[meOf(view)] ?? 0)).length} openTips={view.contacts.tips.filter((t) => !t.resolved).length}
         footer={<><LowerThird view={view} /><p class="mx-disclaimer">{DISCLAIMER}</p></>}>
+        <ScenarioGoal view={view} />
         <ClassroomBar view={view} onDownload={() => void downloadResult()} />
         <div class={`mx-page mx-page-${page}`}>{page === 'oversikt' || page === 'borsposten' || page === 'karta' ? panel(page) : <div class="mx-card mx-panel">{panel(page)}</div>}</div>
       </Shell>

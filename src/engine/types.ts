@@ -385,6 +385,8 @@ export interface NewsItem {
   tone: 'neutral' | 'positiv' | 'negativ' | 'regel';
   /** Bild-id i illustrationstabellen. */
   image?: string;
+  /** v0.15: händelsen bakom nyheten, för markeringen på Nordenkartan. */
+  event?: string;
   /** Händelsekedjan som nyheten hör till. */
   chainId?: string;
   /** v0.13: motspelaren som nyheten handlar om (spelar-id); tidningen visar porträttet. */
@@ -398,7 +400,7 @@ export interface ChainState { id: string; startDay: number; step: number; done: 
 /** Tips från en kontakt. */
 export interface Tip { id: string; contactId: string; companyId: string; dir: 1 | -1; createdDay: number; horizon: number; insider: boolean; truth: boolean; resolved: boolean; acted?: boolean }
 /** Spelarens affär (för beteendemått). */
-export interface TradeLog { day: number; companyId: string; qty: number; price: number; avgCost: number; /** Kursutveckling 20 dagar före affären. */ chg20?: number }
+export interface TradeLog { day: number; companyId: string; qty: number; price: number; avgCost: number; /** Kursutveckling 20 dagar före affären. */ chg20?: number; /** v0.15: vinsten i kronor vid en försäljning, med dagens växelkurs. */ gainSEK?: number }
 /** Reflektion efter en avslutad kedja. */
 export interface Reflection { id: string; chainId: string; title: string; startDay: number; endDay: number; me: number; index: number; trades: number; questions: string[]; lesson: string; answers?: string[] }
 export interface ChallengeState { id: string; startDay: number; deadline: number; status: 'pågår' | 'klar' | 'misslyckad'; ref?: number; /** Bolag spelaren redan kontrollerade vid start. */ pre?: string[] }
@@ -426,6 +428,10 @@ export interface GameConfig {
   campaign?: { chapter: string };
   /** v0.14: sparläge för nybörjare: månadssparande och eventuell fond. */
   saver?: { monthlySEK: number; fund?: string };
+  /** v0.15: spela moddens scenario. */
+  scenario?: boolean;
+  /** v0.15: 2–4 spelare turas om vid samma dator. turnDays är börsdagar per runda. */
+  hotseat?: { seats: { id: string; name: string; color: string }[]; years: number; turnDays: number };
   /** v7: spelrum på servern (flerspelare även med en enda elev). */
   room?: boolean;
 }
@@ -525,6 +531,10 @@ export interface World {
   modFile?: import('../mods/schema').ModFile;
   /** v0.13: motspelarnas stora affärer och bud, som Börsposten skriver ur. */
   rivalLog?: import('./press').RivalLogEntry[];
+  /** v0.15: scenariots utgångsläge och resultat. */
+  scenarioState?: { worthStart: number; indexStart: number; banned?: boolean; result?: import('./scenario').ScenarioResult };
+  /** v0.15: vems tur det är vid samma dator. */
+  hotseat?: { active: string; round: number };
   /** v0.14: sparlägets insättningar hittills. */
   saverState?: { depositedSEK: number; /** Startkapitalet har investerats i fonden. */ invested?: boolean };
   /** v0.14: spelaren har fått handelsförbud under kampanjkapitlet. */

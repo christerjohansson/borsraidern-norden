@@ -15,8 +15,10 @@ import '@fontsource/outfit/700.css';
 import './ui/styles.css';
 import './ui/modern.css';
 import { App } from './ui/App';
+import { startWebbapp } from './ui/webbapp';
 
 // Temat sätts före första renderingen så att startskärmen inte blinkar i fel stil.
 document.documentElement.classList.add('theme-modern');
 
+startWebbapp();
 render(<App />, document.getElementById('app')!);

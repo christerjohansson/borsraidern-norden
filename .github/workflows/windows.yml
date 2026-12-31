@@ -74,6 +74,12 @@ jobs:
           npm ci
           npm run build
 
+      - name: Packa webbappen
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/* -DestinationPath Maktspelet-webbapp.zip
+          (Get-FileHash Maktspelet-webbapp.zip -Algorithm SHA256).Hash.ToLower() + "  Maktspelet-webbapp.zip" | Out-File -Encoding ascii Maktspelet-webbapp.zip.sha256
+
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -121,3 +127,5 @@ jobs:
           files: |
             desktop/dist/Maktspelet.exe
             desktop/dist/Maktspelet.exe.sha256
+            Maktspelet-webbapp.zip
+            Maktspelet-webbapp.zip.sha256

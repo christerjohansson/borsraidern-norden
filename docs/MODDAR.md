@@ -1,6 +1,6 @@
-# Moddar – egna bolag i Maktspelet
+# Moddar i Maktspelet
 
-En modd är en JSON-fil med egna bolag. Du importerar den på startsidan under *Egna bolag (modd)*. Bolagen läggs till bland de riktiga eller ersätter dem om du kryssar i *Spela bara med moddens bolag*. Modden följer med sparfilen och resultatfilen.
+En modd är en JSON-fil med egna bolag, motspelare, händelser eller ett scenario. Du importerar den på startsidan under *Egna bolag och scenarier (modd)*. Bolagen läggs till bland de riktiga eller ersätter dem om du kryssar i *Spela bara med moddens bolag*. Modden följer med sparfilen och resultatfilen.
 
 En modd är bara data. Den kan inte köra kod, och allt den innehåller kontrolleras innan spelet startar.
 
@@ -43,9 +43,9 @@ Ett färdigt exempel finns i [moddar/exempel-modd.json](moddar/exempel-modd.json
 | Fält | Krav |
 |---|---|
 | `format` | Exakt `"maktspelet-modd"`. |
-| `version` | `1`. |
+| `version` | `1`, eller `2` för egna händelser och scenarier. |
 | `name` | 1–60 tecken. |
-| `companies` | 1–200 bolag. |
+| `companies` | 1–200 bolag. Får utelämnas om modden har motspelare, händelser eller ett scenario. |
 | `id` | Börjar med `mod-` och innehåller bara a–z, 0–9 och bindestreck. Unikt, och får inte krocka med ett riktigt bolag. |
 | `name` (bolaget) | 1–60 tecken. |
 | `ticker` | 1–10 tecken: versaler, siffror, mellanslag, punkt eller bindestreck. |
@@ -105,3 +105,37 @@ Spelet visar upp till åtta fel och anger vilket bolag och vilket fält det gäl
 ## Klassrum
 
 Läraren kan välja en modd när startkoden skapas. Eleverna importerar samma fil innan de anger koden. Se [LARARHANDLEDNING.md](LARARHANDLEDNING.md).
+
+## Version 2: egna händelser
+
+Sätt `"version": 2` för att använda händelser och scenarier. Händelserna i listan `events` (högst 60) blandas med spelets egna.
+
+| Fält | Gräns |
+| --- | --- |
+| `id` | Börjar med `mod-`, unikt i filen |
+| `scope` | `makro`, `bransch` eller `bolag`. En branschhändelse behöver `sectors`. |
+| `kind` | `neutral`, `positiv` eller `negativ` |
+| `weight` | 0,1–10. Spelets egna händelser har oftast mellan 1 och 4. |
+| `title`, `body` | 1–120 och 1–500 tecken. I bolagshändelser ersätts `{bolag}` med bolagets namn. |
+| `sectors`, `country` | Valfria. 1–10 branscher, och ett land. |
+| `effect` | Minst en effekt. Makro och bransch: `gdp` ±0,05, `rate` ±0,02, `sentiment` ±0,5, `sectorDemand` ±0,4 och `commodity` (`oil`, `gold`, `copper`, `electricity`) −0,5 till 1. Bolag: `revenueShock` och `drift` ±0,5. |
+
+## Version 2: ett eget scenario
+
+Ett komplett exempel finns i [moddar/exempel-scenario.json](moddar/exempel-scenario.json).
+
+| Fält i `scenario` | Gräns |
+| --- | --- |
+| `title`, `intro` | 1–60 och 1–800 tecken |
+| `days` | 21–1 260 börsdagar (252 är ett år) |
+| `startCapitalSEK` | 10 000 kr–100 miljarder kr |
+| `aiCount` | 0–6 motspelare |
+| `eventFrequency` | 0–2. Vid 0 kommer bara scenariots egna steg. |
+| `goal` | `{ "kind": "index" }`, `{ "kind": "formogenhet", "valueSEK": … }` eller `{ "kind": "kontroll", "companyId": … }`. Förmögenheten måste vara högre än startkapitalet, och kontroll genom dina egna bolag räknas. |
+| `start` | Valfri effekt dag 0 |
+| `steps` | Högst 60 steg med `day`, `title`, `body`, `tone` och valfri `effect` |
+| `lesson` | Valfri, högst 500 tecken. Visas när scenariot är slut. |
+
+En `effect` i ett scenario kan innehålla `gdp` ±0,08, `rate` ±0,05 och `sentiment` ±1, `sectors` med `price` 0,2–3 per bransch, och `companies` med `price` 0,05–5, `drift` ±1, `revenue` −0,9 till 2 och `debt` −0,5 till 2 per bolag. `price` är en faktor: 0,8 betyder att kursen faller med 20 %. Branscheffekter gäller spelets riktiga bolag, så ändra moddens egna bolag under `companies`.
+
+`companyId` är ett bolag i modden eller ett av spelets bolag. Scenariot startar inte med *Spela bara med moddens bolag* om det använder något av spelets bolag.

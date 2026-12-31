@@ -16,7 +16,7 @@ describe('moddar med egna bolag', () => {
 
   it('fel format eller version nekas', () => {
     expect(errs({ ...base(), format: 'annat' })[0]).toMatch(/format/);
-    expect(errs({ ...base(), version: 2 })[0]).toMatch(/version/);
+    expect(errs({ ...base(), version: 3 })[0]).toMatch(/version/);
     expect(errs(null)[0]).toMatch(/JSON-objekt/);
   });
 

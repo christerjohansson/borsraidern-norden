@@ -3,6 +3,7 @@ import type { Rng } from './rng';
 import raw from '../data/events.json';
 import { RULES } from '../data/rules';
 import { SECTOR_BY_ID } from '../data/sectors';
+import { toTemplate } from '../mods/scenario';
 import { ratePath } from './centralBank';
 
 type Commodity = 'oil' | 'gold' | 'copper' | 'electricity';
@@ -35,7 +36,8 @@ function pick<T extends { weight: number }>(xs: T[], rng: Rng): T {
 export function rollEvents(w: World, rng: Rng): { world: World; news: NewsItem[] } {
   const freq = w.config.eventFrequency;
   if (freq <= 0 || rng.next() >= Math.min(0.95, BASE_P * freq)) return { world: w, news: [] };
-  const t = pick(EVENT_TEMPLATES, rng);
+  const own = w.modFile?.events;
+  const t = pick(own?.length ? [...EVENT_TEMPLATES, ...own.map(toTemplate)] : EVENT_TEMPLATES, rng);
   const humanIds = new Set(w.players.filter((p) => p.isHuman).map((p) => p.id));
   const tone = t.kind === 'skandal' ? 'negativ' : t.kind;
   const e = t.effect;
@@ -85,6 +87,6 @@ export function rollEvents(w: World, rng: Rng): { world: World; news: NewsItem[]
       text = { title: text.title.replace(/(höjer|sänker) styrräntan/, `signalerar en ${dir} styrränta`), body: `Centralbanken antyder en ${dir} styrränta vid kommande beslut. Räntebanan har justerats och marknaden prisar in förändringen.` };
     }
   }
-  const item: NewsItem = { day: w.day, title: text.title, body: text.body, companyId, sector: t.sectors?.[0], tone };
+  const item: NewsItem = { day: w.day, title: text.title, body: text.body, companyId, sector: t.sectors?.[0], tone, event: t.id };
   return { world: { ...w, macro, companies, ...(centralBanks ? { centralBanks } : {}) }, news: [item] };
 }

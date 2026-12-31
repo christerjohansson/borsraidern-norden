@@ -2,6 +2,22 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och projektet använder [semantisk versionering](https://semver.org/lang/sv/).
 
+## [0.15.0] – 2026-12-31
+
+### Tillagt
+- Flera spelare vid samma dator: 2–4 spelare turas om i samma marknad, med en skärm mellan spelarna som inte visar någons affärer. En runda är en vecka, en månad eller ett kvartal, och vem som börjar växlar.
+- Vinnare i fyra kategorier: störst förmögenhet, bästa affär, mest makt och bästa beslut.
+- Spelet kan installeras på surfplatta, mobil och dator från webbläsaren och fungerar utan internet. *Maktspelet-webbapp.zip* i releasen innehåller hela spelet för en egen webbserver.
+- Gränssnitt för surfplatta och mobil: hopfällbar meny, fast tidsrad och större tryckytor.
+- Moddar version 2 med egna händelser och scenarier, och exemplet *Stormen över Västkusten*.
+- Levande Nordenkarta: länderna färgas efter dagens rörelse, och stormar, oljepriset, elpriset, hamnstrejker och val visas som märken.
+- Parlamentsval vart fjärde år i varje land, som påverkar stämningen på börsen.
+- Handboken avsnitt 47–50, moddguiden för version 2 och en ny lektion i lärarhandledningen.
+
+### Rättat
+- Fel från motorn visas på startsidan i stället för att knappen inte gör något.
+- Bolag som du kontrollerar genom andra bolag räknas i din andel av börsvärdet.
+
 ## [0.14.0] – 2026-12-30
 
 ### Tillagt
